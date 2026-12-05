@@ -1,0 +1,20 @@
+.account-dropdown {position:relative;color:#10274c}
+.account-dropdown summary {display:flex;align-items:center;gap:.65rem;cursor:pointer;list-style:none;padding:.4rem;border-radius:.65rem}
+.account-dropdown summary::-webkit-details-marker {display:none}
+.account-dropdown summary::after {content:'';width:.45rem;height:.45rem;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 .35rem}
+.account-dropdown[open] summary::after {transform:rotate(225deg)}
+.avatar-circle {display:inline-grid;place-items:center;width:2.65rem;height:2.65rem;flex:none;border-radius:50%;background:#bfe9e7;color:#12304b;font:700 1rem/1 system-ui;overflow:hidden}
+.avatar-circle img {width:100%;height:100%;object-fit:cover}
+.account-identity {display:grid;gap:.15rem;text-align:left;max-width:15rem}
+.account-identity strong {font-size:1rem;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.account-identity small {font-size:.78rem;font-weight:600;color:#52657b}
+.account-options {position:absolute;right:0;top:calc(100% + .35rem);width:max-content;max-width:90vw;z-index:100;background:white;padding:.5rem;border:1px solid #d9e2e7;border-radius:.8rem;box-shadow:0 .45rem 1.5rem #142b4720}
+.nav-actions .account-options a,.account-options button {display:block;width:100%;min-height:0;background:white;color:#142b47;border:0;border-radius:.4rem;text-align:left;font:600 .95rem/1.4 system-ui;padding:.65rem .85rem;text-decoration:none;cursor:pointer}
+.account-options button {border-top:1px solid #e5eaed}
+.account-options :is(a,button):hover,.account-dropdown summary:hover {background:#eff8f8}
+#avatarEditor {margin:1rem 0;padding:1rem;border:1px solid #c7dadd;border-radius:.75rem;max-width:32rem}
+#avatarEditor legend {font-weight:700} #avatarEditor [data-choices] {display:flex;flex-wrap:wrap;gap:.4rem;margin:.75rem 0}
+#avatarEditor [data-choices] button {padding:.45rem .65rem;background:white;color:#153756;border:1px solid #a5bac0;border-radius:.5rem;cursor:pointer}
+#avatarEditor button[aria-pressed=true] {outline:2px solid #087f82;background:#e0f6f3}
+#avatarEditor label {display:block;margin:.8rem 0}
+@media(max-width:600px){.account-identity {max-width:7rem}.account-dropdown summary {gap:.3rem}}

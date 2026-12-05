@@ -27,19 +27,21 @@
   };
   const labels = { parent: 'Parent', teacher: 'Teacher', student: 'Student', admin: 'Master Admin' };
 
-  const renderAccountNav = (session) => {
+  const renderAccountNav = async (session) => {
     const actions = document.querySelector('.nav-actions');
     if (!actions || !session?.fullName) return;
     const name = String(session.fullName).trim();
     const role = labels[session.role] || 'Account';
     const dashboardHref = root + (session.role === 'admin' ? 'masteradmin.html' : 'dashboard.html');
+    const {drawAvatar} = await import(new URL(root+'js/profile-avatar.js',location.href).href);
     actions.innerHTML = `
-      <a class="link-signin site-account-link" href="${dashboardHref}" aria-label="Open your ${role} dashboard">
-        <span></span><small>${role} dashboard</small>
-      </a>
-      <a class="link-signup site-signout" href="#" role="button">Sign out</a>
-    `;
-    actions.querySelector('.site-account-link span').textContent = name;
+      <details class="account-dropdown"><summary><span class="avatar-circle" aria-hidden="true"></span><span class="account-identity"><strong></strong><small>${role}</small></span></summary>
+      <div class="account-options"><a href="${dashboardHref}">${role} dashboard</a><button type="button" class="site-signout">Sign out</button></div></details>`;
+    actions.querySelector('strong').textContent=name;
+    drawAvatar(actions.querySelector('.avatar-circle'),session.avatar,name);
+    const menu=actions.querySelector('details');
+    document.addEventListener('click',event=>{if(!menu.contains(event.target))menu.open=false;});
+    menu.addEventListener('keydown',event=>{if(event.key==='Escape'){menu.open=false;menu.querySelector('summary').focus();}});
     const signOut = actions.querySelector('.site-signout');
     signOut?.addEventListener('click', async event => {
       event.preventDefault();
@@ -52,24 +54,6 @@
       location.reload();
     });
   };
-
-  if (!document.getElementById('site-account-nav-style')) {
-    const style = document.createElement('style');
-    style.id = 'site-account-nav-style';
-    style.textContent = `
-      .nav-actions .link-signin.site-account-link {
-        display:inline-flex; flex-direction:column; align-items:flex-start;
-        gap:3px; min-width:0; max-width:min(14rem,45vw); padding:.45rem .75rem;
-        border:0; border-radius:.55rem; box-shadow:none; background:transparent;
-        text-align:left; line-height:1.15;
-      }
-      .site-account-link span {max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:1rem;font-weight:700}
-      .site-account-link small {color:#455a70;font-size:.75rem;font-weight:600}
-      .nav-actions .site-account-link:hover {background:#eef6f7}
-      .site-signout {cursor:pointer}
-    `;
-    document.head.appendChild(style);
-  }
 
   const local = readLocalSession();
 
@@ -91,7 +75,7 @@
       const isAdmin = ['admin','masteradmin'].includes(session.user.app_metadata?.role)
         && profile.role === 'admin' && profile.status === 'active';
       const role = isAdmin ? 'admin' : profile.role === 'admin' ? 'account' : profile.role;
-      renderAccountNav({ fullName: profile.full_name || session.user.email, role });
+      renderAccountNav({ fullName: profile.full_name || session.user.email, role, avatar: role === 'student' ? session.user.user_metadata?.learner_avatar : null });
     }).catch(() => {});
   } catch {}
 })();

@@ -1,3 +1,4 @@
+import {initAvatarEditor} from './profile-avatar.js';
 import { ensureTeacherGroups } from './teacher-groups-api.js';
 import { supabase, isSupabaseConfigured, showSetupNotice, requireUser, getProfile, formatDate, friendlyError } from './supabase-client.js?v=20260921';
 
@@ -122,6 +123,7 @@ async function init() {
   $('profileName').value = profile.full_name || '';
   $('profileYear').value = profile.year_level || '1';
   $('profileYearField').hidden = profile.role !== 'student';
+  initAvatarEditor(user,profile,supabase);
   renderStudentIdentity();
   if (profile.role === 'teacher' && profile.status !== 'active') {
     $('statusBanner').className = 'status-banner pending';
