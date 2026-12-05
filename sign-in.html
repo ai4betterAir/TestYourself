@@ -6,7 +6,7 @@
 <link rel="icon" href="assets/acorn-and-shine-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/portal.css?v=1">
-</head><body class="portal-public signin-page"><header class="portal-header"><a class="portal-brand" href="index.html"><img src="assets/acorn-and-shine-logo-transparent.png?v=20261116-logo" alt="Acorn &amp; Shine"></a><nav aria-label="Main navigation"><a href="index.html">Home</a><a href="about.html">About</a><a class="outline" href="sign-up.html">Sign Up</a></nav></header>
+<script src="js/country.js"></script><link rel="stylesheet" href="css/country.css"></head><body class="portal-public signin-page"><header class="portal-header"><a class="portal-brand" href="index.html"><img src="assets/acorn-and-shine-logo-transparent.png?v=20261116-logo" alt="Acorn &amp; Shine"></a><nav aria-label="Main navigation"><a href="index.html">Home</a><a href="about.html">About</a><a class="outline" href="sign-up.html">Sign Up</a></nav></header>
 <main class="portal-auth">
 <section class="auth-intro"><h1>Welcome back.</h1><p>Your next learning step starts here.</p><img class="auth-art" src="assets/portal/signin-desk.webp" alt="An open book, a seedling and learning materials"></section>
 <section class="portal-auth-card"><h2 id="signInTitle">Sign in to Acorn &amp; Shine</h2><div id="setupNotice" class="notice" hidden></div>
@@ -14,7 +14,8 @@
 <label>Email<input id="email" type="email" autocomplete="email" placeholder="Enter your email address" required></label>
 <label>Password<span class="password-field"><input id="password" type="password" autocomplete="current-password" placeholder="Enter your password" required><button type="button" data-toggle-password="password" aria-label="Show password">Show</button></span></label>
 <div class="form-meta"><label class="check"><input type="checkbox" id="rememberMe">Remember email</label><a href="forgot-password.html">Forgot password?</a></div>
+<label class="country-picker">Country<select data-country-picker id="country" name="country"><option value="">Use my saved country</option></select></label>
 <button class="primary" type="submit">Sign In</button><p id="formMessage" role="status" aria-live="polite"></p>
-</form><p class="auth-switch">New here? <a href="sign-up.html">Create an account</a></p><a class="developer-link" href="sign-in.html?next=masteradmin.html">Developer access</a><p id="developerNote" class="helper" hidden>Sign in with your developer account to open MasterAdmin.</p>
+</form><p class="auth-switch"><a href="mobile-access.html" id="mobileSignIn">Sign in with a mobile number</a></p><p class="auth-switch">New here? <a href="sign-up.html">Create an account</a></p><a class="developer-link" href="sign-in.html?next=masteradmin.html">Developer access</a><p id="developerNote" class="helper" hidden>Sign in with your developer account to open MasterAdmin.</p>
 </section></main><footer class="portal-footer"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="support.html">Support</a></footer><script src="js/portal-forms.js"></script><script src="js/supabase-config.js"></script><script type="module" src="js/auth.js?v=signup-fix"></script><script defer src="js/fraction-display.js?v=20261118"></script>
 </body></html>

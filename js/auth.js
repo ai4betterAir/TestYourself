@@ -63,6 +63,7 @@ const hashPassword = async (password) => {
   return Array.from(new Uint8Array(digest)).map((x) => x.toString(16).padStart(2, '0')).join('');
 };
 const localDashboard = (account) => {
+  window.studyCountry.save(account.country);
   localSession(account);
   location.replace('dashboard.html');
 };
@@ -78,6 +79,8 @@ if (emailInput) {
 }
 
 const signInForm = document.getElementById('signInForm');
+const mobileSignIn = document.getElementById('mobileSignIn');
+if (mobileSignIn) mobileSignIn.href = 'mobile-access.html?next=' + encodeURIComponent(nextUrl());
 if (signInForm) signInForm.addEventListener('submit', async event => {
   event.preventDefault();
   const email = document.getElementById('email').value.trim().toLowerCase();
@@ -92,6 +95,10 @@ if (signInForm) signInForm.addEventListener('submit', async event => {
         setBusy(signInForm, false);
         return message('Email or password is not correct. Create a preview account first.');
       }
+      const country = document.getElementById('country').value || account.country;
+      if (!country) { setBusy(signInForm, false); return message('Choose your country to continue.'); }
+      account.country = country;
+      writeLocalAccounts(readLocalAccounts().map(item => item.email === email ? account : item));
       rememberEmail(email, remember);
       setBusy(signInForm, false);
       return localDashboard(account);
@@ -102,9 +109,17 @@ if (signInForm) signInForm.addEventListener('submit', async event => {
   }
 
   setBusy(signInForm, true); message('');
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const { data: signedIn, error } = await supabase.auth.signInWithPassword({ email, password });
   setBusy(signInForm, false);
   if (error) return message(friendlyError(error));
+  const previous = signedIn.user.user_metadata?.country;
+  const country = document.getElementById('country').value || previous;
+  if (!country) { await supabase.auth.signOut(); return message('Choose your country to continue.'); }
+  if (country !== previous) {
+    const { error: updateError } = await supabase.auth.updateUser({data: {country}});
+    if (updateError) return message(friendlyError(updateError));
+  }
+  window.studyCountry.save(country);
   rememberEmail(email, remember);
   location.replace(nextUrl());
 });
@@ -124,7 +139,7 @@ if (signUpForm) {
     const help = document.getElementById('roleHelp');
     if (help) help.textContent = role === 'parent'
       ? 'Create your own guardian account. After signing in, request a link using your child’s Student ID. Your child must approve the connection.'
-      : role === 'teacher' ? 'Create a teacher account to set up your classes and assign learning activities.'
+      : role === 'teacher' ? 'Teacher registration requires review before you can create classes or assign activities.'
       : 'Choose your school year to open your student dashboard.';
   };
   signUpForm.addEventListener('change', event => {
@@ -155,7 +170,7 @@ if (signUpForm) {
       setBusy(signUpForm, true); message('');
       try {
         const existingAccounts = readLocalAccounts();
-        const account = { email, fullName, role, yearLevel, skillupId: role === 'student' ? localSkillupId(existingAccounts) : null, passwordHash: await hashPassword(password), createdAt: new Date().toISOString() };
+        const account = { country: data.get('country'), email, fullName, role, yearLevel, skillupId: role === 'student' ? localSkillupId(existingAccounts) : null, passwordHash: await hashPassword(password), createdAt: new Date().toISOString() };
         writeLocalAccounts([...readLocalAccounts(), account]);
         rememberEmail(email, true);
         return localDashboard(account);
@@ -174,7 +189,7 @@ if (signUpForm) {
         email, password,
         options: {
           emailRedirectTo: publicAuthUrl('dashboard.html'),
-          data: { full_name: fullName, requested_role: role, year_level: yearLevel }
+          data: { country: data.get('country'), full_name: fullName, requested_role: role, year_level: yearLevel }
         }
       });
       if (error) return message(friendlyError(error));
@@ -184,6 +199,7 @@ if (signUpForm) {
       }
       if (!user) return message('The account service returned no account details. Please try again.');
       rememberEmail(email, true);
+      window.studyCountry.save(data.get('country'));
       if (result.session) {
         message('Account created. Opening your dashboard…', true);
         return location.replace('dashboard.html');

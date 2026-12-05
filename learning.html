@@ -44,7 +44,7 @@ window.addEventListener('load',()=>document.documentElement.classList.remove('pr
 }
 </style>
 <link rel="stylesheet" href="css/site-viewport.css?v=20261115-subjects">
-</head>
+<script src="js/country.js"></script><link rel="stylesheet" href="css/country.css"></head>
 <body>
 <header class="site-header">
   <div class="shell nav-shell">
@@ -388,4 +388,13 @@ window.addEventListener('load',()=>document.documentElement.classList.remove('pr
   if(window.topicLayoutReady)waiting.push(window.topicLayoutReady);
   Promise.all(waiting).then(()=>root.classList.remove('preparing-section'));
 })();
+</script><script>
+const advancedGrade = new URLSearchParams(location.search).get('year');
+if (['3','4','5','6'].includes(advancedGrade)) {
+  const link = document.createElement('a');
+  link.className = 'button';
+  link.href = 'advanced-grade.html?year=' + advancedGrade;
+  link.textContent = 'Grade ' + advancedGrade + ' advanced practice';
+  document.querySelector('#subjects').append(link);
+}
 </script></body></html>

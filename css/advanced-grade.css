@@ -1,0 +1,4 @@
+select, article button {font:inherit; padding:.65rem; margin:.3rem; border:1px solid #94a3b8; border-radius:.5rem; background:white; color:#18384e}
+article {margin-top:1.5rem} #passage,#question,#feedback {white-space:pre-line} #diagram {max-width:100%}
+#answers {display:grid;gap:.5rem} #answers button {text-align:left} button {cursor:pointer}
+#feedback[data-correct="false"] {color:#aa2030} #feedback[data-correct="true"] {color:#17613b}
