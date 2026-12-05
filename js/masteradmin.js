@@ -16,6 +16,7 @@ const views = {
   overview: ['Workspace overview', 'Review dashboard layouts, public pages and learning content.'],
   previews: ['Dashboard previews', 'Open each experience to review its layout and navigation.'],
   pages: ['Website pages', 'Choose a year and subject to review the corresponding page.'],
+  teachers: ['Teacher registrations','Review pending teacher registrations.'],
   users: ['Users & roles', 'Review the roles and status of registered accounts.'],
   questions: ['Question banks', 'Review the learning activities and their source banks.'],
   results: ['Results & activity', 'Review recorded student submissions.'],
@@ -67,6 +68,33 @@ async function renderRecords(view, sequence) {
     return;
   }
   $('adminContent').textContent = 'Loading records…';
+  if (view === 'teachers') {
+    const {data,error} = await supabase.from('profiles').select('id,full_name,email')
+      .eq('role','teacher').eq('status','pending').order('created_at').limit(100);
+    if (sequence !== viewSequence) return;
+    if (error) throw error;
+    const panel = $('adminContent');
+    panel.textContent = data.length ? 'Verify the teacher’s identity and school affiliation before approving.' : 'No registrations await review.';
+    for (const teacher of data) {
+      const row = document.createElement('p');
+      const approve = document.createElement('button');
+      approve.textContent = 'Approve teacher';
+      approve.onclick = async () => {
+        approve.disabled = true;
+        try {
+          const {error} = await supabase.rpc('approve_teacher_registration',{teacher_input:teacher.id});
+          if (error) throw error;
+          if (sequence === viewSequence) await showView(view);
+        } catch {
+          approve.disabled = false;
+          approve.textContent = 'Approval failed. Retry';
+        }
+      };
+      row.append(teacher.full_name + ' · ' + teacher.email + ' ', approve);
+      panel.append(row);
+    }
+    return;
+  }
   const users = view === 'users';
   const query = users
     ? supabase.from('profiles').select('full_name,email,role,status,year_level').order('created_at', {ascending:false}).limit(100)
@@ -90,7 +118,7 @@ async function showView(view) {
   try {
     if (view === 'previews') return;
     if (view === 'pages') return pageCatalogue();
-    if (view === 'users' || view === 'results') return await renderRecords(view, sequence);
+    if (view === 'users' || view === 'teachers' || view === 'results') return await renderRecords(view, sequence);
     if (view === 'overview') {
       $('adminContent').innerHTML = `<h2>Review every experience</h2><div class="admin-catalogue">${linkList([['Student dashboard','dashboard.html?demo=student'],['Teacher dashboard','dashboard.html?demo=teacher'],['Parent dashboard','dashboard.html?demo=parent'],...pages])}</div>`;
     }

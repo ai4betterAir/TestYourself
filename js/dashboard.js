@@ -128,7 +128,12 @@ async function init() {
     $('statusBanner').hidden = false;
     $('statusBanner').textContent = profile.status === 'suspended'
       ? 'Your teacher account is suspended. Contact the site owner for help.'
-      : 'Teacher activation setup is incomplete. The site owner needs to run the teacher-auto-approval SQL script.';
+      : 'Your teacher registration is awaiting review. You can sign in again after approval.';
+    $('signOut').onclick = async () => { await supabase.auth.signOut(); location.replace('sign-in.html'); };
+    $('portalSignOut').onclick = () => $('signOut').click();
+    document.querySelector('.dashboard-nav').hidden = true;
+    document.querySelectorAll('.dashboard-section').forEach(section => section.hidden = true);
+    return;
   }
   if (profile.role === 'teacher' && profile.status === 'active') {
     try { await ensureTeacherGroups(supabase); }

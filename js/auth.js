@@ -139,7 +139,7 @@ if (signUpForm) {
     const help = document.getElementById('roleHelp');
     if (help) help.textContent = role === 'parent'
       ? 'Create your own guardian account. After signing in, request a link using your child’s Student ID. Your child must approve the connection.'
-      : role === 'teacher' ? 'Create a teacher account to set up your classes and assign learning activities.'
+      : role === 'teacher' ? 'Teacher registration requires review before you can create classes or assign activities.'
       : 'Choose your school year to open your student dashboard.';
   };
   signUpForm.addEventListener('change', event => {
