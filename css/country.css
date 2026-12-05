@@ -1,0 +1,3 @@
+html:not([data-australia="true"]) :is([data-au-course], #pathways, #year-pathways, a[href="#pathways"], a[href="#year-pathways"], a[href^="naplan"], a[href^="selective"], a[href^="oc."] , a[href^="oc-"]) { display:none !important; }
+.country-picker {display:inline-grid; gap:.3rem; margin:.5rem 0; font-weight:700}
+.country-picker select {font:inherit; max-width:100%; padding:.45rem; border:1px solid #8799aa; border-radius:.45rem; background:white; color:#18384e}
