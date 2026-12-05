@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Mobile account access | Acorn &amp; Shine</title><link rel="stylesheet" href="css/portal.css"><link rel="stylesheet" href="css/country.css"><script src="js/country.js"></script>
+<style>.mobile-access{max-width:34rem;margin:2rem auto;padding:1rem}.mobile-access [hidden]{display:none!important}</style></head>
+<body class="portal-public"><header class="portal-header"><a class="portal-brand" href="index.html"><img src="assets/acorn-and-shine-logo-transparent.png" alt="Acorn &amp; Shine"></a></header>
+<main class="mobile-access"><section class="portal-auth-card"><h1 id="heading">Mobile sign-in</h1>
+<form class="portal-form" id="mobileForm">
+<label id="methodField">Sign in with<select id="method"><option value="password">Mobile and password</option><option value="sms">Mobile and SMS code</option></select></label>
+<label>Mobile number with calling code<input type="tel" id="phone" required autocomplete="tel" placeholder="+61 412 345 678"></label>
+<label id="passwordField">Password<input id="password" type="password" autocomplete="current-password"></label>
+<label id="countryField">Country<select id="country" data-country-picker><option value="">Use my saved country</option></select></label>
+<label id="codeField" hidden>SMS verification code<input id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]+" maxlength="10"></label>
+<button class="primary" id="submit" type="submit">Sign in</button>
+<button hidden id="restart" type="button">Request another code or change number</button>
+<p id="status" role="status" aria-live="polite"></p></form>
+<p><a href="forgot-password.html">Forgot password?</a></p><a href="sign-in.html">Back to email sign-in</a></section></main>
+<script src="js/supabase-config.js"></script><script type="module" src="js/mobile-access.js"></script></body></html>

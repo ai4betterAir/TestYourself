@@ -79,6 +79,8 @@ if (emailInput) {
 }
 
 const signInForm = document.getElementById('signInForm');
+const mobileSignIn = document.getElementById('mobileSignIn');
+if (mobileSignIn) mobileSignIn.href = 'mobile-access.html?next=' + encodeURIComponent(nextUrl());
 if (signInForm) signInForm.addEventListener('submit', async event => {
   event.preventDefault();
   const email = document.getElementById('email').value.trim().toLowerCase();

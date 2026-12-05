@@ -42,7 +42,7 @@ form.addEventListener('submit', async event => {
   message.textContent = '';
   try {
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: 'https://ai4betterair.github.io/TestYourself/reset-password.html'
+      redirectTo: new URL('reset-password.html', location.href).href
     });
     if (error) throw error;
     summary.textContent = email;
