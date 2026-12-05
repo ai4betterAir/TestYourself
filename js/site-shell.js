@@ -25,14 +25,14 @@
   const readLocalSession = () => {
     try { return JSON.parse(localStorage.getItem(localSessionKey) || 'null'); } catch { return null; }
   };
-  const dashboardHref = `${root}dashboard.html`;
-  const roleLabel = role => role === 'parent' ? 'Parent' : role === 'teacher' ? 'Teacher' : 'Student';
+  const labels = { parent: 'Parent', teacher: 'Teacher', student: 'Student', admin: 'Master Admin' };
 
   const renderAccountNav = (session) => {
     const actions = document.querySelector('.nav-actions');
     if (!actions || !session?.fullName) return;
     const name = String(session.fullName).trim();
-    const role = roleLabel(session.role);
+    const role = labels[session.role] || 'Account';
+    const dashboardHref = root + (session.role === 'admin' ? 'masteradmin.html' : 'dashboard.html');
     actions.innerHTML = `
       <a class="link-signin site-account-link" href="${dashboardHref}" aria-label="Open your ${role} dashboard">
         <span></span><small>${role} dashboard</small>
@@ -56,24 +56,42 @@
   if (!document.getElementById('site-account-nav-style')) {
     const style = document.createElement('style');
     style.id = 'site-account-nav-style';
-    style.textContent = '.site-account-link{display:inline-flex!important;align-items:center;gap:7px;line-height:1.05}.site-account-link small{font-size:.68rem;opacity:.72;font-weight:800}.site-signout{cursor:pointer}';
+    style.textContent = `
+      .nav-actions .link-signin.site-account-link {
+        display:inline-flex; flex-direction:column; align-items:flex-start;
+        gap:3px; min-width:0; max-width:min(14rem,45vw); padding:.45rem .75rem;
+        border:0; border-radius:.55rem; box-shadow:none; background:transparent;
+        text-align:left; line-height:1.15;
+      }
+      .site-account-link span {max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:1rem;font-weight:700}
+      .site-account-link small {color:#455a70;font-size:.75rem;font-weight:600}
+      .nav-actions .site-account-link:hover {background:#eef6f7}
+      .site-signout {cursor:pointer}
+    `;
     document.head.appendChild(style);
   }
 
   const local = readLocalSession();
-  if (local) renderAccountNav(local);
+
 
   // Supabase sessions are persistent across pages. Read them when the real
   // account service is configured, without blocking the public learning page.
   try {
     const moduleUrl = new URL(`${root}js/supabase-client.js?v=20260927`, location.href).href;
     import(moduleUrl).then(async client => {
-      if (!client.supabase) return;
+      if (!client.supabase) {
+        if (local && ['student','parent','teacher'].includes(local.role)) renderAccountNav(local);
+        return;
+      }
       const { data } = await client.supabase.auth.getSession();
       const session = data?.session;
       if (!session?.user) return;
       const profile = await client.getProfile(session.user.id).catch(() => null);
-      if (profile) renderAccountNav({ fullName: profile.full_name || session.user.email, role: profile.role });
+      if (!profile) return;
+      const isAdmin = ['admin','masteradmin'].includes(session.user.app_metadata?.role)
+        && profile.role === 'admin' && profile.status === 'active';
+      const role = isAdmin ? 'admin' : profile.role === 'admin' ? 'account' : profile.role;
+      renderAccountNav({ fullName: profile.full_name || session.user.email, role });
     }).catch(() => {});
   } catch {}
 })();
