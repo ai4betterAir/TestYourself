@@ -1,3 +1,4 @@
+import {showPlanning} from './admin-planning.js';
 import { supabase, isSupabaseConfigured, getProfile } from './supabase-client.js?v=profile-setup-fix';
 
 const $ = id => document.getElementById(id);
@@ -13,6 +14,7 @@ const pages = [
   ['Leaderboard', 'leaderboard.html?demo=student']
 ];
 const views = {
+  planning: ['Planning dashboard','Visitor activity, student engagement and enrolment.'],
   overview: ['Workspace overview', 'Review dashboard layouts, public pages and learning content.'],
   previews: ['Dashboard previews', 'Open each experience to review its layout and navigation.'],
   pages: ['Website pages', 'Choose a year and subject to review the corresponding page.'],
@@ -89,6 +91,8 @@ async function showView(view) {
   $('adminContent').hidden = view === 'previews';
   try {
     if (view === 'previews') return;
+    if (view === 'planning' && authorised) return showPlanning($('adminContent'));
+    if (view === 'planning') { $('adminContent').textContent = 'Administrator sign-in required.'; return; }
     if (view === 'pages') return pageCatalogue();
     if (view === 'users' || view === 'results') return await renderRecords(view, sequence);
     if (view === 'overview') {
@@ -126,7 +130,7 @@ async function initialise() {
   if (!isSupabaseConfigured || !supabase) throw new Error('Connect the account service to use live developer access.');
   const {data, error} = await supabase.auth.getUser();
   if (error || !data.user) {
-    location.replace('sign-in.html?next=masteradmin.html');
+    location.replace('Master.html');
     return;
   }
   const claim = data.user.app_metadata?.role;
@@ -137,7 +141,7 @@ async function initialise() {
   authorised = true;
   $('adminGate').hidden = true;
   $('adminWorkspace').hidden = false;
-  selectRole(selectedRole);
+  await showView('planning');
 }
 initialise().catch(error => {
   $('adminGate').replaceChildren();
