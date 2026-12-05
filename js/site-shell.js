@@ -35,10 +35,11 @@
     const role = roleLabel(session.role);
     actions.innerHTML = `
       <a class="link-signin site-account-link" href="${dashboardHref}" aria-label="Open your ${role} dashboard">
-        <span>${name}</span><small>${role} dashboard</small>
+        <span></span><small>${role} dashboard</small>
       </a>
       <a class="link-signup site-signout" href="#" role="button">Sign out</a>
     `;
+    actions.querySelector('.site-account-link span').textContent = name;
     const signOut = actions.querySelector('.site-signout');
     signOut?.addEventListener('click', async event => {
       event.preventDefault();
