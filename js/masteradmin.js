@@ -1,6 +1,8 @@
 import {showPlanning} from './admin-planning.js';
 import { supabase, isSupabaseConfigured, getProfile } from './supabase-client.js?v=profile-setup-fix';
 
+import {resolveAccountRole} from './account-role.js';
+
 const $ = id => document.getElementById(id);
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const previewOnly = new URLSearchParams(location.search).get('preview') === '1';
@@ -65,7 +67,7 @@ function pageCatalogue() {
 }
 async function renderRecords(view, sequence) {
   if (!authorised) {
-    $('adminContent').innerHTML = '<h2>Live records require developer access</h2><p>This design preview uses sample dashboards. Sign in with an active administrator account to review live records.</p><a class="primary" href="sign-in.html?next=masteradmin.html">Developer sign in</a>';
+    $('adminContent').innerHTML = '<h2>Live records require developer access</h2><p>This design preview uses sample dashboards. Sign in with an active administrator account to review live records.</p><a class="primary" href="Master.html">Developer sign in</a>';
     return;
   }
   $('adminContent').textContent = 'Loading records…';
@@ -118,7 +120,7 @@ async function initialise() {
   document.querySelectorAll('[data-view]').forEach(button => { button.onclick = () => showView(button.dataset.view); });
   $('adminSignOut').onclick = async () => {
     if (!previewOnly && supabase) await supabase.auth.signOut();
-    location.replace('sign-in.html');
+    location.replace('Master.html');
   };
   if (previewOnly) {
     $('adminGate').innerHTML = '<strong>Design preview.</strong> Dashboard previews use sample data. Live records require developer sign-in.';
@@ -133,9 +135,8 @@ async function initialise() {
     location.replace('Master.html');
     return;
   }
-  const claim = data.user.app_metadata?.role;
   const profile = await getProfile(data.user.id);
-  if (!['admin','masteradmin'].includes(claim) || profile.role !== 'admin' || profile.status !== 'active') {
+  if (resolveAccountRole(data.user, profile) !== 'admin') {
     throw new Error('Developer access needs an active admin profile and an administrator claim assigned in Supabase.');
   }
   authorised = true;
