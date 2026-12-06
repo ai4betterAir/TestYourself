@@ -12,7 +12,6 @@ form.onsubmit=async event=>{
     if(error) throw error;
     const profile=await getProfile(data.user.id);
     if(resolveAccountRole(data.user,profile)!=='admin'){
-      await supabase.auth.signOut({scope:'local'});
       throw new Error();
     }
     location.replace('masteradmin.html');

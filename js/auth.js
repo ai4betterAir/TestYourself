@@ -1,7 +1,6 @@
-import { supabase, isSupabaseConfigured, showSetupNotice, friendlyError } from './supabase-client.js?v=profile-setup-fix';
+import { supabase, isSupabaseConfigured, showSetupNotice, friendlyError, getProfile } from './supabase-client.js?v=profile-setup-fix';
 
 import {resolveAccountRole} from './account-role.js';
-import {getProfile} from './supabase-client.js?v=profile-setup-fix';
 
 const setup = document.getElementById('setupNotice');
 // Always use the public GitHub Pages callback, even when the form was opened from a local copy.

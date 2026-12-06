@@ -12,10 +12,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - name: Validate links, IDs and JavaScript syntax
-        run: node scripts/validate-site.js
       - name: Verify account role routing
         run: node scripts/check-account-role.mjs
+      - name: Validate links, IDs and JavaScript syntax
+        run: node scripts/validate-site.js
       - name: Validate generated questions
         run: node scripts/validate-questions.js
       - name: Validate English and Vocabulary courses
