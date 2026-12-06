@@ -1,12 +1,24 @@
 const symbols = new Map([['α','Alpha'],['π','Pi'],['Σ','Sigma'],['Δ','Delta'],['θ','Theta'],['∞','Infinity'],['√','Square root']]);
+const badges = new Map([
+  ['α','alpha'],['π','pi'],['Σ','sigma'],['Δ','delta'],['θ','theta'],['∞','infinity'],['√','root'],
+  ['a1','a1'],['thumbs-up','thumbs-up'],['star','star'],['bulb','bulb'],['rocket','rocket']
+]);
+const choicesByName = new Map([...symbols,['a1','A1'],['thumbs-up','Thumbs up'],['star','Star'],['bulb','Light bulb'],['rocket','Rocket']]);
+for (const icon of ['sun','moon','planet','magnet']) {
+  for (const colour of ['mint','blue','lilac','peach']) {
+    const id = icon + '-' + colour;
+    badges.set(id,id);
+    choicesByName.set(id,icon + ', ' + colour);
+  }
+}
 const photoPattern = /^data:image\/jpeg;base64,[A-Za-z0-9+/]{1,1600}={0,2}$/;
 
 export function drawAvatar(host,value,name) {
   host.replaceChildren();
-  if (typeof value === 'string' && photoPattern.test(value)) {
+  if (badges.has(value) || (typeof value === 'string' && photoPattern.test(value))) {
     const image = document.createElement('img');
     image.alt = '';
-    image.src = value;
+    image.src = badges.has(value) ? new URL('../assets/avatars/' + badges.get(value) + '.webp', import.meta.url).href : value;
     host.append(image);
   } else {
     const words = (name || '').trim().split(/\s+/);
@@ -46,9 +58,10 @@ export function initAvatarEditor(user,profile,client) {
     selected=value;drawAvatar(preview,value,profile.full_name);
     for(const button of choices.children)button.setAttribute('aria-pressed',String(button.value===value));
   }
-  for(const [value,label] of [['','Initials'],...symbols]) {
+  for(const [value,label] of [['','Initials'],...choicesByName]) {
     const button=document.createElement('button');
     button.type='button';button.value=value;button.textContent=value||label;button.title=label;button.setAttribute('aria-label',label);
+    if (value) drawAvatar(button,value,label);
     button.onclick=()=>{file.value='';show(value);status.textContent='';};
     choices.append(button);
   }
