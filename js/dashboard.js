@@ -2,6 +2,8 @@ import {initAvatarEditor} from './profile-avatar.js';
 import { ensureTeacherGroups } from './teacher-groups-api.js';
 import { supabase, isSupabaseConfigured, showSetupNotice, requireUser, getProfile, formatDate, friendlyError } from './supabase-client.js?v=20260921';
 
+import {resolveAccountRole, displayName} from './account-role.js';
+
 const $ = id => document.getElementById(id);
 const esc = value => String(value ?? '').replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
 let user, profile, classes = [], classMembers = [], assignments = [], submissions = [], children = [], leaderboardRows = [];
@@ -113,12 +115,18 @@ async function init() {
   user = await requireUser();
   if (!user) return;
   profile = await getProfile(user.id);
-  if (['admin', 'masteradmin'].includes(user.app_metadata?.role)) {
+  const role = resolveAccountRole(user, profile);
+  if (role === 'admin') {
     location.replace('masteradmin.html');
     return;
   }
-  document.body.dataset.dashboardRole = profile.role || 'student';
-  $('userName').textContent = profile.full_name;
+  if (!role) {
+    await supabase.auth.signOut({scope:'local'});
+    location.replace('sign-in.html?access=unavailable');
+    return;
+  }
+  document.body.dataset.dashboardRole = role;
+  $('userName').textContent = displayName(profile);
   $('userRole').textContent = profile.role === 'student' ? `Student · ${profile.skillup_id || 'ID pending'}` : profile.role === 'parent' ? 'Parent / guardian' : profile.role;
   $('profileName').value = profile.full_name || '';
   $('profileYear').value = profile.year_level || '1';

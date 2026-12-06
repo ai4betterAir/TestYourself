@@ -1,4 +1,6 @@
-import { supabase, isSupabaseConfigured, showSetupNotice, friendlyError } from './supabase-client.js?v=profile-setup-fix';
+import { supabase, isSupabaseConfigured, showSetupNotice, friendlyError, getProfile } from './supabase-client.js?v=profile-setup-fix';
+
+import {resolveAccountRole} from './account-role.js';
 
 const setup = document.getElementById('setupNotice');
 // Always use the public GitHub Pages callback, even when the form was opened from a local copy.
@@ -78,6 +80,7 @@ if (emailInput) {
 }
 
 const signInForm = document.getElementById('signInForm');
+if (signInForm && new URLSearchParams(location.search).get('access') === 'unavailable') message('Account access is unavailable. Please contact support to check your role or account status.');
 if (signInForm) signInForm.addEventListener('submit', async event => {
   event.preventDefault();
   const email = document.getElementById('email').value.trim().toLowerCase();
@@ -102,11 +105,25 @@ if (signInForm) signInForm.addEventListener('submit', async event => {
   }
 
   setBusy(signInForm, true); message('');
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
-  setBusy(signInForm, false);
-  if (error) return message(friendlyError(error));
-  rememberEmail(email, remember);
-  location.replace(nextUrl());
+  try {
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) return message(friendlyError(error));
+    const profile = await getProfile(data.user.id);
+    const role = resolveAccountRole(data.user, profile);
+    if (!role) {
+      await supabase.auth.signOut({scope:'local'});
+      return message('Account access is unavailable. Please contact support to check your role or account status.');
+    }
+    rememberEmail(email, remember);
+    if (role === 'admin') return location.replace('masteradmin.html');
+    const destination = nextUrl();
+    location.replace(/^(masteradmin|master)\.html(?:\?|$)/i.test(destination) ? 'dashboard.html' : destination);
+  } catch {
+    try { await supabase.auth.signOut({scope:'local'}); } catch {}
+    message('Unable to verify account access. Please try again or contact support.');
+  } finally {
+    setBusy(signInForm, false);
+  }
 });
 
 const signUpForm = document.getElementById('signUpForm');

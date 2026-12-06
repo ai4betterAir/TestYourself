@@ -32,11 +32,11 @@
     if (!actions || !session?.fullName) return;
     const name = String(session.fullName).trim();
     const role = labels[session.role] || 'Account';
-    const dashboardHref = root + (session.role === 'admin' ? 'masteradmin.html' : 'dashboard.html');
+    const dashboardHref = session.role === 'admin' ? root + 'masteradmin.html' : ['student','teacher','parent'].includes(session.role) ? root + 'dashboard.html' : null;
     const {drawAvatar} = await import(new URL(root+'js/profile-avatar.js',location.href).href);
     actions.innerHTML = `
       <details class="account-dropdown"><summary><span class="avatar-circle" aria-hidden="true"></span><span class="account-identity"><strong></strong><small>${role}</small></span></summary>
-      <div class="account-options"><a href="${dashboardHref}">${role} dashboard</a><button type="button" class="site-signout">Sign out</button></div></details>`;
+      <div class="account-options">${dashboardHref ? `<a href="${dashboardHref}">${role} dashboard</a>` : '<span role="status">Account access unavailable</span>'}<button type="button" class="site-signout">Sign out</button></div></details>`;
     actions.querySelector('strong').textContent=name;
     drawAvatar(actions.querySelector('.avatar-circle'),session.avatar,name);
     const menu=actions.querySelector('details');
@@ -67,15 +67,13 @@
         if (local && ['student','parent','teacher'].includes(local.role)) renderAccountNav(local);
         return;
       }
-      const { data } = await client.supabase.auth.getSession();
-      const session = data?.session;
-      if (!session?.user) return;
-      const profile = await client.getProfile(session.user.id).catch(() => null);
-      if (!profile) return;
-      const isAdmin = ['admin','masteradmin'].includes(session.user.app_metadata?.role)
-        && profile.role === 'admin' && profile.status === 'active';
-      const role = isAdmin ? 'admin' : profile.role === 'admin' ? 'account' : profile.role;
-      renderAccountNav({ fullName: profile.full_name || session.user.email, role, avatar: role === 'student' ? session.user.user_metadata?.learner_avatar : null });
+      const { data, error } = await client.supabase.auth.getUser();
+      const user = data?.user;
+      if (error || !user) return;
+      const profile = await client.getProfile(user.id).catch(() => null);
+      const { resolveAccountRole, displayName } = await import(new URL(root+'js/account-role.js',location.href).href);
+      const role = resolveAccountRole(user, profile);
+      await renderAccountNav({ fullName: displayName(profile), role, avatar: role === 'student' ? user.user_metadata?.learner_avatar : null });
     }).catch(() => {});
   } catch {}
 })();
