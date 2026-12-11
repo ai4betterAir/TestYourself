@@ -1,6 +1,6 @@
 # Acorn & Shine — Mobile installation
 
-Open https://acornandshine.com/ in a supported browser.
+Open https://acornandshine.com/mobile-app.html in a supported browser. The guide includes a browser-provided install prompt when available and manual instructions otherwise.
 
 - Android Chrome: menu > Add to Home screen or Install app, if offered.
 - iPhone Safari: Share > Add to Home Screen; enable Open as Web App if offered.
