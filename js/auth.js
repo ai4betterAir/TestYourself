@@ -115,6 +115,10 @@ if (signUpForm) {
   const updateRoleFields = () => {
     const role = new FormData(signUpForm).get('role');
     if (yearField) yearField.hidden = role !== 'student';
+    const consentNotice = document.getElementById('parentConsentNotice');
+    const declaration = document.getElementById('parentDeclaration');
+    if (consentNotice) consentNotice.hidden = role !== 'student';
+    if (declaration) { declaration.required = role === 'student'; if (role !== 'student') declaration.checked = false; }
     const roleLabel = role === 'parent' ? 'parent / guardian' : role;
     const button = document.getElementById('createAccountButton');
     if (button && signUpForm.dataset.submitting !== 'true') {
@@ -148,6 +152,7 @@ if (signUpForm) {
     if (!fullName) return message('Enter your full name.');
     if (!['student', 'parent', 'teacher'].includes(role)) return message('Choose an account type.');
     if (role === 'student' && !['K', '1', '2', '3', '4', '5', '6'].includes(yearLevel)) return message('Choose your school year.');
+    if (role === 'student' && !document.getElementById('parentDeclaration')?.checked) return message('A parent or guardian must complete the declaration before registration.');
     if (!document.getElementById('terms').checked) return message('Please agree to the Terms and Privacy Policy.');
 
     if (!supabase) {
