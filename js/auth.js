@@ -4,14 +4,10 @@ const setup = document.getElementById('setupNotice');
 // Use the canonical HTTPS site for authentication callbacks.
 const PUBLIC_SITE_URL = 'https://acornandshine.com/';
 const publicAuthUrl = (path) => new URL(path, PUBLIC_SITE_URL).href;
-const LOCAL_ACCOUNTS = 'skillupLocalAccounts';
-const LOCAL_SESSION = 'skillupLocalSession';
 const REMEMBERED_EMAIL = 'skillupRememberedEmail';
-const localSkillupId = (accounts) => { let id; do { id = 'SU-' + String(Math.floor(Math.random() * 100000000)).padStart(8, '0'); } while (accounts.some((item) => item.skillupId === id)); return id; };
-
-if (!isSupabaseConfigured) {
+if (!isSupabaseConfigured || !supabase) {
   showSetupNotice(setup);
-  if (setup) setup.innerHTML = '<strong>Preview account mode.</strong> You can create a browser-only student, teacher or parent account now. Connect Supabase for secure multi-device accounts and shared dashboards.';
+  if (setup) setup.textContent = 'Account service is unavailable. Please try again later or use the public learning resources without signing in.';
 }
 
 const message = (text, success = false) => {
@@ -34,38 +30,6 @@ const nextUrl = () => {
   return requested && /^[a-z0-9][a-z0-9_.?=&%-]*$/i.test(requested) ? requested : 'dashboard.html';
 };
 
-const readLocalAccounts = () => {
-  try {
-    const accounts = JSON.parse(localStorage.getItem(LOCAL_ACCOUNTS) || '[]');
-    let changed = false;
-    const migrated = accounts.map(account => {
-      if (account.role === 'student' && !account.skillupId) {
-        changed = true;
-        return { ...account, skillupId: localSkillupId(accounts) };
-      }
-      return account;
-    });
-    if (changed) localStorage.setItem(LOCAL_ACCOUNTS, JSON.stringify(migrated));
-    return migrated;
-  } catch { return []; }
-};
-const writeLocalAccounts = (accounts) => localStorage.setItem(LOCAL_ACCOUNTS, JSON.stringify(accounts));
-const localSession = (account) => {
-  localStorage.setItem(LOCAL_SESSION, JSON.stringify({
-    email: account.email, fullName: account.fullName, role: account.role,
-    yearLevel: account.yearLevel || null, skillupId: account.skillupId || null, signedInAt: new Date().toISOString()
-  }));
-};
-const hashPassword = async (password) => {
-  if (!window.crypto?.subtle) throw new Error('Secure browser storage is unavailable. Please use a modern browser.');
-  const bytes = new TextEncoder().encode(password);
-  const digest = await window.crypto.subtle.digest('SHA-256', bytes);
-  return Array.from(new Uint8Array(digest)).map((x) => x.toString(16).padStart(2, '0')).join('');
-};
-const localDashboard = (account) => {
-  localSession(account);
-  location.replace('dashboard.html');
-};
 const rememberEmail = (email, remember) => {
   try {
     if (remember) localStorage.setItem(REMEMBERED_EMAIL, email);
@@ -88,22 +52,7 @@ if (signInForm) signInForm.addEventListener('submit', async event => {
   const password = document.getElementById('password').value;
   const remember = Boolean(document.getElementById('rememberMe')?.checked);
 
-  if (!supabase) {
-    setBusy(signInForm, true); message('');
-    try {
-      const account = readLocalAccounts().find((item) => item.email === email);
-      if (!account || account.passwordHash !== await hashPassword(password)) {
-        setBusy(signInForm, false);
-        return message('Email or password is not correct. Create a preview account first.');
-      }
-      rememberEmail(email, remember);
-      setBusy(signInForm, false);
-      return localDashboard(account);
-    } catch (error) {
-      setBusy(signInForm, false);
-      return message(error.message || 'Could not sign in.');
-    }
-  }
+  if (!supabase) return message('Account service is unavailable. Please try again later.');
 
   setBusy(signInForm, true); message('');
   try {
@@ -170,20 +119,7 @@ if (signUpForm) {
     if (role === 'student' && !document.getElementById('parentDeclaration')?.checked) return message('A parent or guardian must complete the declaration before registration.');
     if (!document.getElementById('terms').checked) return message('Please agree to the Terms and Privacy Policy.');
 
-    if (!supabase) {
-      if (readLocalAccounts().some((item) => item.email === email)) return message('An account already exists for this email. Sign in instead.');
-      setBusy(signUpForm, true); message('');
-      try {
-        const existingAccounts = readLocalAccounts();
-        const account = { email, fullName, role, yearLevel, skillupId: role === 'student' ? localSkillupId(existingAccounts) : null, passwordHash: await hashPassword(password), createdAt: new Date().toISOString() };
-        writeLocalAccounts([...readLocalAccounts(), account]);
-        // Registration does not opt the user into remembering their email.
-        return localDashboard(account);
-      } catch (error) {
-        setBusy(signUpForm, false);
-        return message(error.message || 'Could not create the account.');
-      }
-    }
+    if (!supabase) return message('Account service is unavailable. Please try again later.');
 
     if (signUpForm.dataset.submitting === 'true') return;
     signUpForm.dataset.submitting = 'true';
