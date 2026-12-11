@@ -63,13 +63,19 @@ for (const size of ['192x192', '512x512']) {
 }
 
 const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
-for (const file of fs.readdirSync(root).filter(file => {
-  if (!file.endsWith('.html') || file === '404.html') return false;
-  const html = fs.readFileSync(path.join(root, file), 'utf8');
-  return !/<meta\s+name=["']robots["']\s+content=["'][^"']*noindex/i.test(html);
-})) {
-  const url = file === 'index.html' ? 'https://ai4betterair.github.io/TestYourself/' : `https://ai4betterair.github.io/TestYourself/${file}`;
-  if (!sitemap.includes(`<loc>${url}</loc>`)) errors.push(`sitemap.xml: missing ${file}`);
+// Sitemap is a curated set of canonical public pages, not every HTML route.
+const canonicalOrigin = 'https://acornandshine.com';
+const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
+if (!locations.includes(canonicalOrigin + '/')) errors.push('sitemap.xml: missing canonical homepage');
+if (new Set(locations).size !== locations.length) errors.push('sitemap.xml: duplicate locations');
+for (const loc of locations) {
+  let url;
+  try { url = new URL(loc); } catch { errors.push('sitemap.xml: invalid URL ' + loc); continue; }
+  if (url.origin !== canonicalOrigin || url.search || url.hash) { errors.push('sitemap.xml: noncanonical URL ' + loc); continue; }
+  const file = url.pathname === '/' ? 'index.html' : url.pathname.slice(1);
+  if (!/^[a-zA-Z0-9_-]+\.html$/.test(file) || !fs.existsSync(path.join(root,file))) { errors.push('sitemap.xml: missing or unsupported target ' + loc); continue; }
+  const html = fs.readFileSync(path.join(root,file),'utf8');
+  if (/<meta\s+name=["']robots["']\s+content=["'][^"']*noindex/i.test(html)) errors.push('sitemap.xml: noindex target ' + loc);
 }
 
 for (const file of jsFiles) {
