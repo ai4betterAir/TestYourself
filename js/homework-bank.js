@@ -20,19 +20,37 @@ const kindyEnglish = [
     ['Which letter starts the word sun?', 's', ['s', 'm', 't']],
     ['Which word starts with b?', 'ball', ['ball', 'sun', 'cat']],
     ['Which letter starts the word dog?', 'd', ['d', 'b', 's']],
-    ['Which word starts with m?', 'moon', ['moon', 'cat', 'dog']]
+    ['Which word starts with m?', 'moon', ['moon', 'cat', 'dog']],
+    ["Which letter starts the word fish?","f",["f","s","m"]],
+    ["Which letter starts the word pen?","p",["p","t","b"]],
+    ["Which word starts with t?","top",["top","dog","sun"]],
+    ["Which word starts with h?","hat",["hat","pen","cup"]],
+    ["Which letter starts the word cup?","c",["c","p","m"]],
+    ["Which word starts with r?","rat",["rat","cat","bat"]]
   ]],
   ['rhyming', 'Rhyming words', [
     ['Which word rhymes with cat?', 'hat', ['hat', 'dog', 'sun']],
     ['Which word rhymes with sun?', 'run', ['run', 'cat', 'bed']],
     ['Which word rhymes with bed?', 'red', ['red', 'dog', 'hat']],
-    ['Which word rhymes with dog?', 'log', ['log', 'sun', 'bed']]
+    ['Which word rhymes with dog?', 'log', ['log', 'sun', 'bed']],
+    ["Which word rhymes with pig?","wig",["wig","hat","cup"]],
+    ["Which word rhymes with ten?","pen",["pen","dog","sit"]],
+    ["Which word rhymes with box?","fox",["fox","bed","sun"]],
+    ["Which word rhymes with hop?","top",["top","cat","run"]],
+    ["Which word rhymes with cake?","lake",["lake","fish","bed"]],
+    ["Which word rhymes with bee?","tree",["tree","hat","dog"]]
   ]],
   ['reading', 'Simple reading', [
     ['Mia has a red hat. What colour is the hat?', 'red', ['red', 'blue', 'green']],
     ['The cat is on the mat. Where is the cat?', 'on the mat', ['on the mat', 'in a box', 'on a bed']],
     ['Sam has two dogs. How many dogs does Sam have?', 'two', ['two', 'one', 'three']],
-    ['The dog can run. What can the dog do?', 'run', ['run', 'read', 'write']]
+    ['The dog can run. What can the dog do?', 'run', ['run', 'read', 'write']],
+    ["Ben has a blue bag. What colour is the bag?","blue",["blue","red","green"]],
+    ["A frog sits on a log. Where is the frog?","on a log",["on a log","in a bag","on a bed"]],
+    ["Kim has three pens. How many pens does Kim have?","three",["three","two","four"]],
+    ["The bird can sing. What can the bird do?","sing",["sing","read","cook"]],
+    ["Ava eats an apple. What does Ava eat?","an apple",["an apple","a pear","a banana"]],
+    ["Tom puts on his shoes. What does Tom put on?","shoes",["shoes","a hat","a coat"]]
   ]]
 ];
 function normalise(q, topic) {
