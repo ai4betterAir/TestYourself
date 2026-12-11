@@ -8,7 +8,7 @@ document.documentElement.classList.add('preparing-section');
 window.addEventListener('load',()=>document.documentElement.classList.remove('preparing-section'),{once:true});
 </script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#2f6bff">
+<meta name="theme-color" content="#005E64">
 <meta name="description" content="Choose a school year and explore Acorn &amp; Shine learning pathways across Maths, English, Vocabulary, Science and General Knowledge.">
 <title>Learning Hub | Acorn &amp; Shine</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -116,10 +116,10 @@ window.addEventListener('load',()=>document.documentElement.classList.remove('pr
   <div id="library-subjects" class="library-subject-section">
     <div class="library-overview-head compact"><div><span class="eyebrow">SUBJECT PATHWAYS</span><h2>What can you learn?</h2><p>Every pathway opens a focused space for the selected year.</p></div></div>
     <div class="library-subject-grid">
-      <a class="library-subject maths" href="learning.html?year=5"><span class="mini-icon">＋</span><div><b>Maths</b><small>Number, measurement and problem solving</small></div><span class="open-label">Explore</span></a>
-      <a class="library-subject english" href="learning.html?year=5"><span class="mini-icon">文</span><div><b>English</b><small>Reading, grammar and writing</small></div><span class="open-label">Explore</span></a>
-      <a class="library-subject vocabulary" href="learning.html?year=5"><span class="mini-icon">Aa</span><div><b>Vocabulary</b><small>Meaning, spelling and word choice</small></div><span class="open-label">Explore</span></a>
-      <a class="library-subject science" href="learning.html?year=5"><span class="mini-icon">⌁</span><div><b>Science</b><small>Living things, Earth and materials</small></div><span class="open-label">Explore</span></a>
+      <a class="library-subject maths" href="#year-selector"><span class="mini-icon">＋</span><div><b>Maths</b><small>Number, measurement and problem solving</small></div><span class="open-label">Explore</span></a>
+      <a class="library-subject english" href="#year-selector"><span class="mini-icon">文</span><div><b>English</b><small>Reading, grammar and writing</small></div><span class="open-label">Explore</span></a>
+      <a class="library-subject vocabulary" href="#year-selector"><span class="mini-icon">Aa</span><div><b>Vocabulary</b><small>Meaning, spelling and word choice</small></div><span class="open-label">Explore</span></a>
+      <a class="library-subject science" href="#year-selector"><span class="mini-icon">⌁</span><div><b>Science</b><small>Living things, Earth and materials</small></div><span class="open-label">Explore</span></a>
       <a class="library-subject selective" href="selective.html"><span class="mini-icon">★</span><div><b>Selective</b><small>Reasoning, thinking skills and reading</small></div><span class="open-label">Prepare</span></a>
     </div>
   </div>
@@ -274,7 +274,7 @@ window.addEventListener('load',()=>document.documentElement.classList.remove('pr
    '6':{hero:'get ready for next.',words:['get ready for next.','extend your thinking.','master key skills.','finish strong.'],maths:'Percentages & algebra',english:'Writing & grammar',challenge:'Selective thinking',challengeSubject:'selective',score:'76',goal:'4 of 5 sessions'}
  };
  const plan=yearPlans[y];
- document.title=label+' Learning Hub | Acorn &amp; Shine';
+ document.title=label+' Learning Hub | Acorn & Shine';
  document.querySelector('.year-copy .eyebrow').textContent='For '+label+' learners';
  document.getElementById('hub-tagline').textContent='One focused space for stronger '+label+' learning.';
  document.getElementById('hub-copy').textContent=(y==='K'?'Build early confidence across Maths, English, Vocabulary, Science and General Knowledge — with playful, clear next steps.':'Build confidence across Maths, English, Vocabulary, Science and General Knowledge — with clear next steps and focused practice.');
