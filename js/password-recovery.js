@@ -42,7 +42,7 @@ form.addEventListener('submit', async event => {
   message.textContent = '';
   try {
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: new URL('reset-password.html', location.href).href
+      redirectTo: 'https://acornandshine.com/reset-password.html'
     });
     if (error) throw error;
     summary.textContent = email;
