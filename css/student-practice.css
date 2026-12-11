@@ -5,3 +5,25 @@
 @media(max-width:460px){.sp-header{justify-content:center}.sp-header nav{width:100%;justify-content:center;gap:20px}.sp-heading{flex-direction:column;gap:16px}.sp-topic-grid,.sp-recent-grid{grid-template-columns:1fr}.sp-topic-card{min-height:140px}.sp-section-heading{gap:12px}.sp-section-heading h2{font-size:20px}.sp-year-label select{max-width:130px}.sp-subject-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.sp-subject-tabs button{padding:10px 14px;font-size:12px}.sp-continue h2{font-size:25px}.sp-session-card{padding:22px}.sp-session-actions>*{flex:1}.sp-footer{font-size:10px}}
 
 .sp-session-feedback:has(strong) {display:block;margin-top:0.8rem;padding:0.85rem 1rem;border:1px solid #b6cfca;border-radius:10px;background:#f1f8f6;color:#193e36;line-height:1.5;}
+
+/* Mobile practice controls and long question content. */
+@media(max-width:760px){
+ .sp-session-card,.sp-topic-card,.sp-recent-card,.sp-session-answer{min-width:0;overflow-wrap:anywhere}
+ .sp-session-answer{min-height:48px}
+ .sp-session-answer input{flex-shrink:0;width:20px;height:20px}
+ .sp-session-answer span{min-width:0}
+ .sp-session-actions button,.sp-session-actions a,.sp-session-dots button,.sp-subject-tabs button{min-height:44px}
+ .sp-session-dots button{min-width:44px}
+ .sp-year-label select,.sp-search-label input{font-size:16px;max-width:100%}
+ .sp-topic-card label{min-height:44px;font-size:13px}
+ .sp-topic-card input{width:18px;height:18px;flex-shrink:0}
+ .sp-topic-card a{display:inline-flex;align-items:center;min-height:44px;font-size:14px}
+ .sp-topic-card-bottom,.sp-footer{flex-wrap:wrap}
+ .sp-session-passage,.sp-session-question,.sp-session-feedback{overflow-wrap:anywhere}
+}
+@media(max-width:400px){
+ .sp-session-card{padding:16px}
+ .sp-session-actions>*{flex:1 1 120px;white-space:normal}
+ .sp-session-passage{padding:14px;font-size:16px}
+ .sp-subject-tabs button{padding:10px 6px}
+}
