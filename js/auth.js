@@ -115,6 +115,12 @@ if (signUpForm) {
   const updateRoleFields = () => {
     const role = new FormData(signUpForm).get('role');
     if (yearField) yearField.hidden = role !== 'student';
+    const nameLabel = document.getElementById('nameLabel');
+    const nameHelp = document.getElementById('nameHelp');
+    const nameInput = document.getElementById('fullName');
+    if (nameLabel) nameLabel.textContent = role === 'student' ? 'Preferred learning name' : 'Full name';
+    if (nameHelp) nameHelp.textContent = role === 'student' ? 'Use a first name or nickname, not your full legal name.' : 'Enter your own name, not the learner’s name.';
+    if (nameInput) nameInput.autocomplete = role === 'student' ? 'nickname' : 'name';
     const consentNotice = document.getElementById('parentConsentNotice');
     const declaration = document.getElementById('parentDeclaration');
     if (consentNotice) consentNotice.hidden = role !== 'student';
@@ -149,7 +155,7 @@ if (signUpForm) {
     if (password !== confirm) return message('The passwords do not match.');
     if (password.length < 10) return message('Use a password with at least 10 characters.');
 
-    if (!fullName) return message('Enter your full name.');
+    if (!fullName) return message(role === 'student' ? 'Enter your preferred learning name.' : 'Enter your full name.');
     if (!['student', 'parent', 'teacher'].includes(role)) return message('Choose an account type.');
     if (role === 'student' && !['K', '1', '2', '3', '4', '5', '6'].includes(yearLevel)) return message('Choose your school year.');
     if (role === 'student' && !document.getElementById('parentDeclaration')?.checked) return message('A parent or guardian must complete the declaration before registration.');
