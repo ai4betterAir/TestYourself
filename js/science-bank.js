@@ -56,11 +56,18 @@ q("Forces & movement","A push or a pull is a…","Force",["Force","Colour","Soun
 q("Forces & movement","Which surface makes a toy car slow down most?","A rough carpet",["A rough carpet","Smooth ice","A polished table","A glass slide"],"Rough surfaces create more friction."),
 q("Forces & movement","What force pulls objects towards Earth?","Gravity",["Gravity","Light","Magnetism only","Sound"],"Gravity pulls objects towards Earth."),
 q("Investigating","What should you do to make a fair comparison?","Change one thing at a time",["Change one thing at a time","Change everything","Do not measure","Guess the result"],"Changing one variable makes a comparison fair."),
-q("Investigating","Which tool measures length?","A ruler",["A ruler","A thermometer","A balance","A stopwatch"],"A ruler measures length.")
+q("Investigating","Which tool measures length?","A ruler",["A ruler","A thermometer","A balance","A stopwatch"],"A ruler measures length."),
+q("Living things","Which part of a plant makes most of its food using sunlight?","Leaves",["Leaves","Roots","Flowers","Seeds"],"Leaves use light to help make food for the plant."),
+q("Our bodies & senses","Which sense helps you notice a soft towel?","Touch",["Touch","Hearing","Taste","Smell"],"Your skin helps you feel textures."),
+q("Weather & seasons","Which season comes after winter in Sydney?","Spring",["Spring","Autumn","Summer","Winter"],"The seasons follow winter, spring, summer and autumn."),
+q("Materials","Which material is best for a see-through window?","Clear glass",["Clear glass","Brick","Wood","Cardboard"],"Clear glass lets light pass through."),
+q("Earth & sky","When is your shadow usually shortest on a sunny day?","Near midday",["Near midday","Near sunrise","Near sunset","At midnight"],"The Sun is usually highest near the middle of the day."),
+q("Forces & movement","What can stop a rolling ball?","A hand blocking its path",["A hand blocking its path","Its colour","Its name","A picture of a ball"],"A force from the hand can stop the ball."),
+q("Investigating","How can you compare the heights of two plants?","Measure both with a ruler",["Measure both with a ruler","Smell both","Count their pots","Listen to both"],"Use the same measuring tool for both plants.")
 ],
 "2":[
 q("Life cycles","Which stage comes after a seed begins to grow?","A seedling",["A seedling","A rock","A cloud","A fossil"],"A germinating seed becomes a seedling."),
-q("Life cycles","A butterfly begins life as a…","Caterpillar",["Caterpillar","Puppy","Tadpole","Seed"],"A caterpillar is a young butterfly."),
+q("Life cycles","Which stage comes first in a butterfly’s life cycle?","Egg",["Egg","Caterpillar","Pupa","Adult butterfly"],"A butterfly lays eggs. A caterpillar hatches from an egg."),
 q("Life cycles","What do baby animals usually need from adults?","Food and protection",["Food and protection","A battery","A ruler","Paint"],"Adult animals help babies survive."),
 q("Habitats","A habitat is…","A place where an organism lives",["A place where an organism lives","A type of weather","A measuring tool","A star"],"A habitat provides an organism's needs."),
 q("Habitats","Which habitat is best for a fish?","A pond",["A pond","A dry desert with no water","A cupboard","A road"],"Fish need water to live."),
@@ -78,7 +85,13 @@ q("Investigations","A prediction is…","An idea about what may happen",["An ide
 q("Investigations","Why record results in a table?","To organise observations",["To organise observations","To make objects grow","To hide mistakes","To change the weather"],"Tables make results clear and easy to compare."),
 q("Investigations","Which result is most useful?","A measurement with a unit",["A measurement with a unit","A guess with no evidence","A drawing only","A secret"],"Units tell us what a number means."),
 q("Habitats","Which living thing helps pollinate many flowers?","A bee",["A bee","A rock","A pencil","A cloud"],"Bees carry pollen between flowers."),
-q("Life cycles","What do plants make from flowers after pollination?","Seeds",["Seeds","Plastic","Rocks","Metal"],"Seeds allow new plants to grow.")
+q("Life cycles","What do plants make from flowers after pollination?","Seeds",["Seeds","Plastic","Rocks","Metal"],"Seeds allow new plants to grow."),
+q("Life cycles","What hatches from a frog egg?","A tadpole",["A tadpole","A chick","A seedling","A butterfly"],"A tadpole is an early stage of a frog's life."),
+q("Habitats","Why do many birds build nests?","To shelter eggs and young",["To shelter eggs and young","To make rain","To store sunlight","To grow roots"],"Nests provide a place for eggs and young birds."),
+q("Materials","What happens to liquid water in a freezer?","It freezes",["It freezes","It burns","It becomes sand","It becomes metal"],"Water becomes solid ice when cold enough."),
+q("Forces","Which object is usually attracted to a magnet?","A steel paperclip",["A steel paperclip","A wooden peg","A plastic spoon","A rubber band"],"Steel contains iron, which is attracted to magnets."),
+q("Earth & weather","What happens to a puddle as water evaporates?","It becomes smaller",["It becomes smaller","It becomes deeper","It becomes a rock","It becomes salt"],"Liquid water changes into water vapour."),
+q("Investigations","To compare how plants grow with different amounts of water, what should stay the same?","The type of plant",["The type of plant","The amount of water","The final height","The result"],"Keep the plant type the same and vary the water amount.")
 ],
 "3":[
 q("Living world","What is a group of the same kind of organism called?","A species",["A species","A weather front","A mineral","A force"],"A species is a group that can reproduce similar young."),
