@@ -26,14 +26,14 @@ export function showPlanning(host) {
       const yearCounts=years.map(row=>row[1]);
       const knownYears=yearCounts.every(Number.isSafeInteger)?yearCounts.reduce((a,b)=>a+b,0):null;
       const otherYear=Number.isSafeInteger(totalStudents)&&knownYears!==null&&totalStudents>=knownYears?totalStudents-knownYears:'Unavailable';
-      years.push(['Other / not specified',otherYear]);
+      years.push(['Other / not specified (reconciled)',otherYear]);
       const again=await supabase.rpc('current_role');
       if(again.error||again.data!=='admin')throw new Error('Admin role required');
       if(!report.isConnected)return;
       report.replaceChildren();
       table('Active registered accounts',['Role','Accounts'],accounts);
       table('Active student accounts by year',['Year','Accounts'],years);
-      report.append(node('p','Snapshot requested: '+new Date(now).toLocaleString('en-AU',{timeZone:'Australia/Sydney'})+' (Sydney time). Counts are separate queries and may change during loading.'));
+      report.append(node('p','Snapshot requested: '+new Date(now).toLocaleString('en-AU',{timeZone:'Australia/Sydney'})+' (Sydney time). Counts are separate queries and may change during loading; the other-year row is a reconciliation, not a separate count.'));
       table('New non-admin profile records',['Rolling period','New profiles'],registrations);
       table('Recorded assignment submissions',['Rolling period','Submission records'],activity);
       report.append(node('p','New profiles include all account statuses and are not necessarily new active learners. Submission records are not unique students, website visits or all learning activity. Counts use rolling elapsed time, not Sydney calendar days. Missing counts are not zero.'));
