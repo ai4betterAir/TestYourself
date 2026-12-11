@@ -1,0 +1,28 @@
+name: Acorn and Shine HTTPS verification
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify canonical HTTPS and HTTP redirects
+        shell: bash
+        run: |
+          set -euo pipefail
+          for host in acornandshine.com www.acornandshine.com; do
+            for scheme in http https; do
+              for route in / /sign-in.html /learning.html; do
+                url="$scheme://$host$route"
+                echo "Checking $url"
+                result=$(curl --silent --show-error --fail --location --max-redirs 5 --connect-timeout 10 --max-time 25 --proto '=http,https' --proto-redir '=https' --output /dev/null --write-out '%{http_code} %{url_effective} %{num_redirects}' "$url")
+                read -r status final redirects <<< "$result"
+                test "$status" = 200
+                test "$final" = "https://acornandshine.com$route"
+                if [[ "$scheme" == http ]]; then test "$redirects" -ge 1; fi
+                echo "PASS: $status $final ($redirects redirects)"
+              done
+            done
+          done
