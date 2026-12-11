@@ -29,6 +29,7 @@ const topics=[
  ['shapecount','◉','Counting Shapes','Count triangles, squares and other shapes']
 ];
 function logic(level){
+ if(rnd(1,5)===1)return Q('Every member of the chess club has a badge. Priya has a badge. Must Priya belong to the chess club?','No, other people may have badges',['Yes, definitely','No, other people may have badges','Priya cannot play chess','Nobody has a badge'],'The rule does not say that only chess club members have badges.','logic','Logic & Conditions');
  const type=rnd(0,5),[a,b]=threeNames();
  if(type===0){return Q(`Whenever ${a} brings an umbrella, it is raining. Today ${a} did not bring an umbrella. What can you conclude?`,'Not enough information',['It is definitely not raining','It is definitely raining','Not enough information','It rained yesterday'],'The rule tells what happens when an umbrella is brought. It does not tell what happens every time it rains.','logic','Logic & Conditions')}
  if(type===1){return Q(`If the science room is open, the hallway light is on. The hallway light is off. What must be true?`,'The science room is closed',['The science room is closed','The science room is open','The light is broken','Not enough information'],'Use the contrapositive: if open means light on, light off means not open.','logic','Logic & Conditions')}
@@ -109,6 +110,7 @@ function family(level){
  return Q(`${a} is married to ${b}. ${b}'s sister is ${c}. How is ${c} related to ${a}?`,'Sister-in-law',['Sister-in-law','Cousin','Mother-in-law','Niece'],'A spouse’s sister is a sister-in-law.','family','Family Relationships');
 }
 function argument(level){
+ if(rnd(1,5)===1)return Q('A student claims the library should open earlier because many pupils arrive before school. Which evidence best supports the claim?','A count of pupils waiting outside the library before opening',['The colour of the library door','A count of pupils waiting outside the library before opening','The number of books printed overseas','The librarian’s favourite sport'],'A count of waiting pupils directly tests demand for earlier opening.','argument','Arguments & Assumptions');
  const type=rnd(0,5);
  if(type===0)return Q('Claim: Walking to school can improve fitness. Which statement best supports the claim?','Walking regularly provides physical activity',['Walking regularly provides physical activity','Some students own bicycles','School starts at 9 am','Rain can make roads wet'],'Choose the statement directly linked to fitness.','argument','Arguments & Assumptions');
  if(type===1)return Q('Claim: The park should have more shade trees. Which argument best supports the claim?','Shade can make the park safer and more comfortable on hot days',['Shade can make the park safer and more comfortable on hot days','Trees have many different leaf shapes','Some people prefer indoor games','The park has a gate'],'Look for a relevant benefit that supports the proposal.','argument','Arguments & Assumptions');
