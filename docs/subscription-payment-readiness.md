@@ -1,0 +1,7 @@
+# Subscription and payment readiness — 11 December 2026
+
+No checkout, payment provider, subscription billing or entitlement changes enabled. Existing access remains unchanged. Proposed plans for owner approval: free core learning; optional family premium (additional validated practice, reports and future features); educator plan (advanced class management). No prices approved. Do not promise unimplemented features or remove existing access without review.
+
+Future architecture: verified adult account initiates checkout via authenticated server endpoint; server chooses approved product/price; hosted payment provider checkout; verified signed webhook with idempotent processing updates server-owned entitlements; RLS protects billing records; child account never initiates purchase; never store card numbers or secrets in browser or GitHub. Do not trust redirect success or client-supplied prices. Test renewal, failed payments, cancellation, refunds, duplicate/out-of-order webhooks and entitlement expiry. Preserve learning records when paid access ends.
+
+Launch gates: resolve HTTPS, verified parental consent, role isolation and admin MFA; establish legal operator identity, tax/GST review, consumer-law review, clear AUD total pricing, renewal and cancellation disclosures, refund and support process; select provider and approve fees; sandbox testing; separate live approval. No automatic trials, child-directed upselling or live charges. Payment dashboard should expose only necessary adult billing information. No payment data or credentials in public repository.
