@@ -1,0 +1,13 @@
+/* Scoped accessibility enhancements; no changes to learning content. */
+.as-skip-link{position:fixed;top:8px;left:8px;z-index:10000;transform:translateY(-200%);background:#005E64;color:#fff;padding:12px 16px;border-radius:8px;font-weight:700}
+.as-skip-link:focus{transform:none;color:#fff;outline:3px solid #D79A00;outline-offset:2px}
+.as-accessible :is(a,button,input,select,textarea,summary):focus-visible{outline:3px solid #005E64;outline-offset:3px;box-shadow:0 0 0 2px #fff}
+.as-accessible main{min-width:0}
+@media(max-width:760px){
+.as-accessible .as-public-nav a{min-height:44px;display:inline-flex;align-items:center;padding-inline:8px}
+.as-accessible :is(button,input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea){min-height:44px;max-width:100%;box-sizing:border-box}
+.as-accessible :is(input:not([type=checkbox]):not([type=radio]),select,textarea){font-size:16px}
+.as-accessible .as-public-header nav{min-width:0;max-width:100%;flex-wrap:wrap}
+.as-accessible main img{max-width:100%;height:auto}
+}
+@media(prefers-reduced-motion:reduce){.as-accessible *, .as-accessible *::before,.as-accessible *::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
