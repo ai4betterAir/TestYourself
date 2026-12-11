@@ -293,7 +293,7 @@ function renderStudent() {
   const byAssignment = new Map(submissions.map(item => [item.assignment_id, item]));
   const open = assignments.filter(item => ['open','overdue'].includes(assignmentState(item, byAssignment.get(item.id))));
   const complete = submissions.filter(item => item.submitted_at);
-  const scored = complete.filter(item => item.max_score);
+  const scored = complete.filter(item => item.score != null && Number.isFinite(Number(item.score)) && Number.isFinite(Number(item.max_score)) && Number(item.max_score)>0 && Number(item.score)>=0 && Number(item.score)<=Number(item.max_score));
   const questionsAnswered = scored.reduce((sum,item) => sum + Number(item.max_score || 0), 0);
   const marksAchieved = scored.reduce((sum,item) => sum + Number(item.score || 0), 0);
   const weightedMark = questionsAnswered ? Math.round(marksAchieved / questionsAnswered * 100) : 0;
@@ -301,16 +301,13 @@ function renderStudent() {
   const ownRow = leaderboardRows.find(row => row.student_id === user.id);
   const rank = ownRow?.rank_position || '—';
   metrics([{label:'Acorn & Shine mark',value:questionsAnswered ? `${weightedMark}/100` : '—',note:'Weighted accuracy'},{label:'Questions answered',value:questionsAnswered,note:'Completed questions'},{label:'Marks achieved',value:marksAchieved,note:'Total correct marks'},{label:'Leaderboard rank',value:rank,note:'Year-level ranking'}]);
-  $('primaryPanelTitle').textContent = 'Leaderboard';
-  const leaders = leaderboardRows.slice().sort((a,b) => Number(a.rank_position || 999) - Number(b.rank_position || 999)).slice(0,8);
-  $('primaryPanel').innerHTML = leaders.length ? `<div class="task-list">${leaders.map(row => {
-    const isYou = row.student_id === user.id;
-    const badge = row.badge_level || 'Bronze';
-    return `<article class="task-card${isYou ? ' current' : ''}"><div><h3>${row.rank_position || '—'}. ${esc(isYou ? 'You' : (row.display_name || 'Student'))}</h3><p>${esc(badge)} · ${Number(row.completed_tests || 0)} tests · ${Number(row.total_points || 0)} points</p></div><strong>${Number(row.average_percent || 0)}%</strong></article>`;
-  }).join('')}</div>` : empty('No leaderboard results yet','Complete a scored test to appear here.');
-  $('progressPanel').innerHTML = scoreSummary(submissions);
-  $('quickActions').innerHTML = `<a class="quick-action" href="learning.html?year=${encodeURIComponent(profile.year_level || '1')}"><strong>My year-level learning</strong><span>Explore subjects for your school year</span></a><a class="quick-action" href="practice.html"><strong>My practice</strong><span>Continue a saved session or choose another topic</span></a><button class="quick-action" data-open="joinModal"><strong>Join a class</strong><span>Use the code from your teacher</span></button><button class="quick-action" data-open="familyModal"><strong>Parent connections</strong><span>Share your Acorn & Shine ID and approve parent requests</span></button>`;
-  $('insightPanel').innerHTML = scored.length ? `<strong>${weightedMark}/100 Acorn & Shine mark</strong>${average >= 80 ? 'Strong work. Keep answering questions to improve your position.' : 'Review feedback and complete more questions to build your mark.'}` : '<strong>Your leaderboard starts here</strong>Complete a scored test to receive a Acorn & Shine mark.';
+  const year = ['K','1','2','3','4','5','6'].includes(String(profile.year_level)) ? String(profile.year_level) : '';
+  const learningUrl = year ? 'learning.html?year='+encodeURIComponent(year) : 'learning.html';
+  $('primaryPanelTitle').textContent = 'Your next learning step';
+  $('primaryPanel').innerHTML = '<div class="task-list"><article class="task-card"><div><h3>Continue your practice</h3><p>Resume a saved session or choose a new topic.</p></div><a class="primary-link" href="practice.html">Open practice</a></article><article class="task-card"><div><h3>'+esc(year==='K'?'Kindergarten learning':year?'Year '+year+' learning':'Choose your school year')+'</h3><p>Explore Maths, English and Science.</p></div><a class="primary-link" href="'+learningUrl+'">Learn</a></article></div><h3>Outstanding assignments ('+open.length+')</h3>'+taskCards(open.slice(0,4),byAssignment);
+  $('progressPanel').innerHTML = scoreSummary(scored);
+  $('quickActions').innerHTML = `<a class="quick-action" href="${learningUrl}"><strong>My year-level learning</strong><span>Explore subjects for your school year</span></a><a class="quick-action" href="practice.html"><strong>My practice</strong><span>Continue a saved session or choose another topic</span></a><button class="quick-action" data-open="joinModal"><strong>Join a class</strong><span>Use the code from your teacher</span></button><button class="quick-action" data-open="familyModal"><strong>Parent connections</strong><span>Share your Acorn & Shine ID and approve parent requests</span></button>`;
+  $('insightPanel').innerHTML = scored.length ? '<strong>Your suggested next step</strong>'+ (weightedMark>=80?'Try a new topic or a suitable challenge.':'Review recent feedback and practise a topic you find difficult.')+'<p>Based on recorded assignment accuracy, not a mastery assessment.</p>' : '<strong>Start with your school year</strong>Choose a topic and complete an activity. Recorded assignment results will help guide future suggestions.';
 }
 function renderParent() {
   const childIds = new Set(children.map(item => item.id));
@@ -355,7 +352,7 @@ function subjectProgress(list) {
 }
 
 function scoreSummary(list) {
-  const scored = list.filter(item => item.max_score).slice(-6).reverse();
+  const scored = list.filter(item => item.submitted_at && item.score != null && Number.isFinite(Number(item.score)) && Number.isFinite(Number(item.max_score)) && Number(item.max_score)>0 && Number(item.score)>=0 && Number(item.score)<=Number(item.max_score)).sort((a,b)=>new Date(b.submitted_at)-new Date(a.submitted_at)).slice(0,6);
   if (!scored.length) return empty('No scored work yet','Accuracy and progress will appear after a scored submission.');
   return `<div class="task-list">${scored.map(item=>{const pct=Math.round(Number(item.score)/Number(item.max_score)*100);return `<div><div class="panel-heading"><span class="item-title">${formatDate(item.submitted_at)}</span><strong>${pct}%</strong></div><div class="progress-bar"><span style="width:${pct}%"></span></div></div>`}).join('')}</div>`;
 }
