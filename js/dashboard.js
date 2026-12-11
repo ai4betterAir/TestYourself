@@ -374,6 +374,25 @@ function renderPeople() {
   }
 }
 
+function learningMilestones(records) {
+  const completed = records.filter(x=>x.submitted_at && Number.isFinite(Date.parse(x.submitted_at)));
+  const unique = new Map();
+  completed.forEach(x=>{if(x.assignment_id){const old=unique.get(x.assignment_id);if(!old||Date.parse(x.submitted_at)>Date.parse(old.submitted_at))unique.set(x.assignment_id,x);}});
+  const work=[...unique.values()];
+  const scored=work.filter(validProgressScore);
+  const days=new Set(work.map(x=>new Intl.DateTimeFormat('en-AU',{timeZone:'Australia/Sydney',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(x.submitted_at))));
+  const subjects=new Set(scored.map(x=>String(x.subject||assignments.find(a=>a.id===x.assignment_id)?.subject||'').trim().toLowerCase()).filter(x=>['maths','mathematics','english','science'].includes(x)).map(x=>x==='mathematics'?'maths':x));
+  const badges=[
+    ['First steps','Complete your first assignment',work.length,1],
+    ['Learning explorer','Complete 5 different assignments',work.length,5],
+    ['Steady learner','Complete 10 different assignments',work.length,10],
+    ['Learning routine','Submit work on 3 different days',days.size,3],
+    ['Subject explorer','Record scored work in Maths, English and Science',subjects.size,3],
+    ['Careful thinker','Achieve at least 80% on 3 different assignments',scored.filter(x=>Number(x.score)/Number(x.max_score)>=0.8).length,3]
+  ];
+  return '<article class="panel"><h2>My learning milestones</h2><p class="panel-subtitle">Personal milestones from recorded assignments. Learn at your own pace.</p><div class="task-list">'+badges.map(([name,description,count,target])=>'<article class="task-card"><div><h3>'+esc(name)+'</h3><p>'+esc(description)+'</p><div class="progress-bar"><span style="width:'+Math.min(100,count/target*100)+'%"></span></div><small>'+Math.min(count,target)+' / '+target+'</small></div><span class="status-pill '+(count>=target?'graded':'open')+'">'+(count>=target?'Earned':'In progress')+'</span></article>').join('')+'</div><p class="panel-subtitle">Calculated from current records; not permanent awards or verified mastery.</p></article>';
+}
+
 function renderProgress() {
   const completed = submissions.filter(item=>item.submitted_at);
   const list = completed.filter(validProgressScore);
@@ -385,7 +404,7 @@ function renderProgress() {
   const onTime = dated.filter(x=>Date.parse(x.submitted_at)<=Date.parse(dueById.get(x.assignment_id))).length;
   const student = profile.role==='student';
   const focus = !student?'—':total?(average>=80?'Extend':'Review'):'Start';
-  $('fullProgress').innerHTML = `<div class="metric-grid"><article class="metric"><span>Completed</span><strong>${completed.length}</strong><small>Recorded submissions</small></article><article class="metric"><span>Weighted accuracy</span><strong>${total?average+'%':'—'}</strong><small>${marks} of ${total} available marks</small></article><article class="metric"><span>On-time submissions</span><strong>${dated.length?Math.round(onTime/dated.length*100)+'%':'—'}</strong><small>${dated.length?onTime+' of '+dated.length+' dated submissions':'No dated submissions'}</small></article><article class="metric"><span>Current focus</span><strong>${focus}</strong><small>${student?'Suggested next step':'See learner results'}</small></article></div><article class="panel"><h2>Progress by subject</h2>${subjectProgress(list)}</article><article class="panel"><h2>Recent scored submissions</h2>${scoreSummary(list)}</article><p class="panel-subtitle">Based on available recorded submissions, not all learning activity or a curriculum mastery assessment. On-time rate excludes unsubmitted work.</p>`;
+  $('fullProgress').innerHTML = `<div class="metric-grid"><article class="metric"><span>Completed</span><strong>${completed.length}</strong><small>Recorded submissions</small></article><article class="metric"><span>Weighted accuracy</span><strong>${total?average+'%':'—'}</strong><small>${marks} of ${total} available marks</small></article><article class="metric"><span>On-time submissions</span><strong>${dated.length?Math.round(onTime/dated.length*100)+'%':'—'}</strong><small>${dated.length?onTime+' of '+dated.length+' dated submissions':'No dated submissions'}</small></article><article class="metric"><span>Current focus</span><strong>${focus}</strong><small>${student?'Suggested next step':'See learner results'}</small></article></div><article class="panel"><h2>Progress by subject</h2>${subjectProgress(list)}</article><article class="panel"><h2>Recent scored submissions</h2>${scoreSummary(list)}</article>${student?learningMilestones(submissions):''}<p class="panel-subtitle">Based on available recorded submissions, not all learning activity or a curriculum mastery assessment. On-time rate excludes unsubmitted work.</p>`;
 }
 
 function empty(title,text){return `<div class="empty-state"><strong>${esc(title)}</strong>${esc(text)}</div>`}
