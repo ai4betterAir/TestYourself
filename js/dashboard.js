@@ -72,8 +72,8 @@ function renderDemo(role) {
   $('userName').textContent = profile.full_name;
   $('userRole').textContent = previewRole === 'student' ? `Student preview · ${profile.skillup_id || 'ID pending'}` : previewRole === 'parent' ? 'Parent / guardian preview' : `${previewRole} preview`;
   $('profileName').value = profile.full_name;
-  $('profileYear').value = '4';
-  $('profileYearField').hidden = role !== 'student';
+  $('profileYear').value = profile.year_level || '4';
+  $('profileYearField').hidden = previewRole !== 'student';
   renderStudentIdentity();
   configureRole();
   render();
@@ -149,13 +149,13 @@ async function loadRoleData() {
     ({ data: assignments = [] } = await supabase.from('assignments').select('*').eq('teacher_id', user.id).order('due_at', { ascending: false }));
     if (assignments.length) ({ data: submissions = [] } = await supabase.from('submissions').select('*').in('assignment_id', assignments.map(item => item.id)));
   } else if (profile.role === 'student') {
-    localStorage.setItem('tyProfile', JSON.stringify({
+    try { localStorage.setItem('tyProfile', JSON.stringify({
       studentName: profile.full_name,
       grade: profile.year_level || '1',
       guest: false,
       cloudAccount: true,
       createdAt: profile.created_at
-    }));
+    })); } catch { /* Optional local learning profile must not block cloud dashboard. */ }
     ({ data: classMembers = [] } = await supabase.from('class_members').select('class_id,student_id,joined_at').eq('student_id', user.id));
     const classIds = classMembers.map(item => item.class_id);
     if (classIds.length) ({ data: classes = [] } = await supabase.from('classes').select('*').in('id', classIds));
@@ -176,6 +176,9 @@ async function loadRoleData() {
 
 function configureRole() {
   const teacher = profile.role === 'teacher', student = profile.role === 'student';
+  $('profileNameLabel').textContent = student ? 'Preferred learning name' : 'Full name';
+  $('profileName').autocomplete = student ? 'nickname' : 'name';
+  $('profileNameHelp').textContent = student ? 'Use a first name or nickname rather than your full legal name.' : 'Enter your own name.';
   $('portalRole').textContent = profile.role[0].toUpperCase() + profile.role.slice(1);
   $('portalSignOut').onclick = () => $('signOut').click();
   $('pageTitle').textContent = teacher ? 'Teacher dashboard' : student ? 'Student dashboard' : 'Parent dashboard';
@@ -272,18 +275,18 @@ function renderStudent() {
   const marksAchieved = scored.reduce((sum,item) => sum + Number(item.score || 0), 0);
   const weightedMark = questionsAnswered ? Math.round(marksAchieved / questionsAnswered * 100) : 0;
   const average = scored.length ? Math.round(scored.reduce((sum,item) => sum + Number(item.score)/Number(item.max_score)*100,0)/scored.length) : 0;
-  const ownRow = leaderboardRows.find(row => row.student_id === user.id || row.display_name === profile.full_name);
+  const ownRow = leaderboardRows.find(row => row.student_id === user.id);
   const rank = ownRow?.rank_position || '—';
-  metrics([{label:'Acorn & Shine mark',value:weightedMark ? `${weightedMark}/100` : '—',note:'Weighted accuracy'},{label:'Questions answered',value:questionsAnswered,note:'Completed questions'},{label:'Marks achieved',value:marksAchieved,note:'Total correct marks'},{label:'Leaderboard rank',value:rank,note:'Year-level ranking'}]);
+  metrics([{label:'Acorn & Shine mark',value:questionsAnswered ? `${weightedMark}/100` : '—',note:'Weighted accuracy'},{label:'Questions answered',value:questionsAnswered,note:'Completed questions'},{label:'Marks achieved',value:marksAchieved,note:'Total correct marks'},{label:'Leaderboard rank',value:rank,note:'Year-level ranking'}]);
   $('primaryPanelTitle').textContent = 'Leaderboard';
   const leaders = leaderboardRows.slice().sort((a,b) => Number(a.rank_position || 999) - Number(b.rank_position || 999)).slice(0,8);
   $('primaryPanel').innerHTML = leaders.length ? `<div class="task-list">${leaders.map(row => {
-    const isYou = row.student_id === user.id || row.display_name === profile.full_name;
+    const isYou = row.student_id === user.id;
     const badge = row.badge_level || 'Bronze';
-    return `<article class="task-card${isYou ? ' current' : ''}"><div><h3>${row.rank_position || '—'}. ${esc(row.display_name || 'Student')}${isYou ? ' · You' : ''}</h3><p>${esc(badge)} · ${Number(row.completed_tests || 0)} tests · ${Number(row.total_points || 0)} points</p></div><strong>${Number(row.average_percent || 0)}%</strong></article>`;
+    return `<article class="task-card${isYou ? ' current' : ''}"><div><h3>${row.rank_position || '—'}. ${esc(isYou ? 'You' : (row.display_name || 'Student'))}</h3><p>${esc(badge)} · ${Number(row.completed_tests || 0)} tests · ${Number(row.total_points || 0)} points</p></div><strong>${Number(row.average_percent || 0)}%</strong></article>`;
   }).join('')}</div>` : empty('No leaderboard results yet','Complete a scored test to appear here.');
   $('progressPanel').innerHTML = scoreSummary(submissions);
-  $('quickActions').innerHTML = `<a class="quick-action" href="practice.html"><strong>My practice</strong><span>Continue a saved session or choose another topic</span></a><button class="quick-action" data-open="joinModal"><strong>Join a class</strong><span>Use the code from your teacher</span></button><button class="quick-action" data-open="familyModal"><strong>Parent connections</strong><span>Share your Acorn & Shine ID and approve parent requests</span></button>`;
+  $('quickActions').innerHTML = `<a class="quick-action" href="learning.html?year=${encodeURIComponent(profile.year_level || '1')}"><strong>My year-level learning</strong><span>Explore subjects for your school year</span></a><a class="quick-action" href="practice.html"><strong>My practice</strong><span>Continue a saved session or choose another topic</span></a><button class="quick-action" data-open="joinModal"><strong>Join a class</strong><span>Use the code from your teacher</span></button><button class="quick-action" data-open="familyModal"><strong>Parent connections</strong><span>Share your Acorn & Shine ID and approve parent requests</span></button>`;
   $('insightPanel').innerHTML = scored.length ? `<strong>${weightedMark}/100 Acorn & Shine mark</strong>${average >= 80 ? 'Strong work. Keep answering questions to improve your position.' : 'Review feedback and complete more questions to build your mark.'}` : '<strong>Your leaderboard starts here</strong>Complete a scored test to receive a Acorn & Shine mark.';
 }
 function renderParent() {
@@ -501,5 +504,28 @@ async function renderFamilyModal(){
   }
 }
 
-async function saveProfile(event){event.preventDefault();const updates={full_name:$('profileName').value.trim(),updated_at:new Date().toISOString()};if(profile.role==='student')updates.year_level=$('profileYear').value;const {error}=await supabase.from('profiles').update(updates).eq('id',user.id);$('profileMessage').textContent=error?friendlyError(error):'Profile updated.';$('profileMessage').classList.toggle('success',!error)}
+async function saveProfile(event){
+  event.preventDefault();
+  const button=$('profileForm').querySelector('button[type="submit"]'), out=$('profileMessage');
+  if(button.disabled)return;
+  const name=$('profileName').value.trim();
+  out.classList.remove('success');
+  if(!name || name.length>80){out.textContent='Enter a name of 1 to 80 characters.';return;}
+  const updates={full_name:name,updated_at:new Date().toISOString()};
+  if(profile.role==='student'){
+    const year=$('profileYear').value;
+    if(!['K','1','2','3','4','5','6'].includes(year)){out.textContent='Choose a valid school year.';return;}
+    updates.year_level=year;
+  }
+  button.disabled=true;
+  try{
+    const {data,error}=await supabase.from('profiles').update(updates).eq('id',user.id).select('id').maybeSingle();
+    if(error)throw error;
+    if(!data)throw new Error('Profile could not be updated. Please sign in again.');
+    out.textContent='Profile updated. Refreshing your dashboard…';
+    out.classList.add('success');
+    location.reload();
+  }catch(error){out.textContent=friendlyError(error);}
+  finally{button.disabled=false;}
+}
 function showFatal(error){$('setupNotice').hidden=false;$('setupNotice').textContent=friendlyError(error)}
