@@ -164,12 +164,21 @@ async function loadRoleData() {
     const leaderboard = await supabase.rpc('get_student_leaderboard', { year_level_input: profile.year_level || '1', period_input: 'all' });
     leaderboardRows = leaderboard.data || [];
   } else if (profile.role === 'parent') {
-    const { data: links = [] } = await supabase.from('guardian_links').select('student_id').eq('parent_id', user.id).eq('status', 'approved');
-    const ids = links.map(item => item.student_id);
+    const links = await supabase.from('guardian_links').select('student_id').eq('parent_id', user.id).eq('status', 'approved');
+    if (links.error) throw links.error;
+    const ids = [...new Set((links.data || []).map(item => item.student_id))];
     if (ids.length) {
-      ({ data: children = [] } = await supabase.from('profiles').select('id,full_name,year_level').in('id', ids));
-      ({ data: assignments = [] } = await supabase.from('assignments').select('*').order('due_at', { ascending: true }));
-      ({ data: submissions = [] } = await supabase.from('submissions').select('*').in('student_id', ids));
+      const result = await supabase.from('profiles').select('id,full_name,year_level').in('id', ids).eq('role','student').eq('status','active');
+      if (result.error) throw result.error;
+      children = result.data || [];
+      if (children.length) {
+        const work = await supabase.from('assignments').select('*').order('due_at', { ascending: true });
+        if (work.error) throw work.error;
+        assignments = work.data || [];
+        const scores = await supabase.from('submissions').select('*').in('student_id', children.map(child=>child.id));
+        if (scores.error) throw scores.error;
+        submissions = scores.data || [];
+      }
     }
   }
 }
@@ -179,7 +188,9 @@ function configureRole() {
   $('profileNameLabel').textContent = student ? 'Preferred learning name' : 'Full name';
   $('profileName').autocomplete = student ? 'nickname' : 'name';
   $('profileNameHelp').textContent = student ? 'Use a first name or nickname rather than your full legal name.' : 'Enter your own name.';
-  $('portalRole').textContent = profile.role[0].toUpperCase() + profile.role.slice(1);
+  $('portalRole').textContent = profile.role === 'parent' ? 'Parent / guardian' : profile.role[0].toUpperCase() + profile.role.slice(1);
+  const leaderboardLink = document.querySelector('.dashboard-resource[href="leaderboard.html"]');
+  if (leaderboardLink) leaderboardLink.hidden = !student;
   $('portalSignOut').onclick = () => $('signOut').click();
   $('pageTitle').textContent = teacher ? 'Teacher dashboard' : student ? 'Student dashboard' : 'Parent dashboard';
   $('welcomeText').textContent = teacher
@@ -188,7 +199,7 @@ function configureRole() {
   const overviewNav = document.querySelector('[data-section="overview"]');
   if (overviewNav) overviewNav.textContent = student ? 'Dashboard' : 'Overview';
 
-  $('workNav').textContent = teacher ? 'Assignments' : 'My work';
+  $('workNav').textContent = teacher ? 'Assignments' : student ? 'My work' : 'Children’s work';
   $('peopleNav').textContent = teacher ? 'Groups & students' : student ? 'My classes' : 'My children';
   $('mainAction').hidden = !teacher || profile.status !== 'active';
   $('mainAction').textContent = '＋ Create assignment';
@@ -202,7 +213,7 @@ function configureRole() {
   $('addStudentAction').hidden = !teacher || profile.status !== 'active';
   $('addStudentAction').textContent = '＋ Add student';
   $('addStudentAction').dataset.open = 'addStudentModal';
-  $('workTitle').textContent = teacher ? 'Assignments' : 'My work';
+  $('workTitle').textContent = teacher ? 'Assignments' : student ? 'My work' : 'Children’s work';
   $('peopleTitle').textContent = teacher ? 'Groups and students' : student ? 'My classes' : 'My children';
   $('peopleSubtitle').textContent = teacher ? 'Manage classes, batches, subjects and student requests' : student ? 'Classes you have joined' : 'Read-only progress for linked children';
 }
@@ -294,14 +305,14 @@ function renderParent() {
   const childSubs = submissions.filter(item => childIds.has(item.student_id));
   const scored = childSubs.filter(item => item.max_score);
   const avg = scored.length ? Math.round(scored.reduce((s,x)=>s+Number(x.score)/Number(x.max_score)*100,0)/scored.length) : 0;
-  const overdue = assignments.filter(item => assignmentState(item, childSubs.find(s => s.assignment_id === item.id)) === 'overdue').length;
-  metrics([{label:'Linked children',value:children.length,note:'Family connections'},{label:'Upcoming',value:assignments.filter(item => new Date(item.due_at)>new Date()).length,note:'Assigned work'},{label:'Overdue',value:overdue,note:'May need attention'},{label:'Average',value:scored.length?`${avg}%`:'—',note:'Scored work'}]);
+  const overdue = children.length === 1 ? assignments.filter(item => assignmentState(item, childSubs.find(s => s.assignment_id === item.id)) === 'overdue').length : '—';
+  metrics([{label:'Linked children',value:children.length,note:'Family connections'},{label:'Upcoming',value:assignments.filter(item => new Date(item.due_at)>new Date()).length,note:'Assigned work'},{label:'Overdue',value:overdue,note:children.length>1?'See individual homework records':'May need attention'},{label:'Average',value:scored.length?`${avg}%`:'—',note:'Scored work'}]);
   $('primaryPanelTitle').textContent = 'Family learning overview';
-  $('primaryPanel').innerHTML = children.length ? taskCards(assignments.slice(0,6), new Map(childSubs.map(x=>[x.assignment_id,x])), true) : empty('No child linked yet','Use a private family code from your child’s dashboard.');
+  $('primaryPanel').innerHTML = children.length > 1 ? empty('Multiple linked learners','Open Children’s work for individual homework records.') : children.length ? taskCards(assignments.slice(0,6), new Map(childSubs.map(x=>[x.assignment_id,x])), true) : empty('No child linked yet','Ask your child for their Acorn & Shine ID and send a connection request.');
   $('progressPanel').innerHTML = subjectProgress(childSubs);
   $('progressPanel').closest('.panel').querySelector('h2').textContent = 'Learning progress';
   $('quickActions').innerHTML = `<button class="quick-action" data-open="familyModal"><strong>Link a child by Acorn & Shine ID</strong><span>Enter the permanent ID shown in your child’s dashboard</span></button><a class="quick-action" href="parents.html"><strong>Parent guide</strong><span>Help with learning without adding pressure</span></a>`;
-  $('insightPanel').innerHTML = children.length ? `<strong>${children.length === 1 ? esc(children[0].full_name) : 'Family summary'}</strong>Focus first on overdue work, then celebrate consistent completion and effort.` : '<strong>Connect securely</strong>A family code links only the child who generated it and expires automatically.';
+  $('insightPanel').innerHTML = children.length ? `<strong>${children.length === 1 ? esc(children[0].full_name) : 'Family summary'}</strong>Focus first on overdue work, then celebrate consistent completion and effort.` : '<strong>Connect securely</strong>Use your child’s ID to request a connection. Your child must approve it before progress is shared.';
 }
 
 function assignmentTable(list, teacher = false) {
@@ -493,11 +504,18 @@ async function renderFamilyModal(){
       event.preventDefault();
       const out=$('familyMessage');
       out.classList.remove('success');
-      const {error}=await supabase.rpc('request_guardian_link_by_skillup_id',{
-        skillup_id_input:normalizeSkillupId($('familySkillupId').value)
-      });
-      out.textContent=error?friendlyError(error):'Request sent. Your child needs to approve it from their dashboard.';
-      out.classList.toggle('success',!error);
+      const button=event.currentTarget.querySelector('button[type="submit"]');
+      if(button.disabled)return;
+      const id=normalizeSkillupId($('familySkillupId').value);
+      if(!/^SU-[0-9]{8}$/.test(id)){out.textContent='Enter a valid Acorn & Shine ID, such as SU-48291735.';return;}
+      button.disabled=true;
+      try{
+        const {error}=await supabase.rpc('request_guardian_link_by_skillup_id',{skillup_id_input:id});
+        if(error)throw error;
+        out.textContent='Request sent. Your child needs to approve it from their dashboard.';
+        out.classList.add('success');
+      }catch(error){out.textContent=friendlyError(error);}
+      finally{button.disabled=false;}
     };
   }else{
     box.innerHTML='<p>Family connections are available from student and parent accounts.</p>';
