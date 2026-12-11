@@ -1,0 +1,9 @@
+# D12 — Final platform integration — 12 December 2026
+
+Added resources.html with 11 learning and role-preview destinations; linked from home, Learning Hub and mobile guide. Existing branding, content, account permissions and database preserved. Fixed stale sitemap validator that required old GitHub Pages URLs and every root HTML route; now validates curated canonical custom-domain URLs, duplicates, file existence and noindex exclusions. Existing icon checks retained; 192/512 variants still missing. No sitemap expansion or public launch approval.
+
+Source audit: 10 selected HTML pages, 297 relative href/src occurrences, zero missing paths against repository tree, zero duplicate double-quoted static IDs. Does not cover runtime, external URLs, fragment targets, dynamically generated links, authentication, or browser rendering. Full CI not run or verified.
+
+Stage D indicative estimates (not compliance or test coverage): D01 40, D02 25, D03 40, D04 45, D05 40, D06 45, D07 50, D08 50, D09 35, D10 35, D11 35, D12 50; equal-weight mean 40.8%. D11 mobile guide and conditional install prompt committed, 10/10 source checks; no native app. D12 directory and source checks completed, end-to-end integration pending.
+
+Release gates remain open: HTTPS enforcement (owner deferred), verified parental consent and adult verification, cross-account RLS/RPC tests and admin MFA, actual security headers and dependency pin verification, independent backup/restore, account recovery and deletion, content rights and curriculum review, score integrity and cloud practice, atomic assignments, browser/device/accessibility and full CI tests. Payments, external AI, offline private data and native apps remain disabled/not implemented. Existing public site not disabled; no unrestricted child-account launch recommended. See production-readiness-c12.md and final-acceptance-register.md. Next cycle prioritise these gates over new features.
