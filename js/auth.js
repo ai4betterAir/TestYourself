@@ -91,8 +91,8 @@ if (signUpForm) {
     }
     const help = document.getElementById('roleHelp');
     if (help) help.textContent = role === 'parent'
-      ? 'Create your own guardian account. After signing in, request a link using your child’s Student ID. Your child must approve the connection.'
-      : role === 'teacher' ? 'Create a teacher account to set up your classes and assign learning activities.'
+      ? 'Create your own parent or guardian account and confirm your email. Request a link only for a learner you are authorised to support. A learner’s approval is not independent proof of parental responsibility.'
+      : role === 'teacher' ? 'Create a teacher account using your own email. Email confirmation is required for teacher access, but professional teacher status is not independently verified.'
       : 'Choose your school year to open your student dashboard.';
   };
   signUpForm.addEventListener('change', event => {
