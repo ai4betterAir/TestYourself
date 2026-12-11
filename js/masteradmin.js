@@ -1,4 +1,4 @@
-import {showPlanning} from './admin-planning.js?v=aggregate-review-20261211';
+import {showPlanning} from './admin-planning.js?v=privacy-analytics-20261211';
 import { supabase, isSupabaseConfigured, getProfile } from './supabase-client.js?v=profile-setup-fix';
 
 const $ = id => document.getElementById(id);
@@ -14,7 +14,7 @@ const pages = [
   ['Leaderboard', 'leaderboard.html?demo=student']
 ];
 const views = {
-  planning: ['Planning dashboard','Visitor activity, student engagement and enrolment.'],
+  planning: ['Planning dashboard','Aggregate enrolment and recorded submission trends; visitor and engagement coverage is limited.'],
   overview: ['Workspace overview', 'Review dashboard layouts, public pages and learning content.'],
   previews: ['Dashboard previews', 'Open each experience to review its layout and navigation.'],
   pages: ['Website pages', 'Choose a year and subject to review the corresponding page.'],
