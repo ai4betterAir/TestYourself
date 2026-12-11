@@ -147,7 +147,8 @@ function key(e){return e.source+'::'+e.id}
 function setMode(next){
   mode=lockedMode|| (configs[next]?next:'naplan3');
   pool=buildPool(mode);
-  topicKey='mixed';score=0;attempted=0;qnum=1;
+  const requestedTopic=new URLSearchParams(location.search).get('topic');
+  topicKey=pool.some(e=>key(e)===requestedTopic)?requestedTopic:'mixed';score=0;attempted=0;qnum=1;
   if(!lockedMode){
     const page=location.pathname.split('/').pop()||'assessment-practice.html';
     history.replaceState(null,'',page+'?mode='+encodeURIComponent(mode));
