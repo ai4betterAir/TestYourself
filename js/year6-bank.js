@@ -57,7 +57,7 @@
       const hundredths = randomInt(1, 9);
       const value = `${whole}.${tenths}${hundredths}`;
       return question(
-        `What is the value of the digit ${tenths} in ${value}?`,
+        `What is the value of the tenths digit in ${value}?`,
         decimal(tenths / 10),
         [decimal(tenths / 10), String(tenths), decimal(tenths / 100), String(tenths * 10)],
         'Use the position of the digit to find its value.',
@@ -65,12 +65,13 @@
       );
     }
     if (mode === 1) {
-      const value = randomInt(1001, 9999) / 100;
-      const answer = Math.round(value * 10) / 10;
+      const cents = randomInt(1001, 9999);
+      const value = cents / 100;
+      const answer = Math.floor((cents + 5) / 10) / 10;
       return question(
         `Round ${value.toFixed(2)} to the nearest tenth.`,
-        decimal(answer, 1),
-        [decimal(answer, 1), decimal(Math.floor(value * 10) / 10, 1), decimal(Math.ceil(value), 1), value.toFixed(2)],
+        answer.toFixed(1),
+        [answer.toFixed(1), (answer - 0.1).toFixed(1), (answer + 0.1).toFixed(1), (answer + 1).toFixed(1)],
         'Look at the hundredths digit.',
         `The hundredths digit decides whether the tenths digit stays the same or increases by 1. The result is ${decimal(answer, 1)}.`
       );
