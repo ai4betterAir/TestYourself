@@ -6,7 +6,7 @@ const $=id=>document.getElementById(id);
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let year='1',subject='Maths',bank,loadVersion=0,selected=new Set(),expanded=false;
 const yearName=value=>value==='K'?'Kindergarten':'Year '+value;
-function startUrl(ids){const p=new URLSearchParams({year,subject,topics:JSON.stringify(ids)});return 'student-practice.html?'+p.toString();}
+function startUrl(ids){if(new URLSearchParams(location.search).get('preview')==='1')return 'student-practice.html?preview=1';const p=new URLSearchParams({year,subject,topics:JSON.stringify(ids)});return 'student-practice.html?'+p.toString();}
 function resumeUrl(row){if(new URLSearchParams(location.search).get('preview')==='1')return 'student-practice.html?preview=1';return 'student-practice.html?session='+encodeURIComponent(row.id);}
 function mixState(){const count=selected.size;$('mixCount').textContent=count?count+' topics selected · 10 questions':'Select 2–10 topics for mixed practice.';$('startMixedPractice').disabled=count<2||count>10;}
 function renderTopics(){
@@ -54,7 +54,8 @@ async function init(){
   if(['grade','year','topic','focus','mode','assignment'].some(k=>new URLSearchParams(location.search).has(k)))return;
   if(new URLSearchParams(location.search).get('preview')==='1'){document.getElementById('publicPractice')?.setAttribute('hidden','');return previewHub();}
   if(!supabase)throw new Error('Sign-in is temporarily unavailable. Please try again shortly.');
-  const {data}=await supabase.auth.getUser();
+  const {data,error}=await supabase.auth.getUser();
+  if(error){if(error.name==='AuthSessionMissingError')return;throw error;}
   const user=data?.user;if(!user)return;
   const profile=await getProfile(user.id);
   if(profile.role!=='student'||profile.status!=='active'){$('practiceGate').hidden=false;$('practiceGate').innerHTML='This practice hub is for active student accounts. <a href="dashboard.html">Open your dashboard →</a>';return;}
@@ -62,7 +63,7 @@ async function init(){
   $('practiceSignOut').hidden=false;
   try{localStorage.setItem('tyProfile',JSON.stringify({studentName:profile.full_name,grade:profile.year_level||'1',guest:false,cloudAccount:true}));}catch{}
   year=YEARS.includes(profile.year_level)?profile.year_level:'1';$('hubYear').value=year;
-  $('practiceGreeting').textContent='Welcome back, '+(profile.full_name.trim().split(/\s+/)[0]||'learner')+'.';
+  $('practiceGreeting').textContent='Welcome back, '+(String(profile.full_name||'').trim().split(/\s+/)[0]||'learner')+'.';
   $('practiceSubjects').innerHTML=subjects.map(s=>`<button type="button" data-subject="${s}" aria-pressed="${s===subject}">${s}</button>`).join('');
   $('practiceSubjects').querySelectorAll('button').forEach(b=>b.onclick=()=>{subject=b.dataset.subject;loadTopics();});
   $('hubYear').onchange=()=>{year=$('hubYear').value;loadTopics();};$('topicSearch').oninput=renderTopics;
