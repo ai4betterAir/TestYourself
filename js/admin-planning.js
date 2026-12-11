@@ -29,12 +29,12 @@ export function showPlanning(host) {
         ['Active in selected period',data.active],['Active on two or more days in period',data.repeat]]);
       report.append(node('p','Activity counts distinct students who started or completed a saved practice session or submitted homework. Dates use Sydney time.'));
       table('Daily activity',['Date','Homepage visits','Active students'],data.daily.map(([date,visits,active])=>[date,visits??'No count recorded',active]));
-      report.append(node('p','Homepage visits count one load per browser tab per day, including guests. They estimate traffic and may include repeat visitors. Days before tracking have no recorded count.'));
+      report.append(node('p','Public homepage tracking is paused pending secure analytics deployment. Historical counts, if available, are estimates rather than unique visitors. Missing counts are not zero.'));
       const regions=new Intl.DisplayNames(['en'],{type:'region'});
       table('Student countries',['Country of study','Students'],Object.entries(data.countries).map(([code,n])=>[/^[A-Z]{2}$/.test(code)?regions.of(code):'Unknown',n]).sort((a,b)=>b[1]-a[1]));
       table('Student grades',['Grade','Students'],Object.entries(data.grades).sort(([a],[b])=>['K','1','2','3','4','5','6','Unknown'].indexOf(a)-['K','1','2','3','4','5','6','Unknown'].indexOf(b)));
       table('Current classes',['Class','Grade','Enrolments'],data.classes);
-    }catch{if(current===sequence)report.textContent='Planning data is unavailable. Check the production analytics migration and administrator permissions.';}
+    }catch{if(current===sequence)report.textContent='Planning data is unavailable. The analytics database endpoint has not been verified. Missing statistics must not be interpreted as zero activity.';}
   }
   period.onchange=load;load();
 }
