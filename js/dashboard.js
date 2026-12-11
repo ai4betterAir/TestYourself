@@ -1,3 +1,4 @@
+import {summarizeReport} from './progress-report.js?v=20261212';
 import {initAvatarEditor} from './profile-avatar.js';
 import { ensureTeacherGroups } from './teacher-groups-api.js';
 import { supabase, isSupabaseConfigured, showSetupNotice, requireUser, getProfile, formatDate, friendlyError } from './supabase-client.js?v=20260921';
@@ -409,27 +410,38 @@ function learningMilestones(records) {
   return '<article class="panel"><h2>My learning milestones</h2><p class="panel-subtitle">Personal milestones from recorded assignments. Learn at your own pace.</p><div class="task-list">'+badges.map(([name,description,count,target],i)=>'<article class="task-card"><div><h3>'+esc(name)+'</h3><p>'+esc(description)+'</p><div class="progress-bar"><span style="width:'+Math.min(100,count/target*100)+'%"></span></div><small>'+Math.min(count,target)+' / '+target+'</small></div><span class="status-pill '+(count>=target?'graded':'open')+'">'+(count>=target?'Earned':'In progress')+'</span>'+(count>=target?'<a href="achievement-certificate.html?milestone='+badgeIds[i]+(demoRole?'&amp;demo=1':'')+'">'+(demoRole?'Sample certificate':'Print celebration certificate')+'</a>':'')+'</article>').join('')+'</div><p class="panel-subtitle">Calculated from current records; not permanent awards or verified mastery. Certificates are optional personal keepsakes, not verified credentials.</p></article>';
 }
 
-function reportSummary(records) {
-  const done=records.filter(x=>x.submitted_at);
-  const scored=done.filter(validProgressScore);
-  const max=scored.reduce((s,x)=>s+Number(x.max_score),0);
-  const marks=scored.reduce((s,x)=>s+Number(x.score),0);
-  return '<p class="panel-subtitle">'+done.length+' recorded submissions · '+(max?Math.round(marks/max*100)+'% weighted accuracy':'No scored results')+'</p>'+subjectProgress(scored);
+function reportSummary(records,days,now) {
+  const result=summarizeReport(records,days,now);
+  return '<p class="panel-subtitle">'+result.rows.length+' distinct learner assignments · '+result.scored.length+' scored · '+(result.accuracy===null?'No scored results':result.accuracy+'% weighted accuracy ('+result.marks+' / '+result.max+' marks)')+'</p>'+subjectProgress(result.scored);
 }
-
-function roleProgressReports() {
+function roleProgressReports(days,now) {
   if(profile.role==='parent'){
-    return '<article class="panel"><h2>Individual child reports</h2>'+ (children.length?children.map(child=>'<section class="task-card"><div style="width:100%"><h3>'+esc(child.full_name||'Learner')+'</h3><p>'+esc(child.year_level==='K'?'Kindergarten':child.year_level?'Year '+child.year_level:'Year not set')+'</p>'+reportSummary(submissions.filter(x=>x.student_id===child.id))+'</div></section>').join(''):empty('No linked children','Approved active child connections will appear here.'))+'</article>';
+    return children.length?children.map(child=>'<section class="report-unit"><h3>'+esc(child.full_name||'Learner')+'</h3><p>'+esc(child.year_level==='K'?'Kindergarten':child.year_level?'Year '+child.year_level:'Year not set')+'</p>'+reportSummary(submissions.filter(x=>x.student_id===child.id),days,now)+'</section>').join(''):empty('No linked children','Approved active child connections will appear here.');
   }
   if(profile.role==='teacher'){
-    return '<article class="panel"><h2>Learning group reports</h2><p class="panel-subtitle">Current group members and your own assignments only. Results are not mastery estimates.</p>'+ (classes.length?classes.map(group=>{
+    return classes.filter(group=>group.teacher_id===user.id).map(group=>{
       const ids=new Set(classMembers.filter(x=>x.class_id===group.id).map(x=>x.student_id));
       const work=new Set(assignments.filter(x=>x.class_id===group.id && x.teacher_id===user.id).map(x=>x.id));
       const records=submissions.filter(x=>ids.has(x.student_id)&&work.has(x.assignment_id));
-      return '<section class="task-card"><div style="width:100%"><h3>'+esc(group.name)+'</h3><p>'+ids.size+' current members · '+new Set(records.filter(x=>x.submitted_at).map(x=>x.student_id)).size+' with recorded submissions</p>'+reportSummary(records)+'</div></section>';
-    }).join(''):empty('No active groups','Create a learning group to view its progress.'))+'</article>';
+      const result=summarizeReport(records,days,now);
+      return '<section class="report-unit"><h3>'+esc(group.name)+'</h3><p>'+ids.size+' current members · '+result.learners+' with recorded submissions in this period</p>'+reportSummary(records,days,now)+'</section>';
+    }).join('')||empty('No active groups','Create a learning group to view its progress.');
   }
   return '';
+}
+function renderAdultReports(){
+  const panel=$('adultReports');
+  if(!panel)return;
+  panel.hidden=!['parent','teacher'].includes(profile.role);
+  if(panel.hidden){$('adultReportContent').replaceChildren();return;}
+  const select=$('adultReportPeriod');
+  const render=()=>{
+    const days=[0,7,30].includes(Number(select.value))?Number(select.value):7;
+    const now=Date.now();
+    $('adultReportContent').innerHTML='<h2>Acorn &amp; Shine — '+(profile.role==='parent'?'Individual child reports':'Learning group reports')+'</h2><p>'+ (demoRole?'DEMONSTRATION — fictional data · ':'')+ (days?'Last '+days+' days (rolling)':'All available dates')+' · Prepared '+esc(new Date(now).toLocaleDateString('en-AU'))+'</p>'+roleProgressReports(days,now)+'<p class="panel-subtitle">Latest submission per learner and assignment within the selected period. Only available assignment records; not all learning activity, curriculum mastery or verified assessment. Keep this report private.</p>';
+  };
+  select.onchange=render;
+  render();
 }
 
 function renderProgress() {
@@ -443,7 +455,8 @@ function renderProgress() {
   const onTime = dated.filter(x=>Date.parse(x.submitted_at)<=Date.parse(dueById.get(x.assignment_id))).length;
   const student = profile.role==='student';
   const focus = !student?'—':total?(average>=80?'Extend':'Review'):'Start';
-  $('fullProgress').innerHTML = `<div class="metric-grid"><article class="metric"><span>Completed</span><strong>${completed.length}</strong><small>Recorded submissions</small></article><article class="metric"><span>Weighted accuracy</span><strong>${total?average+'%':'—'}</strong><small>${marks} of ${total} available marks</small></article><article class="metric"><span>On-time submissions</span><strong>${dated.length?Math.round(onTime/dated.length*100)+'%':'—'}</strong><small>${dated.length?onTime+' of '+dated.length+' dated submissions':'No dated submissions'}</small></article><article class="metric"><span>Current focus</span><strong>${focus}</strong><small>${student?'Suggested next step':'See learner results'}</small></article></div><article class="panel"><h2>Progress by subject</h2>${subjectProgress(list)}</article><article class="panel"><h2>Recent scored submissions</h2>${scoreSummary(list)}</article>${student?learningMilestones(submissions):roleProgressReports()}<p class="panel-subtitle">Based on available recorded submissions, not all learning activity or a curriculum mastery assessment. On-time rate excludes unsubmitted work.</p>`;
+  $('fullProgress').innerHTML = `<div class="metric-grid"><article class="metric"><span>Completed</span><strong>${completed.length}</strong><small>Recorded submissions</small></article><article class="metric"><span>Weighted accuracy</span><strong>${total?average+'%':'—'}</strong><small>${marks} of ${total} available marks</small></article><article class="metric"><span>On-time submissions</span><strong>${dated.length?Math.round(onTime/dated.length*100)+'%':'—'}</strong><small>${dated.length?onTime+' of '+dated.length+' dated submissions':'No dated submissions'}</small></article><article class="metric"><span>Current focus</span><strong>${focus}</strong><small>${student?'Suggested next step':'See learner results'}</small></article></div><article class="panel"><h2>Progress by subject</h2>${subjectProgress(list)}</article><article class="panel"><h2>Recent scored submissions</h2>${scoreSummary(list)}</article>${student?learningMilestones(submissions):''}<p class="panel-subtitle">Based on available recorded submissions, not all learning activity or a curriculum mastery assessment. On-time rate excludes unsubmitted work.</p>`;
+  renderAdultReports();
 }
 
 function empty(title,text){return `<div class="empty-state"><strong>${esc(title)}</strong>${esc(text)}</div>`}
