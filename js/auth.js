@@ -67,19 +67,23 @@ const localDashboard = (account) => {
   location.replace('dashboard.html');
 };
 const rememberEmail = (email, remember) => {
-  if (remember) localStorage.setItem(REMEMBERED_EMAIL, email);
-  else localStorage.removeItem(REMEMBERED_EMAIL);
+  try {
+    if (remember) localStorage.setItem(REMEMBERED_EMAIL, email);
+    else localStorage.removeItem(REMEMBERED_EMAIL);
+  } catch { /* Optional email preference must not block authentication. */ }
 };
 
 const emailInput = document.getElementById('email');
-if (emailInput) {
-  const remembered = localStorage.getItem(REMEMBERED_EMAIL);
+if (emailInput && document.getElementById('rememberMe')) {
+  let remembered = null;
+  try { remembered = localStorage.getItem(REMEMBERED_EMAIL); } catch { /* Storage unavailable. */ }
   if (remembered) { emailInput.value = remembered; const rememberBox = document.getElementById('rememberMe'); if (rememberBox) rememberBox.checked = true; }
 }
 
 const signInForm = document.getElementById('signInForm');
 if (signInForm) signInForm.addEventListener('submit', async event => {
   event.preventDefault();
+  if (signInForm.querySelector('button[type="submit"]')?.disabled) return;
   const email = document.getElementById('email').value.trim().toLowerCase();
   const password = document.getElementById('password').value;
   const remember = Boolean(document.getElementById('rememberMe')?.checked);
@@ -102,11 +106,16 @@ if (signInForm) signInForm.addEventListener('submit', async event => {
   }
 
   setBusy(signInForm, true); message('');
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
-  setBusy(signInForm, false);
-  if (error) return message(friendlyError(error));
-  rememberEmail(email, remember);
-  location.replace(nextUrl());
+  try {
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) return message(friendlyError(error));
+    rememberEmail(email, remember);
+    location.replace(nextUrl());
+  } catch (error) {
+    message(friendlyError(error));
+  } finally {
+    setBusy(signInForm, false);
+  }
 });
 
 const signUpForm = document.getElementById('signUpForm');
@@ -168,7 +177,7 @@ if (signUpForm) {
         const existingAccounts = readLocalAccounts();
         const account = { email, fullName, role, yearLevel, skillupId: role === 'student' ? localSkillupId(existingAccounts) : null, passwordHash: await hashPassword(password), createdAt: new Date().toISOString() };
         writeLocalAccounts([...readLocalAccounts(), account]);
-        rememberEmail(email, true);
+        // Registration does not opt the user into remembering their email.
         return localDashboard(account);
       } catch (error) {
         setBusy(signUpForm, false);
@@ -194,7 +203,7 @@ if (signUpForm) {
         return message('An account already exists for this email. Please sign in, or use Forgot password to reset your password.');
       }
       if (!user) return message('The account service returned no account details. Please try again.');
-      rememberEmail(email, true);
+      // Registration does not opt the user into remembering their email.
       if (result.session) {
         message('Account created. Opening your dashboard…', true);
         return location.replace('dashboard.html');
