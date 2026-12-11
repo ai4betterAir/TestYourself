@@ -86,7 +86,7 @@ function buildPool(mode){
     return [
       ...y4.map(t=>entry('y4','Core practice',t)),
       ...y5.map(t=>entry('y5','Mixed practice',t)),
-      ...y5extra.map(t=>entry('y5extra','Extension practice',t))
+      ...y5extra.filter(t=>!/scientific|exponent|interest|square root/i.test(t[2])).map(t=>entry('y5extra','Extension practice',t))
     ];
   }
   return [
@@ -113,29 +113,24 @@ function sourceQuestion(e){
 }
 
 function normalize(q,e){
+  if (!q || typeof q.text!=='string' || !q.text.trim() || q.answer==null) throw new Error('Invalid question');
   const answer=String(q.answer);
-  let choices=Array.isArray(q.choices)?q.choices.map(String):[];
-  if(!choices.includes(answer))choices.unshift(answer);
-  choices=[...new Set(choices)];
-  while(choices.length<4){
-    const n=Number(q.answer);
-    if(Number.isFinite(n))choices.push(String(n+choices.length));
-    else choices.push('Not enough information '+choices.length);
-    choices=[...new Set(choices)];
-  }
-  return {...q,answer,choices:shuffle(choices.slice(0,4)),_entry:e,_source:e.sourceLabel,_topic:e.name};
+  const raw=q.choices||q.options;
+  if(!Array.isArray(raw)) throw new Error('Missing choices');
+  const choices=[...new Set(raw.map(String))];
+  if(choices.length<2||!choices.includes(answer))throw new Error('Invalid choices');
+  return {...q,answer,choices:shuffle([answer,...shuffle(choices.filter(v=>v!==answer)).slice(0,3)]),_entry:e,_source:e.sourceLabel,_topic:e.name};
 }
-
 function safeQuestion(e){
-  let q,guard=0;
-  do{q=sourceQuestion(e);guard++;}while((!q.text||q.choices.length<2)&&guard<20);
-  return q;
+  for(let i=0;i<20;i++){try{return sourceQuestion(e);}catch(error){if(i===19)throw error;}}
 }
 
 function qs(sel){return document.querySelector(sel)}
 function qsa(sel){return [...document.querySelectorAll(sel)]}
 
-const lockedMode=document.body.dataset.lockedMode||'';
+const requestedYear=new URLSearchParams(location.search).get('year')==='3'?'3':'5';
+const lockedMode=document.body.dataset.lockedMode==='naplan'?'naplan'+requestedYear:(document.body.dataset.lockedMode||'');
+if (lockedMode.startsWith('naplan')) document.querySelectorAll('.assessment-subject-strip a').forEach(a=>{const u=new URL(a.href,location.href);u.searchParams.set('year',requestedYear);a.href=u.href;});
 const requestedView=new URLSearchParams(location.search).get('view')==='mock'?'mock':'practice';
 let mode=lockedMode||new URLSearchParams(location.search).get('mode')||'naplan';
 if(!configs[mode])mode=lockedMode||'naplan3';
