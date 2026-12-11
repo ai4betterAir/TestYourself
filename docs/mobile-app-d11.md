@@ -1,0 +1,5 @@
+# D11 — Mobile application — 12 December 2026
+
+Added mobile-app.html with responsive layout, original branded icon and logo, existing manifest, manual Safari/Chrome/Edge instructions, browser-supplied install prompt when available, standalone display detection and HTTPS context warning. Six learning shortcuts and existing offline Maths download. Homepage footer links to guide. No service worker, new storage, tracking, account or database changes. No native app or store release. Existing icon dimensions unchanged; resized variants remain pending. Source checks only; real iPhone/iPad/Android/tablet installation, prompt behaviour, layout, keyboard, sign-in, recovery and offline download tests pending.
+
+Release gates: enforce HTTPS, complete access/consent/privacy checks, test responsive navigation and assessments, verify icons, then consider opt-in public-only service worker. Native app decision after web acceptance: evaluate Capacitor versus native frameworks; review store child-directed policies, privacy disclosures, parental gates, account deletion, accessibility, payments and signing requirements. No store accounts or fees authorised. D11 indicative 35%.
