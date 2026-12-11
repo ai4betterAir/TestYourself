@@ -130,11 +130,11 @@ async function init() {
     $('statusBanner').hidden = false;
     $('statusBanner').textContent = profile.status === 'suspended'
       ? 'Your teacher account is suspended. Contact the site owner for help.'
-      : 'Teacher activation setup is incomplete. The site owner needs to run the teacher-auto-approval SQL script.';
+      : 'Your teacher account is not active. Contact support for assistance.';
   }
   if (profile.role === 'teacher' && profile.status === 'active') {
     try { await ensureTeacherGroups(supabase); }
-    catch { $('statusBanner').hidden=false; $('statusBanner').className='status-banner pending'; $('statusBanner').textContent='Learning group setup is incomplete. Run the teacher-groups-and-requests SQL script in Supabase.'; }
+    catch { $('statusBanner').hidden=false; $('statusBanner').className='status-banner pending'; $('statusBanner').textContent='Learning groups could not be prepared. Please contact support if this continues.'; }
   }
   await loadRoleData();
   configureRole(); render(); bindEvents();
@@ -143,11 +143,23 @@ async function init() {
 
 async function loadRoleData() {
   if (profile.role === 'teacher') {
-    ({ data: classes = [] } = await supabase.from('classes').select('*').eq('teacher_id', user.id).is('archived_at',null).order('created_at'));
-    const classIds = classes.map(item => item.id);
-    if (classIds.length) ({ data: classMembers = [] } = await supabase.from('class_members').select('class_id,student_id,joined_at').in('class_id', classIds));
-    ({ data: assignments = [] } = await supabase.from('assignments').select('*').eq('teacher_id', user.id).order('due_at', { ascending: false }));
-    if (assignments.length) ({ data: submissions = [] } = await supabase.from('submissions').select('*').in('assignment_id', assignments.map(item => item.id)));
+    const groups = await supabase.from('classes').select('*').eq('teacher_id', user.id).is('archived_at',null).order('created_at');
+    if(groups.error)throw groups.error;
+    classes=groups.data||[];
+    const classIds=classes.map(item=>item.id);
+    if(classIds.length){
+      const members=await supabase.from('class_members').select('class_id,student_id,joined_at').in('class_id',classIds);
+      if(members.error)throw members.error;
+      classMembers=members.data||[];
+    }
+    const work=await supabase.from('assignments').select('*').eq('teacher_id',user.id).order('due_at',{ascending:false});
+    if(work.error)throw work.error;
+    assignments=work.data||[];
+    if(assignments.length){
+      const scores=await supabase.from('submissions').select('*').in('assignment_id',assignments.map(item=>item.id));
+      if(scores.error)throw scores.error;
+      submissions=scores.data||[];
+    }
   } else if (profile.role === 'student') {
     try { localStorage.setItem('tyProfile', JSON.stringify({
       studentName: profile.full_name,
@@ -422,17 +434,20 @@ function prepareAddStudent(){
 
 async function addStudentBySkillupId(event){
   event.preventDefault();
-  const out=$('addStudentMessage');
-  out.classList.remove('success');
-  out.textContent='';
-  const {error}=await supabase.rpc('add_student_to_group_by_identifier',{
-    class_input:$('addStudentClass').value,
-    identifier_input:$('addStudentSkillupId').value.trim()
-  });
-  if(error)return out.textContent=friendlyError(error);
-  out.classList.add('success');
-  out.textContent='Student added to the class.';
-  setTimeout(()=>location.reload(),650);
+  const out=$('addStudentMessage'),button=event.currentTarget.querySelector('button[type="submit"]');
+  if(button.disabled)return;
+  out.classList.remove('success');out.textContent='';
+  if(profile.role!=='teacher'||profile.status!=='active'){out.textContent='An active teacher account is required.';return;}
+  const group=$('addStudentClass').value,identifier=$('addStudentSkillupId').value.trim();
+  if(!classes.some(item=>item.id===group)||!identifier){out.textContent='Choose your learning group and enter a student email or ID.';return;}
+  button.disabled=true;
+  try{
+    const {error}=await supabase.rpc('add_student_to_group_by_identifier',{class_input:group,identifier_input:identifier});
+    if(error)throw error;
+    out.classList.add('success');out.textContent='Student added to the class.';
+    location.reload();
+  }catch(error){out.textContent=friendlyError(error);}
+  finally{button.disabled=false;}
 }
 
 function prepareAssignment(){ $('assignmentClass').innerHTML='<option value="">Choose a class</option>'+classes.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');const due=new Date(Date.now()+7*864e5);due.setMinutes(due.getMinutes()-due.getTimezoneOffset());$('assignmentDue').value=due.toISOString().slice(0,16);renderRecipients() }
@@ -440,9 +455,42 @@ function prepareAssignment(){ $('assignmentClass').innerHTML='<option value="">C
 async function getStudentProfiles(ids){if(!ids.length)return[];const {data=[]}=await supabase.from('profiles').select('id,full_name,year_level').in('id',ids);return data}
 async function renderRecipients(){const box=$('recipientList');if($('recipientMode').value!=='selected'||!$('assignmentClass').value){box.hidden=true;box.innerHTML='';return}const ids=classMembers.filter(x=>x.class_id===$('assignmentClass').value).map(x=>x.student_id),people=await getStudentProfiles(ids);box.hidden=false;box.innerHTML=people.length?people.map(x=>`<label><input type="checkbox" name="recipient" value="${x.id}"><span>${esc(x.full_name)}</span></label>`).join(''):empty('No students in this class','Share the class code first.')}
 
-async function createClass(event){event.preventDefault();const out=$('classMessage');out.textContent='';const {error}=await supabase.from('classes').insert({teacher_id:user.id,name:$('className').value.trim(),subject:$('classSubject').value,year_level:$('classYear').value,group_type:$('classGroupType').value,programme:$('classProgramme').value});if(error)return out.textContent=friendlyError(error);out.classList.add('success');out.textContent='Learning group created.';setTimeout(()=>location.reload(),500)}
+async function createClass(event){
+  event.preventDefault();
+  const out=$('classMessage'),button=event.currentTarget.querySelector('button[type="submit"]');
+  if(button.disabled)return;
+  out.classList.remove('success');out.textContent='';
+  if(profile.role!=='teacher'||profile.status!=='active'){out.textContent='An active teacher account is required.';return;}
+  const name=$('className').value.trim();
+  if(!name||name.length>80){out.textContent='Enter a group name of 1 to 80 characters.';return;}
+  button.disabled=true;
+  try{
+    const {error}=await supabase.from('classes').insert({teacher_id:user.id,name,subject:$('classSubject').value,year_level:$('classYear').value,group_type:$('classGroupType').value,programme:$('classProgramme').value});
+    if(error)throw error;
+    out.classList.add('success');out.textContent='Learning group created.';location.reload();
+  }catch(error){out.textContent=friendlyError(error);}
+  finally{button.disabled=false;}
+}
 
-async function createAssignment(event){event.preventDefault();const out=$('assignmentMessage');out.textContent='';const classId=$('assignmentClass').value;const cls=classes.find(x=>x.id===classId);const {data,error}=await supabase.from('assignments').insert({teacher_id:user.id,class_id:classId,title:$('assignmentTitle').value.trim(),instructions:$('assignmentInstructions').value.trim(),subject:cls?.subject||'Acorn & Shine',resource_url:$('assignmentResource').value,opens_at:$('assignmentOpens').value?new Date($('assignmentOpens').value).toISOString():new Date().toISOString(),due_at:new Date($('assignmentDue').value).toISOString(),allow_late:$('allowLate').checked,status:'published'}).select().single();if(error)return out.textContent=friendlyError(error);if($('recipientMode').value==='selected'){const ids=[...document.querySelectorAll('input[name="recipient"]:checked')].map(x=>x.value);if(!ids.length){await supabase.from('assignments').delete().eq('id',data.id);return out.textContent='Choose at least one student.'}const {error:targetError}=await supabase.from('assignment_targets').insert(ids.map(student_id=>({assignment_id:data.id,student_id})));if(targetError)return out.textContent=friendlyError(targetError)}out.classList.add('success');out.textContent='Assignment published.';setTimeout(()=>location.reload(),600)}
+async function createAssignment(event){
+  event.preventDefault();
+  const out=$('assignmentMessage'),button=event.currentTarget.querySelector('button[type="submit"]');
+  if(button.disabled)return;
+  out.classList.remove('success');out.textContent='';
+  if(profile.role!=='teacher'||profile.status!=='active'){out.textContent='An active teacher account is required.';return;}
+  const classId=$('assignmentClass').value,cls=classes.find(item=>item.id===classId),title=$('assignmentTitle').value.trim();
+  const opens=$('assignmentOpens').value?new Date($('assignmentOpens').value):new Date(),due=new Date($('assignmentDue').value);
+  if(!cls||!title||title.length>120){out.textContent='Choose your class and enter an assignment title.';return;}
+  if(!Number.isFinite(+opens)||!Number.isFinite(+due)||due<=opens||due<=new Date()){out.textContent='The due date must be in the future and after the opening date.';return;}
+  if($('recipientMode').value==='selected'){out.textContent='Individual-recipient publishing is temporarily unavailable while secure assignment publishing is reviewed. Use the homework builder if available, or choose the whole class only if intended.';return;}
+  button.disabled=true;
+  try{
+    const {error}=await supabase.from('assignments').insert({teacher_id:user.id,class_id:classId,title,instructions:$('assignmentInstructions').value.trim(),subject:cls.subject||'Acorn & Shine',resource_url:$('assignmentResource').value,opens_at:opens.toISOString(),due_at:due.toISOString(),allow_late:$('allowLate').checked,status:'published'});
+    if(error)throw error;
+    out.classList.add('success');out.textContent='Assignment published.';location.reload();
+  }catch(error){out.textContent=friendlyError(error);}
+  finally{button.disabled=false;}
+}
 
 async function joinClass(event){event.preventDefault();const out=$('joinMessage');const {error}=await supabase.rpc('join_class_by_code',{code_input:$('joinCode').value.trim().toUpperCase()});if(error)return out.textContent=friendlyError(error);out.classList.add('success');out.textContent='Class joined.';setTimeout(()=>location.reload(),500)}
 
