@@ -22,9 +22,6 @@
   if (main && !main.id) main.id = 'main-content';
 
   const localSessionKey = 'skillupLocalSession';
-  const readLocalSession = () => {
-    try { return JSON.parse(localStorage.getItem(localSessionKey) || 'null'); } catch { return null; }
-  };
   const labels = { parent: 'Parent', teacher: 'Teacher', student: 'Student', admin: 'Master Admin' };
 
   const renderAccountNav = async (session) => {
@@ -69,7 +66,7 @@
     });
   };
 
-  const local = readLocalSession();
+
 
 
   // Supabase sessions are persistent across pages. Read them when the real
@@ -77,15 +74,12 @@
   try {
     const moduleUrl = new URL(`${root}js/supabase-client.js?v=20260927`, location.href).href;
     import(moduleUrl).then(async client => {
-      if (!client.supabase) {
-        if (local && ['student','parent','teacher'].includes(local.role)) await renderAccountNav(local);
-        return;
-      }
-      const { data } = await client.supabase.auth.getSession();
-      const session = data?.session;
-      if (!session?.user) return;
+      if (!client.supabase) return;
+      const { data, error } = await client.supabase.auth.getUser();
+      if (error || !data?.user) return;
+      const session = {user:data.user};
       const profile = await client.getProfile(session.user.id).catch(() => null);
-      if (!profile) return;
+      if (!profile || profile.status !== 'active') return;
       const isAdmin = ['admin','masteradmin'].includes(session.user.app_metadata?.role)
         && profile.role === 'admin' && profile.status === 'active';
       const role = isAdmin ? 'admin' : profile.role === 'admin' ? 'account' : profile.role;
