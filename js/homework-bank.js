@@ -54,7 +54,7 @@ const kindyEnglish = [
   ]]
 ];
 function choiceKey(value) {
-  const s = String(value).trim().normalize('NFKC').toLowerCase();
+  const s = String(value).trim().normalize('NFKC');
   const n = s.replace(/,/g, '');
   return /^[+-]?\d+(?:\.\d+)?$/.test(n) && Number.isFinite(Number(n)) ? 'number:' + Number(n) : 'text:' + s;
 }
