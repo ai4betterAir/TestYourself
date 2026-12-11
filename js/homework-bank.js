@@ -53,12 +53,23 @@ const kindyEnglish = [
     ["Tom puts on his shoes. What does Tom put on?","shoes",["shoes","a hat","a coat"]]
   ]]
 ];
+function choiceKey(value) {
+  const s = String(value).trim().normalize('NFKC').toLowerCase();
+  const n = s.replace(/,/g, '');
+  return /^[+-]?\d+(?:\.\d+)?$/.test(n) && Number.isFinite(Number(n)) ? 'number:' + Number(n) : 'text:' + s;
+}
 function normalise(q, topic) {
-  const choices = [...new Set((q.choices || q.options).map(String))];
-  const answer = String(q.answer);
-  if (!q.text || choices.length < 2 || !choices.includes(answer)) throw new Error('This question is unavailable. Choose another topic.');
+  const raw = q?.choices || q?.options;
+  if (typeof q?.text !== 'string' || !q.text.trim() || !Array.isArray(raw) || q.answer == null || raw.some(v => v == null || !String(v).trim())) throw new Error('This question is unavailable. Choose another topic.');
+  const answer = String(q.answer).trim();
+  const choices = [...new Map(raw.map(v => [choiceKey(v), String(v).trim()])).values()];
+  const correct = choices.findIndex(v => choiceKey(v) === choiceKey(answer));
+  if (choices.length < 2 || correct < 0) throw new Error('This question is unavailable. Choose another topic.');
+  choices[correct] = answer;
   const shuffled = shuffle(choices);
-  return {text: q.text, passage: q.passage || '', choices: shuffled, answer: shuffled.indexOf(answer), explanation: q.explanation || q.hint || q.tip || '', hint: q.tip || q.hint || q.explanation || '', topic};
+  const hint = q.tip || q.hint || q.explanation || '';
+  const explanation = q.explanation || (hint ? hint + ' Correct answer: ' + answer + '.' : 'Correct answer: ' + answer + '.');
+  return {text: q.text.trim(), passage: q.passage || '', choices: shuffled, answer: shuffled.indexOf(answer), explanation, hint, topic};
 }
 export async function getHomeworkBank(year, subject) {
   if (!['K','1','2','3','4','5','6'].includes(year) || !subjects.includes(subject)) throw new Error('Choose a valid school year and subject.');
@@ -100,8 +111,10 @@ export function makeHomework(bank, topicIds, count) {
   const questions = [], seen = new Set(); let attempts = 0;
   // Cycle through the chosen topics so every selected topic is represented.
   while (questions.length < count && attempts++ < count * 35) {
-    const id = topicIds[questions.length % topicIds.length], question = bank.question(id);
-    const key = question.topic + '|' + question.text + '|' + question.passage;
+    const id = topicIds[questions.length % topicIds.length];
+    let question;
+    try { question = bank.question(id); } catch (error) { if (attempts >= count * 35) throw error; continue; }
+    const key = JSON.stringify([question.text.trim().toLowerCase(), question.passage.trim(), question.choices.map(choiceKey).sort(), choiceKey(question.choices[question.answer])]);
     if (seen.has(key) && attempts < count * 15) continue;
     seen.add(key); questions.push(question);
   }
