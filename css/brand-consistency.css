@@ -1,0 +1,11 @@
+/* Acorn & Shine shared public navigation; learning content retains its own styles. */
+:root{--as-teal:#005E64;--as-gold:#D79A00;--as-cream:#FAF7EF;--as-ink:#20343B}
+.as-public-nav a{color:var(--as-ink)}
+.as-public-nav a:is(:hover,[aria-current="page"],.active){color:var(--as-teal);background:#e7f3f0;border-radius:8px}
+.as-public-nav a:focus-visible,.as-public-header a:focus-visible{outline:2px solid var(--as-teal);outline-offset:3px}
+.as-public-header :is(.link-signup,.sign-up){background:var(--as-teal);color:#fff;border-color:var(--as-teal)}
+.as-public-header :is(.link-signin,.sign-in,.signin,.outline){color:var(--as-teal);border-color:var(--as-teal)}
+.as-public-footer{background:#173c40;color:#f2f8f7}
+.as-public-footer a,.as-public-footer :is(.footer-col h4,.footer-brand p,.footer-bottom){color:#e0eeeb}
+.as-public-footer a:hover{text-decoration:underline}
+@media(max-width:760px){.as-public-header:not(:has(.nav-toggle)){flex-wrap:wrap;height:auto!important;min-height:0!important;gap:8px;padding-block:10px}.as-public-header:not(:has(.nav-toggle)) nav{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.as-public-header:not(:has(.nav-toggle)) .header-inner{height:auto!important;flex-wrap:wrap;gap:8px}.as-public-nav a{min-height:40px;display:inline-flex;align-items:center}}
