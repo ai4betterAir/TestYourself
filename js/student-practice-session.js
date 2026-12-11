@@ -3,6 +3,7 @@ import {getHomeworkBank,makeHomework} from './homework-bank.js';
 import {practiceStore} from './student-practice-store.js';
 import {progress,label,newSession,choose,check,move,YEARS,SUBJECTS} from './student-practice-model.js';
 import {tutorHints} from './shine-tutor.js?v=20261212';
+import {practiceRecommendations} from './adaptive-practice.js?v=20261212';
 const host=document.getElementById('studentPracticeSession'),saveStatus=document.getElementById('sessionSaveStatus');
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let preview=false;
@@ -25,10 +26,18 @@ function structuredFeedback(q,selected){
   const chosen=Number.isInteger(selected)&&selected>=0&&selected<q.choices.length?esc(q.choices[selected]):'Not selected';
   return '<strong>'+(correct?'Correct. Well done!':'Not quite. Keep learning!')+'</strong><br>'+(!correct?'Your answer: '+chosen+'<br>':'')+'Correct answer: '+answer+'<br>'+(explanation?'Question-bank feedback: '+esc(explanation):'A worked explanation is not available for this question yet.')+'<br>'+(correct?'Next step: Try explaining why this answer works.':'Next step: Review the question and try a similar activity.');
 }
+function nextPractice(){
+  const rows=practiceRecommendations(session);
+  const messages={'more-evidence':'Try more questions before drawing conclusions.',revise:'Review the explanations and practise this topic again.',consolidate:'Keep practising this topic to build confidence.',extend:'Try another set or choose a new topic at the same year level.'};
+  if(!rows.length)return '<p>Topic recommendations are unavailable for this session.</p>';
+  const first=rows[0];
+  const url='student-practice.html?'+new URLSearchParams({year:session.year_level,subject:session.subject,topics:JSON.stringify([first.id])}).toString();
+  return '<section class="sp-session-hint" aria-labelledby="nextPracticeTitle"><h2 id="nextPracticeTitle">Your next learning step</h2><p>Based only on this completed practice set. This is not a mastery rating or a formal assessment.</p><ul>'+rows.map(row=>'<li><strong>'+esc(row.label)+'</strong> · '+row.correct+' / '+row.total+' correct. '+esc(messages[row.action])+'</li>').join('')+'</ul>'+(!preview?'<a class="sp-outline" href="'+esc(url)+'">Practise '+esc(first.label)+' again →</a>':'<p>Preview only · no new session is saved.</p>')+'</section>';
+}
 function render(focus=false){
   const state=session.state,p=progress(state),q=state.questions[state.cursor],finished=p.complete;
   if(finished&&!review){
-    host.innerHTML=`<span class="sp-eyebrow">PRACTICE COMPLETE</span><h1>${esc(label(session))}</h1><p class="sp-finish-score">${p.correct} / ${p.total}</p><p>Well done for finishing. Review your answers, or choose your next topic.</p><div class="sp-session-actions"><a class="sp-primary" href="practice.html">Back to my practice →</a><button class="sp-outline" id="reviewPractice" type="button">Review answers</button></div>`;
+    host.innerHTML=`<span class="sp-eyebrow">PRACTICE COMPLETE</span><h1>${esc(label(session))}</h1><p class="sp-finish-score">${p.correct} / ${p.total}</p><p>Well done for finishing. Review your answers, or choose your next topic.</p>${nextPractice()}<div class="sp-session-actions"><a class="sp-primary" href="practice.html">Back to my practice →</a><button class="sp-outline" id="reviewPractice" type="button">Review answers</button></div>`;
     document.getElementById('reviewPractice').onclick=()=>{review=true;render();};return;
   }
   const checked=state.checked[state.cursor];
