@@ -289,6 +289,32 @@ function renderTeacher() {
   $('insightPanel').innerHTML = submitted ? `<strong>${submitted} submitted attempt${submitted === 1 ? '' : 's'}</strong>Open Assignments to see who has finished and who may need a reminder.` : '<strong>No submissions yet</strong>Publish an assignment to start building class insights.';
 }
 
+function adaptiveSubjectSuggestions(records, year) {
+  if(!year)return '<strong>Choose your school year</strong><p>Set your year level to explore suitable learning activities.</p><a class="primary-link" href="learning.html">Learning Hub</a>';
+  const names={maths:'Maths',english:'English',science:'Science'};
+  const groups={maths:[],english:[],science:[]};
+  const latest=new Map();
+  records.filter(validProgressScore).filter(x=>x.assignment_id && Number.isFinite(Date.parse(x.submitted_at))).forEach(x=>{
+    const old=latest.get(x.assignment_id);
+    if(!old||Date.parse(x.submitted_at)>Date.parse(old.submitted_at))latest.set(x.assignment_id,x);
+  });
+  for(const x of latest.values()){
+    let key=String(x.subject||assignments.find(a=>a.id===x.assignment_id)?.subject||'').trim().toLowerCase();
+    if(key==='mathematics')key='maths';
+    if(Object.prototype.hasOwnProperty.call(groups,key))groups[key].push(x);
+  }
+  const suggestions=Object.keys(names).map(key=>{
+    const rows=groups[key].sort((a,b)=>Date.parse(b.submitted_at)-Date.parse(a.submitted_at)).slice(0,5);
+    const max=rows.reduce((s,x)=>s+Number(x.max_score),0);
+    const score=max?rows.reduce((s,x)=>s+Number(x.score),0)/max*100:0;
+    const enough=rows.length>=3 && max>=20;
+    const priority=enough?(score<70?0:score<85?1:3):2;
+    const message=!enough?'Explore this subject; more results are needed for a personalised suggestion.':score<70?'Review examples and practise familiar skills.':score<85?'Consolidate your skills with more practice.':'Try a new topic or a suitable challenge.';
+    return {key,priority,message,count:rows.length};
+  }).sort((a,b)=>a.priority-b.priority);
+  return '<strong>Suggested subject activities</strong><div class="task-list">'+suggestions.map(x=>'<article class="task-card"><div><h3>'+names[x.key]+'</h3><p>'+esc(x.message)+'</p><small>'+x.count+' recent scored assignments</small></div><a class="primary-link" href="subject.html?year='+encodeURIComponent(year)+'&amp;subject='+x.key+'">Explore</a></article>').join('')+'</div><p>Suggestions use up to five recent distinct scored assignments per subject. They are optional, not a mastery assessment or a change to your year level.</p>';
+}
+
 function renderStudent() {
   const byAssignment = new Map(submissions.map(item => [item.assignment_id, item]));
   const open = assignments.filter(item => ['open','overdue'].includes(assignmentState(item, byAssignment.get(item.id))));
@@ -307,7 +333,7 @@ function renderStudent() {
   $('primaryPanel').innerHTML = '<div class="task-list"><article class="task-card"><div><h3>Continue your practice</h3><p>Resume a saved session or choose a new topic.</p></div><a class="primary-link" href="practice.html">Open practice</a></article><article class="task-card"><div><h3>'+esc(year==='K'?'Kindergarten learning':year?'Year '+year+' learning':'Choose your school year')+'</h3><p>Explore Maths, English and Science.</p></div><a class="primary-link" href="'+learningUrl+'">Learn</a></article></div><h3>Outstanding assignments ('+open.length+')</h3>'+taskCards(open.slice(0,4),byAssignment);
   $('progressPanel').innerHTML = scoreSummary(scored);
   $('quickActions').innerHTML = `<a class="quick-action" href="${learningUrl}"><strong>My year-level learning</strong><span>Explore subjects for your school year</span></a><a class="quick-action" href="practice.html"><strong>My practice</strong><span>Continue a saved session or choose another topic</span></a><button class="quick-action" data-open="joinModal"><strong>Join a class</strong><span>Use the code from your teacher</span></button><button class="quick-action" data-open="familyModal"><strong>Parent connections</strong><span>Share your Acorn & Shine ID and approve parent requests</span></button>`;
-  $('insightPanel').innerHTML = scored.length ? '<strong>Your suggested next step</strong>'+ (weightedMark>=80?'Try a new topic or a suitable challenge.':'Review recent feedback and practise a topic you find difficult.')+'<p>Based on recorded assignment accuracy, not a mastery assessment.</p>' : '<strong>Start with your school year</strong>Choose a topic and complete an activity. Recorded assignment results will help guide future suggestions.';
+  $('insightPanel').innerHTML = adaptiveSubjectSuggestions(scored, year);
 }
 function renderParent() {
   const childIds = new Set(children.map(item => item.id));
