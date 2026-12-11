@@ -9,15 +9,12 @@ let assignmentBoardRows=null;
 document.addEventListener('assignment-board-data',event=>{if(event.detail?.complete){assignmentBoardRows=event.detail.rows;applyAssignmentBoardSummary();}});
 const requestedDemo = new URLSearchParams(location.search).get('demo');
 const demoRole = ['student','teacher','parent'].includes(requestedDemo) ? requestedDemo : null;
-const LOCAL_ACCOUNTS = 'skillupLocalAccounts';
-const LOCAL_SESSION = 'skillupLocalSession';
-const LOCAL_LINKS = 'skillupLocalGuardianLinks';
-const readLocal = (key, fallback = []) => { try { return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback)); } catch { return fallback; } };
-const writeLocal = (key, value) => localStorage.setItem(key, JSON.stringify(value));
 const normalizeSkillupId = value => { const raw = String(value || '').trim().toUpperCase(); return /^\\d{8}$/.test(raw) ? `SU-${raw}` : raw; };
 
-if (demoRole || !isSupabaseConfigured) {
-  renderDemo(demoRole || 'student');
+if (demoRole) {
+  renderDemo(demoRole);
+} else if (!isSupabaseConfigured || !supabase) {
+  showFatal(new Error('Account service unavailable. Please try again later or use guest learning.'));
 } else {
   init().catch(showFatal);
 }
@@ -25,13 +22,9 @@ if (demoRole || !isSupabaseConfigured) {
 function renderDemo(role) {
   document.body.dataset.dashboardRole = role;
   const now = Date.now(), iso = offset => new Date(now + offset * 864e5).toISOString();
-  let localSession = null;
-  try { if (!demoRole) localSession = JSON.parse(localStorage.getItem('skillupLocalSession') || 'null'); } catch {}
-  const previewRole = localSession?.role || role;
-  user = {id: previewRole === 'student' ? 'demo-student' : 'demo-user'};
-  const localAccounts = readLocal(LOCAL_ACCOUNTS);
-  const localAccount = localAccounts.find(item => item.email === localSession?.email);
-  profile = {id:user.id,full_name:localSession?.fullName || (previewRole === 'teacher' ? 'Ms Taylor' : previewRole === 'parent' ? 'Jordan’s family' : 'Jordan Lee'),role:previewRole,status:'active',year_level:localSession?.yearLevel || '4',skillup_id:localSession?.skillupId || localAccount?.skillupId || (previewRole==='student'?'SU-48291735':null),email:localSession?.email || localAccount?.email || null,created_at:iso(-60)};
+  const previewRole = role;
+  user = {id: role === 'student' ? 'demo-student' : 'demo-user'};
+  profile = {id:user.id,full_name:role==='teacher'?'Ms Taylor':role==='parent'?'Jordan’s family':'Jordan Lee',role,status:'active',year_level:'4',skillup_id:role==='student'?'SU-48291735':null,email:null,created_at:iso(-60)};
   classes = [{id:'class-4b',teacher_id:'demo-user',name:'4B Maths',subject:'Maths',year_level:'4',join_code:'UP4B26'},{id:'class-eng',teacher_id:'demo-user',name:'Year 4 English',subject:'English',year_level:'4',join_code:'READ42'}];
   classMembers = [
     {class_id:'class-4b',student_id:'demo-student'},{class_id:'class-4b',student_id:'student-2'},{class_id:'class-4b',student_id:'student-3'},
@@ -64,10 +57,7 @@ function renderDemo(role) {
       {student_id:'student-4',display_name:'Mia T.',average_percent:76,completed_tests:5,total_points:380,badge_level:'Silver',rank_position:4}
     ];
   } else if (previewRole === 'parent') {
-    const links = readLocal(LOCAL_LINKS);
-    const approved = links.filter(link => link.parentEmail === profile.email && link.status === 'approved');
-    children = approved.map(link => { const child = localAccounts.find(item => item.email === link.studentEmail); return child ? {id:child.email,full_name:child.fullName,year_level:child.yearLevel || '4',skillup_id:child.skillupId} : null; }).filter(Boolean);
-    if (!localSession) children = [{id:'demo-student',full_name:'Alex',year_level:'4'}];
+    children = [{id:'demo-student',full_name:'Alex',year_level:'4'}];
   } else children = [];
   $('userName').textContent = profile.full_name;
   $('userRole').textContent = previewRole === 'student' ? `Student preview · ${profile.skillup_id || 'ID pending'}` : previewRole === 'parent' ? 'Parent / guardian preview' : `${previewRole} preview`;
@@ -90,10 +80,8 @@ function renderDemo(role) {
   $('setupNotice').hidden = true;
   $('statusBanner').hidden = false;
   $('statusBanner').className = 'status-banner preview';
-  $('statusBanner').innerHTML = localSession
-    ? `<span><strong>Local account mode</strong> — signed in as ${esc(profile.full_name)}. This account is saved only in this browser.</span><span class="preview-switch"><a href="sign-in.html">Switch account</a></span>`
-    : `<span><strong>Preview mode</strong> — realistic sample information, with no account or personal data.</span><span class="preview-switch"><a class="${role==='student'?'active':''}" href="dashboard.html?demo=student">Student</a><a class="${role==='teacher'?'active':''}" href="dashboard.html?demo=teacher">Teacher</a><a class="${role==='parent'?'active':''}" href="dashboard.html?demo=parent">Parent</a></span>`;
-  if (!localSession) document.querySelectorAll('.quick-action[type="button"], .quick-action:not(a)').forEach(button => { button.disabled = true; });
+  $('statusBanner').innerHTML = `<span><strong>Preview mode</strong> — realistic sample information, with no account or personal data.</span><span class="preview-switch"><a class="${role==='student'?'active':''}" href="dashboard.html?demo=student">Student</a><a class="${role==='teacher'?'active':''}" href="dashboard.html?demo=teacher">Teacher</a><a class="${role==='parent'?'active':''}" href="dashboard.html?demo=parent">Parent</a></span>`;
+  document.querySelectorAll('.quick-action[type="button"], .quick-action:not(a)').forEach(button => { button.disabled = true; });
   document.querySelectorAll('#profileForm input,#profileForm select,#profileForm button').forEach(control => { control.disabled = true; });
   $('profileMessage').textContent = 'Profile editing is disabled in preview mode.';
   $('signOut').textContent = 'Exit preview';
@@ -103,7 +91,7 @@ function renderDemo(role) {
 function bindDemoEvents() {
   document.querySelectorAll('.dashboard-nav button').forEach(button => button.addEventListener('click',()=>showSection(button.dataset.section, button.textContent)));
   $('mobileNav').onclick=()=> $('sidebar').classList.toggle('open');
-  $('signOut').onclick=()=>{ if (readLocal(LOCAL_SESSION, null)) { localStorage.removeItem(LOCAL_SESSION); location.href='sign-in.html'; } else location.href='accounts.html'; };
+  $('signOut').onclick=()=>{ location.href='accounts.html'; };
   if($('copySkillupId')) $('copySkillupId').onclick=copyStudentSkillupId;
   document.addEventListener('click', event => { const opener=event.target.closest('[data-open]'); if(opener) openModal(opener.dataset.open); const closer=event.target.closest('[data-close]'); if(closer) closeModal(closer.dataset.close); });
   if($('peopleAction')) $('peopleAction').onclick=()=>openModal('familyModal');
@@ -579,19 +567,8 @@ async function renderFamilyModal(){
     box.innerHTML = '<p>Family links are managed from your signed-in account.</p><a class="primary-button" href="sign-in.html">Sign in</a>';
     return;
   }
-  if(!supabase){
-    const accounts=readLocal(LOCAL_ACCOUNTS), links=readLocal(LOCAL_LINKS);
-    if(profile.role==='student'){
-      const requests=links.filter(link=>link.studentEmail===profile.email&&link.status==='pending');
-      box.innerHTML=`<div class="skillup-share-card"><span>YOUR PERMANENT SKILLUP ID</span><strong>${esc(profile.skillup_id||'ID pending')}</strong><p>Share this ID with a parent or teacher only when you want them to connect.</p><button class="secondary-button" id="copyFamilySkillupId" type="button">Copy Acorn & Shine ID</button></div><div class="connection-requests"><h3>Parent connection requests</h3>${requests.length?requests.map(r=>{const parent=accounts.find(a=>a.email===r.parentEmail);return `<article class="connection-request"><div><b>${esc(parent?.fullName||'Parent account')}</b><span>Wants to connect to your learning progress</span></div><div><button class="secondary-button approve-parent" data-parent="${esc(r.parentEmail)}" type="button">Approve</button><button class="danger-button decline-parent" data-parent="${esc(r.parentEmail)}" type="button">Decline</button></div></article>`}).join(''):'<p class="panel-subtitle">No pending requests.</p>'}</div>`;
-      if($('copyFamilySkillupId')) $('copyFamilySkillupId').onclick=copyStudentSkillupId;
-      box.querySelectorAll('.approve-parent,.decline-parent').forEach(button=>button.onclick=()=>{const next=links.map(link=>link.studentEmail===profile.email&&link.parentEmail===button.dataset.parent&&link.status==='pending'?{...link,status:button.classList.contains('approve-parent')?'approved':'declined'}:link);writeLocal(LOCAL_LINKS,next);location.reload();});
-    } else if(profile.role==='parent'){
-      box.innerHTML=`<form id="claimFamilyForm" class="dashboard-form"><div class="skillup-id-help"><span>SKILLUP ID</span><strong>Ask your child for the ID shown on their dashboard.</strong><p>Example: SU-48291735. Your child must approve the connection before you can see progress.</p></div><label>Child’s Acorn & Shine ID<input id="familySkillupId" required maxlength="11" autocomplete="off" style="text-transform:uppercase" placeholder="SU-48291735"></label><button class="primary-button" type="submit">Send connection request</button><p id="familyMessage" class="form-message"></p></form>`;
-      $('claimFamilyForm').onsubmit=event=>{event.preventDefault();const out=$('familyMessage');const code=normalizeSkillupId($('familySkillupId').value);if(!profile.email)return out.textContent='This is the sample preview. Sign in to your parent account before linking a real student.';const child=accounts.find(a=>a.role==='student'&&a.skillupId===code);if(!child)return out.textContent='Student Acorn & Shine ID not found in this browser. Use the same browser for preview accounts, or connect Supabase for cross-device accounts.';if(child.email===profile.email)return out.textContent='A parent account cannot link to itself.';const next=links.filter(link=>!(link.parentEmail===profile.email&&link.studentEmail===child.email)).concat({parentEmail:profile.email,studentEmail:child.email,status:'pending',requestedAt:new Date().toISOString()});writeLocal(LOCAL_LINKS,next);out.textContent='Request sent. Your child must approve it from their dashboard.';out.classList.add('success');};
-    } else box.innerHTML='<p>Family connections are available from student and parent accounts.</p>';
-    return;
-  }
+  if(!supabase){box.textContent='Account service unavailable.';return;}
+
   if(profile.role==='student'){
     const id=profile.skillup_id || 'ID pending';
     const {data:requests=[],error}=await supabase.rpc('list_pending_guardian_requests');
