@@ -1,5 +1,7 @@
 (function () {
   const TOPICS = [
+    { id: 'shade', type: 'persuasive', title: 'A cooler playground', prompt: 'Your school has funds for either shade trees or new sports equipment. Write to the principal recommending one option and responding to a reasonable objection.', form: 'Persuasive letter', keys: ['shade','trees','sports','equipment','school'] },
+    { id: 'signal', type: 'narrative', title: 'The unexpected signal', prompt: 'Write a story in which an ordinary signal leads a character to reconsider an important decision.', form: 'Narrative', keys: ['signal','decision','choice','noticed'] },
     { id: "screens", type: "persuasive", title: "Screens before bed", prompt: "Should children be allowed screens in the hour before bedtime? Write to persuade a parent audience.", form: "Persuasive essay", keys: ["screen", "phone", "bed", "sleep", "night", "parent"] },
     { id: "homework", type: "persuasive", title: "Weekend homework", prompt: "Homework should not be set on weekends. Write to persuade your school principal.", form: "Persuasive letter", keys: ["homework", "weekend", "principal", "rest", "family"] },
     { id: "park", type: "persuasive", title: "A new park", prompt: "Your council will either build a new playground or extra car parks. Write to persuade the council.", form: "Persuasive letter", keys: ["park", "playground", "council", "car", "children"] },
