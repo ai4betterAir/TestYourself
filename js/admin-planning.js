@@ -21,11 +21,12 @@ export function showPlanning(host) {
     report.textContent='Loading planning data…';
     try {
       const {data,error}=await supabase.rpc('admin_planning',{period_days:Number(period.value)});
-      if(current!==sequence)return;
+      if(current!==sequence||!report.isConnected)return;
       if(error)throw error;
+      if(!data || !Array.isArray(data.daily) || !Array.isArray(data.classes) || !data.countries || !data.grades)throw new Error('Incomplete planning response');
       report.replaceChildren();
       table('Student engagement',['Measure','Students'],[
-        ['Registered students',data.registered],['Active today (Sydney)',data.daily[0][2]],['Active in the last 7 days',data.weekly],
+        ['Registered students',data.registered],['Active today (Sydney)',data.daily?.[0]?.[2]??'Unavailable'],['Active in the last 7 days',data.weekly],
         ['Active in selected period',data.active],['Active on two or more days in period',data.repeat]]);
       report.append(node('p','Activity counts distinct students who started or completed a saved practice session or submitted homework. Dates use Sydney time.'));
       table('Daily activity',['Date','Homepage visits','Active students'],data.daily.map(([date,visits,active])=>[date,visits??'No count recorded',active]));
@@ -34,7 +35,7 @@ export function showPlanning(host) {
       table('Student countries',['Country of study','Students'],Object.entries(data.countries).map(([code,n])=>[/^[A-Z]{2}$/.test(code)?regions.of(code):'Unknown',n]).sort((a,b)=>b[1]-a[1]));
       table('Student grades',['Grade','Students'],Object.entries(data.grades).sort(([a],[b])=>['K','1','2','3','4','5','6','Unknown'].indexOf(a)-['K','1','2','3','4','5','6','Unknown'].indexOf(b)));
       table('Current classes',['Class','Grade','Enrolments'],data.classes);
-    }catch{if(current===sequence)report.textContent='Planning data is unavailable. The analytics database endpoint has not been verified. Missing statistics must not be interpreted as zero activity.';}
+    }catch{if(current===sequence&&report.isConnected)report.textContent='Planning data is unavailable. The analytics database endpoint has not been verified. Missing statistics must not be interpreted as zero activity.';}
   }
   period.onchange=load;load();
 }
