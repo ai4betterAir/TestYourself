@@ -6,7 +6,7 @@ Open https://acornandshine.com/ in a supported browser.
 - iPhone Safari: Share > Add to Home Screen; enable Open as Web App if offered.
 - Desktop Chrome or Edge: use the install icon or browser app installation menu if offered.
 
-Installation availability varies by browser and device. A shortcut is not necessarily a standalone installed app. Internet access remains necessary; offline learning is not supported as a verified feature.
+Installation availability varies by browser and device. A shortcut is not necessarily a standalone installed app. Internet access remains necessary for the application. A separately downloadable, self-contained Maths worksheet pack is available from worksheets.html; device-level offline opening and printing remain to be tested. No offline account or service-worker support is enabled.
 
 The original 1254x1254 branded PNG is linked in the manifest and Apple touch metadata. Produce 192x192, 512x512 and 180x180 variants from that original, and a separate maskable icon with appropriate safe-area padding. Do not reuse legacy SkillUp assets without visual verification. Update manifest sizes only after checking actual dimensions.
 
