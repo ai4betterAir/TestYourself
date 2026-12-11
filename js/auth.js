@@ -234,16 +234,51 @@ if (forgotForm) forgotForm.addEventListener('submit', async event => {
 });
 
 const resetForm = document.getElementById('resetForm');
-if (resetForm) resetForm.addEventListener('submit', async event => {
-  event.preventDefault();
-  if (!supabase) return message('Password reset needs the connected Supabase account service.');
-  const password = document.getElementById('password').value;
-  if (password !== document.getElementById('confirmPassword').value) return message('The passwords do not match.');
-  if (password.length < 10) return message('Use a password with at least 10 characters.');
-  setBusy(resetForm, true); message('');
-  const { error } = await supabase.auth.updateUser({ password });
-  setBusy(resetForm, false);
-  if (error) return message(friendlyError(error));
-  message('Password updated. Opening your dashboard…', true);
-  setTimeout(() => location.replace('dashboard.html'), 900);
-});
+if (resetForm) {
+  const resetButton = resetForm.querySelector('button[type="submit"]');
+  const query = new URLSearchParams(location.search);
+  const fragment = new URLSearchParams(location.hash.slice(1));
+  const recoveryError = query.has('error') || query.has('error_code') || fragment.has('error') || fragment.has('error_code');
+  let recoveryReady = false;
+  let updating = false;
+  resetButton.disabled = true;
+  if (!supabase || recoveryError) {
+    message('This reset link is unavailable or expired. Request a new password reset link.');
+  } else {
+    message('Checking your recovery link…');
+    supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'PASSWORD_RECOVERY' && session) {
+        recoveryReady = true;
+        resetButton.disabled = false;
+        message('Choose your new password.');
+      } else if (event === 'INITIAL_SESSION' && !recoveryReady) {
+        message('Open a valid password reset link from your email, or request a new link.');
+      } else if (event === 'SIGNED_OUT') {
+        recoveryReady = false;
+        resetButton.disabled = true;
+      }
+    });
+  }
+  resetForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!supabase || !recoveryReady || updating) return;
+    const password = document.getElementById('password').value;
+    if (password !== document.getElementById('confirmPassword').value) return message('The passwords do not match.');
+    if (password.length < 10) return message('Use a password with at least 10 characters.');
+    updating = true;
+    setBusy(resetForm, true); message('');
+    try {
+      const { error } = await supabase.auth.updateUser({ password });
+      if (error) throw error;
+      recoveryReady = false;
+      message('Password updated. Opening your dashboard…', true);
+      setTimeout(() => location.replace('dashboard.html'), 900);
+    } catch (error) {
+      message(friendlyError(error));
+    } finally {
+      updating = false;
+      setBusy(resetForm, false);
+      resetButton.disabled = !recoveryReady;
+    }
+  });
+}
