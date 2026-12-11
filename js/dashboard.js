@@ -249,7 +249,7 @@ function applyAssignmentBoardSummary() {
     metrics([{label:'Active classes',value:classes.length,note:'Your learning groups'},{label:'Students',value:new Set(classMembers.map(m=>m.student_id)).size,note:'Unique learners'},{label:'Awaiting submission',value:pending.length,note:'Student assignments'},{label:'Submissions',value:complete.length,note:'Saved results received'}]);
     $('insightPanel').innerHTML=complete.length?`<strong>${complete.length} submission${complete.length===1?'':'s'} received</strong>View scores and submitted homework answers on your assignment board.`:'<strong>Waiting for submissions</strong>Published work is listed on your assignment board.';
   }else if(profile.role==='parent'){
-    metrics([{label:'Linked children',value:children.length,note:'Family connections'},{label:'To complete',value:pending.length,note:'Family and class work'},{label:'Submitted',value:complete.length,note:'Saved results received'},{label:'Average',value:scored.length?average+'%':'—',note:'Submitted scored work'}]);
+    metrics([{label:'Linked children',value:children.length,note:'Family connections'},{label:'To complete',value:pending.length,note:'Family and class work'},{label:'Submitted',value:complete.length,note:'Saved results received'},{label:'Weighted accuracy',value:scored.length?average+'%':'—',note:'Submitted scored work'}]);
   }else{
     const rank=leaderboardRows.find(r=>r.student_id===user?.id)?.rank_position||'—';
     metrics([{label:'Acorn & Shine mark',value:total?Math.round(marks/total*100)+'/100':'—',note:'Submitted accuracy'},{label:'Questions answered',value:total,note:'Completed scored work'},{label:'Marks achieved',value:marks,note:'Total correct marks'},{label:'Leaderboard rank',value:rank,note:'Year-level ranking'}]);
@@ -312,8 +312,9 @@ function renderStudent() {
 function renderParent() {
   const childIds = new Set(children.map(item => item.id));
   const childSubs = submissions.filter(item => childIds.has(item.student_id));
-  const scored = childSubs.filter(item => item.max_score);
-  const avg = scored.length ? Math.round(scored.reduce((s,x)=>s+Number(x.score)/Number(x.max_score)*100,0)/scored.length) : 0;
+  const scored = childSubs.filter(validProgressScore);
+  const max = scored.reduce((s,x)=>s+Number(x.max_score),0);
+  const avg = max ? Math.round(scored.reduce((s,x)=>s+Number(x.score),0)/max*100) : 0;
   const overdue = children.length === 1 ? assignments.filter(item => assignmentState(item, childSubs.find(s => s.assignment_id === item.id)) === 'overdue').length : '—';
   metrics([{label:'Linked children',value:children.length,note:'Family connections'},{label:'Upcoming',value:assignments.filter(item => new Date(item.due_at)>new Date()).length,note:'Assigned work'},{label:'Overdue',value:overdue,note:children.length>1?'See individual homework records':'May need attention'},{label:'Average',value:scored.length?`${avg}%`:'—',note:'Scored work'}]);
   $('primaryPanelTitle').textContent = 'Family learning overview';
@@ -393,6 +394,29 @@ function learningMilestones(records) {
   return '<article class="panel"><h2>My learning milestones</h2><p class="panel-subtitle">Personal milestones from recorded assignments. Learn at your own pace.</p><div class="task-list">'+badges.map(([name,description,count,target])=>'<article class="task-card"><div><h3>'+esc(name)+'</h3><p>'+esc(description)+'</p><div class="progress-bar"><span style="width:'+Math.min(100,count/target*100)+'%"></span></div><small>'+Math.min(count,target)+' / '+target+'</small></div><span class="status-pill '+(count>=target?'graded':'open')+'">'+(count>=target?'Earned':'In progress')+'</span></article>').join('')+'</div><p class="panel-subtitle">Calculated from current records; not permanent awards or verified mastery.</p></article>';
 }
 
+function reportSummary(records) {
+  const done=records.filter(x=>x.submitted_at);
+  const scored=done.filter(validProgressScore);
+  const max=scored.reduce((s,x)=>s+Number(x.max_score),0);
+  const marks=scored.reduce((s,x)=>s+Number(x.score),0);
+  return '<p class="panel-subtitle">'+done.length+' recorded submissions · '+(max?Math.round(marks/max*100)+'% weighted accuracy':'No scored results')+'</p>'+subjectProgress(scored);
+}
+
+function roleProgressReports() {
+  if(profile.role==='parent'){
+    return '<article class="panel"><h2>Individual child reports</h2>'+ (children.length?children.map(child=>'<section class="task-card"><div style="width:100%"><h3>'+esc(child.full_name||'Learner')+'</h3><p>'+esc(child.year_level==='K'?'Kindergarten':child.year_level?'Year '+child.year_level:'Year not set')+'</p>'+reportSummary(submissions.filter(x=>x.student_id===child.id))+'</div></section>').join(''):empty('No linked children','Approved active child connections will appear here.'))+'</article>';
+  }
+  if(profile.role==='teacher'){
+    return '<article class="panel"><h2>Learning group reports</h2><p class="panel-subtitle">Current group members and your own assignments only. Results are not mastery estimates.</p>'+ (classes.length?classes.map(group=>{
+      const ids=new Set(classMembers.filter(x=>x.class_id===group.id).map(x=>x.student_id));
+      const work=new Set(assignments.filter(x=>x.class_id===group.id && x.teacher_id===user.id).map(x=>x.id));
+      const records=submissions.filter(x=>ids.has(x.student_id)&&work.has(x.assignment_id));
+      return '<section class="task-card"><div style="width:100%"><h3>'+esc(group.name)+'</h3><p>'+ids.size+' current members · '+new Set(records.filter(x=>x.submitted_at).map(x=>x.student_id)).size+' with recorded submissions</p>'+reportSummary(records)+'</div></section>';
+    }).join(''):empty('No active groups','Create a learning group to view its progress.'))+'</article>';
+  }
+  return '';
+}
+
 function renderProgress() {
   const completed = submissions.filter(item=>item.submitted_at);
   const list = completed.filter(validProgressScore);
@@ -404,7 +428,7 @@ function renderProgress() {
   const onTime = dated.filter(x=>Date.parse(x.submitted_at)<=Date.parse(dueById.get(x.assignment_id))).length;
   const student = profile.role==='student';
   const focus = !student?'—':total?(average>=80?'Extend':'Review'):'Start';
-  $('fullProgress').innerHTML = `<div class="metric-grid"><article class="metric"><span>Completed</span><strong>${completed.length}</strong><small>Recorded submissions</small></article><article class="metric"><span>Weighted accuracy</span><strong>${total?average+'%':'—'}</strong><small>${marks} of ${total} available marks</small></article><article class="metric"><span>On-time submissions</span><strong>${dated.length?Math.round(onTime/dated.length*100)+'%':'—'}</strong><small>${dated.length?onTime+' of '+dated.length+' dated submissions':'No dated submissions'}</small></article><article class="metric"><span>Current focus</span><strong>${focus}</strong><small>${student?'Suggested next step':'See learner results'}</small></article></div><article class="panel"><h2>Progress by subject</h2>${subjectProgress(list)}</article><article class="panel"><h2>Recent scored submissions</h2>${scoreSummary(list)}</article>${student?learningMilestones(submissions):''}<p class="panel-subtitle">Based on available recorded submissions, not all learning activity or a curriculum mastery assessment. On-time rate excludes unsubmitted work.</p>`;
+  $('fullProgress').innerHTML = `<div class="metric-grid"><article class="metric"><span>Completed</span><strong>${completed.length}</strong><small>Recorded submissions</small></article><article class="metric"><span>Weighted accuracy</span><strong>${total?average+'%':'—'}</strong><small>${marks} of ${total} available marks</small></article><article class="metric"><span>On-time submissions</span><strong>${dated.length?Math.round(onTime/dated.length*100)+'%':'—'}</strong><small>${dated.length?onTime+' of '+dated.length+' dated submissions':'No dated submissions'}</small></article><article class="metric"><span>Current focus</span><strong>${focus}</strong><small>${student?'Suggested next step':'See learner results'}</small></article></div><article class="panel"><h2>Progress by subject</h2>${subjectProgress(list)}</article><article class="panel"><h2>Recent scored submissions</h2>${scoreSummary(list)}</article>${student?learningMilestones(submissions):roleProgressReports()}<p class="panel-subtitle">Based on available recorded submissions, not all learning activity or a curriculum mastery assessment. On-time rate excludes unsubmitted work.</p>`;
 }
 
 function empty(title,text){return `<div class="empty-state"><strong>${esc(title)}</strong>${esc(text)}</div>`}
