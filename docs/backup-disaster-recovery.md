@@ -1,0 +1,11 @@
+# Backup and disaster recovery — 11 December 2026
+
+Verified GitHub recovery branch: backup/2026-12-11-phase-10-7, commit 7bafb5fc49642a72fef81291d340ce5c21b82315. Covers committed source and educational assets only. Same repository is not an independent backup. Do not commit database dumps, credentials or learner records to GitHub.
+
+Supabase Acorn & Shine project status ACTIVE_HEALTHY; backup schedule, retention, storage objects, auth recovery and restore capability not verified. No database export or restore performed. Owner must inspect dashboard backup settings and plan entitlements. Establish encrypted independent backups with restricted access, separate credentials and approved retention; include schema, data, auth recovery requirements, storage objects, functions and configuration inventory. Never put secrets in public documentation. Local-only practice progress is not covered by server backups.
+
+Proposed targets (not guarantees): source checkpoint before major release and weekly independent repository copy; database RPO 24 hours and RTO 8 hours, subject to plan, measured restore tests and approval. Quarterly isolated restore drill. Verify backup completeness, checksum, access and expiry. Reconcile deletion requests after restore.
+
+Incident procedure: restrict affected feature if necessary; identify last known good commit and backup timestamp; preserve evidence privately; restore source via reviewed revert or corrective commit, not force push; restore database only into an isolated authorised environment first; verify schema, roles, RLS, account recovery, assignments and submissions using synthetic tests; assess data loss and privacy implications; obtain explicit owner approval before production restore; record outcome and monitor. Never reset or overwrite production to test backups.
+
+Open gates: independent repository copy, database backup availability and retention, storage inventory, secure backup destination, restore drill, approved recovery objectives and incident owner. No paid services enabled.
