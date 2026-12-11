@@ -32,10 +32,18 @@
     return parts.join(' ');
   }
 
+  function choiceKey(value) {
+    const s = String(value).trim().normalize('NFKC').toLowerCase();
+    const n = s.replace(/,/g, '');
+    return /^[+-]?\d+(?:\.\d+)?$/.test(n) && Number.isFinite(Number(n)) ? 'number:' + Number(n) : 'text:' + s;
+  }
   function isUsable(question) {
-    if (!question || !Array.isArray(question.choices)) return true;
-    const choices = unique(question.choices);
-    return choices.length === question.choices.length && choices.length >= 2 && choices.includes(String(question.answer));
+    if (!question || typeof question.text !== 'string' || !question.text.trim()) return false;
+    const options = question.choices || question.options;
+    if (!Array.isArray(options) || options.length < 2 || question.answer == null) return false;
+    if (options.some(v => v == null || !String(v).trim())) return false;
+    return new Set(options.map(choiceKey)).size === options.length &&
+      options.map(String).includes(String(question.answer));
   }
 
   function wrapBasic(api) {
@@ -47,7 +55,7 @@
         question = original(...args);
         if (isUsable(question)) return question;
       }
-      return question;
+      throw new Error('Unable to generate a valid question. Please try another question or topic.');
     };
     api.__qualityChecked = true;
   }
@@ -59,7 +67,8 @@
       let question;
       for (let attempt = 0; attempt < 40; attempt++) {
         question = original(...args);
-        const text = String(question?.text || '');
+        if (!question || typeof question.text !== 'string') continue;
+        const text = question.text;
 
         const wordForm = text.match(/word form of\s+([\d,]+)/i);
         if (wordForm) {
@@ -81,12 +90,16 @@
         if (/How much remains/i.test(text) && /^\$-/.test(String(question.answer))) continue;
         if (isUsable(question)) return question;
       }
-      return question;
+      throw new Error('Unable to generate a valid question. Please try another question or topic.');
     };
     api.__qualityChecked = true;
   }
 
+  wrapBasic(window.KINDY_MATHS);
   wrapBasic(window.TY_YEAR1);
+  wrapBasic(window.TY_YEAR2);
+  wrapBasic(window.TY_YEARS345);
+  wrapBasic(window.TY_YEAR6);
   wrapBasic(window.TY_YEAR4);
   wrapYear5(window.TY_YEAR5_TESTS);
 })();
