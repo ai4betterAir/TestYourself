@@ -590,30 +590,33 @@ async function renderFamilyModal(){
       <div class="skillup-share-card">
         <span>YOUR PERMANENT SKILLUP ID</span>
         <strong>${esc(id)}</strong>
-        <p>Share this with a teacher or parent only when you want them to connect to your account.</p>
+        <p>Keep this ID private. Ask a trusted parent or guardian before sharing it with an adult you know.</p>
         <button class="secondary-button" id="copyFamilySkillupId" type="button">Copy Acorn & Shine ID</button>
       </div>
       <div class="connection-requests">
-        <h3>Parent connection requests</h3>
+        <h3>Parent connection requests</h3><p>Ask a trusted adult to help you check each request. Approval lets the linked account see your learning information; it does not verify parental responsibility.</p>
         ${error?'<p class="form-message">'+esc(friendlyError(error))+'</p>':requests.length?requests.map(r=>`<article class="connection-request"><div><b>${esc(r.full_name||'Parent account')}</b><span>Wants to connect to your learning progress</span></div><div><button class="secondary-button approve-parent" data-parent="${r.parent_id}" type="button">Approve</button><button class="danger-button decline-parent" data-parent="${r.parent_id}" type="button">Decline</button></div></article>`).join(''):'<p class="panel-subtitle">No pending requests.</p>'}
       </div>`;
     const copy=$('copyFamilySkillupId');
     if(copy)copy.onclick=copyStudentSkillupId;
     box.querySelectorAll('.approve-parent,.decline-parent').forEach(button=>{
       button.onclick=async()=>{
-        button.disabled=true;
+        if(button.disabled)return;
+        if(button.classList.contains('approve-parent')&&!window.confirm('Only approve an adult you know and trust, with help from your parent or guardian. Allow this account to see your learning progress?'))return;
+        const controls=button.closest('.connection-request').querySelectorAll('button');
+        controls.forEach(control=>control.disabled=true);
         const {error:respondError}=await supabase.rpc('respond_guardian_link',{
           parent_uuid_input:button.dataset.parent,
           approve_input:button.classList.contains('approve-parent')
         });
-        if(respondError){button.disabled=false;return alert(friendlyError(respondError));}
+        if(respondError){controls.forEach(control=>control.disabled=false);return alert(friendlyError(respondError));}
         renderFamilyModal();
       };
     });
   }else if(profile.role==='parent'){
     box.innerHTML=`
       <form id="claimFamilyForm" class="dashboard-form">
-        <div class="skillup-id-help"><span>SKILLUP ID</span><strong>Ask your child for the ID shown on their dashboard.</strong><p>Example: SU-48291735. Your child must approve the connection before you can see their progress.</p></div>
+        <div class="skillup-id-help"><span>SKILLUP ID</span><strong>Ask your child for the ID shown on their dashboard.</strong><p>Example: SU-48291735. For this request method, the learner must approve the connection. Only request access if you have parental responsibility or appropriate authorisation. Approval is not independent verification.</p></div>
         <label>Child’s Acorn & Shine ID<input id="familySkillupId" required maxlength="11" autocomplete="off" style="text-transform:uppercase" placeholder="SU-48291735"></label>
         <button class="primary-button" type="submit">Send connection request</button>
         <p id="familyMessage" class="form-message"></p>
