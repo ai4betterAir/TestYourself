@@ -520,7 +520,20 @@ async function addStudentBySkillupId(event){
 function prepareAssignment(){ $('assignmentClass').innerHTML='<option value="">Choose a class</option>'+classes.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');const due=new Date(Date.now()+7*864e5);due.setMinutes(due.getMinutes()-due.getTimezoneOffset());$('assignmentDue').value=due.toISOString().slice(0,16);renderRecipients() }
 
 async function getStudentProfiles(ids){if(!ids.length)return[];const {data=[]}=await supabase.from('profiles').select('id,full_name,year_level').in('id',ids);return data}
-async function renderRecipients(){const box=$('recipientList');if($('recipientMode').value!=='selected'||!$('assignmentClass').value){box.hidden=true;box.innerHTML='';return}const ids=classMembers.filter(x=>x.class_id===$('assignmentClass').value).map(x=>x.student_id),people=await getStudentProfiles(ids);box.hidden=false;box.innerHTML=people.length?people.map(x=>`<label><input type="checkbox" name="recipient" value="${x.id}"><span>${esc(x.full_name)}</span></label>`).join(''):empty('No students in this class','Share the class code first.')}
+let recipientRenderVersion=0;
+async function renderRecipients(){
+  const version=++recipientRenderVersion,box=$('recipientList'),classId=$('assignmentClass').value;
+  box.hidden=true;box.innerHTML='';
+  if($('recipientMode').value!=='selected'||!classId)return;
+  const ids=[...new Set(classMembers.filter(x=>x.class_id===classId).map(x=>x.student_id))];
+  box.hidden=false;box.textContent='Loading students…';
+  try{
+    const people=await getStudentProfiles(ids);
+    if(version!==recipientRenderVersion||$('assignmentClass').value!==classId||$('recipientMode').value!=='selected')return;
+    const allowed=people.filter(x=>ids.includes(x.id));
+    box.innerHTML=allowed.length?allowed.map(x=>`<label><input type="checkbox" name="recipient" value="${esc(x.id)}"><span>${esc(x.full_name)}</span></label>`).join(''):empty('No students in this class','Share the class code first.');
+  }catch(error){if(version===recipientRenderVersion)box.textContent='Could not load students. Choose the class again.';}
+}
 
 async function createClass(event){
   event.preventDefault();
@@ -549,7 +562,8 @@ async function createAssignment(event){
   const opens=$('assignmentOpens').value?new Date($('assignmentOpens').value):new Date(),due=new Date($('assignmentDue').value);
   if(!cls||!title||title.length>120){out.textContent='Choose your class and enter an assignment title.';return;}
   if(!Number.isFinite(+opens)||!Number.isFinite(+due)||due<=opens||due<=new Date()){out.textContent='The due date must be in the future and after the opening date.';return;}
-  if($('recipientMode').value==='selected'){out.textContent='Individual-recipient publishing is temporarily unavailable while secure assignment publishing is reviewed. Use the homework builder if available, or choose the whole class only if intended.';return;}
+  if($('recipientMode').value!=='class'){out.textContent='Individual-recipient publishing is temporarily unavailable while secure assignment publishing is reviewed. Use the homework builder if available, or choose the whole class only if intended.';return;}
+  if(!window.confirm('Publish this assignment to everyone in '+cls.name+'?'))return;
   button.disabled=true;
   try{
     const {error}=await supabase.from('assignments').insert({teacher_id:user.id,class_id:classId,title,instructions:$('assignmentInstructions').value.trim(),subject:cls.subject||'Acorn & Shine',resource_url:$('assignmentResource').value,opens_at:opens.toISOString(),due_at:due.toISOString(),allow_late:$('allowLate').checked,status:'published'});
