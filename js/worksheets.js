@@ -1,0 +1,1 @@
+(()=>{for(const b of document.querySelectorAll('[data-print-mode]'))b.addEventListener('click',()=>{document.body.dataset.print=b.dataset.printMode;try{window.print()}finally{delete document.body.dataset.print}})})();
