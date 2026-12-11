@@ -1,4 +1,4 @@
-import {showPlanning} from './admin-planning.js';
+import {showPlanning} from './admin-planning.js?v=admin-review-20261211';
 import { supabase, isSupabaseConfigured, getProfile } from './supabase-client.js?v=profile-setup-fix';
 
 const $ = id => document.getElementById(id);
@@ -51,6 +51,11 @@ function selectRole(role) {
     button.setAttribute('aria-pressed', String(selected));
   });
 }
+function maskEmail(value) {
+  const email=String(value||'');
+  const at=email.lastIndexOf('@');
+  return at>0 ? email.slice(0,1)+'***'+email.slice(at) : '—';
+}
 function table(columns, rows) {
   return `<div class="admin-table-wrap"><table><thead><tr>${columns.map(column => `<th>${escape(column)}</th>`).join('')}</tr></thead><tbody>${rows.length ? rows.map(row => `<tr>${row.map(value => `<td>${escape(value)}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${columns.length}">No records available.</td></tr>`}</tbody></table></div>`;
 }
@@ -65,7 +70,7 @@ function pageCatalogue() {
 }
 async function renderRecords(view, sequence) {
   if (!authorised) {
-    $('adminContent').innerHTML = '<h2>Live records require developer access</h2><p>This design preview uses sample dashboards. Sign in with an active administrator account to review live records.</p><a class="primary" href="sign-in.html?next=masteradmin.html">Developer sign in</a>';
+    $('adminContent').innerHTML = '<h2>Live records require developer access</h2><p>This design preview uses sample dashboards. Sign in with an active administrator account to review live records.</p><a class="primary" href="Master.html">Master Admin sign in</a>';
     return;
   }
   $('adminContent').textContent = 'Loading records…';
@@ -77,9 +82,9 @@ async function renderRecords(view, sequence) {
   if (sequence !== viewSequence) return;
   if (error) throw error;
   const rows = users
-    ? (data || []).map(row => [row.full_name,row.email,row.role,row.status,row.year_level || '—'])
+    ? (data || []).map(row => [row.full_name,maskEmail(row.email),row.role,row.status,row.year_level || '—'])
     : (data || []).map(row => [row.assignment_id,row.status,row.max_score ? row.score + '/' + row.max_score : '—',row.submitted_at ? new Date(row.submitted_at).toLocaleDateString('en-AU') : '—']);
-  $('adminContent').innerHTML = '<p>Showing up to 100 recent records.</p>' + table(users ? ['Name','Email','Role','Status','Year'] : ['Assignment','Status','Score','Submitted'], rows);
+  $('adminContent').innerHTML = '<p>Showing up to 100 recent records, not total account or submission counts.</p>' + table(users ? ['Name','Masked email','Role','Status','Year'] : ['Assignment','Status','Score','Submitted'], rows);
 }
 async function showView(view) {
   if (!(view in views) || $('adminWorkspace').hidden) return;
@@ -113,12 +118,23 @@ async function showView(view) {
 
 async function initialise() {
   $('pageQuickLinks').innerHTML = linkList(pages);
-  new ResizeObserver(sizePreview).observe($('dashboardPreview').parentElement);
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(sizePreview).observe($('dashboardPreview').parentElement);
+  else window.addEventListener('resize',sizePreview);
   document.querySelectorAll('[data-role]').forEach(button => { button.onclick = () => selectRole(button.dataset.role); });
   document.querySelectorAll('[data-view]').forEach(button => { button.onclick = () => showView(button.dataset.view); });
   $('adminSignOut').onclick = async () => {
-    if (!previewOnly && supabase) await supabase.auth.signOut();
-    location.replace('sign-in.html');
+    if (previewOnly) { location.replace('Master.html'); return; }
+    const button=$('adminSignOut');
+    button.disabled=true;
+    try {
+      const {error}=await supabase.auth.signOut({scope:'local'});
+      if(error)throw error;
+      authorised=false;
+      $('adminWorkspace').hidden=true;
+      $('adminContent').replaceChildren();
+      location.replace('Master.html');
+    } catch { alert('Sign-out could not be completed. Please retry.'); }
+    finally { button.disabled=false; }
   };
   if (previewOnly) {
     $('adminGate').innerHTML = '<strong>Design preview.</strong> Dashboard previews use sample data. Live records require developer sign-in.';
@@ -139,6 +155,14 @@ async function initialise() {
     throw new Error('Developer access needs an active admin profile and an administrator claim assigned in Supabase.');
   }
   authorised = true;
+  supabase.auth.onAuthStateChange(event=>{
+    if(event==='SIGNED_OUT'){
+      authorised=false; ++viewSequence;
+      $('adminWorkspace').hidden=true;
+      $('adminContent').replaceChildren();
+      location.replace('Master.html');
+    }
+  });
   $('adminGate').hidden = true;
   $('adminWorkspace').hidden = false;
   await showView('planning');
