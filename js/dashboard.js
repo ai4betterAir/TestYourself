@@ -441,6 +441,11 @@ function renderAdultReports(){
     $('adultReportContent').innerHTML='<h2>Acorn &amp; Shine — '+(profile.role==='parent'?'Individual child reports':'Learning group reports')+'</h2><p>'+ (demoRole?'DEMONSTRATION — fictional data · ':'')+ (days?'Last '+days+' days (rolling)':'All available dates')+' · Prepared '+esc(new Date(now).toLocaleDateString('en-AU'))+'</p>'+roleProgressReports(days,now)+'<p class="panel-subtitle">Latest submission per learner and assignment within the selected period. Only available assignment records; not all learning activity, curriculum mastery or verified assessment. Keep this report private.</p>';
   };
   select.onchange=render;
+  $('printAdultReport').onclick=()=>{
+    if(panel.hidden||!document.getElementById('progressSection').classList.contains('active'))return;
+    document.body.classList.add('print-adult-report');
+    try{window.print();}finally{document.body.classList.remove('print-adult-report');}
+  };
   render();
 }
 
