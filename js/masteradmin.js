@@ -1,4 +1,4 @@
-import {showPlanning} from './admin-planning.js?v=admin-review-20261211';
+import {showPlanning} from './admin-planning.js?v=aggregate-review-20261211';
 import { supabase, isSupabaseConfigured, getProfile } from './supabase-client.js?v=profile-setup-fix';
 
 const $ = id => document.getElementById(id);
