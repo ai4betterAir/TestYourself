@@ -334,20 +334,25 @@ function taskCards(list, byAssignment, parentView = false) {
   return `<div class="task-list">${list.map(item => { const sub=byAssignment.get(item.id), state=assignmentState(item,sub); const href=parentView?'#':`${item.resource_url}${item.resource_url.includes('?')?'&':'?'}assignment=${item.id}`; return `<article class="task-card"><div><h3>${esc(item.title)}</h3><p>${formatDate(item.due_at,true)} · <span class="status-pill ${state}">${state}</span></p></div>${parentView?'':`<a class="primary-link" href="${esc(href)}">${sub?.submitted_at?'Review':'Start'}</a>`}</article>`}).join('')}</div>`;
 }
 
+function validProgressScore(item) {
+  return !!item.submitted_at && item.score != null && Number.isFinite(Number(item.score)) && Number.isFinite(Number(item.max_score)) && Number(item.max_score)>0 && Number(item.score)>=0 && Number(item.score)<=Number(item.max_score);
+}
+
 function subjectProgress(list) {
   const groups = new Map();
-  list.filter(item => Number(item.max_score) > 0).forEach(item => {
+  list.filter(validProgressScore).forEach(item => {
     const assignment = assignments.find(row => row.id === item.assignment_id);
     const subject = item.subject || assignment?.subject || 'Learning';
-    const group = groups.get(subject) || {score: 0, total: 0};
+    const group = groups.get(subject) || {score: 0, total: 0, count: 0};
     group.score += Number(item.score || 0);
     group.total += Number(item.max_score);
+    group.count++;
     groups.set(subject, group);
   });
   if (!groups.size) return empty('No scored work yet', 'Subject results will appear after a completed activity.');
-  return '<p class="panel-subtitle">Average recorded result</p>' + [...groups].map(([subject, result]) => {
+  return '<p class="panel-subtitle">Weighted accuracy from recorded submissions</p>' + [...groups].map(([subject, result]) => {
     const percent = Math.max(0, Math.min(100, Math.round(result.score / result.total * 100)));
-    return `<div class="subject-progress-row"><b>${esc(subject)}</b><div class="progress-bar"><span style="width:${percent}%"></span></div><strong>${percent}%</strong></div>`;
+    return `<div class="subject-progress-row"><b>${esc(subject)} <small>(${result.count})</small></b><div class="progress-bar"><span style="width:${percent}%"></span></div><strong>${percent}%</strong></div>`;
   }).join('');
 }
 
@@ -370,9 +375,17 @@ function renderPeople() {
 }
 
 function renderProgress() {
-  const list = submissions.filter(item=>item.max_score), completed=submissions.filter(item=>item.submitted_at).length;
-  const average=list.length?Math.round(list.reduce((s,x)=>s+Number(x.score)/Number(x.max_score)*100,0)/list.length):0;
-  $('fullProgress').innerHTML = `<div class="metric-grid"><article class="metric"><span>Completed</span><strong>${completed}</strong><small>Submissions</small></article><article class="metric"><span>Average accuracy</span><strong>${list.length?`${average}%`:'—'}</strong><small>Scored work</small></article><article class="metric"><span>On-time rate</span><strong>${completed?'—':'—'}</strong><small>Available after due work</small></article><article class="metric"><span>Current focus</span><strong>${list.length?(average>=80?'Extend':'Review'):'Start'}</strong><small>Suggested next step</small></article></div>${scoreSummary(submissions)}`;
+  const completed = submissions.filter(item=>item.submitted_at);
+  const list = completed.filter(validProgressScore);
+  const total = list.reduce((s,x)=>s+Number(x.max_score),0);
+  const marks = list.reduce((s,x)=>s+Number(x.score),0);
+  const average = total ? Math.round(marks/total*100) : 0;
+  const dueById = new Map(assignments.map(x=>[x.id,x.due_at]));
+  const dated = completed.filter(x=>dueById.get(x.assignment_id) && Number.isFinite(Date.parse(dueById.get(x.assignment_id))) && Number.isFinite(Date.parse(x.submitted_at)));
+  const onTime = dated.filter(x=>Date.parse(x.submitted_at)<=Date.parse(dueById.get(x.assignment_id))).length;
+  const student = profile.role==='student';
+  const focus = !student?'—':total?(average>=80?'Extend':'Review'):'Start';
+  $('fullProgress').innerHTML = `<div class="metric-grid"><article class="metric"><span>Completed</span><strong>${completed.length}</strong><small>Recorded submissions</small></article><article class="metric"><span>Weighted accuracy</span><strong>${total?average+'%':'—'}</strong><small>${marks} of ${total} available marks</small></article><article class="metric"><span>On-time submissions</span><strong>${dated.length?Math.round(onTime/dated.length*100)+'%':'—'}</strong><small>${dated.length?onTime+' of '+dated.length+' dated submissions':'No dated submissions'}</small></article><article class="metric"><span>Current focus</span><strong>${focus}</strong><small>${student?'Suggested next step':'See learner results'}</small></article></div><article class="panel"><h2>Progress by subject</h2>${subjectProgress(list)}</article><article class="panel"><h2>Recent scored submissions</h2>${scoreSummary(list)}</article><p class="panel-subtitle">Based on available recorded submissions, not all learning activity or a curriculum mastery assessment. On-time rate excludes unsubmitted work.</p>`;
 }
 
 function empty(title,text){return `<div class="empty-state"><strong>${esc(title)}</strong>${esc(text)}</div>`}
