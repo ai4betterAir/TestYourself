@@ -15,7 +15,7 @@
       if (Number.isFinite(score) && Number.isFinite(total) && total > 0) {
         captured = { score, total };
         const button = document.getElementById('assignmentSubmit');
-        if (button) button.textContent = `Submit ${score}/${total}`;
+        if (button) button.textContent = `Submit reported score ${score}/${total}`;
       }
     } catch (_) {}
   };
@@ -54,7 +54,7 @@
     const bar = document.createElement('aside');
     bar.className = 'assignment-bridge';
     bar.setAttribute('aria-label','Current assignment');
-    bar.innerHTML = `<div class="assignment-bridge-copy"><strong>${String(assignment.title).replace(/[&<>"']/g,'')}</strong><span>Due ${module.formatDate(assignment.due_at,true)} · Complete the activity, then submit.</span></div><a href="${root}dashboard.html">Dashboard</a><button id="assignmentSubmit" type="button">Submit completed work</button>`;
+    bar.innerHTML = `<div class="assignment-bridge-copy"><strong>${String(assignment.title).replace(/[&<>"']/g,'')}</strong><span>Due ${module.formatDate(assignment.due_at,true)} · Complete the activity, then submit. Browser-reported scores are not independently verified.</span></div><a href="${root}dashboard.html">Dashboard</a><button id="assignmentSubmit" type="button">Submit completed work</button>`;
     document.body.appendChild(bar);
     document.getElementById('assignmentSubmit').onclick = async event => {
       event.currentTarget.disabled = true;
@@ -65,7 +65,7 @@
       });
       event.currentTarget.disabled = false;
       if (submitError) return announce(module.friendlyError(submitError), true);
-      announce(captured ? `Submitted ${captured.score}/${captured.total}.` : 'Assignment marked as submitted.');
+      announce(captured ? `Reported score ${captured.score}/${captured.total} submitted; not independently verified.` : 'Assignment marked as submitted.');
       event.currentTarget.textContent = 'Submitted ✓';
     };
   })().catch(() => announce('Could not connect this activity to the assignment.', true));
