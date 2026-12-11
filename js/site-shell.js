@@ -45,12 +45,26 @@
     const signOut = actions.querySelector('.site-signout');
     signOut?.addEventListener('click', async event => {
       event.preventDefault();
-      localStorage.removeItem(localSessionKey);
+      if(signOut.disabled)return;
+      signOut.disabled=true;
+      const oldLabel=signOut.textContent;
+      signOut.textContent='Signing out…';
       try {
         const moduleUrl = new URL(`${root}js/supabase-client.js?v=20260927`, location.href).href;
         const client = await import(moduleUrl);
-        if (client.supabase) await client.supabase.auth.signOut();
-      } catch {}
+        if (client.supabase) {
+          const {error}=await client.supabase.auth.signOut({scope:'local'});
+          if(error)throw error;
+        }
+        localStorage.removeItem(localSessionKey);
+      } catch {
+        signOut.disabled=false;
+        signOut.textContent=oldLabel;
+        let notice=actions.querySelector('.signout-notice');
+        if(!notice){notice=document.createElement('p');notice.className='signout-notice';notice.setAttribute('role','alert');actions.appendChild(notice);}
+        notice.textContent='Sign-out could not be confirmed. Please retry before leaving a shared device.';
+        return;
+      }
       location.reload();
     });
   };
@@ -64,7 +78,7 @@
     const moduleUrl = new URL(`${root}js/supabase-client.js?v=20260927`, location.href).href;
     import(moduleUrl).then(async client => {
       if (!client.supabase) {
-        if (local && ['student','parent','teacher'].includes(local.role)) renderAccountNav(local);
+        if (local && ['student','parent','teacher'].includes(local.role)) await renderAccountNav(local);
         return;
       }
       const { data } = await client.supabase.auth.getSession();
@@ -75,7 +89,7 @@
       const isAdmin = ['admin','masteradmin'].includes(session.user.app_metadata?.role)
         && profile.role === 'admin' && profile.status === 'active';
       const role = isAdmin ? 'admin' : profile.role === 'admin' ? 'account' : profile.role;
-      renderAccountNav({ fullName: profile.full_name || session.user.email, role, avatar: role === 'student' ? session.user.user_metadata?.learner_avatar : null });
+      await renderAccountNav({ fullName: profile.full_name || session.user.email, role, avatar: role === 'student' ? session.user.user_metadata?.learner_avatar : null });
     }).catch(() => {});
   } catch {}
 })();
