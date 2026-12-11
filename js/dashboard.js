@@ -240,7 +240,7 @@ function applyAssignmentBoardSummary() {
     metrics([{label:'Linked children',value:children.length,note:'Family connections'},{label:'To complete',value:pending.length,note:'Family and class work'},{label:'Submitted',value:complete.length,note:'Saved results received'},{label:'Weighted accuracy',value:scored.length?average+'%':'—',note:'Submitted scored work'}]);
   }else{
     const rank=leaderboardRows.find(r=>r.student_id===user?.id)?.rank_position||'—';
-    metrics([{label:'Acorn & Shine mark',value:total?Math.round(marks/total*100)+'/100':'—',note:'Submitted accuracy'},{label:'Questions answered',value:total,note:'Completed scored work'},{label:'Marks achieved',value:marks,note:'Total correct marks'},{label:'Leaderboard rank',value:rank,note:'Year-level ranking'}]);
+    metrics([{label:'Acorn & Shine mark',value:total?Math.round(marks/total*100)+'/100':'—',note:'Submitted accuracy'},{label:'Questions answered',value:total,note:'Completed scored work'},{label:'Marks achieved',value:marks,note:'Total correct marks'},{label:'Leaderboard rank',value:rank,note:'Provisional year-level ranking'}]);
     $('insightPanel').innerHTML=total?`<strong>${Math.round(marks/total*100)}/100 Acorn & Shine mark</strong>Your submitted assignment scores are saved. Keep going with the work on your board.`:'<strong>Your next learning step</strong>Open an assignment from your board to get started.';
   }
   if(profile.role!=='student'){
@@ -314,7 +314,7 @@ function renderStudent() {
   const average = scored.length ? Math.round(scored.reduce((sum,item) => sum + Number(item.score)/Number(item.max_score)*100,0)/scored.length) : 0;
   const ownRow = leaderboardRows.find(row => row.student_id === user.id);
   const rank = ownRow?.rank_position || '—';
-  metrics([{label:'Acorn & Shine mark',value:questionsAnswered ? `${weightedMark}/100` : '—',note:'Weighted accuracy'},{label:'Questions answered',value:questionsAnswered,note:'Completed questions'},{label:'Marks achieved',value:marksAchieved,note:'Total correct marks'},{label:'Leaderboard rank',value:rank,note:'Year-level ranking'}]);
+  metrics([{label:'Acorn & Shine mark',value:questionsAnswered ? `${weightedMark}/100` : '—',note:'Reported accuracy — not independently verified'},{label:'Questions answered',value:questionsAnswered,note:'Reported maximum marks'},{label:'Marks achieved',value:marksAchieved,note:'Total correct marks'},{label:'Leaderboard rank',value:rank,note:'Year-level ranking'}]);
   const year = ['K','1','2','3','4','5','6'].includes(String(profile.year_level)) ? String(profile.year_level) : '';
   const learningUrl = year ? 'learning.html?year='+encodeURIComponent(year) : 'learning.html';
   $('primaryPanelTitle').textContent = 'Your next learning step';
