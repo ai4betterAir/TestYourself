@@ -20,6 +20,8 @@ jobs:
         run: node scripts/validate-course-tests.js
       - name: Validate local Shine Tutor prompts
         run: node scripts/validate-shine-tutor.js
+      - name: Validate adaptive practice recommendations
+        run: node scripts/validate-adaptive-practice.js
       - name: Install browser for responsive checks
         run: |
           npm install --no-save playwright@1.62.1
