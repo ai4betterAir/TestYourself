@@ -27,7 +27,7 @@
     const q = questions[index];
     byId('exam-title').textContent = section.name + ' · Question ' + (index + 1) + ' of ' + questions.length;
     paper.replaceChildren();
-    add(paper, 'p', q.text);
+    add(paper, 'p', q.text).style.whiteSpace = 'pre-wrap';
     if (q.image) {
       const image = document.createElement('img');
       image.src = q.image;
@@ -56,10 +56,27 @@
     const section = sections[sectionIndex];
     const unique = new Map();
     for (let attempts = 0; unique.size < section.count && attempts < 3000; attempts++) {
-      const q = section.bank.question('mixed');
-      if (q.choices.some(choice => String(choice) === String(q.answer))) unique.set(q.text, q);
+      try {
+        const q = section.bank.question('mixed');
+        if (!q || typeof q.text !== 'string' || !q.text.trim() || q.answer == null || !Array.isArray(q.choices)) continue;
+        const choices = q.choices.map(String);
+        if (choices.length < 2 || choices.some(v => !v.trim()) || new Set(choices.map(v=>v.trim().toLowerCase())).size !== choices.length || !choices.includes(String(q.answer))) continue;
+        unique.set(JSON.stringify([q.text,q.image||'',choices.slice().sort()]), {...q,choices,answer:String(q.answer)});
+      } catch (error) { continue; }
     }
     questions = [...unique.values()];
+    if (questions.length < section.count) {
+      clearInterval(timer);
+      byId('exam-title').textContent = section.name + ' unavailable';
+      byId('clock').textContent = '';
+      paper.replaceChildren();
+      add(paper,'p','Not enough valid, distinct questions are available. Please retry this section.');
+      byId('previous').hidden = true;
+      next.hidden = false;
+      next.textContent = 'Retry section';
+      next.onclick = startSection;
+      return;
+    }
     answers = Array(questions.length).fill(null);
     index = 0;
     deadline = Date.now() + section.minutes * 60000;
