@@ -390,13 +390,14 @@ function renderPeople() {
 }
 
 function learningMilestones(records) {
-  const completed = records.filter(x=>x.submitted_at && Number.isFinite(Date.parse(x.submitted_at)));
+  const completed = records.filter(x=>x.student_id===user.id && x.submitted_at && Number.isFinite(Date.parse(x.submitted_at)));
   const unique = new Map();
   completed.forEach(x=>{if(x.assignment_id){const old=unique.get(x.assignment_id);if(!old||Date.parse(x.submitted_at)>Date.parse(old.submitted_at))unique.set(x.assignment_id,x);}});
   const work=[...unique.values()];
   const scored=work.filter(validProgressScore);
   const days=new Set(work.map(x=>new Intl.DateTimeFormat('en-AU',{timeZone:'Australia/Sydney',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(x.submitted_at))));
   const subjects=new Set(scored.map(x=>String(x.subject||assignments.find(a=>a.id===x.assignment_id)?.subject||'').trim().toLowerCase()).filter(x=>['maths','mathematics','english','science'].includes(x)).map(x=>x==='mathematics'?'maths':x));
+  const badgeIds=['first-steps','learning-explorer','steady-learner','learning-routine','subject-explorer','careful-thinker'];
   const badges=[
     ['First steps','Complete your first assignment',work.length,1],
     ['Learning explorer','Complete 5 different assignments',work.length,5],
@@ -405,7 +406,7 @@ function learningMilestones(records) {
     ['Subject explorer','Record scored work in Maths, English and Science',subjects.size,3],
     ['Careful thinker','Achieve at least 80% on 3 different assignments',scored.filter(x=>Number(x.score)/Number(x.max_score)>=0.8).length,3]
   ];
-  return '<article class="panel"><h2>My learning milestones</h2><p class="panel-subtitle">Personal milestones from recorded assignments. Learn at your own pace.</p><div class="task-list">'+badges.map(([name,description,count,target])=>'<article class="task-card"><div><h3>'+esc(name)+'</h3><p>'+esc(description)+'</p><div class="progress-bar"><span style="width:'+Math.min(100,count/target*100)+'%"></span></div><small>'+Math.min(count,target)+' / '+target+'</small></div><span class="status-pill '+(count>=target?'graded':'open')+'">'+(count>=target?'Earned':'In progress')+'</span></article>').join('')+'</div><p class="panel-subtitle">Calculated from current records; not permanent awards or verified mastery.</p></article>';
+  return '<article class="panel"><h2>My learning milestones</h2><p class="panel-subtitle">Personal milestones from recorded assignments. Learn at your own pace.</p><div class="task-list">'+badges.map(([name,description,count,target],i)=>'<article class="task-card"><div><h3>'+esc(name)+'</h3><p>'+esc(description)+'</p><div class="progress-bar"><span style="width:'+Math.min(100,count/target*100)+'%"></span></div><small>'+Math.min(count,target)+' / '+target+'</small></div><span class="status-pill '+(count>=target?'graded':'open')+'">'+(count>=target?'Earned':'In progress')+'</span>'+(count>=target?'<a href="achievement-certificate.html?milestone='+badgeIds[i]+(demoRole?'&amp;demo=1':'')+'">'+(demoRole?'Sample certificate':'Print celebration certificate')+'</a>':'')+'</article>').join('')+'</div><p class="panel-subtitle">Calculated from current records; not permanent awards or verified mastery. Certificates are optional personal keepsakes, not verified credentials.</p></article>';
 }
 
 function reportSummary(records) {
