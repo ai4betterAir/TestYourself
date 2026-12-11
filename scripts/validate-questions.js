@@ -8,7 +8,7 @@ const context = {window: {}, console};
 vm.createContext(context);
 
 for (const relative of [
-  'js/year1-bank.js', 'js/year3to5-bank.js', 'js/year4-bank.js',
+  'js/kindy-bank.js', 'js/year1-bank.js', 'js/year3to5-bank.js', 'js/year4-bank.js',
   'js/year3-mathletics.js', 'js/year2-bank.js', 'js/year5-tests.js',
   'js/year6-bank.js', 'js/question-quality-fixes.js'
 ]) {
@@ -38,28 +38,31 @@ function validate(question, label) {
   if (/How much remains/i.test(text) && /^\$-/.test(String(answer))) failures.push(`${label}: unintended negative money answer — ${text}`);
 }
 
-const simpleApis = ['TY_YEAR1', 'TY_YEAR2', 'TY_YEAR4', 'TY_YEAR3_MATHLETICS', 'TY_YEAR5_TESTS', 'TY_YEAR6'];
+const simpleApis = ['KINDY_MATHS', 'TY_YEAR1', 'TY_YEAR2', 'TY_YEAR4', 'TY_YEAR3_MATHLETICS', 'TY_YEAR5_TESTS', 'TY_YEAR6'];
 for (const name of simpleApis) {
   const api = context.window[name];
-  if (!api?.topics || typeof api.question !== 'function') continue;
+  if (!api?.topics?.length || typeof api.question !== 'function') { failures.push(`${name}: missing generator or topics`); continue; }
   for (const topic of api.topics) {
     const id = topicId(topic);
-    if (!id) continue;
+    if (!id) { failures.push(`${name}: missing topic identifier`); continue; }
     for (let sample = 0; sample < 600; sample++) validate(api.question(id), `${name}/${id}`);
   }
 }
 
 const multi = context.window.TY_YEARS345;
+if (!multi?.topics || typeof multi.question !== 'function') failures.push('TY_YEARS345: missing generator or topics');
 if (multi?.topics && typeof multi.question === 'function') {
   for (const grade of ['3', '4', '5']) {
+    if (!multi.topics[grade]?.length) failures.push(`TY_YEARS345/${grade}: missing topics`);
     for (const topic of multi.topics[grade] || []) {
       const id = topicId(topic);
-      if (!id) continue;
+      if (!id) { failures.push(`TY_YEARS345/${grade}: missing topic identifier`); continue; }
       for (let sample = 0; sample < 600; sample++) validate(multi.question(grade, id), `TY_YEARS345/${grade}/${id}`);
     }
   }
 }
 
+if (!generated) failures.push('No questions generated');
 if (failures.length) {
   console.error(`Question validation failed with ${failures.length} issue(s) across ${generated.toLocaleString()} generated questions.`);
   failures.slice(0, 20).forEach(failure => console.error(` - ${failure}`));
