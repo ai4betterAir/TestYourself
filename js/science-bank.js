@@ -1,11 +1,11 @@
-/* GoThriveUp Science question bank: Kindy–Year 6. Each year has 20 original, age-appropriate questions. */
+/* Acorn & Shine Science question bank: Kindergarten–Year 6. */
 (function(){
   const q=(topic,text,answer,options,explanation)=>({topic,text,answer,options,explanation});
   const B={
 "K":[
 q("Living things","Which one is a living thing?","A tree",["A tree","A spoon","A ball","A shoe"],"A tree grows and needs water and light."),
 q("Living things","What do most plants need to grow?","Water and light",["Water and light","Plastic and batteries","A television","Ice cream"],"Plants need water and light to grow."),
-q("Living things","Which animal can move by flying?","A bird",["A bird","A fish","A worm","A snail"],"Birds use wings to fly."),
+q("Living things","Which of these animals can fly?","A parrot",["A parrot","A goldfish","An earthworm","A garden snail"],"Parrots use their wings to fly."),
 q("Weather","Which weather would you expect when you need an umbrella?","Rain",["Rain","Bright sunshine","Dry wind","Snow on the ground"],"An umbrella helps keep you dry in rain."),
 q("Weather","What can you see in the sky on a clear day?","The Sun",["The Sun","A fish","Grass","A spoon"],"The Sun is in the sky and gives us light."),
 q("Materials","Which object is usually made of glass?","A window",["A window","A jumper","A pencil","A wooden chair"],"Many windows are made from clear glass."),
@@ -22,7 +22,19 @@ q("Investigating","Which sense helps you smell a flower?","Smell",["Smell","Sigh
 q("Investigating","What should you do first when you notice something interesting?","Ask a question",["Ask a question","Hide it","Guess without looking","Break it"],"Scientists begin by asking questions."),
 q("Investigating","Which tool can help you look closely at a small object?","A magnifying glass",["A magnifying glass","A pillow","A lunchbox","A shoe"],"A magnifying glass makes small details easier to see."),
 q("Weather","Which clothing is useful on a cold day?","A warm coat",["A warm coat","Swim shorts","Sunglasses only","Sandals only"],"A warm coat helps keep your body warm."),
-q("Living things","Which one is not living?","A rock",["A rock","A kitten","A flower","A tree"],"A rock does not grow or need food.")
+q("Living things","Which one is not living?","A rock",["A rock","A kitten","A flower","A tree"],"A rock does not grow or need food."),
+q("Living things","Which part of a plant usually grows under the soil?","Roots",["Roots","Flowers","Leaves","Fruit"],"Roots hold the plant in the soil and take in water."),
+q("Living things","What does a young plant need when its soil is dry?","Water",["Water","Glue","Sandpaper","Soap"],"Water helps a plant stay alive and grow."),
+q("Weather","What moves the leaves on a windy day?","Moving air",["Moving air","Moonlight","Soil","A shadow"],"Wind is air that is moving."),
+q("Weather","What helps protect your head from the Sun outdoors?","A sun hat",["A sun hat","A scarf around your feet","A pencil","A plate"],"A sun hat shades your head and face."),
+q("Materials","Which material can soak up spilled water?","A sponge",["A sponge","A glass marble","A metal spoon","A plastic lid"],"A sponge has small spaces that hold water."),
+q("Materials","Which object is usually made from wood?","A wooden ruler",["A wooden ruler","A glass jar","A steel spoon","A rubber band"],"A wooden ruler is made from wood."),
+q("Movement","How can you make a still toy car start moving?","Give it a push",["Give it a push","Look at it","Name it","Draw beside it"],"A push can change an object's movement."),
+q("Movement","Which object rolls easily on a flat floor?","A round ball",["A round ball","A flat book","A square tile","A sheet of paper"],"A ball has a curved surface that lets it roll."),
+q("Earth & sky","What makes a shadow when you stand in sunlight?","Your body blocks light",["Your body blocks light","Your shoes make rain","The ground makes light","The air turns black"],"A shadow forms where an object blocks light."),
+q("Earth & sky","Which object gives us daylight?","The Sun",["The Sun","A rock","A tree","A cloud"],"Light from the Sun reaches Earth during the day."),
+q("Investigating","How could you find out which toy is longer?","Put them side by side",["Put them side by side","Close your eyes","Listen to them","Hide them"],"Line up their ends to compare their lengths."),
+q("Investigating","What should you do before touching an unknown plant?","Ask a trusted adult",["Ask a trusted adult","Taste a leaf","Rub it in your eyes","Pull it out"],"Some plants can hurt us, so ask an adult first.")
 ],
 "1":[
 q("Living things","What do animals need to stay alive?","Food, water and air",["Food, water and air","Toys and paint","Only sunlight","A computer"],"Animals need food, water and air."),
