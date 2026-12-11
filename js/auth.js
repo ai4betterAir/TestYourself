@@ -1,8 +1,8 @@
 import { supabase, isSupabaseConfigured, showSetupNotice, friendlyError } from './supabase-client.js?v=profile-setup-fix';
 
 const setup = document.getElementById('setupNotice');
-// Always use the public GitHub Pages callback, even when the form was opened from a local copy.
-const PUBLIC_SITE_URL = 'https://ai4betterair.github.io/TestYourself/';
+// Use the canonical HTTPS site for authentication callbacks.
+const PUBLIC_SITE_URL = 'https://acornandshine.com/';
 const publicAuthUrl = (path) => new URL(path, PUBLIC_SITE_URL).href;
 const LOCAL_ACCOUNTS = 'skillupLocalAccounts';
 const LOCAL_SESSION = 'skillupLocalSession';
@@ -219,6 +219,7 @@ if (resetForm) resetForm.addEventListener('submit', async event => {
   if (!supabase) return message('Password reset needs the connected Supabase account service.');
   const password = document.getElementById('password').value;
   if (password !== document.getElementById('confirmPassword').value) return message('The passwords do not match.');
+  if (password.length < 10) return message('Use a password with at least 10 characters.');
   setBusy(resetForm, true); message('');
   const { error } = await supabase.auth.updateUser({ password });
   setBusy(resetForm, false);
