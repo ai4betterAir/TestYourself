@@ -36,7 +36,7 @@ function cs(ans,step=1){let s=new Set([ans]);while(s.size<4){let v=ans+(Math.ran
 function Q(text,answer,choices,tip){return{text,answer,choices:sh(choices||cs(answer)),tip}}
 function question(t){let a,b,n;if(t==='mixed')t=topics[r(0,topics.length-2)][0];switch(t){
 case'number':{n=r(10,99);let tens=Math.floor(n/10),ones=n%10;return Math.random()<.5?Q(`How many tens and ones are in ${n}?`,`${tens} tens and ${ones} ones`,[`${tens} tens and ${ones} ones`,`${ones} tens and ${tens} ones`,`${tens} tens and ${ones+1} ones`,`${tens+1} tens and ${ones} ones`],'The first digit tells the tens. The second tells the ones.'):Q(`What number is ${tens} tens and ${ones} ones?`,n,cs(n,10),'Build the number using tens and ones.')}
-case'compare':{a=r(1,99);b=r(1,99);return Q(`Which number is greater: ${a} or ${b}?`,Math.max(a,b),[a,b],'Compare the tens first, then the ones.')}
+case'compare':{a=r(1,99);b=r(1,98);if(b>=a)b++;return Q(`Which number is greater: ${a} or ${b}?`,Math.max(a,b),[a,b],'Compare the tens first, then the ones.')}
 case'beforeafter':{n=r(2,98);let mode=r(0,2);return mode===0?Q(`What number comes after ${n}?`,n+1,cs(n+1),'Count one more.'):mode===1?Q(`What number comes before ${n}?`,n-1,cs(n-1),'Count one less.'):Q(`Fill the gap: ${n-1}, ?, ${n+1}`,n,cs(n),'The missing number is between the other two.')}
 case'skipcount':{let step=[2,5,10][r(0,2)],start=step*r(0,5),seq=[start,start+step,start+2*step,start+3*step],ans=start+4*step;return Q(`What comes next? ${seq.join(', ')}, ?`,ans,cs(ans,step),`Count forward by ${step}s.`)}
 case'addition':{a=r(0,12);b=r(0,20-a);return Q(`${a} + ${b} = ?`,a+b,null,'Start with the bigger number and count on.')}
