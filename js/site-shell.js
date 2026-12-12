@@ -1,3 +1,5 @@
+// Accessibility is independent of navigation and authentication.
+import('./accessibility-core.js').catch(error => console.error('Accessibility setup failed', error));
 (() => {
   const root = location.pathname.includes('/YR5/') ? '../' : '';
   const main = document.querySelector('main');

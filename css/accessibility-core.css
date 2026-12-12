@@ -1,0 +1,8 @@
+/* Keyboard focus and skip navigation; no changes to desktop or mobile layouts. */
+.as-core-skip{position:fixed;top:8px;left:8px;z-index:10000;transform:translateY(-200%);background:#005e64;color:#fff;padding:12px 16px;border-radius:8px;font-weight:700}
+.as-core-skip:focus{transform:none;color:#fff}
+.as-core-accessibility :is(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid #005e64;outline-offset:3px;box-shadow:0 0 0 2px #fff}
+.as-core-accessibility :is(main,[role="main"]):focus{outline:2px solid #005e64;outline-offset:-2px}
+@media(prefers-reduced-motion:reduce){
+  .as-core-accessibility *, .as-core-accessibility *::before, .as-core-accessibility *::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}

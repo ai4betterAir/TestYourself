@@ -1,3 +1,5 @@
+// Accessibility is independent of navigation and authentication.
+import('./accessibility-core.js').catch(error => console.error('Accessibility setup failed', error));
 /* Narrow-screen navigation; preserve desktop navigation and existing links. */
 (() => {
   const header = document.querySelector('body > header');

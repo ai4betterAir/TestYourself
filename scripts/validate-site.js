@@ -52,7 +52,12 @@ for (const file of htmlFiles) {
     if (!/<link\s+rel=["']manifest["']/i.test(html)) warnings.push(`${relative}: missing web manifest`);
     if (!/<meta\s+property=["']og:image["']/i.test(html)) warnings.push(`${relative}: missing social sharing image`);
     if (!/<meta\s+name=["']twitter:card["']/i.test(html)) warnings.push(`${relative}: missing Twitter/X sharing metadata`);
-    if (!/js\/site-shell\.js/.test(html)) warnings.push(`${relative}: shared accessibility and mobile shell is missing`);
+    // Navigation and accessibility can be loaded separately from the account shell.
+    // Only exclude the four known compatibility redirect pages, which have no real page UI.
+    const redirectOnly = ['learn.html','selective-math.html','selective-reading.html','selective-thinking.html'].includes(relative);
+    if (!redirectOnly && !/js\/(?:site-shell|mobile-navigation|accessibility-core)\.js/.test(html)) {
+      warnings.push(`${relative}: shared accessibility baseline is missing`);
+    }
   }
 }
 

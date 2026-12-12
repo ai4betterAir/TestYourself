@@ -23,8 +23,41 @@ async function visit(context, file) {
 }
 
 const desktop = await browser.newContext({viewport: {width: 1280, height: 900}});
+const accessibilityReport = [];
 for (const file of pages) {
   const page = await visit(desktop, file);
+  const findings = await page.evaluate(() => {
+    const visible = node => !!(node.getClientRects().length && getComputedStyle(node).visibility !== 'hidden');
+    const main = document.querySelector('main, [role="main"]');
+    const heading = [...document.querySelectorAll('h1')].filter(visible);
+    const images = [...document.querySelectorAll('img:not([alt])')].filter(visible);
+    const fields = [...document.querySelectorAll('input:not([type=hidden]), select, textarea')].filter(visible).filter(node => {
+      if (['button', 'submit', 'reset', 'image'].includes(node.type)) return false;
+      return !node.getAttribute('aria-label')?.trim() && !node.getAttribute('aria-labelledby')?.trim() && ![...node.labels || []].some(label => label.textContent.trim());
+    });
+    return { main: !!main, h1: heading.length, missingAlt: images.length,
+      unlabelled: fields.map(node => node.id || node.name || node.tagName.toLowerCase()) };
+  });
+  if (!findings.main || !findings.h1 || findings.missingAlt || findings.unlabelled.length) {
+    accessibilityReport.push({page: file, ...findings});
+  }
+  await page.close();
+}
+console.log('E08 accessibility audit (visible elements, unauthenticated desktop; review findings): ' + JSON.stringify(accessibilityReport));
+for (const file of ['index.html','learning.html','about.html','resources.html','mobile-app.html','sign-in.html','sign-up.html','english-practice.html','maths-practice.html','vocabulary-year3.html','vocabulary-year4.html','vocabulary-year5.html','vocabulary-year6.html']) {
+  const page = await visit(desktop, file);
+  const result = await page.evaluate(() => {
+    const main = document.querySelector('main, [role="main"]');
+    const skip = [...document.querySelectorAll('a[href^="#"]')].find(a => main && a.getAttribute('href') === '#' + main.id && /skip/i.test(a.textContent));
+    if (!main || !skip || main.getAttribute('tabindex') !== '-1') return false;
+    skip.focus();
+    return document.activeElement === skip;
+  });
+  if (!result) failures.push(file + ': E08 skip navigation setup missing');
+  else {
+    await page.keyboard.press('Enter');
+    if (!await page.evaluate(() => document.activeElement === document.querySelector('main, [role="main"]'))) failures.push(file + ': E08 skip navigation did not focus main content');
+  }
   await page.close();
 }
 await desktop.close();
