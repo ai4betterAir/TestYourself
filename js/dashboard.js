@@ -1,3 +1,4 @@
+import {progressAnalytics,recommendations,scoreValid,subjectName} from './learning-analytics.js';
 import {teacherGroups,teacherScope,groupLearners,teacherScopeSignature} from './teacher-dashboard-model.js';
 import {parentScope,parentReportRecords,sameChildScope} from './parent-dashboard-model.js';
 import {studentWorkSummary,studentWorkState,studentAssignmentHref,studentRows} from './student-dashboard-model.js';
@@ -9,12 +10,15 @@ import { supabase, isSupabaseConfigured, showSetupNotice, requireUser, getProfil
 const $ = id => document.getElementById(id);
 const esc = value => String(value ?? '').replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
 let user, profile, classes = [], classMembers = [], assignments = [], submissions = [], children = [], leaderboardRows = [];
+let analyticsPeriod=0;
 let assignmentBoardRows=null, parentLinks=[], parentSelected='all', parentAccessLocked=false;
 let teacherSelected='all',teacherLearner='all',teacherPeople=[],teacherLocked=false;
 document.addEventListener('assignment-board-data',event=>{
  if(parentAccessLocked||teacherLocked)return;
  if(event.detail?.complete){assignmentBoardRows=event.detail.rows;applyAssignmentBoardSummary();}
- else if(profile?.role==='parent'){
+ else if(profile?.role==='student'){
+  assignmentBoardRows=null;renderProgress();$('insightPanel').textContent='Combined assignment data is unavailable. Refresh your assignment board for personalised suggestions.';
+ }else if(profile?.role==='parent'){
   assignmentBoardRows=null;
   $('parentScopeStatus').textContent='Assignment activity could not be fully verified. Combined summaries are unavailable until refreshed.';
   renderParent();renderProgress();
@@ -329,7 +333,7 @@ function applyAssignmentBoardSummary() {
   const pending=rows.filter(r=>!r.submitted_at),overdue=pending.filter(r=>new Date(r.due_at)<new Date());
   const average=scored.length?Math.round(scored.reduce((sum,r)=>sum+Number(r.score)/Number(r.total)*100,0)/scored.length):0;
   const marks=scored.reduce((sum,r)=>sum+Number(r.score),0),total=scored.reduce((sum,r)=>sum+Number(r.total),0);
-  const adapted=scored.map(r=>({assignment_id:r.id,student_id:r.student_id,subject:r.subject,score:r.score,max_score:r.total,submitted_at:r.submitted_at}));
+  const adapted=parentReportRecords(rows);
   if(profile.role==='teacher'){
     renderTeacher();renderProgress();
     $('workContent').innerHTML='<p class="panel-subtitle">Use the assignment board above to review work for the selected group or learner. Closed and scheduled work are separate from work to do.</p>';
@@ -340,9 +344,10 @@ function applyAssignmentBoardSummary() {
     return;
   }else{
     const summary=studentWorkSummary(rows);
+    const analytics=progressAnalytics(adapted);
     const rank=leaderboardRows.find(r=>r.student_id===user?.id)?.rank_position||'—';
-    metrics([{label:'Acorn & Shine mark',value:total?Math.round(marks/total*100)+'/100':'—',note:'Reported accuracy — not independently verified'},{label:'Available marks',value:total,note:'Completed scored work'},{label:'Marks achieved',value:marks,note:'Recorded marks'},{label:'Leaderboard rank',value:rank,note:'Provisional year-level ranking'}]);
-    $('insightPanel').innerHTML=total?`<strong>${Math.round(marks/total*100)}/100 Acorn & Shine mark</strong>Based on recorded scores; not a verified curriculum assessment. Keep going with the work on your board.`:'<strong>Your next learning step</strong>Open an assignment from your board to get started.';
+    metrics([{label:'Acorn & Shine mark',value:analytics.accuracy===null?'—':analytics.accuracy+'/100',note:'Reported accuracy — not independently verified'},{label:'Available marks',value:analytics.max,note:'Completed scored work'},{label:'Marks achieved',value:analytics.marks,note:'Recorded marks'},{label:'Leaderboard rank',value:rank,note:'Separate provisional year-level ranking'}]);
+    $('insightPanel').innerHTML=adaptiveSubjectSuggestions(adapted,profile.year_level);
   }
   if(profile.role==='student'){
     const summary=studentWorkSummary(rows);
@@ -350,7 +355,7 @@ function applyAssignmentBoardSummary() {
     if(outstanding)outstanding.innerHTML='<h3>Outstanding assignments ('+summary.actionable.length+')</h3><p class="panel-subtitle">'+summary.scheduled+' scheduled · '+summary.closed+' closed · '+summary.overdue+' overdue</p>'+ (summary.actionable.length?'<div class="task-list">'+summary.actionable.slice(0,4).map(r=>'<article class="task-card"><div><h3>'+esc(r.title)+'</h3><p>Due '+esc(formatDate(r.due_at,true))+'</p></div><button type="button" class="secondary-button" data-show-student-work>My work</button></article>').join('')+'</div>':empty('You are all caught up','New work will appear on your assignment board.'));
     outstanding?.querySelectorAll('[data-show-student-work]').forEach(b=>b.onclick=()=>showSection('work',$('workNav').textContent));
     $('progressPanel').innerHTML=scoreSummary(adapted);
-    $('fullProgress').innerHTML='<div class="metric-grid"><article class="metric"><span>Submitted</span><strong>'+summary.completed.length+'</strong><small>Recorded assignments</small></article><article class="metric"><span>Weighted accuracy</span><strong>'+(summary.accuracy===null?'—':summary.accuracy+'%')+'</strong><small>Reported marks</small></article><article class="metric"><span>To do</span><strong>'+summary.actionable.length+'</strong><small>Open or overdue</small></article><article class="metric"><span>Past due</span><strong>'+summary.overdue+'</strong><small>Still accepting work</small></article></div><h2>Progress by subject</h2>'+subjectProgress(adapted)+'<h2>Recent scored submissions</h2>'+scoreSummary(adapted)+'<p class="panel-subtitle">Recorded assignment scores only; practice history is separate and scores are not independently verified.</p>';
+    renderProgress();
     $('workContent').innerHTML='<p class="panel-subtitle">Use the assignment board above to open work, filter submissions and review results.</p>';
     return;
   }
@@ -397,30 +402,10 @@ function renderTeacher() {
  $('insightPanel').innerHTML=summary?'<strong>'+summary.completed.length+' submitted · '+summary.overdue+' overdue</strong>Review individual results and support learners without ranking them.':'<strong>Assignment data unavailable</strong>Refresh the assignment board to view the combined results.';
 }
 
-function adaptiveSubjectSuggestions(records, year) {
-  if(!year)return '<strong>Choose your school year</strong><p>Set your year level to explore suitable learning activities.</p><a class="primary-link" href="learning.html">Learning Hub</a>';
-  const names={maths:'Maths',english:'English',science:'Science'};
-  const groups={maths:[],english:[],science:[]};
-  const latest=new Map();
-  records.filter(validProgressScore).filter(x=>x.assignment_id && Number.isFinite(Date.parse(x.submitted_at))).forEach(x=>{
-    const old=latest.get(x.assignment_id);
-    if(!old||Date.parse(x.submitted_at)>Date.parse(old.submitted_at))latest.set(x.assignment_id,x);
-  });
-  for(const x of latest.values()){
-    let key=String(x.subject||assignments.find(a=>a.id===x.assignment_id)?.subject||'').trim().toLowerCase();
-    if(key==='mathematics')key='maths';
-    if(Object.prototype.hasOwnProperty.call(groups,key))groups[key].push(x);
-  }
-  const suggestions=Object.keys(names).map(key=>{
-    const rows=groups[key].sort((a,b)=>Date.parse(b.submitted_at)-Date.parse(a.submitted_at)).slice(0,5);
-    const max=rows.reduce((s,x)=>s+Number(x.max_score),0);
-    const score=max?rows.reduce((s,x)=>s+Number(x.score),0)/max*100:0;
-    const enough=rows.length>=3 && max>=20;
-    const priority=enough?(score<70?0:score<85?1:3):2;
-    const message=!enough?'Explore this subject; more results are needed for a personalised suggestion.':score<70?'Review examples and practise familiar skills.':score<85?'Consolidate your skills with more practice.':'Try a new topic or a suitable challenge.';
-    return {key,priority,message,count:rows.length};
-  }).sort((a,b)=>a.priority-b.priority);
-  return '<strong>Suggested subject activities</strong><div class="task-list">'+suggestions.map(x=>'<article class="task-card"><div><h3>'+names[x.key]+'</h3><p>'+esc(x.message)+'</p><small>'+x.count+' recent scored assignments</small></div><a class="primary-link" href="subject.html?year='+encodeURIComponent(year)+'&amp;subject='+x.key+'">Explore</a></article>').join('')+'</div><p>Suggestions use up to five recent distinct scored assignments per subject. They are optional, not a mastery assessment or a change to your year level.</p>';
+function adaptiveSubjectSuggestions(records,year){
+ if(!['K','1','2','3','4','5','6'].includes(String(year)))return '<strong>Choose your school year</strong><p>Set your year level to explore suitable activities.</p><a class="primary-link" href="learning.html">Learning Hub</a>';
+ const suggestions=recommendations(records.map(r=>({...r,subject:r.subject||assignments.find(a=>a.id===r.assignment_id)?.subject})));
+ return '<strong>Suggested subject activities</strong><div class="task-list">'+suggestions.map(x=>'<article class="task-card"><div><h3>'+esc(x.subject)+'</h3><p>'+esc(x.message)+'</p><small>'+x.count+' recent scored assignments</small></div><a class="primary-link" href="subject.html?year='+encodeURIComponent(year)+'&amp;subject='+x.subject.toLowerCase()+'">Explore</a></article>').join('')+'</div><p>Optional suggestions use up to five recent distinct scored assignments per subject; at least three and 20 available marks are needed for a personalised suggestion. Not a mastery assessment.</p>';
 }
 
 function renderStudent() {
@@ -472,26 +457,13 @@ function taskCards(list, byAssignment, parentView = false) {
   return `<div class="task-list">${list.map(item => { const sub=byAssignment.get(item.id), state=assignmentState(item,sub); const href=parentView||demoRole?null:studentAssignmentHref(item.resource_url,item.id,location.href); return `<article class="task-card"><div><h3>${esc(item.title)}</h3><p>${formatDate(item.due_at,true)} · <span class="status-pill ${state}">${state}</span></p></div>${parentView||!href?'':`<a class="primary-link" href="${esc(href)}">${sub?.submitted_at?'Review':'Start'}</a>`}</article>`}).join('')}</div>`;
 }
 
-function validProgressScore(item) {
-  return !!item.submitted_at && item.score != null && Number.isFinite(Number(item.score)) && Number.isFinite(Number(item.max_score)) && Number(item.max_score)>0 && Number(item.score)>=0 && Number(item.score)<=Number(item.max_score);
-}
+function validProgressScore(item) { return !!item.submitted_at && scoreValid(item); }
 
 function subjectProgress(list) {
-  const groups = new Map();
-  list.filter(validProgressScore).forEach(item => {
-    const assignment = assignments.find(row => row.id === item.assignment_id);
-    const subject = item.subject || assignment?.subject || 'Learning';
-    const group = groups.get(subject) || {score: 0, total: 0, count: 0};
-    group.score += Number(item.score || 0);
-    group.total += Number(item.max_score);
-    group.count++;
-    groups.set(subject, group);
-  });
-  if (!groups.size) return empty('No scored work yet', 'Subject results will appear after a completed activity.');
-  return '<p class="panel-subtitle">Weighted accuracy from recorded submissions</p>' + [...groups].map(([subject, result]) => {
-    const percent = Math.max(0, Math.min(100, Math.round(result.score / result.total * 100)));
-    return `<div class="subject-progress-row"><b>${esc(subject)} <small>(${result.count})</small></b><div class="progress-bar"><span style="width:${percent}%"></span></div><strong>${percent}%</strong></div>`;
-  }).join('');
+ const records=list.map(r=>({...r,subject:r.subject||assignments.find(a=>a.id===r.assignment_id)?.subject}));
+ const result=progressAnalytics(records);
+ if(!result.subjects.length)return empty('No recorded work yet','Subject results will appear after submission.');
+ return '<p class="panel-subtitle">Weighted recorded accuracy by subject</p>'+result.subjects.map(r=>'<div class="subject-progress-row"><b>'+esc(r.subject)+' <small>('+r.scored+' scored / '+r.completed+' submitted)</small></b><div class="progress-bar" role="img" aria-label="'+esc(r.accuracy===null?'No scored work':r.accuracy+' percent')+'"><span style="width:'+(r.accuracy??0)+'%"></span></div><strong>'+(r.accuracy===null?'—':r.accuracy+'%')+'</strong></div>').join('');
 }
 
 function scoreSummary(list) {
@@ -515,7 +487,7 @@ function renderPeople() {
 }
 
 function learningMilestones(records) {
-  const completed = records.filter(x=>x.student_id===user.id && x.submitted_at && Number.isFinite(Date.parse(x.submitted_at)));
+  const completed = progressAnalytics(records.filter(x=>x.student_id===user.id)).rows;
   const unique = new Map();
   completed.forEach(x=>{if(x.assignment_id){const old=unique.get(x.assignment_id);if(!old||Date.parse(x.submitted_at)>Date.parse(old.submitted_at))unique.set(x.assignment_id,x);}});
   const work=[...unique.values()];
@@ -578,30 +550,22 @@ function renderAdultReports(){
   render();
 }
 
-function renderProgress() {
-  if(profile.role==='teacher'){
-    const rows=scopedTeacherRows(),data=rows?studentWorkSummary(rows):null;
-    $('fullProgress').innerHTML=data?'<div class="metric-grid"><article class="metric"><span>Submitted</span><strong>'+data.completed.length+'</strong></article><article class="metric"><span>Weighted accuracy</span><strong>'+(data.accuracy===null?'—':data.accuracy+'%')+'</strong></article><article class="metric"><span>To do</span><strong>'+data.actionable.length+'</strong></article><article class="metric"><span>Overdue</span><strong>'+data.overdue+'</strong></article></div><h2>Progress by subject</h2>'+subjectProgress(parentReportRecords(rows))+'<p class="panel-subtitle">Combined teacher-assigned homework and activity results; recorded marks, not independent assessments.</p>':empty('Progress unavailable','Refresh the assignment board.');
-    renderAdultReports();return;
-  }
-  if(profile.role==='parent'){
-    const rows=assignmentBoardRows?parentScope(assignmentBoardRows,children,parentSelected):null;
-    const data=rows?studentWorkSummary(rows):null;
-    $('fullProgress').innerHTML=data?'<div class="metric-grid"><article class="metric"><span>Submitted</span><strong>'+data.completed.length+'</strong></article><article class="metric"><span>Weighted accuracy</span><strong>'+(data.accuracy===null?'—':data.accuracy+'%')+'</strong></article><article class="metric"><span>To do</span><strong>'+data.actionable.length+'</strong></article><article class="metric"><span>Overdue</span><strong>'+data.overdue+'</strong></article></div><h2>Progress by subject</h2>'+subjectProgress(parentReportRecords(rows))+'<p class="panel-subtitle">Family and teacher assignment results. Scores are recorded, not independently verified.</p>':empty('Progress unavailable','Refresh the assignment board.');
-    renderAdultReports();return;
-  }
-  const completed = submissions.filter(item=>item.submitted_at);
-  const list = completed.filter(validProgressScore);
-  const total = list.reduce((s,x)=>s+Number(x.max_score),0);
-  const marks = list.reduce((s,x)=>s+Number(x.score),0);
-  const average = total ? Math.round(marks/total*100) : 0;
-  const dueById = new Map(assignments.map(x=>[x.id,x.due_at]));
-  const dated = completed.filter(x=>dueById.get(x.assignment_id) && Number.isFinite(Date.parse(dueById.get(x.assignment_id))) && Number.isFinite(Date.parse(x.submitted_at)));
-  const onTime = dated.filter(x=>Date.parse(x.submitted_at)<=Date.parse(dueById.get(x.assignment_id))).length;
-  const student = profile.role==='student';
-  const focus = !student?'—':total?(average>=80?'Extend':'Review'):'Start';
-  $('fullProgress').innerHTML = `<div class="metric-grid"><article class="metric"><span>Completed</span><strong>${completed.length}</strong><small>Recorded submissions</small></article><article class="metric"><span>Weighted accuracy</span><strong>${total?average+'%':'—'}</strong><small>${marks} of ${total} available marks</small></article><article class="metric"><span>On-time submissions</span><strong>${dated.length?Math.round(onTime/dated.length*100)+'%':'—'}</strong><small>${dated.length?onTime+' of '+dated.length+' dated submissions':'No dated submissions'}</small></article><article class="metric"><span>Current focus</span><strong>${focus}</strong><small>${student?'Suggested next step':'See learner results'}</small></article></div><article class="panel"><h2>Progress by subject</h2>${subjectProgress(list)}</article><article class="panel"><h2>Recent scored submissions</h2>${scoreSummary(list)}</article>${student?learningMilestones(submissions):''}<p class="panel-subtitle">Based on available recorded submissions, not all learning activity or a curriculum mastery assessment. On-time rate excludes unsubmitted work.</p>`;
-  renderAdultReports();
+function renderProgress(){
+ if(parentAccessLocked||teacherLocked)return;
+ const rows=profile.role==='teacher'?scopedTeacherRows():profile.role==='parent'?(assignmentBoardRows?parentScope(assignmentBoardRows,children,parentSelected):null):assignmentBoardRows;
+ const host=$('fullProgress');
+ if(!rows){
+  host.innerHTML=empty('Combined progress unavailable','Refresh the assignment board to load your recorded results.');
+  renderAdultReports();return;
+ }
+ const records=parentReportRecords(rows),all=progressAnalytics(records),work=studentWorkSummary(rows);
+ host.innerHTML='<div class="panel-heading"><div><h2>Learning history</h2><p class="panel-subtitle">Teacher and family assignments · recorded results</p></div><label>Reporting period<select id="learningHistoryPeriod"><option value="0">All available dates</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select></label></div><div id="learningAnalyticsContent"></div><p class="panel-subtitle">Current workload: '+work.actionable.length+' to do · '+work.overdue+' overdue · '+work.scheduled+' scheduled · '+work.closed+' closed. Workload is not restricted by the history period.</p>'+ (profile.role==='student'?learningMilestones(all.rows):'')+'<p class="panel-subtitle">Latest recorded submission per learner and assignment within the period. Scores are not independently verified; practice history is separate. Different topics and task difficulty limit comparisons over time.</p>';
+ const select=$('learningHistoryPeriod');select.value=String(analyticsPeriod);
+ const draw=()=>{
+  const result=progressAnalytics(records,analyticsPeriod);
+  $('learningAnalyticsContent').innerHTML='<div class="metric-grid"><article class="metric"><span>Submitted</span><strong>'+result.completed+'</strong><small>Distinct learner assignments</small></article><article class="metric"><span>Weighted accuracy</span><strong>'+(result.accuracy===null?'—':result.accuracy+'%')+'</strong><small>'+result.marks+' / '+result.max+' scored marks</small></article><article class="metric"><span>Scored</span><strong>'+result.scored+'</strong><small>Valid recorded marks</small></article><article class="metric"><span>Unscored</span><strong>'+result.unscored+'</strong><small>Awaiting valid marks</small></article></div><h2>Progress by subject</h2>'+subjectProgress(result.rows)+'<h2>Daily performance history</h2><p class="panel-subtitle">Sydney calendar dates; most recent 14 submission days within the selected period.</p>'+(result.days.length?'<div class="data-table-wrap"><table class="data-table"><thead><tr><th scope="col">Date</th><th scope="col">Submitted</th><th scope="col">Scored</th><th scope="col">Accuracy</th></tr></thead><tbody>'+result.days.slice(-14).reverse().map(d=>'<tr><td>'+esc(d.day)+'</td><td>'+d.completed+'</td><td>'+d.scored+'</td><td>'+(d.accuracy===null?'—':d.accuracy+'%')+'</td></tr>').join('')+'</tbody></table></div>':empty('No submissions in this period','Choose a different period or complete some work.'))+'<h2>Recent scored submissions</h2>'+scoreSummary(result.scoredRows);
+ };
+ select.onchange=()=>{analyticsPeriod=Number(select.value);draw();};draw();renderAdultReports();
 }
 
 function empty(title,text){return `<div class="empty-state"><strong>${esc(title)}</strong>${esc(text)}</div>`}

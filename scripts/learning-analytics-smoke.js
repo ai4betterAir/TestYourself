@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const m=await import('data:text/javascript;base64,'+Buffer.from(readFileSync(new URL('../js/learning-analytics.js',import.meta.url))).toString('base64'));
+const now=Date.parse('2026-12-12T12:00:00Z');
+const r=(id,score,max,when='2026-12-11T12:00:00Z',subject='Maths',student='a')=>({assignment_id:id,student_id:student,score,max_score:max,submitted_at:when,subject});
+const rows=[r('activity:1',1,10,'2026-12-10'),r('activity:1',8,10),r('homework:1',10,20,'2026-12-11T15:00:00Z','Mathematics'),r('activity:2',0,10),r('activity:3',null,10),r('activity:4','',10),r('activity:5',20,10),r('activity:6',true,10),r('activity:7',10,10,'2026-11-01'),r('activity:8',10,10,'2026-12-13'),r('activity:1',10,10,'2026-12-11','English','b')];
+const a=m.progressAnalytics(rows,7,now);
+assert.equal(a.completed,8);assert.equal(a.scored,4);assert.equal(a.marks,28);assert.equal(a.max,50);assert.equal(a.accuracy,56);assert.equal(a.unscored,4);
+assert.equal(a.subjects.find(x=>x.subject==='Maths').scored,3);
+assert.equal(m.progressAnalytics([],0,now).accuracy,null);
+assert.equal(m.progressAnalytics([r('x',0,10)],0,now).accuracy,0);
+assert.equal(m.progressAnalytics(rows,0,now).completed,9);
+assert.equal(m.recommendations([r('1',1,10),r('2',1,10),r('3',1,10)],now)[0].priority,0);
+assert.equal(m.recommendations([r('1',1,10)],now)[0].priority,2);
+assert.throws(()=>m.progressAnalytics(rows,90,now));
+console.log('E12.5 combined learning analytics tests passed.');

@@ -163,6 +163,7 @@ async function init() {
   if(['student','parent','teacher'].includes(demo)){
     profile={role:demo,status:'active'};mountBoards();
     const samples=[{id:'sample-1',key:'sample-1',kind:'homework',student_id:'sample',student_name:'Alex',teacher_id:'sample-teacher',sender_name:'Ms Taylor',title:'Selective · Reading and reasoning',subject:'Selective',year_level:'5',total:20,due_at:new Date(Date.now()+864e5).toISOString(),allow_late:true},{id:'sample-2',key:'sample-2',kind:'homework',student_id:'sample',student_name:'Alex',...(demo==='teacher'?{teacher_id:'sample-teacher',sender_name:'Ms Taylor'}:{parent_id:'sample-parent',sender_name:'Sam · Guardian'}),title:'Fractions review',subject:'Maths',year_level:'5',total:10,score:8,due_at:new Date(Date.now()+864e5).toISOString(),submitted_at:new Date().toISOString()}];
+    if(demo==='student'){samples.forEach(row=>row.student_id='demo-student');}
     if(demo==='parent'){
       samples[0].student_id='demo-student';samples[0].student_name='Alex';
       samples[1].student_id='demo-child-2';samples[1].student_name='Jamie';
