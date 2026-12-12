@@ -53,7 +53,9 @@ export function initAvatarEditor(user,profile,client) {
   const preview=box.querySelector('.avatar-circle'), status=box.querySelector('[role=status]');
   const save=box.querySelector('[data-save]'), file=box.querySelector('input');
   const choices=box.querySelector('[data-choices]');
-  let selected=user.user_metadata?.learner_avatar || '';
+  let selected=user.user_metadata?.learner_avatar || '',busy=false,locked=false;
+  const setBusy=value=>{busy=value;box.disabled=value||locked;};
+  document.addEventListener('dashboard-access-invalidated',()=>{locked=true;box.disabled=true;preview.replaceChildren();file.value='';});
   function show(value) {
     selected=value;drawAvatar(preview,value,profile.full_name);
     for(const button of choices.children)button.setAttribute('aria-pressed',String(button.value===value));
@@ -67,19 +69,21 @@ export function initAvatarEditor(user,profile,client) {
   }
   show(selected);
   file.onchange=async()=>{
-    if(!file.files[0]) return;
-    box.disabled=true;
-    try {show(await thumbnail(file.files[0]));status.textContent='Preview ready. Save your picture to apply it.';}
+    if(!file.files[0]||busy||locked) return;
+    setBusy(true);
+    try {const image=await thumbnail(file.files[0]);if(!locked){show(image);status.textContent='Preview ready. Save your picture to apply it.';}}
     catch(error){status.textContent=error.message;}
-    finally{box.disabled=false;}
+    finally{setBusy(false);}
   };
   save.onclick=async()=>{
-    box.disabled=true;
+    if(busy||locked)return;setBusy(true);
     try {
-      const {error}=await client.auth.updateUser({data:{learner_avatar:selected||null}});
-      if(error) throw error;
+      const auth=await client.auth.getUser();const role=await client.rpc('current_role');
+      if(locked||auth.error||auth.data?.user?.id!==user.id||role.error||role.data!=='student')throw Error('Account changed');
+      const {data,error}=await client.auth.updateUser({data:{learner_avatar:selected||null}});
+      if(error||locked||data?.user?.id!==user.id||(data.user.user_metadata?.learner_avatar||null)!==(selected||null))throw Error('Picture save not confirmed');
       status.textContent='Profile picture saved.';
     }catch{status.textContent='Could not save your picture. Please try again.';}
-    finally{box.disabled=false;}
+    finally{setBusy(false);}
   };
 }

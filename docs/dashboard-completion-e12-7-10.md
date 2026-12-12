@@ -1,0 +1,11 @@
+# E12.7–E12.10 — Combined dashboard completion
+
+E12.7: In-app, read-only reminders derived from already authorised assignment data; due within 7 days, overdue accepting late work, scheduled and recently submitted. Pending connections use existing role-scoped reads. No external messages, push, email, background delivery, new tracking or persistence. Counts are current group/learner scope except account-wide connection requests; missing information is unavailable, not zero.
+
+E12.8: validated own-account profile updates, active session/role rechecks before and after save, server readback, avatar save verification and disabled controls during processing. Existing profile columns only; role/email/status changes remain restricted. Password reset, privacy and deletion-request links retained. Session-change and fail-closed UI locking; no new account permissions. This does not erase data previously delivered to the browser or guarantee instant revocation.
+
+E12.9: shared responsive refinements, mobile menu aria-expanded, current section indication, Escape and keyboard focus for existing dashboard dialogs, touch target sizing and wrapped task cards. Existing role-specific designs and curriculum preserved. Desktop and mobile emulation, not physical device verification.
+
+E12.10: combined synthetic model tests and browser scenarios (student, parent, teacher × 360/390/768/1280 px). Checks reminder rendering, mobile menu, period selector, disabled preview profile editing, horizontal overflow. Existing admin/MFA, assignment, analytics, parent/teacher isolation and public-site tests remain in the same workflow. No real learner records or credentials used. Integrated acceptance pending CI and authenticated end-to-end testing.
+
+E12.6 isolated SQL run 48977134973 passed; deployment 48977134171 passed. Student-only review RPC remains staged; additional teacher-class/suspension test coverage and updated E11 allowlist needed before live deployment. Existing E11.5 administrator MFA enforcement, real account testing, cloud practice, server score integrity, privacy/consent and release gates remain open. No production DB changes this batch. E12 implementation may be marked complete in repository, not full launch acceptance.

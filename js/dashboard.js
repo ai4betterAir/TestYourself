@@ -1,3 +1,4 @@
+import {reminderSummary,profileChanges} from './dashboard-finish-model.js';
 import {progressAnalytics,recommendations,scoreValid,subjectName} from './learning-analytics.js';
 import {teacherGroups,teacherScope,groupLearners,teacherScopeSignature} from './teacher-dashboard-model.js';
 import {parentScope,parentReportRecords,sameChildScope} from './parent-dashboard-model.js';
@@ -11,10 +12,11 @@ const $ = id => document.getElementById(id);
 const esc = value => String(value ?? '').replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
 let user, profile, classes = [], classMembers = [], assignments = [], submissions = [], children = [], leaderboardRows = [];
 let analyticsPeriod=0;
+let dashboardLocked=false,reminderConnections=null,reminderCheck=0,accountCheckBusy=false,modalReturn=null;
 let assignmentBoardRows=null, parentLinks=[], parentSelected='all', parentAccessLocked=false;
 let teacherSelected='all',teacherLearner='all',teacherPeople=[],teacherLocked=false;
 document.addEventListener('assignment-board-data',event=>{
- if(parentAccessLocked||teacherLocked)return;
+ if(dashboardLocked||parentAccessLocked||teacherLocked)return;
  if(event.detail?.complete){assignmentBoardRows=event.detail.rows;applyAssignmentBoardSummary();}
  else if(profile?.role==='student'){
   assignmentBoardRows=null;renderProgress();$('insightPanel').textContent='Combined assignment data is unavailable. Refresh your assignment board for personalised suggestions.';
@@ -25,12 +27,13 @@ document.addEventListener('assignment-board-data',event=>{
  }else if(profile?.role==='teacher'){
   assignmentBoardRows=null;$('teacherScopeStatus').textContent='Assignment activity could not be fully verified. Refresh the assignment board.';renderTeacher();renderProgress();
  }
+ renderReminders();
 });
 document.addEventListener('parent-access-invalidated',()=>lockParentAccess());
 document.addEventListener('teacher-access-invalidated',()=>lockTeacherAccess());
 function lockTeacherAccess(){
  if(profile?.role!=='teacher'||demoRole||teacherLocked)return;
- teacherLocked=true;classes=[];classMembers=[];teacherPeople=[];assignments=[];submissions=[];assignmentBoardRows=null;
+ teacherLocked=true;lockDashboard('Teaching access or group membership could not be confirmed. Reload the dashboard.');classes=[];classMembers=[];teacherPeople=[];assignments=[];submissions=[];assignmentBoardRows=null;
  document.querySelectorAll('.dashboard-section,.modal,#teacherScopePanel').forEach(n=>{n.hidden=true;});
  for(const id of ['mainAction','workAction','addStudentAction','peopleAction'])$(id).hidden=true;
  $('setupNotice').hidden=false;$('setupNotice').textContent='Teaching access or group membership could not be confirmed. Reload the dashboard to view currently authorised records.';
@@ -38,12 +41,69 @@ function lockTeacherAccess(){
 }
 function lockParentAccess(){
  if(profile?.role!=='parent'||demoRole||parentAccessLocked)return;
- parentAccessLocked=true;children=[];submissions=[];assignments=[];assignmentBoardRows=null;parentLinks=[];
+ parentAccessLocked=true;lockDashboard('Family access could not be confirmed or has changed. Reload the dashboard.');children=[];submissions=[];assignments=[];assignmentBoardRows=null;parentLinks=[];
  document.querySelectorAll('.dashboard-section,.modal,#parentScopePanel').forEach(n=>{n.hidden=true;});
  $('setupNotice').hidden=false;$('setupNotice').textContent='Family access could not be confirmed or has changed. Reload or sign in again to view currently authorised records.';
  const link=document.createElement('a');link.href='dashboard.html';link.textContent=' Reload dashboard';$('setupNotice').append(link);
 }
 
+function lockDashboard(message){
+ if(dashboardLocked)return;
+ dashboardLocked=true;++reminderCheck;assignmentBoardRows=null;reminderConnections=null;
+ document.querySelectorAll('.dashboard-section,.modal,#teacherScopePanel,#parentScopePanel,#studentIdentityCard,#mainAction').forEach(n=>n.hidden=true);
+ $('userName').textContent='Account unavailable';$('userRole').textContent='Sign in again';
+ $('reminderContent').replaceChildren();
+ document.dispatchEvent(new CustomEvent('dashboard-access-invalidated'));
+ $('setupNotice').hidden=false;$('setupNotice').textContent=message;
+ const link=document.createElement('a');link.href='dashboard.html';link.textContent=' Reload dashboard';$('setupNotice').append(link);
+}
+async function verifyDashboardAccount(){
+ if(dashboardLocked||!user||!profile)throw new Error('Account access unavailable.');
+ const auth=await supabase.auth.getUser();
+ if(dashboardLocked||auth.error||auth.data?.user?.id!==user.id)throw new Error('Your account session changed.');
+ const result=await supabase.rpc('current_role');
+ if(dashboardLocked||result.error||result.data!==profile.role)throw new Error('Account role or status could not be confirmed.');
+}
+async function recheckAccount(){
+ if(demoRole||dashboardLocked||accountCheckBusy)return;
+ accountCheckBusy=true;
+ try{await verifyDashboardAccount();await refreshConnectionReminders();}
+ catch{lockDashboard('Account access could not be confirmed. Sign in again.');}
+ finally{accountCheckBusy=false;}
+}
+function reminderRows(){
+ if(!assignmentBoardRows)return null;
+ if(profile.role==='parent')return parentScope(assignmentBoardRows,children,parentSelected);
+ if(profile.role==='teacher')return scopedTeacherRows();
+ return assignmentBoardRows.filter(r=>r.student_id===user.id);
+}
+function renderReminders(){
+ if(!profile||dashboardLocked||parentAccessLocked||teacherLocked)return;
+ $('reminderPanel').hidden=false;
+ const result=reminderSummary(reminderRows());
+ const host=$('reminderContent');host.replaceChildren();
+ const grid=document.createElement('div');grid.className='reminder-grid';
+ const items=[['Due in 7 days',result?.dueSoon,'work'],['Overdue · still open',result?.overdue,'work'],['Scheduled work',result?.scheduled,'work'],['Submitted in 7 days',result?.recent,'progress'],['Pending connection requests',reminderConnections,'people']];
+ for(const [label,value,section] of items){
+  const button=document.createElement('button');button.type='button';button.className='reminder-tile';button.dataset.reminderSection=section;
+  const title=document.createElement('strong');title.textContent=value==null?'—':String(value);
+  const desc=document.createElement('span');desc.textContent=label;button.append(title,desc);grid.append(button);
+  button.onclick=()=>{if(dashboardLocked)return;const nav=document.querySelector('.dashboard-nav [data-section="'+section+'"]');nav?.click();if(section==='people'&&profile.role==='student'&&!demoRole)openModal('familyModal');};
+ }
+ host.append(grid);
+ const note=document.createElement('p');note.className='panel-subtitle';note.textContent=(demoRole?'Sample reminders only. ':'')+'Counts reflect the current assignment scope. Connection counts are account-wide. — means unavailable. No email, push or background alerts.';host.append(note);
+}
+async function refreshConnectionReminders(){
+ if(!profile||dashboardLocked)return;
+ if(demoRole){reminderConnections=0;renderReminders();return;}
+ const v=++reminderCheck;
+ try{
+  const result=profile.role==='student'?await supabase.rpc('list_pending_guardian_requests'):profile.role==='teacher'?await supabase.rpc('list_teacher_connection_requests'):await supabase.from('guardian_links').select('student_id',{count:'exact',head:true}).eq('parent_id',user.id).eq('status','pending');
+  if(v!==reminderCheck||dashboardLocked)return;
+  reminderConnections=result.error?null:profile.role==='parent'?(Number.isSafeInteger(result.count)?result.count:null):(Array.isArray(result.data)?result.data.length:null);
+ }catch{if(v===reminderCheck)reminderConnections=null;}
+ renderReminders();
+}
 const requestedDemo = new URLSearchParams(location.search).get('demo');
 const demoRole = ['student','teacher','parent'].includes(requestedDemo) ? requestedDemo : null;
 const normalizeSkillupId = value => { const raw = String(value || '').trim().toUpperCase(); return /^\\d{8}$/.test(raw) ? `SU-${raw}` : raw; };
@@ -123,7 +183,7 @@ function renderDemo(role) {
   document.querySelectorAll('#profileForm input,#profileForm select,#profileForm button').forEach(control => { control.disabled = true; });
   $('profileMessage').textContent = 'Profile editing is disabled in preview mode.';
   $('signOut').textContent = 'Exit preview';
-  bindDemoEvents();
+  bindDemoEvents();setupDashboardNavigation();refreshConnectionReminders();
 }
 
 function bindDemoEvents() {
@@ -163,8 +223,12 @@ async function init() {
     try { await ensureTeacherGroups(supabase); }
     catch { $('statusBanner').hidden=false; $('statusBanner').className='status-banner pending'; $('statusBanner').textContent='Learning groups could not be prepared. Please contact support if this continues.'; }
   }
+  await verifyDashboardAccount();
   await loadRoleData();
-  configureRole(); render(); bindEvents();
+  configureRole(); render(); bindEvents();setupDashboardNavigation();renderReminders();
+  await refreshConnectionReminders();
+  supabase.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||(session?.user?.id&&session.user.id!==user.id))lockDashboard('Your account session ended. Sign in again.');});
+  window.addEventListener('focus',recheckAccount);document.addEventListener('visibilitychange',()=>{if(!document.hidden)recheckAccount();});
   if(profile.role==='parent'){
     const verify=async()=>{if(parentAccessLocked)return;try{
       const auth=await supabase.auth.getUser();if(auth.error||auth.data?.user?.id!==user.id)throw new Error('Session changed');
@@ -290,7 +354,7 @@ function configureParentScope(){
  $('parentScopeStatus').textContent=children.length?'Select a learner or view the family together. Writing inbox shows all linked learners.':'No active approved child connections yet.';
  select.onchange=()=>{parentSelected=select.value;
    document.dispatchEvent(new CustomEvent('parent-scope-changed',{detail:{childId:parentSelected}}));
-   renderParent();renderProgress();applyAssignmentBoardSummary();
+   renderParent();renderProgress();applyAssignmentBoardSummary();renderReminders();
  };
 }
 function configureTeacherScope(){
@@ -308,7 +372,7 @@ function configureTeacherScope(){
  }
  function changed(){
    document.dispatchEvent(new CustomEvent('teacher-scope-changed',{detail:{groupId:teacherSelected,studentId:teacherLearner}}));
-   renderTeacher();renderProgress();applyAssignmentBoardSummary();
+   renderTeacher();renderProgress();applyAssignmentBoardSummary();renderReminders();
  }
  group.onchange=()=>{teacherSelected=group.value;teacherLearner='all';populateLearners();changed();};
  learner.onchange=()=>{teacherLearner=learner.value;changed();};populateLearners();
@@ -591,9 +655,42 @@ function bindEvents() {
   $('copySkillupId').addEventListener('click', copyStudentSkillupId);
 }
 
-function showSection(name,title){document.querySelectorAll('.dashboard-section').forEach(x=>x.classList.toggle('active',x.id===`${name}Section`));document.querySelectorAll('.dashboard-nav button').forEach(x=>x.classList.toggle('active',x.dataset.section===name));$('pageTitle').textContent=title;$('sidebar').classList.remove('open')}
-function openModal(id){$(id).hidden=false;if(id==='assignmentModal')prepareAssignment();if(id==='addStudentModal')prepareAddStudent();if(id==='familyModal')renderFamilyModal()}
-function closeModal(id){$(id).hidden=true}
+function setMobileMenu(open){
+ $('sidebar').classList.toggle('open',open);$('mobileNav').setAttribute('aria-expanded',String(open));
+ $('mobileNav').setAttribute('aria-label',open?'Close dashboard menu':'Open dashboard menu');
+ if(open)$('sidebar').querySelector('.dashboard-nav button.active')?.focus();
+}
+function setupDashboardNavigation(){
+ $('mobileNav').onclick=()=>setMobileMenu(!$('sidebar').classList.contains('open'));
+ $('refreshReminders').onclick=async()=>{if(dashboardLocked)return;if(demoRole){renderReminders();return;}await recheckAccount();if(!dashboardLocked)document.dispatchEvent(new CustomEvent('assignment-board-refresh'));};
+ document.querySelectorAll('.dashboard-nav button').forEach(b=>{b.type='button';b.setAttribute('aria-current',b.classList.contains('active')?'page':'false');});
+ document.querySelectorAll('.modal[id] .modal-card').forEach(card=>{card.setAttribute('role','dialog');card.setAttribute('aria-modal','true');const h=card.querySelector('h2');if(h){if(!h.id)h.id=card.parentElement.id+'Heading';card.setAttribute('aria-labelledby',h.id);}});
+ document.addEventListener('keydown',event=>{
+  const dialog=[...document.querySelectorAll('.modal:not([hidden])')].at(-1);
+  if(event.key==='Escape'){if(dialog&&dialog.querySelector('[data-close]')){event.preventDefault();closeModal(dialog.id);}else if($('sidebar').classList.contains('open')){setMobileMenu(false);$('mobileNav').focus();}}
+  if(event.key==='Tab'&&dialog&&dialog.querySelector('[data-close]')){
+   const items=[...dialog.querySelectorAll('button,a[href],input,select,textarea,[tabindex="0"]')].filter(n=>!n.disabled&&n.getClientRects().length);
+   if(!items.length)return;
+   const first=items[0],last=items.at(-1);
+   if(event.shiftKey&&(document.activeElement===first||!dialog.contains(document.activeElement))){event.preventDefault();last.focus();}
+   else if(!event.shiftKey&&(document.activeElement===last||!dialog.contains(document.activeElement))){event.preventDefault();first.focus();}
+  }
+ });
+ document.addEventListener('click',event=>{if($('sidebar').classList.contains('open')&&!$('sidebar').contains(event.target)&&!$('mobileNav').contains(event.target))setMobileMenu(false);});
+}
+function showSection(name,title){
+ if(dashboardLocked||parentAccessLocked||teacherLocked||!$(name+'Section'))return;
+ document.querySelectorAll('.dashboard-section').forEach(x=>x.classList.toggle('active',x.id===name+'Section'));
+ document.querySelectorAll('.dashboard-nav button').forEach(x=>{const active=x.dataset.section===name;x.classList.toggle('active',active);x.setAttribute('aria-current',active?'page':'false');});
+ $('pageTitle').textContent=title;setMobileMenu(false);
+}
+function openModal(id){
+ if(dashboardLocked||parentAccessLocked||teacherLocked||!$(id))return;
+ modalReturn=document.activeElement;$(id).hidden=false;
+ if(id==='assignmentModal')prepareAssignment();if(id==='addStudentModal')prepareAddStudent();if(id==='familyModal')renderFamilyModal();
+ $(id).querySelector('button:not([disabled]),input:not([disabled])')?.focus();
+}
+function closeModal(id){if(!$(id))return;$(id).hidden=true;if(modalReturn?.isConnected)modalReturn.focus();modalReturn=null;}
 
 function renderStudentIdentity(){
   const card=$('studentIdentityCard');
@@ -744,7 +841,7 @@ async function renderFamilyModal(){
           approve_input:button.classList.contains('approve-parent')
         });
         if(respondError){controls.forEach(control=>control.disabled=false);return alert(friendlyError(respondError));}
-        await renderFamilyModal();
+        await renderFamilyModal();await refreshConnectionReminders();
       };
     });
   }else if(profile.role==='parent'){
@@ -778,27 +875,18 @@ async function renderFamilyModal(){
 }
 
 async function saveProfile(event){
-  event.preventDefault();
-  const button=$('profileForm').querySelector('button[type="submit"]'), out=$('profileMessage');
-  if(button.disabled)return;
-  const name=$('profileName').value.trim();
-  out.classList.remove('success');
-  if(!name || name.length>80){out.textContent='Enter a name of 1 to 80 characters.';return;}
-  const updates={full_name:name,updated_at:new Date().toISOString()};
-  if(profile.role==='student'){
-    const year=$('profileYear').value;
-    if(!['K','1','2','3','4','5','6'].includes(year)){out.textContent='Choose a valid school year.';return;}
-    updates.year_level=year;
-  }
-  button.disabled=true;
-  try{
-    const {data,error}=await supabase.from('profiles').update(updates).eq('id',user.id).select('id').maybeSingle();
-    if(error)throw error;
-    if(!data)throw new Error('Profile could not be updated. Please sign in again.');
-    out.textContent='Profile updated. Refreshing your dashboard…';
-    out.classList.add('success');
-    location.reload();
-  }catch(error){out.textContent=friendlyError(error);}
-  finally{button.disabled=false;}
+ event.preventDefault();const button=$('profileForm').querySelector('button[type="submit"]'),out=$('profileMessage');
+ if(button.disabled||demoRole||dashboardLocked)return;
+ out.classList.remove('success');button.disabled=true;
+ try{
+  const updates=profileChanges(profile.role,$('profileName').value,$('profileYear').value);
+  await verifyDashboardAccount();
+  const {data,error}=await supabase.from('profiles').update({...updates,updated_at:new Date().toISOString()}).eq('id',user.id).select('id,full_name,year_level').maybeSingle();
+  if(error)throw error;
+  await verifyDashboardAccount();
+  if(!data||data.id!==user.id||data.full_name!==updates.full_name||(profile.role==='student'&&data.year_level!==updates.year_level))throw Error('Profile save could not be confirmed.');
+  out.textContent='Profile updated. Refreshing your dashboard…';out.classList.add('success');location.reload();
+ }catch(error){out.textContent=friendlyError(error);}
+ finally{button.disabled=dashboardLocked;}
 }
-function showFatal(error){$('setupNotice').hidden=false;$('setupNotice').textContent=friendlyError(error)}
+function showFatal(error){lockDashboard(friendlyError(error)||'Account service unavailable.');}

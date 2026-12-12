@@ -115,6 +115,7 @@ function setupModal() {
   for(const id of ['homeworkProgramme','homeworkSubject','homeworkMode']) $(id).onchange=updateTopics;
   $('familyHomeworkForm').onsubmit=publish;
 }
+document.addEventListener('dashboard-access-invalidated',()=>{boardLocked=true;boardRows=[];document.querySelectorAll('[data-family-homework-list]').forEach(n=>n.replaceChildren());});
 let boardUserId,refreshing=false,boardRows=[],boardSignature='',boardNotice='',boardChildIds=null,boardLocked=false,boardTeacherKey=null;
 function paintBoards(preview=false){
  const selected=$('parentChildScope')?.value||'all';
@@ -137,6 +138,7 @@ async function refresh(force=true) {
   if(refreshing||boardLocked)return;refreshing=true;
   try{
     const result=await loadAssignmentActivity(profile.role,boardUserId);
+    if(boardLocked)return;
     if(profile.role==='parent'){
       if(boardChildIds!==null&&!sameChildScope(boardChildIds,result.childIds)){boardLocked=true;boardRows=[];document.dispatchEvent(new CustomEvent('parent-access-invalidated'));return;}
       boardChildIds=result.childIds;
@@ -155,7 +157,8 @@ async function refresh(force=true) {
     }
   }catch(error){
     if(profile.role==='parent'||profile.role==='teacher'){boardLocked=true;boardRows=[];document.dispatchEvent(new CustomEvent(profile.role==='parent'?'parent-access-invalidated':'teacher-access-invalidated'));return;}
-    document.querySelectorAll('[data-family-homework-list]').forEach(host=>renderAssignmentBoard(host,boardRows,profile.role,{notice:'Could not refresh assignment activity. Your last loaded work is still shown. Try Refresh.',filter:host.dataset.boardFilter||'all'}));
+    boardRows=[];document.dispatchEvent(new CustomEvent('assignment-board-data',{detail:{rows:[],complete:false}}));
+    document.querySelectorAll('[data-family-homework-list]').forEach(host=>renderAssignmentBoard(host,[],profile.role,{notice:'Could not refresh assignment activity. Try Refresh.',filter:host.dataset.boardFilter||'all'}));
   }finally{refreshing=false;}
 }
 async function init() {
