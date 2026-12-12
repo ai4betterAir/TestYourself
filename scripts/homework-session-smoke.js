@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
+const m=await import('data:text/javascript;base64,'+Buffer.from(readFileSync(new URL('../js/homework-session-model.js',import.meta.url))).toString('base64'));
+const questions=[{choices:['a','b']},{choices:['c','d']}];
+assert.notEqual(m.draftKey('one','x'),m.draftKey('two','x'));
+assert.deepEqual(m.restoreAnswers(questions,[0,3]),[0,null]);
+assert.equal(m.completeAnswers(questions,[0,1]),true);assert.equal(m.completeAnswers(questions,[0,null]),false);assert.equal(m.completeAnswers(questions,[0]),false);
+const w={submitted_at:'2026-12-12T10:00:00Z',score:1,questions};
+const result={score:1,total:2,questions:[{number:1,choices:questions[0].choices,chosen_index:0,correct_index:0,is_correct:true},{number:2,choices:questions[1].choices,chosen_index:1,correct_index:0,is_correct:false}]};
+assert.equal(m.savedResult(w),true);assert.equal(m.savedResult({...w,score:3}),false);assert.equal(m.validReview(w,result),true);assert.equal(m.validReview(w,{...result,score:2}),false);assert.equal(m.validReview(w,{...result,questions:result.questions.slice(1)}),false);
+console.log('E12.6 homework session model checks passed.');

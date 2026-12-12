@@ -1,0 +1,22 @@
+set role authenticated;
+do $$declare r jsonb;begin
+ perform set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false);
+ r:=public.review_family_homework('10000000-0000-0000-0000-000000000001');
+ if r->>'score'<>'1' or r->'questions'->0->>'is_correct'<>'true' then raise exception 'Own review failed';end if;
+ begin perform public.review_family_homework('10000000-0000-0000-0000-000000000002');raise exception 'Unsubmitted key leaked';exception when insufficient_privilege then null;end;
+ perform set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',false);
+ begin perform public.review_family_homework('10000000-0000-0000-0000-000000000001');raise exception 'Other student key leaked';exception when insufficient_privilege then null;end;
+ perform set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000003',false);
+ begin perform public.review_family_homework('10000000-0000-0000-0000-000000000001');raise exception 'Parent RPC not permitted';exception when insufficient_privilege then null;end;
+ if has_table_privilege('authenticated','public.family_homework_keys','SELECT') then raise exception 'Key table exposed';end if;
+end$$;
+reset role;
+update public.guardian_links set status='revoked';
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false);
+do $$begin begin perform public.review_family_homework('10000000-0000-0000-0000-000000000001');raise exception 'Revoked family review leaked';exception when insufficient_privilege then null;end;end$$;
+reset role;
+set role anon;
+do $$begin begin perform public.review_family_homework('10000000-0000-0000-0000-000000000001');raise exception 'Anonymous review leaked';exception when insufficient_privilege then null;end;end$$;
+reset role;
+select 'E12.6 isolated homework review checks passed';

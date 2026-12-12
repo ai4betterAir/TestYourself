@@ -5,7 +5,7 @@ import {supabase, getProfile, friendlyError, formatDate} from './supabase-client
 import {examProgrammes, getExamHomeworkBank, makeExamHomework} from './exam-homework-bank.js';
 import {subjects, getHomeworkBank, makeHomework} from './homework-bank.js';
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let profile, children = [], classList = [], classMembers = [], bank, bankVersion = 0, busy = false;
+let profile, children = [], classList = [], classMembers = [], bank, bankVersion = 0, busy = false, publishUnconfirmed=false;
 const assignmentPreview = new URLSearchParams(location.search).has('homework-preview');
 const isExam = () => ['OC','Selective'].includes($('homeworkProgramme')?.value);
 const isTeacher = () => profile?.role === 'teacher';
@@ -56,11 +56,11 @@ async function updateTopics() {
     if (version !== bankVersion) return;
     bank = loaded; const full=isExam()&&$('homeworkMode').value==='full',mixed = $('homeworkMode').value === 'mixed'||full;
     $('homeworkTopics').innerHTML = bank.topics.map((topic,index) => `<label class="homework-topic"><input type="${mixed?'checkbox':'radio'}" name="homeworkTopic" value="${esc(topic.id)}" ${full||index===0?'checked':''} ${full?'disabled':''}><span>${esc(topic.label)}${topic.note?`<small>${esc(topic.note)}</small>`:''}</span></label>`).join('');
-    $('homeworkPublish').disabled = !bank.topics.length || busy;
+    $('homeworkPublish').disabled = !bank.topics.length || busy || publishUnconfirmed || boardLocked;
   } catch(error) { if (version===bankVersion) $('homeworkTopics').textContent=error.message; }
 }
 async function publish(event) {
-  event.preventDefault(); if (busy || !bank) return;
+  event.preventDefault(); if (busy || !bank || publishUnconfirmed || boardLocked) return;
   const out = $('homeworkMessage'); out.classList.remove('success'); out.textContent='';
   const child = target();
   const topicIds = [...document.querySelectorAll('[name="homeworkTopic"]:checked')].map(node=>node.value);
@@ -71,20 +71,25 @@ async function publish(event) {
   if (!topicIds.length || topicIds.length > count) return out.textContent='Choose 1 to '+count+' topics.';
   if ($('homeworkMode').value==='mixed' && topicIds.length<2) return out.textContent='Choose at least two topics for mixed homework.';
   if (!Number.isFinite(due.getTime()) || due<=new Date()) return out.textContent='Choose a future due date.';
+  if(!assignmentPreview&&!window.confirm('Assign '+count+' questions to '+(isTeacher()?students.length+' selected learner(s)':child.full_name||'this learner')+'? Check the recipients and due date before publishing.'))return;
   busy=true; $('homeworkPublish').disabled=true; out.textContent='Preparing homework…';
   try {
     const questions=isExam()?makeExamHomework(bank,topicIds,count):makeHomework(bank,topicIds,count);
     if(assignmentPreview){out.textContent=`Preview ready: ${questions.length} questions · ${isExam()?$('homeworkProgramme').value:$('homeworkSubject').value}. Nothing has been assigned.`;out.classList.add('success');return;}
-    const {error}=await supabase.rpc(isTeacher() ? 'create_teacher_homework' : 'create_family_homework', {
+    const auth=await supabase.auth.getUser();if(auth.error||auth.data?.user?.id!==boardUserId||boardLocked)throw new Error('Your account access changed. Reload the dashboard.');
+    const {data,error}=await supabase.rpc(isTeacher() ? 'create_teacher_homework' : 'create_family_homework', {
       ...(isTeacher() ? {class_input:child.id,students_input:students} : {child_input:child.id}), year_input:child.year_level, subject_input:isExam()?$('homeworkProgramme').value:$('homeworkSubject').value,
       topics_input:topicIds, title_input:$('homeworkTitle').value.trim(), instructions_input:$('homeworkInstructions').value.trim(),
       due_input:due.toISOString(), allow_late_input:$('homeworkAllowLate').checked, questions_input:questions
     });
-    if(error) throw error;
+    if(error){if(!error.code||error.status===0||/^PGRST00/.test(error.code))publishUnconfirmed=true;throw error;}
+    if(isTeacher()?data!==students.length:typeof data!=='string'||!data){publishUnconfirmed=true;throw new Error('Publication response could not be confirmed.');}
+    publishUnconfirmed=true;
     out.classList.add('success'); out.textContent=isTeacher() ? 'Homework assigned to '+students.length+' students. Results will appear here as they submit.' : 'Homework assigned. It is now on your child’s dashboard.';
     await refresh();
-  } catch(error) { out.textContent=isExam()&&/supported subject|subject_check|questions_check|10 or 20/.test(error.message||'')?'Exam assignments need the exam-homework leaderboard SQL setup. Ask the site owner to apply 202611170002_exam_homework_leaderboard.sql.':friendlyError(error); }
-  finally { busy=false; $('homeworkPublish').disabled=!bank; }
+    out.textContent+=' Reload the dashboard to create another assignment.';
+  } catch(error) { if(publishUnconfirmed){out.textContent='Publication could not be confirmed. Check your assignment board and reload before creating another assignment.';return;} out.textContent=isExam()&&/supported subject|subject_check|questions_check|10 or 20/.test(error.message||'')?'Exam assignments need the exam-homework leaderboard SQL setup. Ask the site owner to apply 202611170002_exam_homework_leaderboard.sql.':friendlyError(error); }
+  finally { busy=false; $('homeworkPublish').disabled=!bank||publishUnconfirmed||boardLocked; }
 }
 function setupModal() {
   const modal=document.createElement('div'); modal.id='familyHomeworkModal'; modal.className='modal'; modal.hidden=true;
