@@ -26,6 +26,9 @@ function recoveryError(error) {
   return 'We couldn’t send the reset link right now. Please try again in a few minutes. If this continues, visit our support page.';
 }
 
+form.dataset.authReady = 'true';
+button.disabled = !supabase;
+if (supabase) message.textContent = '';
 if (!supabase) {
   button.disabled = true;
   message.textContent = 'Account recovery is temporarily unavailable. Please try again later.';

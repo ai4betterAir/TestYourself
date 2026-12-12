@@ -15,11 +15,11 @@
 <main class="portal-auth">
 <section class="auth-intro"><h1>Welcome back.</h1><p>Your next learning step starts here.</p><img class="auth-art" src="assets/portal/signin-desk.webp" alt="An open book, a seedling and learning materials"></section>
 <section class="portal-auth-card"><h2 id="signInTitle">Sign in to Acorn &amp; Shine</h2><div id="setupNotice" class="notice" hidden></div>
-<form id="signInForm" class="portal-form">
+<form id="signInForm" class="portal-form" method="post" data-auth-form>
 <label>Email<input id="email" type="email" autocomplete="email" placeholder="Enter your email address" required></label>
 <label>Password<span class="password-field"><input id="password" type="password" autocomplete="current-password" placeholder="Enter your password" required><button type="button" data-toggle-password="password" aria-label="Show password">Show</button></span></label>
 <div class="form-meta"><label class="check"><input type="checkbox" id="rememberMe">Remember email</label><a href="forgot-password.html">Forgot password?</a></div>
-<button class="primary" type="submit">Sign In</button><p id="formMessage" role="status" aria-live="polite"></p>
+<button class="primary" type="submit" disabled>Sign In</button><p id="formMessage" role="status" aria-live="polite">Connecting to the account service. If this message remains, reload the page or visit Support.</p>
 </form><p class="auth-switch">New here? <a href="sign-up.html">Create an account</a></p><a class="developer-link" href="Master.html">Master Admin access</a><p id="developerNote" class="helper" hidden>Use the dedicated Master Admin sign-in page.</p>
-</section></main><footer class="portal-footer"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="support.html">Support</a></footer><script src="js/portal-forms.js"></script><script src="js/supabase-config.js"></script><script type="module" src="js/auth.js?v=secure-auth-20261211"></script><script defer src="js/fraction-display.js?v=20261118"></script>
+</section></main><footer class="portal-footer"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="support.html">Support</a></footer><script src="js/portal-forms.js"></script><script src="js/supabase-config.js"></script><script src="js/auth-form-guard.js?v=20261212-e10"></script><script type="module" src="js/auth.js?v=20261212-e10"></script><script defer src="js/fraction-display.js?v=20261118"></script>
 </body></html>

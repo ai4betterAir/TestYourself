@@ -118,3 +118,6 @@ if (failures.length) {
   process.exit(1);
 }
 console.log(`✓ Browser smoke test passed for ${pages.length} desktop pages, three responsive sizes, English testing and seven Vocabulary tests.`);
+
+// Run isolated synthetic auth checks after existing responsive checks succeed.
+await import('./auth-smoke.js');
