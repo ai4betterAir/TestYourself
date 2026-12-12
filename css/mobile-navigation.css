@@ -1,0 +1,42 @@
+/* Shared responsive header. Desktop page styles are unchanged. */
+.as-menu-trigger { display: none; }
+@media (max-width: 860px) {
+  body > header.as-mobile-ready { z-index: 200; box-sizing: border-box; max-width: 100%; }
+  body > header.as-mobile-anchor { position: relative; }
+  body > header.as-mobile-ready .as-mobile-trigger {
+    display: inline-flex !important; align-items: center; justify-content: center;
+    flex: 0 0 44px; min-width: 44px; min-height: 44px; margin-left: auto;
+    border: 1px solid #d5e1df; border-radius: 11px; background: #fff; color: #005e64; cursor: pointer;
+  }
+  body > header.as-mobile-ready .nav-toggle.as-mobile-trigger { flex-direction: column; }
+  body > header.as-mobile-ready:not(.as-menu-open) .as-mobile-panel { display: none !important; }
+  body > header.as-mobile-ready.as-menu-open .as-mobile-panel {
+    display: flex !important; position: absolute !important; flex-direction: column !important;
+    align-items: stretch !important; justify-content: flex-start !important;
+    inset: calc(100% + 6px) 12px auto !important; width: auto !important;
+    min-width: 0 !important; max-width: none !important; margin: 0 !important; padding: 12px !important;
+    gap: 6px !important; z-index: 600 !important; background: #fff !important;
+    border: 1px solid #dce3ed; border-radius: 14px; box-shadow: 0 12px 32px #24345226;
+    max-height: min(70vh, 480px); overflow: auto; transform: none !important;
+    opacity: 1 !important; visibility: visible !important; pointer-events: auto !important;
+  }
+  body > header.as-mobile-ready.as-menu-open .as-mobile-panel .as-mobile-inner {
+    display: flex !important; position: static !important; width: auto !important;
+    flex-direction: column !important; align-items: stretch !important; gap: 4px !important;
+    margin: 0 !important; padding: 0 !important; box-shadow: none !important; border: 0 !important;
+  }
+  body > header.as-mobile-ready .as-mobile-panel a {
+    display: block; min-height: 44px; box-sizing: border-box; padding: 10px 12px;
+    white-space: normal; overflow-wrap: anywhere;
+  }
+  body > header.as-mobile-ready .as-mobile-trigger:focus-visible,
+  body > header.as-mobile-ready .as-mobile-panel a:focus-visible { outline: 3px solid #087f82; outline-offset: 2px; }
+  .course-hero { grid-template-columns: minmax(0, 1fr); }
+  .course-hero > *, .english-path, .english-workspace, .lesson-grid, .batch-question-list { min-width: 0; max-width: 100%; }
+  .english-path { flex-wrap: wrap; overflow: visible; }
+  .english-path > div { min-width: 0; flex: 1 1 90px; padding-inline: 8px; }
+  .english-workspace .workspace-head, .english-test-top { flex-wrap: wrap; }
+  .portal-auth { grid-template-columns: minmax(0, 1fr); }
+  .portal-auth > *, .portal-form, .portal-form fieldset, .portal-form label, .account-types label { min-width: 0; max-width: 100%; box-sizing: border-box; overflow-wrap: anywhere; }
+  .account-types { flex-wrap: wrap; }
+}
