@@ -121,3 +121,5 @@ console.log(`✓ Browser smoke test passed for ${pages.length} desktop pages, th
 
 // Run isolated synthetic auth checks after existing responsive checks succeed.
 await import('./auth-smoke.js');
+
+await import('./student-dashboard-smoke.js');

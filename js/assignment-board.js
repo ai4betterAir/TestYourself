@@ -1,22 +1,17 @@
+import {studentWorkState,studentAssignmentHref} from './student-dashboard-model.js';
 // One board for topic homework and older activity-link assignments. All reads use account RLS.
 import {supabase, formatDate} from './supabase-client.js?v=profile-setup-fix';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const safeResource=value=>{try{const url=new URL(value,location.href);return url.origin===location.origin&&url.pathname.endsWith('.html')?url:null;}catch{return null;}};
-export function assignmentState(item,now=Date.now()) {
- if(item.submitted_at)return 'completed';
- if(item.opens_at&&new Date(item.opens_at).getTime()>now)return 'scheduled';
- if(item.closed||(!item.allow_late&&new Date(item.due_at).getTime()<now))return 'closed';
- if(new Date(item.due_at).getTime()<now)return 'overdue';
- return 'waiting';
-}
+export const assignmentState=studentWorkState;
 export function mergeAssignmentActivity(homework,assignments,submissions,members,targets,people,role,userId) {
  const name=id=>people.find(p=>p.id===id)?.full_name;
- const rows=homework.map(h=>({...h,kind:'homework',key:'homework:'+h.id,total:h.total??h.questions?.length,sender_name:h.sender_name||name(h.teacher_id||h.parent_id)||(h.teacher_id?'your teacher':'your guardian'),student_name:h.student_name||name(h.student_id)||'Student'}));
+ const rows=homework.filter(h=>role!=='student'||h.student_id===userId).map(h=>({...h,kind:'homework',key:'homework:'+h.id,total:h.total??h.questions?.length,sender_name:h.sender_name||name(h.teacher_id||h.parent_id)||(h.teacher_id?'your teacher':'your guardian'),student_name:h.student_name||name(h.student_id)||'Student'}));
  for(const a of assignments){
   if(!['published','closed'].includes(a.status))continue;
   const selected=targets.filter(t=>t.assignment_id===a.id).map(t=>t.student_id);
   const ids=role==='student'?[userId]:[...new Set([...members.filter(m=>m.class_id===a.class_id).map(m=>m.student_id),...submissions.filter(s=>s.assignment_id===a.id).map(s=>s.student_id)])];
   for(const id of ids){
+   if(role==='student'&&!members.some(m=>m.class_id===a.class_id&&m.student_id===id))continue;
    if(selected.length&&!selected.includes(id))continue;
    // Parent fallback people contains only approved linked children, never classmates.
    if(role==='parent'&&!people.some(p=>p.id===id&&p.role!=='teacher'&&p.role!=='parent'))continue;
@@ -45,8 +40,8 @@ export function renderAssignmentBoard(host,rows,role,{filter='all',notice='',pre
   let action='';
   if(role==='student'){
    let href=item.kind==='homework'?'family-homework.html?id='+encodeURIComponent(item.id):null;
-   if(item.kind==='activity'){const url=safeResource(item.resource_url);if(url){url.searchParams.set('assignment',item.id);href=url.pathname+url.search+url.hash;}}
-   if(href&&!preview)action=`<a class="primary-link" href="${esc(href)}">${complete?'View result':'Open assignment'} →</a>`;
+   if(item.kind==='activity')href=studentAssignmentHref(item.resource_url,item.id,location.href);
+   if(href&&!preview&&['waiting','overdue','completed'].includes(state))action=`<a class="primary-link" href="${esc(href)}">${complete?'View result':'Open assignment'} →</a>`;
   }else if(complete&&item.kind==='homework')action=`<button type="button" class="secondary-button" data-board-review="${esc(item.id)}">View submission</button>`;
   const labels={waiting:'To do',overdue:'Overdue',scheduled:'Not open yet',closed:'Closed',completed:'Submitted'};
   return `<article class="assignment-board-card ${complete?'is-submitted':''}"><div class="assignment-board-top"><span>${item.teacher_id?'Teacher assignment':'Family assignment'}</span><strong class="assignment-board-state ${state}">${labels[state]}</strong></div><h3>${esc(item.title)}</h3><p class="assignment-board-person">${role==='student'?`From ${esc(item.sender_name)}`:`${esc(item.student_name)} · From ${esc(item.sender_name)}`}</p><p>${esc(item.subject)}${item.year_level?' · '+(item.year_level==='K'?'Kindergarten':'Year '+esc(item.year_level)):''}${item.total?' · '+Number(item.total)+(item.kind==='homework'?' questions':' marks'):''}</p><p>${complete?'Submitted '+esc(formatDate(item.submitted_at,true)):'Due '+esc(formatDate(item.due_at,true))}</p>${complete?`<div class="assignment-board-score">${item.score!=null&&item.total?`${Number(item.score)} <small>/ ${Number(item.total)} · ${Math.round(Number(item.score)/Number(item.total)*100)}%</small>`:'Received · Awaiting marking'}</div>`:''}<div class="assignment-board-actions">${action}</div><div data-review-for="${esc(item.id)}" hidden></div></article>`;

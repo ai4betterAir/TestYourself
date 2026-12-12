@@ -1,3 +1,4 @@
+import {studentWorkSummary,studentWorkState,studentAssignmentHref,studentRows} from './student-dashboard-model.js';
 import {summarizeReport} from './progress-report.js?v=20261212';
 import {initAvatarEditor} from './profile-avatar.js';
 import { ensureTeacherGroups } from './teacher-groups-api.js';
@@ -102,6 +103,7 @@ async function init() {
   user = await requireUser();
   if (!user) return;
   profile = await getProfile(user.id);
+  if (profile.status !== 'active') throw new Error('Your account is not active. Contact Support.');
   if (['admin', 'masteradmin'].includes(user.app_metadata?.role)) {
     location.replace('masteradmin.html');
     return;
@@ -157,13 +159,19 @@ async function loadRoleData() {
       cloudAccount: true,
       createdAt: profile.created_at
     })); } catch { /* Optional local learning profile must not block cloud dashboard. */ }
-    ({ data: classMembers = [] } = await supabase.from('class_members').select('class_id,student_id,joined_at').eq('student_id', user.id));
-    const classIds = classMembers.map(item => item.class_id);
-    if (classIds.length) ({ data: classes = [] } = await supabase.from('classes').select('*').in('id', classIds));
-    ({ data: assignments = [] } = await supabase.from('assignments').select('*').order('due_at', { ascending: true }));
-    ({ data: submissions = [] } = await supabase.from('submissions').select('*').eq('student_id', user.id));
-    const leaderboard = await supabase.rpc('get_student_leaderboard', { year_level_input: profile.year_level || '1', period_input: 'all' });
-    leaderboardRows = leaderboard.data || [];
+    const [membership,work,results]=await Promise.all([
+      supabase.from('class_members').select('class_id,student_id,joined_at').eq('student_id',user.id),
+      supabase.from('assignments').select('*').order('due_at',{ascending:true}),
+      supabase.from('submissions').select('*').eq('student_id',user.id)
+    ]);
+    classMembers=studentRows(membership,'Your classes');
+    assignments=studentRows(work,'Your assignments');
+    submissions=studentRows(results,'Your results');
+    const classIds=classMembers.map(item=>item.class_id);
+    classes=classIds.length?studentRows(await supabase.from('classes').select('*').in('id',classIds),'Your class details'):[];
+    // Ranking is optional and never blocks access to assigned learning.
+    try{const result=await supabase.rpc('get_student_leaderboard',{year_level_input:profile.year_level||'1',period_input:'all'});leaderboardRows=result.error?[]:(result.data||[]);}catch{leaderboardRows=[];}
+
   } else if (profile.role === 'parent') {
     const links = await supabase.from('guardian_links').select('student_id').eq('parent_id', user.id).eq('status', 'approved');
     if (links.error) throw links.error;
@@ -229,7 +237,7 @@ function render() {
 
 function applyAssignmentBoardSummary() {
   if(!profile||!assignmentBoardRows)return;
-  const rows=assignmentBoardRows,complete=rows.filter(r=>r.submitted_at),scored=complete.filter(r=>r.score!=null&&Number(r.total)>0);
+  const rows=assignmentBoardRows,complete=rows.filter(r=>r.submitted_at),scored=complete.filter(r=>r.score!=null&&Number.isFinite(Number(r.score))&&Number.isFinite(Number(r.total))&&Number(r.total)>0&&Number(r.score)>=0&&Number(r.score)<=Number(r.total));
   const pending=rows.filter(r=>!r.submitted_at),overdue=pending.filter(r=>new Date(r.due_at)<new Date());
   const average=scored.length?Math.round(scored.reduce((sum,r)=>sum+Number(r.score)/Number(r.total)*100,0)/scored.length):0;
   const marks=scored.reduce((sum,r)=>sum+Number(r.score),0),total=scored.reduce((sum,r)=>sum+Number(r.total),0);
@@ -240,9 +248,20 @@ function applyAssignmentBoardSummary() {
   }else if(profile.role==='parent'){
     metrics([{label:'Linked children',value:children.length,note:'Family connections'},{label:'To complete',value:pending.length,note:'Family and class work'},{label:'Submitted',value:complete.length,note:'Saved results received'},{label:'Weighted accuracy',value:scored.length?average+'%':'—',note:'Submitted scored work'}]);
   }else{
+    const summary=studentWorkSummary(rows);
     const rank=leaderboardRows.find(r=>r.student_id===user?.id)?.rank_position||'—';
-    metrics([{label:'Acorn & Shine mark',value:total?Math.round(marks/total*100)+'/100':'—',note:'Submitted accuracy'},{label:'Questions answered',value:total,note:'Completed scored work'},{label:'Marks achieved',value:marks,note:'Total correct marks'},{label:'Leaderboard rank',value:rank,note:'Provisional year-level ranking'}]);
-    $('insightPanel').innerHTML=total?`<strong>${Math.round(marks/total*100)}/100 Acorn & Shine mark</strong>Your submitted assignment scores are saved. Keep going with the work on your board.`:'<strong>Your next learning step</strong>Open an assignment from your board to get started.';
+    metrics([{label:'Acorn & Shine mark',value:total?Math.round(marks/total*100)+'/100':'—',note:'Reported accuracy — not independently verified'},{label:'Available marks',value:total,note:'Completed scored work'},{label:'Marks achieved',value:marks,note:'Recorded marks'},{label:'Leaderboard rank',value:rank,note:'Provisional year-level ranking'}]);
+    $('insightPanel').innerHTML=total?`<strong>${Math.round(marks/total*100)}/100 Acorn & Shine mark</strong>Based on recorded scores; not a verified curriculum assessment. Keep going with the work on your board.`:'<strong>Your next learning step</strong>Open an assignment from your board to get started.';
+  }
+  if(profile.role==='student'){
+    const summary=studentWorkSummary(rows);
+    const outstanding=$('studentOutstanding');
+    if(outstanding)outstanding.innerHTML='<h3>Outstanding assignments ('+summary.actionable.length+')</h3><p class="panel-subtitle">'+summary.scheduled+' scheduled · '+summary.closed+' closed · '+summary.overdue+' overdue</p>'+ (summary.actionable.length?'<div class="task-list">'+summary.actionable.slice(0,4).map(r=>'<article class="task-card"><div><h3>'+esc(r.title)+'</h3><p>Due '+esc(formatDate(r.due_at,true))+'</p></div><button type="button" class="secondary-button" data-show-student-work>My work</button></article>').join('')+'</div>':empty('You are all caught up','New work will appear on your assignment board.'));
+    outstanding?.querySelectorAll('[data-show-student-work]').forEach(b=>b.onclick=()=>showSection('work',$('workNav').textContent));
+    $('progressPanel').innerHTML=scoreSummary(adapted);
+    $('fullProgress').innerHTML='<div class="metric-grid"><article class="metric"><span>Submitted</span><strong>'+summary.completed.length+'</strong><small>Recorded assignments</small></article><article class="metric"><span>Weighted accuracy</span><strong>'+(summary.accuracy===null?'—':summary.accuracy+'%')+'</strong><small>Reported marks</small></article><article class="metric"><span>To do</span><strong>'+summary.actionable.length+'</strong><small>Open or overdue</small></article><article class="metric"><span>Past due</span><strong>'+summary.overdue+'</strong><small>Still accepting work</small></article></div><h2>Progress by subject</h2>'+subjectProgress(adapted)+'<h2>Recent scored submissions</h2>'+scoreSummary(adapted)+'<p class="panel-subtitle">Recorded assignment scores only; practice history is separate and scores are not independently verified.</p>';
+    $('workContent').innerHTML='<p class="panel-subtitle">Use the assignment board above to open work, filter submissions and review results.</p>';
+    return;
   }
   if(profile.role!=='student'){
     $('primaryPanelTitle').textContent='Recent assignment activity';
@@ -306,7 +325,7 @@ function adaptiveSubjectSuggestions(records, year) {
 
 function renderStudent() {
   const byAssignment = new Map(submissions.map(item => [item.assignment_id, item]));
-  const open = assignments.filter(item => ['open','overdue'].includes(assignmentState(item, byAssignment.get(item.id))));
+  const open = assignments.filter(item => ['waiting','overdue'].includes(studentWorkState({...item,submitted_at:byAssignment.get(item.id)?.submitted_at})));
   const complete = submissions.filter(item => item.submitted_at);
   const scored = complete.filter(item => item.score != null && Number.isFinite(Number(item.score)) && Number.isFinite(Number(item.max_score)) && Number(item.max_score)>0 && Number(item.score)>=0 && Number(item.score)<=Number(item.max_score));
   const questionsAnswered = scored.reduce((sum,item) => sum + Number(item.max_score || 0), 0);
@@ -319,9 +338,9 @@ function renderStudent() {
   const year = ['K','1','2','3','4','5','6'].includes(String(profile.year_level)) ? String(profile.year_level) : '';
   const learningUrl = year ? 'learning.html?year='+encodeURIComponent(year) : 'learning.html';
   $('primaryPanelTitle').textContent = 'Your next learning step';
-  $('primaryPanel').innerHTML = '<div class="task-list"><article class="task-card"><div><h3>Continue your practice</h3><p>Resume a saved session or choose a new topic.</p></div><a class="primary-link" href="practice.html">Open practice</a></article><article class="task-card"><div><h3>'+esc(year==='K'?'Kindergarten learning':year?'Year '+year+' learning':'Choose your school year')+'</h3><p>Explore Maths, English and Science.</p></div><a class="primary-link" href="'+learningUrl+'">Learn</a></article></div><h3>Outstanding assignments ('+open.length+')</h3>'+taskCards(open.slice(0,4),byAssignment);
+  $('primaryPanel').innerHTML = '<div class="task-list"><article class="task-card"><div><h3>Continue your practice</h3><p>Resume a saved session or choose a new topic.</p></div><a class="primary-link" href="'+(demoRole?'practice.html?preview=1':'practice.html')+'">Open practice</a></article><article class="task-card"><div><h3>'+esc(year==='K'?'Kindergarten learning':year?'Year '+year+' learning':'Choose your school year')+'</h3><p>Explore Maths, English and Science.</p></div><a class="primary-link" href="'+learningUrl+'">Learn</a></article></div><div id="studentOutstanding"><h3>Outstanding assignments ('+open.length+')</h3>'+taskCards(open.slice(0,4),byAssignment)+'</div>';
   $('progressPanel').innerHTML = scoreSummary(scored);
-  $('quickActions').innerHTML = `<a class="quick-action" href="${learningUrl}"><strong>My year-level learning</strong><span>Explore subjects for your school year</span></a><a class="quick-action" href="practice.html"><strong>My practice</strong><span>Continue a saved session or choose another topic</span></a><button class="quick-action" data-open="joinModal"><strong>Join a class</strong><span>Use the code from your teacher</span></button><button class="quick-action" data-open="familyModal"><strong>Parent connections</strong><span>Share your Acorn & Shine ID and approve parent requests</span></button>`;
+  $('quickActions').innerHTML = `<a class="quick-action" href="${learningUrl}"><strong>My year-level learning</strong><span>Explore subjects for your school year</span></a><a class="quick-action" href="${demoRole?'practice.html?preview=1':'practice.html'}"><strong>My practice</strong><span>Continue a saved session or choose another topic</span></a><button class="quick-action" data-open="joinModal"><strong>Join a class</strong><span>Use the code from your teacher</span></button><button class="quick-action" data-open="familyModal"><strong>Parent connections</strong><span>Share your Acorn & Shine ID and approve parent requests</span></button>`;
   $('insightPanel').innerHTML = adaptiveSubjectSuggestions(scored, year);
 }
 function renderParent() {
@@ -347,7 +366,7 @@ function assignmentTable(list, teacher = false) {
 
 function taskCards(list, byAssignment, parentView = false) {
   if (!list.length) return empty('You are all caught up','There is no current work needing attention.');
-  return `<div class="task-list">${list.map(item => { const sub=byAssignment.get(item.id), state=assignmentState(item,sub); const href=parentView?'#':`${item.resource_url}${item.resource_url.includes('?')?'&':'?'}assignment=${item.id}`; return `<article class="task-card"><div><h3>${esc(item.title)}</h3><p>${formatDate(item.due_at,true)} · <span class="status-pill ${state}">${state}</span></p></div>${parentView?'':`<a class="primary-link" href="${esc(href)}">${sub?.submitted_at?'Review':'Start'}</a>`}</article>`}).join('')}</div>`;
+  return `<div class="task-list">${list.map(item => { const sub=byAssignment.get(item.id), state=assignmentState(item,sub); const href=parentView||demoRole?null:studentAssignmentHref(item.resource_url,item.id,location.href); return `<article class="task-card"><div><h3>${esc(item.title)}</h3><p>${formatDate(item.due_at,true)} · <span class="status-pill ${state}">${state}</span></p></div>${parentView||!href?'':`<a class="primary-link" href="${esc(href)}">${sub?.submitted_at?'Review':'Start'}</a>`}</article>`}).join('')}</div>`;
 }
 
 function validProgressScore(item) {
@@ -474,7 +493,7 @@ function bindEvents() {
     const closer=event.target.closest('[data-close]'); if(closer) closeModal(closer.dataset.close);
   });
   $('mobileNav').onclick=()=> $('sidebar').classList.toggle('open');
-  $('signOut').onclick=async()=>{await supabase.auth.signOut();location.replace('sign-in.html')};
+  $('signOut').onclick=async()=>{const b=$('signOut');b.disabled=true;try{const {error}=await supabase.auth.signOut();if(error)throw error;location.replace('sign-in.html');}catch{showFatal(new Error('Sign-out could not be confirmed. Please retry before leaving a shared device.'));}finally{b.disabled=false;}};
   $('profileForm').addEventListener('submit', saveProfile);
   $('classForm').addEventListener('submit', createClass);
   const updateGroupYear = () => { const programme=$('classProgramme').value; const allowed=programme==='Selective'?['5','6']:programme==='NAPLAN3'?['3']:programme==='NAPLAN5'?['5']:programme==='OC4'?['4']:['K','1','2','3','4','5','6']; for(const option of $('classYear').options){option.disabled=!allowed.includes(option.value);option.hidden=option.disabled;} if(!allowed.includes($('classYear').value)) $('classYear').value=allowed[0]; };
@@ -612,7 +631,9 @@ async function renderFamilyModal(){
 
   if(profile.role==='student'){
     const id=profile.skillup_id || 'ID pending';
-    const {data:requests=[],error}=await supabase.rpc('list_pending_guardian_requests');
+    const {data:requests,error}=await supabase.rpc('list_pending_guardian_requests');
+    const links=await supabase.from('guardian_links').select('parent_id,created_at').eq('student_id',user.id).eq('status','approved');
+    const approved=links.data||[];
     box.innerHTML=`
       <div class="skillup-share-card">
         <span>YOUR PERMANENT SKILLUP ID</span>
@@ -622,14 +643,15 @@ async function renderFamilyModal(){
       </div>
       <div class="connection-requests">
         <h3>Parent connection requests</h3><p>Ask a trusted adult to help you check each request. Approval lets the linked account see your learning information; it does not verify parental responsibility.</p>
-        ${error?'<p class="form-message">'+esc(friendlyError(error))+'</p>':requests.length?requests.map(r=>`<article class="connection-request"><div><b>${esc(r.full_name||'Parent account')}</b><span>Wants to connect to your learning progress</span></div><div><button class="secondary-button approve-parent" data-parent="${r.parent_id}" type="button">Approve</button><button class="danger-button decline-parent" data-parent="${r.parent_id}" type="button">Decline</button></div></article>`).join(''):'<p class="panel-subtitle">No pending requests.</p>'}
-      </div>`;
+        ${error?'<p class="form-message">'+esc(friendlyError(error))+'</p>':(requests||[]).length?requests.map(r=>`<article class="connection-request"><div><b>${esc(r.full_name||'Parent account')}</b><span>Wants to connect to your learning progress</span></div><div><button class="secondary-button approve-parent" data-parent="${esc(r.parent_id)}" type="button">Approve</button><button class="danger-button decline-parent" data-parent="${esc(r.parent_id)}" type="button">Decline</button></div></article>`).join(''):'<p class="panel-subtitle">No pending requests.</p>'}
+      </div><div class="connection-requests"><h3>Approved family connections</h3><p>Ask a trusted adult for help if you no longer want an account to see your learning information. Removing a connection does not delete school records.</p>${links.error?'<p>Connections could not load. Try reopening this panel.</p>':approved.length?approved.map((r,i)=>`<article class="connection-request"><div><b>Approved parent connection ${i+1}</b><span>Linked ${esc(formatDate(r.created_at))} · Reference ending ${esc(String(r.parent_id).slice(-6))}</span></div><button class="danger-button revoke-parent" data-parent="${esc(r.parent_id)}" type="button">Withdraw access</button></article>`).join(''):'<p>No approved family connections.</p>'}<p>For help identifying an account, <a href="support.html">contact Support</a>.</p></div>`;
     const copy=$('copyFamilySkillupId');
     if(copy)copy.onclick=copyStudentSkillupId;
-    box.querySelectorAll('.approve-parent,.decline-parent').forEach(button=>{
+    box.querySelectorAll('.approve-parent,.decline-parent,.revoke-parent').forEach(button=>{
       button.onclick=async()=>{
         if(button.disabled)return;
         if(button.classList.contains('approve-parent')&&!window.confirm('Only approve an adult you know and trust, with help from your parent or guardian. Allow this account to see your learning progress?'))return;
+        if(button.classList.contains('revoke-parent')&&!window.confirm('Withdraw this family connection? This account will no longer be able to access your learning records through this link.'))return;
         const controls=button.closest('.connection-request').querySelectorAll('button');
         controls.forEach(control=>control.disabled=true);
         const {error:respondError}=await supabase.rpc('respond_guardian_link',{
@@ -637,7 +659,7 @@ async function renderFamilyModal(){
           approve_input:button.classList.contains('approve-parent')
         });
         if(respondError){controls.forEach(control=>control.disabled=false);return alert(friendlyError(respondError));}
-        renderFamilyModal();
+        await renderFamilyModal();
       };
     });
   }else if(profile.role==='parent'){

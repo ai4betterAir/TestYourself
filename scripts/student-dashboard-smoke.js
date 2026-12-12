@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const m=await import('data:text/javascript;base64,'+Buffer.from(readFileSync(new URL('../js/student-dashboard-model.js',import.meta.url))).toString('base64'));
+const now=Date.parse('2026-12-12T12:00:00Z'),past='2026-12-11T12:00:00Z',future='2026-12-13T12:00:00Z';
+const rows=[{due_at:future},{due_at:past,allow_late:true},{due_at:past,allow_late:false},{opens_at:future,due_at:future},{status:'closed',due_at:future},{submitted_at:past,score:8,total:10},{submitted_at:past,score:10,total:20},{submitted_at:past,score:99,total:10}];
+const r=m.studentWorkSummary(rows,now);
+assert.equal(r.actionable.length,2);assert.equal(r.overdue,1);assert.equal(r.scheduled,1);assert.equal(r.closed,2);assert.equal(r.completed.length,3);assert.equal(r.scored.length,2);assert.equal(r.accuracy,60);
+assert.equal(m.studentWorkSummary([],now).accuracy,null);
+assert.equal(m.studentWorkState({closed:true,opens_at:future},now),'closed');
+const base='https://acornandshine.com/dashboard.html';
+for(const url of ['https://example.invalid/a.html','javascript:alert(1)','//example.invalid/a.html',null,'https://acornandshine.com/a.js'])assert.equal(m.studentAssignmentHref(url,'x',base),null);
+assert.equal(m.studentAssignmentHref('practice.html?grade=4&demo=student&assignment=old','new',base),'/practice.html?grade=4&assignment=new');
+assert.throws(()=>m.studentRows({error:new Error('network'),data:null},'Your classes'),/could not load/);
+assert.throws(()=>m.studentRows({data:null},'Your results'),/could not load/);
+assert.deepEqual(m.studentRows({data:[]},'Your results'),[]);
+console.log('E12.1 student dashboard model tests passed.');
