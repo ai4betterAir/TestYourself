@@ -1,7 +1,7 @@
 -- E12.6 isolated candidate only. Do not replay older broad migrations.
 begin;
 set local lock_timeout='5s';
-create or replace function public.review_family_homework(homework_input uuid)
+create function public.review_family_homework(homework_input uuid)
 returns jsonb language plpgsql stable security definer set search_path=''
 as $$
 declare w public.family_homework%rowtype; k jsonb; reviewed jsonb:='[]'::jsonb; i integer; correct integer; chosen integer; n integer; marked integer:=0;
@@ -17,9 +17,9 @@ begin
  select answer_key into k from public.family_homework_keys where homework_id=w.id;
  if jsonb_typeof(k) is distinct from 'array' or jsonb_typeof(w.answers) is distinct from 'array' or jsonb_typeof(w.questions) is distinct from 'array' then raise exception 'Saved review unavailable';end if;
  n:=jsonb_array_length(w.questions);
- if n=0 or jsonb_array_length(k)<>n or jsonb_array_length(w.answers)<>n then raise exception 'Saved review unavailable';end if;
+ if n not in (10,20) or jsonb_array_length(k)<>n or jsonb_array_length(w.answers)<>n then raise exception 'Saved review unavailable';end if;
  for i in 0..n-1 loop
-  if (k->>i) !~ '^[0-7]$' or (w.answers->>i) !~ '^[0-7]$' or k->>i is null or w.answers->>i is null or jsonb_typeof(w.questions->i->'choices') is distinct from 'array' then raise exception 'Saved review unavailable';end if;
+  if jsonb_typeof(k->i) is distinct from 'number' or jsonb_typeof(w.answers->i) is distinct from 'number' or (k->>i) !~ '^[0-7]$' or (w.answers->>i) !~ '^[0-7]$' or k->>i is null or w.answers->>i is null or jsonb_typeof(w.questions->i->'choices') is distinct from 'array' then raise exception 'Saved review unavailable';end if;
   correct:=(k->>i)::integer;chosen:=(w.answers->>i)::integer;
   if correct>=jsonb_array_length(w.questions->i->'choices') or chosen>=jsonb_array_length(w.questions->i->'choices') then raise exception 'Saved review unavailable';end if;
   if correct=chosen then marked:=marked+1;end if;

@@ -1,6 +1,9 @@
 name: Acorn and Shine HTTPS verification
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/https-verification.yml','CNAME']
 permissions:
   contents: read
 jobs:

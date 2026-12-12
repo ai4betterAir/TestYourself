@@ -9,20 +9,34 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const base = process.env.SKILLUP_TEST_URL || 'http://127.0.0.1:4173';
 const pages = fs.readdirSync(root).filter(file => file.endsWith('.html'));
 const failures = [];
+const origin=new URL(base).origin;
+const externalFonts=new Set(['https://fonts.googleapis.com','https://fonts.gstatic.com']);
+async function localContext(options){
+ const context=await browser.newContext(options);
+ await context.route('**/*',route=>{
+  const u=new URL(route.request().url());
+  if(u.origin===origin&&u.pathname.endsWith('/js/supabase-client.js'))return route.fulfill({contentType:'text/javascript',body:`export const supabase=null,isSupabaseConfigured=false,requireUser=async()=>null,getProfile=async()=>null,showSetupNotice=()=>false,friendlyError=e=>e.message,formatDate=v=>String(v||'—');`});
+  // External fonts are deliberately omitted in the deterministic layout suite.
+  // Unknown third-party resources and local failures still fail the checks.
+  if(externalFonts.has(u.origin))return route.fulfill({status:200,contentType:route.request().resourceType()==='stylesheet'?'text/css':'application/octet-stream',body:''});
+  return route.continue();
+ });
+ return context;
+}
 const browser = await chromium.launch({headless: true});
 
 async function visit(context, file) {
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
-  page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+  page.on('console', message => { if (message.type() === 'error') errors.push(message.text()+' ['+(message.location().url||'unknown source')+']'); });
   const response = await page.goto(`${base}/${file}`, {waitUntil: 'networkidle'});
   if (!response?.ok()) failures.push(`${file}: HTTP ${response?.status()}`);
   if (errors.length) failures.push(`${file}: ${errors.join(' | ')}`);
   return page;
 }
 
-const desktop = await browser.newContext({viewport: {width: 1280, height: 900}});
+const desktop = await localContext({viewport: {width: 1280, height: 900}});
 const accessibilityReport = [];
 for (const file of pages) {
   const page = await visit(desktop, file);
@@ -67,7 +81,7 @@ for (const device of [
   {name: 'large mobile', viewport: {width: 430, height: 932}, isMobile: true},
   {name: 'tablet', viewport: {width: 768, height: 1024}, isMobile: true}
 ]) {
-  const mobile = await browser.newContext({viewport: device.viewport, isMobile: device.isMobile});
+  const mobile = await localContext({viewport: device.viewport, isMobile: device.isMobile});
   for (const file of pages) {
     const page = await visit(mobile, file);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -89,7 +103,7 @@ for (const device of [
   await mobile.close();
 }
 
-const interaction = await browser.newContext({viewport: {width: 1100, height: 900}});
+const interaction = await localContext({viewport: {width: 1100, height: 900}});
 {
   const page = await visit(interaction, 'english-practice.html?grade=4&skill=reading');
   await page.locator('.english-test-launch').click();

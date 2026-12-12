@@ -98,7 +98,7 @@ async function init(){
   answers=Array(work.questions.length).fill(null);
   try{answers=restoreAnswers(work.questions,JSON.parse(sessionStorage.getItem(draftKey(ownerId,work.id))));}catch{}
   supabase.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||(session?.user?.id&&session.user.id!==ownerId))lockHomework();});
-  window.addEventListener('focus',async()=>{if(locked||busy)return;try{const latest=await readWork(id);if(latest.submitted_at&&!work.submitted_at){work=latest;await result();}}catch{lockHomework();}});
+  window.addEventListener('focus',async()=>{if(locked||busy)return;try{const latest=await readWork(id);if(locked)return;if(latest.submitted_at){work=latest;await result();}}catch{lockHomework();}});
   render();
 }
 init().catch(error=>{host.replaceChildren();const title=document.createElement('h1');title.textContent='Homework unavailable';const text=document.createElement('p');text.textContent=friendlyError(error);host.append(title,text);});
