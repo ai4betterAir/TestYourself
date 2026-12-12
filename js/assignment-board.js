@@ -68,6 +68,15 @@ export function renderAssignmentBoard(host,rows,role,{filter='all',notice='',pre
  });
 }
 export async function loadAssignmentActivity(role,userId) {
+ let allowed=null;
+ if(role==='parent'){
+   const auth=await supabase.auth.getUser();if(auth.error||auth.data?.user?.id!==userId)throw new Error('Family session changed');
+   const links=await supabase.from('guardian_links').select('student_id').eq('parent_id',userId).eq('status','approved');if(links.error||!Array.isArray(links.data))throw new Error('Family connections unavailable');
+   const ids=[...new Set(links.data.map(l=>l.student_id))];
+   const profiles=ids.length?await supabase.from('profiles').select('id').in('id',ids).eq('role','student').eq('status','active'):{data:[]};
+   if(profiles.error||!Array.isArray(profiles.data))throw new Error('Linked learners unavailable');
+   allowed=new Set(profiles.data.map(c=>c.id).filter(id=>ids.includes(id)));
+ }
  const homeworkQuery=await supabase.from('family_homework').select('id,parent_id,teacher_id,class_id,student_id,title,subject,year_level,due_at,allow_late,submitted_at,score,questions').order('due_at');
  const [assignments,submissions,members,targets]=await Promise.all([
   supabase.from('assignments').select('*'),supabase.from('submissions').select('*'),supabase.from('class_members').select('class_id,student_id'),supabase.from('assignment_targets').select('assignment_id,student_id')
@@ -79,5 +88,5 @@ export async function loadAssignmentActivity(role,userId) {
  if(ids.length){const result=await supabase.from('profiles').select('id,full_name,role').in('id',ids);people=result.data||[];}
  const errors=[homeworkQuery.error,assignments.error,submissions.error,members.error,targets.error].filter(Boolean);
  const rows=mergeAssignmentActivity(homework,assignments.data||[],submissions.data||[],members.data||[],targets.data||[],people,role,userId);
- return {rows,notice:errors.length?'Some work could not load. Refresh or check the homework SQL setup.':''};
+ return {rows:allowed?rows.filter(r=>allowed.has(r.student_id)):rows,notice:errors.length?'Some work could not load. Refresh or check the homework SQL setup.':'',...(allowed?{childIds:[...allowed].sort()}:{})};
 }

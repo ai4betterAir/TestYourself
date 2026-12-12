@@ -1,4 +1,5 @@
-import {loadAssignmentActivity, renderAssignmentBoard} from './assignment-board.js?v=e12-1b-20261212';
+import {sameChildScope} from './parent-dashboard-model.js';
+import {loadAssignmentActivity, renderAssignmentBoard} from './assignment-board.js?v=e12-2-20261212';
 import {ensureTeacherGroups} from './teacher-groups-api.js';
 import {supabase, getProfile, friendlyError, formatDate} from './supabase-client.js?v=profile-setup-fix';
 import {examProgrammes, getExamHomeworkBank, makeExamHomework} from './exam-homework-bank.js';
@@ -109,7 +110,14 @@ function setupModal() {
   for(const id of ['homeworkProgramme','homeworkSubject','homeworkMode']) $(id).onchange=updateTopics;
   $('familyHomeworkForm').onsubmit=publish;
 }
-let boardUserId,refreshing=false,boardRows=[],boardSignature='',boardNotice='';
+let boardUserId,refreshing=false,boardRows=[],boardSignature='',boardNotice='',boardChildIds=null,boardLocked=false;
+function paintBoards(preview=false){
+ const selected=$('parentChildScope')?.value||'all';
+ const rows=profile.role==='parent'&&selected!=='all'?boardRows.filter(r=>r.student_id===selected):boardRows;
+ document.querySelectorAll('[data-family-homework-list]').forEach(host=>renderAssignmentBoard(host,rows,profile.role,{notice:boardNotice,filter:host.dataset.boardFilter||'all',preview}));
+}
+document.addEventListener('parent-scope-changed',()=>{if(profile?.role==='parent'&&!boardLocked)paintBoards(new URLSearchParams(location.search).get('demo')==='parent');});
+
 function mountBoards() {
   for(const section of ['overviewSection','workSection']){
     const panel=document.createElement('article');panel.className='panel family-homework-panel';
@@ -119,16 +127,22 @@ function mountBoards() {
   }
 }
 async function refresh(force=true) {
-  if(refreshing)return;refreshing=true;
+  if(refreshing||boardLocked)return;refreshing=true;
   try{
     const result=await loadAssignmentActivity(profile.role,boardUserId);
+    if(profile.role==='parent'){
+      if(boardChildIds!==null&&!sameChildScope(boardChildIds,result.childIds)){boardLocked=true;boardRows=[];document.dispatchEvent(new CustomEvent('parent-access-invalidated'));return;}
+      boardChildIds=result.childIds;
+      if(result.notice)result.rows=[];
+    }
     const signature=JSON.stringify(result);
     if(force||signature!==boardSignature){
       boardRows=result.rows;boardNotice=result.notice;boardSignature=signature;
       document.dispatchEvent(new CustomEvent('assignment-board-data',{detail:{rows:boardRows,complete:!boardNotice}}));
-      document.querySelectorAll('[data-family-homework-list]').forEach(host=>renderAssignmentBoard(host,boardRows,profile.role,{notice:boardNotice,filter:host.dataset.boardFilter||'all'}));
+      paintBoards();
     }
   }catch(error){
+    if(profile.role==='parent'){boardLocked=true;boardRows=[];document.dispatchEvent(new CustomEvent('parent-access-invalidated'));return;}
     document.querySelectorAll('[data-family-homework-list]').forEach(host=>renderAssignmentBoard(host,boardRows,profile.role,{notice:'Could not refresh assignment activity. Your last loaded work is still shown. Try Refresh.',filter:host.dataset.boardFilter||'all'}));
   }finally{refreshing=false;}
 }
@@ -142,7 +156,11 @@ async function init() {
   if(['student','parent','teacher'].includes(demo)){
     profile={role:demo,status:'active'};mountBoards();
     const samples=[{id:'sample-1',key:'sample-1',kind:'homework',student_id:'sample',student_name:'Alex',teacher_id:'sample-teacher',sender_name:'Ms Taylor',title:'Selective · Reading and reasoning',subject:'Selective',year_level:'5',total:20,due_at:new Date(Date.now()+864e5).toISOString(),allow_late:true},{id:'sample-2',key:'sample-2',kind:'homework',student_id:'sample',student_name:'Alex',...(demo==='teacher'?{teacher_id:'sample-teacher',sender_name:'Ms Taylor'}:{parent_id:'sample-parent',sender_name:'Sam · Guardian'}),title:'Fractions review',subject:'Maths',year_level:'5',total:10,score:8,due_at:new Date(Date.now()+864e5).toISOString(),submitted_at:new Date().toISOString()}];
-    document.querySelectorAll('[data-family-homework-list]').forEach(host=>renderAssignmentBoard(host,samples,demo,{preview:true}));
+    if(demo==='parent'){
+      samples[0].student_id='demo-student';samples[0].student_name='Alex';
+      samples[1].student_id='demo-child-2';samples[1].student_name='Jamie';
+    }
+    boardRows=samples;paintBoards(true);
     document.dispatchEvent(new CustomEvent('assignment-board-data',{detail:{rows:samples,complete:true}}));
     document.querySelectorAll('[data-family-homework-open]').forEach(button=>{button.disabled=true;button.title='Use the assignment builder preview to try this form.';});return;
   }

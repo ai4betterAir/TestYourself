@@ -123,3 +123,5 @@ console.log(`✓ Browser smoke test passed for ${pages.length} desktop pages, th
 await import('./auth-smoke.js');
 
 await import('./student-dashboard-smoke.js');
+
+await import('./parent-dashboard-smoke.js');

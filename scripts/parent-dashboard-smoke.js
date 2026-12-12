@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createRequire} from 'node:module';
+const m=await import('data:text/javascript;base64,'+Buffer.from(readFileSync(new URL('../js/parent-dashboard-model.js',import.meta.url))).toString('base64'));
+const children=[{id:'a'},{id:'b'}],rows=[{id:'same',kind:'homework',student_id:'a',score:8,total:10,submitted_at:'2026-12-12'},{id:'same',kind:'activity',student_id:'a',score:10,total:20,submitted_at:'2026-12-12'},{id:'b1',kind:'activity',student_id:'b'},{id:'foreign',student_id:'c'}];
+assert.equal(m.parentScope(rows,children).length,3);
+assert.equal(m.parentScope(rows,children,'a').length,2);
+assert.equal(m.parentScope(rows,children,'c').length,0);
+assert.deepEqual(m.parentReportRecords(rows.slice(0,2)).map(r=>r.assignment_id),['homework:same','activity:same']);
+assert.equal(m.sameChildScope(['a','b'],['b','a']),true);
+assert.equal(m.sameChildScope(['a','b'],['a']),false);
+const {chromium}=createRequire(import.meta.url)('playwright');
+const base=process.env.SKILLUP_TEST_URL||'http://127.0.0.1:4173',origin=new URL(base).origin;
+const browser=await chromium.launch({headless:true});
+try{
+ const context=await browser.newContext({viewport:{width:1100,height:900}});
+ await context.route('**/*',route=>{
+ const u=new URL(route.request().url());if(u.origin!==origin)return route.abort();
+ if(u.pathname.endsWith('/js/supabase-client.js'))return route.fulfill({contentType:'text/javascript',body:"export const supabase=null,isSupabaseConfigured=false;export const formatDate=v=>String(v||'—');export const getProfile=async()=>null,requireUser=async()=>null,showSetupNotice=()=>false,friendlyError=e=>e.message;"});
+ return route.continue();});
+ const page=await context.newPage();await page.goto(base+'/dashboard.html?demo=parent');
+ const select=page.locator('#parentChildScope'),board=page.locator('#overviewSection [data-family-homework-list]');
+ await select.waitFor({state:'visible'});await board.locator('.assignment-board-card').first().waitFor();
+ assert.equal(await select.locator('option').count(),3);
+ assert.equal(await board.locator('.assignment-board-card').count(),2);
+ await select.selectOption('demo-student');
+ assert.equal(await board.locator('.assignment-board-card').count(),1);
+ assert.ok((await board.textContent()).includes('Alex'));
+ assert.ok(!(await board.textContent()).includes('Jamie'));
+ await select.selectOption('demo-child-2');
+ assert.ok((await board.textContent()).includes('Jamie'));
+ await page.locator('.dashboard-nav [data-section="progress"]').click();
+ assert.equal(await page.locator('#adultReportContent .report-unit').count(),1);
+ assert.ok((await page.locator('#adultReportContent').textContent()).includes('Jamie'));
+ assert.ok(!(await page.locator('#adultReportContent').textContent()).includes('Alex'));
+ await select.selectOption('all');
+ assert.equal(await page.locator('#adultReportContent .report-unit').count(),2);
+ await context.close();
+ console.log('E12.2 parent scope and report browser tests passed.');
+}finally{await browser.close();}
