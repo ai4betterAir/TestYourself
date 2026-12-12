@@ -83,6 +83,28 @@ for (const loc of locations) {
   if (/<meta\s+name=["']robots["']\s+content=["'][^"']*noindex/i.test(html)) errors.push('sitemap.xml: noindex target ' + loc);
 }
 
+// E09: the curated public sitemap must have consistent custom-domain metadata.
+for (const loc of locations) {
+  const filename = loc === canonicalOrigin + '/' ? 'index.html' : loc.slice(canonicalOrigin.length + 1);
+  const full = path.join(root, filename);
+  if (!fs.existsSync(full)) continue;
+  const head = fs.readFileSync(full, 'utf8').split(/<\/head>/i)[0];
+  const canonical = [...head.matchAll(/<link\s+rel=["']canonical["']\s+href=["']([^"']+)["']/gi)];
+  if (canonical.length !== 1 || canonical[0][1] !== loc) errors.push(filename + ': canonical must match sitemap URL exactly');
+  for (const property of ['og:url','og:title','og:description','og:image']) {
+    const tags = [...head.matchAll(/<meta\s+property=["']([^"']+)["']\s+content=["']([^"']*)["']/gi)].filter(m => m[1] === property);
+    if (tags.length !== 1 || !tags[0][2].trim()) errors.push(filename + ': missing or duplicated ' + property);
+    else if (property === 'og:url' && tags[0][2] !== loc) errors.push(filename + ': og:url does not match canonical');
+  }
+  for (const pattern of [/<meta\s+name=["']description["']\s+content=["'][^"']+/i, /<meta\s+name=["']twitter:card["']/i, /<link\s+rel=["']manifest["']/i, /<link\s+rel=["']icon["']/i, /<link\s+rel=["']apple-touch-icon["']/i]) {
+    if (!pattern.test(head)) errors.push(filename + ': incomplete public page metadata');
+  }
+}
+for (const filename of ['dashboard.html','parent-dashboard.html','teacher-dashboard.html','student-practice.html','family-homework.html','leaderboard.html','Master.html','masteradmin.html','sign-in.html','forgot-password.html','reset-password.html','register.html','achievement-certificate.html','topic-design.html','topic-designs.html','practice.html']) {
+  const html = fs.readFileSync(path.join(root, filename), 'utf8');
+  if (!/<meta\s+name=["']robots["']\s+content=["'][^"']*noindex/i.test(html) || locations.includes(canonicalOrigin + '/' + filename)) errors.push(filename + ': private or utility route must remain excluded from indexing and sitemap');
+}
+
 for (const file of jsFiles) {
   const check = spawnSync(process.execPath, ['--check', file], {encoding: 'utf8'});
   if (check.status !== 0) errors.push(`${path.relative(root, file)}: JavaScript syntax error\n${check.stderr}`);
