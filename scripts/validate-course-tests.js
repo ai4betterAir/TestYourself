@@ -186,7 +186,7 @@ for (const [relative, scripts] of Object.entries(ordering)) {
       if (!fs.existsSync(path.join(root, asset))) failures.push('Consistency: missing ' + asset);
     }
     const source = html.indexOf(dependency);
-    const layout = html.indexOf('src="' + script + '"');
+    const layout = [...html.matchAll(/\bsrc="([^"]+)"/g)].find(m => m[1].split('?')[0] === script)?.index ?? -1;
     const shell = html.indexOf('js/site-shell.js');
     if (source < 0 || layout <= source || shell <= layout || !html.includes('href="' + css + '"')) {
       failures.push('Consistency: ' + page + ' is not connected to its batch layout in the required order');
