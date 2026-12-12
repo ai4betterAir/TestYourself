@@ -6,9 +6,11 @@ export function practiceStore(client,owner,storage=storageOrNull()){
   const localList=()=>{try{return JSON.parse(storage?.getItem(indexKey)||'[]').map(read).filter(Boolean);}catch{return [];}};
   function write(row){try{if(!storage||!validSession(row,owner))return false;storage.setItem(prefix+row.id,JSON.stringify(row));const ids=[row.id,...JSON.parse(storage.getItem(indexKey)||'[]').filter(id=>id!==row.id)].slice(0,50);storage.setItem(indexKey,JSON.stringify(ids));return true;}catch{return false;}}
   function merge(cloud){const rows=new Map(cloud.filter(r=>validSession(r,owner)).map(r=>[r.id,r]));for(const local of localList()){const remote=rows.get(local.id);if(!remote||local.unsynced&&local.version>=remote.version)rows.set(local.id,local);}return [...rows.values()].sort((a,b)=>String(b.updated_at).localeCompare(String(a.updated_at)));}
-  async function list(){try{const {data,error}=await client.from('student_practice_sessions').select('*').eq('student_id',owner).order('updated_at',{ascending:false}).limit(50);if(error)throw error;return {rows:merge(data||[]),cloud:true};}catch{return {rows:merge([]),cloud:false};}}
-  async function load(id){let cloud=null;try{const {data,error}=await client.from('student_practice_sessions').select('*').eq('id',id).eq('student_id',owner).maybeSingle();if(!error&&validSession(data,owner))cloud=data;}catch{}const local=read(id);return local&&(!cloud||local.unsynced&&local.version>=cloud.version)?local:cloud;}
+  async function allowed(){try{const {data,error}=await client.rpc('practice_cloud_allowed');return !error&&data===true;}catch{return false;}}
+  async function list(){if(!await allowed())return {rows:merge([]),cloud:false};try{const {data,error}=await client.from('student_practice_sessions').select('*').eq('student_id',owner).order('updated_at',{ascending:false}).limit(50);if(error)throw error;return {rows:merge(data||[]),cloud:true};}catch{return {rows:merge([]),cloud:false};}}
+  async function load(id){if(!await allowed())return read(id);let cloud=null;try{const {data,error}=await client.from('student_practice_sessions').select('*').eq('id',id).eq('student_id',owner).maybeSingle();if(!error&&validSession(data,owner))cloud=data;}catch{}const local=read(id);return local&&(!cloud||local.unsynced&&local.version>=cloud.version)?local:cloud;}
   async function save(row){
+    if(!await allowed())throw new Error('Cloud practice is not authorised; your draft remains browser-only.');
     const {data,error}=await client.rpc('save_student_practice',{session_input:row.id,year_input:row.year_level,subject_input:row.subject,topics_input:row.topic_ids,labels_input:row.topic_labels,state_input:row.state,version_input:row.version});
     if(error)throw error;return data;
   }

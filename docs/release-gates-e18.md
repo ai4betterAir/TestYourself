@@ -26,3 +26,6 @@ Use isolated synthetic users with test mailbox only. Verify normal and adversari
 5. Keep payments, visitor tracking, AI, native apps and selected legacy assignments disabled/deferred until separately reviewed.
 
 A failed test or unverified gate is not a pass. Source checkpoints and synthetic restore drills do not establish disaster recovery for real data. Do not restore or reset production to test recovery.
+
+## Controlled-pilot preparation
+See [pilot preparation](pilot-release-preparation.md). Atomic publishing and cloud consent candidates staged for isolated tests; no production activation. Previous final regression and Pages deployment passed.

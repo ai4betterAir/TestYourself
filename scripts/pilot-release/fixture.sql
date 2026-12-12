@@ -1,0 +1,16 @@
+create role anon nologin;create role authenticated nologin;create schema auth;
+grant usage on schema auth to authenticated;
+create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
+create type public.user_role as enum('student','teacher','parent','admin');
+create table public.profiles(id uuid primary key,role public.user_role,status text);
+create function public.current_role() returns public.user_role language sql stable security definer set search_path='' as $$select role from public.profiles where id=auth.uid() and status='active'$$;
+create table public.classes(id uuid primary key,teacher_id uuid,subject text,archived_at timestamptz);
+create table public.class_members(class_id uuid,student_id uuid,primary key(class_id,student_id));
+create table public.assignments(id uuid primary key,teacher_id uuid,class_id uuid,title text,instructions text,subject text,resource_url text,opens_at timestamptz,due_at timestamptz,allow_late bool,status text);
+create table public.assignment_targets(assignment_id uuid references public.assignments,student_id uuid,primary key(assignment_id,student_id));
+create function public.is_class_teacher(class_uuid uuid) returns boolean language sql stable security definer set search_path='' as $$select exists(select 1 from public.classes where id=class_uuid and teacher_id=auth.uid())$$;
+create function public.is_guardian_of(student_uuid uuid) returns boolean language sql stable as $$select false$$;
+grant select,insert,update,delete on public.assignments,public.assignment_targets to authenticated;
+insert into public.profiles values ('00000000-0000-0000-0000-000000000001','student','active'),('00000000-0000-0000-0000-000000000002','student','active'),('00000000-0000-0000-0000-000000000003','teacher','active'),('00000000-0000-0000-0000-000000000004','student','pending');
+insert into public.classes values ('20000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000003','Maths',null);
+insert into public.class_members values ('20000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000001'),('20000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000004');

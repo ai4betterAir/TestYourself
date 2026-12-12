@@ -1,0 +1,42 @@
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000003',false);
+do $$declare x uuid;begin
+ x:=public.publish_activity_assignment('10000000-0000-0000-0000-000000000001','20000000-0000-0000-0000-000000000001','Test','Instructions','practice.html','2030-01-01','2030-01-02',false,'selected',array['00000000-0000-0000-0000-000000000001'::uuid]);
+ if x is null or x<>public.publish_activity_assignment(x,'20000000-0000-0000-0000-000000000001','Test','Instructions','practice.html','2030-01-01','2030-01-02',false,'selected',array['00000000-0000-0000-0000-000000000001'::uuid]) then raise exception 'Idempotency failed';end if;
+ begin perform public.publish_activity_assignment('10000000-0000-0000-0000-000000000002','20000000-0000-0000-0000-000000000001','Test','','practice.html','2030-01-01','2030-01-02',false,'selected','{}');raise exception 'Empty accepted';exception when invalid_parameter_value then null;end;
+ begin perform public.publish_activity_assignment('10000000-0000-0000-0000-000000000002','20000000-0000-0000-0000-000000000001','Test','','practice.html','2030-01-01','2030-01-02',false,'selected',array['00000000-0000-0000-0000-000000000002'::uuid]);raise exception 'Foreign learner accepted';exception when insufficient_privilege then null;end;
+ begin perform public.publish_activity_assignment('10000000-0000-0000-0000-000000000002','20000000-0000-0000-0000-000000000001','Test','','practice.html','2030-01-01','2030-01-02',false,'selected',array['00000000-0000-0000-0000-000000000004'::uuid]);raise exception 'Pending learner accepted';exception when insufficient_privilege then null;end;
+ if has_table_privilege('authenticated','public.assignment_targets','DELETE,INSERT,UPDATE') then raise exception 'Direct target edits allowed';end if;
+end$$;
+reset role;
+do $$begin if (select count(*) from public.assignments)<>1 or (select count(*) from public.assignment_targets)<>1 then raise exception 'Publication not atomic';end if;end$$;
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false);
+do $$begin
+ if not public.assignment_is_for_student('10000000-0000-0000-0000-000000000001') then raise exception 'Selected learner denied';end if;
+ if public.practice_cloud_allowed() is distinct from false then raise exception 'Cloud consent bypass';end if;
+end$$;
+reset role;
+delete from public.assignment_targets;
+set role authenticated;
+do $$begin if public.assignment_is_for_student('10000000-0000-0000-0000-000000000001') then raise exception 'Empty selected audience widened';end if;end$$;
+reset role;
+insert into pilot_private.practice_authorisation values ('00000000-0000-0000-0000-000000000001',now()-interval '1 day',now()+interval '1 day',null,'test-v1','synthetic-only');
+set role authenticated;
+do $$declare st jsonb; r jsonb; sid uuid:='30000000-0000-0000-0000-000000000001';begin
+ if not public.practice_cloud_allowed() then raise exception 'Approved practice denied';end if;
+ st:=jsonb_build_object('questions',(select jsonb_agg(jsonb_build_object('text','2+2','choices',jsonb_build_array('4','5'),'answer',0,'topic','maths')) from generate_series(1,10)),'answers',(select jsonb_agg(null::integer) from generate_series(1,10)),'checked',(select jsonb_agg(false) from generate_series(1,10)),'cursor',0);
+ r:=public.save_student_practice(sid,'4','Maths',array['maths'],array['Maths'],st,0);
+ if r->>'version'<>'1' then raise exception 'Initial save failed';end if;
+ st:=jsonb_set(jsonb_set(st,'{answers,0}','0'),'{checked,0}','true');
+ r:=public.save_student_practice(sid,'4','Maths',array['maths'],array['Maths'],st,1);
+ if r->>'version'<>'2' then raise exception 'Resume failed';end if;
+ begin perform public.save_student_practice(sid,'4','Maths',array['maths'],array['Maths'],st,1);raise exception 'Stale save accepted';exception when serialization_failure then null;end;
+ begin perform public.save_student_practice(sid,'4','Maths',array['maths'],array['Maths'],jsonb_set(st,'{answers,0}','1'),2);raise exception 'Checked answer changed';exception when raise_exception then if sqlerrm<>'Checked answers cannot change' then raise;end if;end;
+end$$;
+reset role;
+update pilot_private.practice_authorisation set withdrawn_at=now();
+set role authenticated;
+do $$begin if public.practice_cloud_allowed() is distinct from false or exists(select 1 from public.student_practice_sessions) then raise exception 'Withdrawal failed';end if;end$$;
+reset role;
+select 'Pilot candidates: atomic publication, explicit audience, consent-gated practice and stale/checked-answer protections passed';
