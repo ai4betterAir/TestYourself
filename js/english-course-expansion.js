@@ -109,10 +109,19 @@
     }
   };
 
+  // Keep existing course indices stable: move the E13 supplemental core lesson
+  // behind the earlier expansion lessons. Core-only homework keeps its original indices.
+  const newTitles=['The Seed in the Cup','The Missing Bookmark','A Better Bird Count','The Library Swap','The Shade Experiment','Two Ways to Measure Success'];
+  const supplemental=[];
+  for(const [year,lessons] of Object.entries(DATA.reading)){
+    const i=lessons.findIndex(l=>l.t===newTitles[Number(year)-1]);
+    if(i!==-1)supplemental.push([year,lessons.splice(i,1)[0]]);
+  }
   for (const [skill, years] of Object.entries(extra)) {
     for (const [year, lessons] of Object.entries(years)) DATA[skill][year].push(...lessons);
   }
 
+  for(const [year,lesson] of supplemental) DATA.reading[year].push(lesson);
   const gradeSelect = document.getElementById('gradeSelect');
   if (gradeSelect) gradeSelect.dispatchEvent(new Event('change'));
 })();

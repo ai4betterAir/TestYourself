@@ -5,7 +5,7 @@
   const workspaceHead = document.querySelector('.workspace-head');
   if (!host || !activity || !lessonGrid || !workspaceHead || typeof DATA === 'undefined') return;
 
-  const shuffle = values => [...values].sort(() => Math.random() - .5);
+  const shuffle = values => asShuffleChoices(values);
   const safe = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   let questions = [], answers = [], index = 0, timer = null, seconds = 1200;
 

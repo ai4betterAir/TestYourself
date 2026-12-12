@@ -53,6 +53,10 @@ const kindyEnglish = [
     ["Tom puts on his shoes. What does Tom put on?","shoes",["shoes","a hat","a coat"]]
   ]]
 ];
+// E13 Kindergarten foundation practice; keep existing topic IDs.
+kindyEnglish[0][2].push(['Which letter starts the word map?','m',['t','m','s']],['Which word starts with l?','leaf',['fish','dog','leaf']]);
+kindyEnglish[1][2].push(['Which word rhymes with rain?','train',['boat','train','cat']],['Which word rhymes with light?','night',['night','leaf','door']]);
+kindyEnglish[2][2].push(['I see a green frog. What colour is the frog?','green',['red','blue','green']],['The duck is in the pond. Where is the duck?','in the pond',['on the roof','in the pond','in the bag']]);
 function choiceKey(value) {
   const s = String(value).trim().normalize('NFKC');
   const n = s.replace(/,/g, '');

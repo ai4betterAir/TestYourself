@@ -5,9 +5,9 @@
 
   const questionData = question => {
     if (skill === 'spelling') {
-      return {prompt: question.q, choices: question.c, answer: question.a, tip: question.hint};
+      return {prompt: question.q, choices: asShuffleChoices(question.c), answer: question.a, tip: question.hint};
     }
-    return {prompt: question[0], choices: question[1], answer: question[1][question[2]], tip: question[3]};
+    return {prompt: question[0], choices: asShuffleChoices(question[1]), answer: question[1][question[2]], tip: question[3]};
   };
 
   const renderBatch = (items, type, summary) => {
