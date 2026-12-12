@@ -25,6 +25,7 @@ with expected(name,args,auth_exec) as (values
 ('record_assignment_submission','assignment_uuid uuid, score_input numeric, max_score_input numeric',true),
 ('request_guardian_link_by_skillup_id','skillup_id_input text',true),
 ('request_teacher_connection','teacher_email_input text, message_input text',true),
+('review_family_homework','homework_input uuid',true),
 ('respond_guardian_link','parent_uuid_input uuid, approve_input boolean',true),
 ('respond_teacher_connection','request_input uuid, accept_input boolean, class_input uuid',true),
 ('rls_auto_enable','',false),

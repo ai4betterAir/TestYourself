@@ -15,17 +15,27 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          failures=0
           for host in acornandshine.com www.acornandshine.com; do
             for scheme in http https; do
               for route in / /sign-in.html /learning.html; do
                 url="$scheme://$host$route"
                 echo "Checking $url"
-                result=$(curl --silent --show-error --fail --location --max-redirs 5 --connect-timeout 10 --max-time 25 --proto '=http,https' --proto-redir '=https' --output /dev/null --write-out '%{http_code} %{url_effective} %{num_redirects}' "$url")
-                read -r status final redirects <<< "$result"
-                test "$status" = 200
-                test "$final" = "https://acornandshine.com$route"
-                if [[ "$scheme" == http ]]; then test "$redirects" -ge 1; fi
-                echo "PASS: $status $final ($redirects redirects)"
+                if result=$(curl --silent --show-error --location --max-redirs 5 --connect-timeout 8 --max-time 15 --proto '=http,https' --proto-redir '=https' --output /dev/null --write-out '%{http_code} %{url_effective} %{num_redirects}' "$url"); then
+                  read -r status final redirects <<< "$result"
+                  echo "Observed: $status $final ($redirects redirects)"
+                  if [[ "$status" == 200 && "$final" == "https://acornandshine.com$route" ]] && { [[ "$scheme" == https ]] || [[ "$redirects" -ge 1 ]]; }; then
+                    echo "PASS: $url"
+                  else
+                    echo "::error::Canonical HTTPS check failed for $url"
+                    failures=$((failures+1))
+                  fi
+                else
+                  echo "::error::Connection, TLS or redirect failure for $url"
+                  failures=$((failures+1))
+                fi
               done
             done
           done
+          echo "Failed checks: $failures / 12"
+          test "$failures" -eq 0
