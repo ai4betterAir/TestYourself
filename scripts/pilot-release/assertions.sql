@@ -15,11 +15,18 @@ select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001'
 do $$begin
  if not public.assignment_is_for_student('10000000-0000-0000-0000-000000000001') then raise exception 'Selected learner denied';end if;
  if public.practice_cloud_allowed() is distinct from false then raise exception 'Cloud consent bypass';end if;
+ begin perform public.save_student_practice('30000000-0000-0000-0000-000000000001','4','Maths',array['maths'],array['Maths'],'{}',0);raise exception 'Unauthorised write accepted';exception when insufficient_privilege then null;end;
 end$$;
+reset role;
+insert into public.class_members values ('20000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000002');
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',false);
+do $begin if public.assignment_is_for_student('10000000-0000-0000-0000-000000000001') then raise exception 'Unselected classmate allowed';end if;end$;
 reset role;
 delete from public.assignment_targets;
 set role authenticated;
-do $$begin if public.assignment_is_for_student('10000000-0000-0000-0000-000000000001') then raise exception 'Empty selected audience widened';end if;end$$;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false);
+do $begin if public.assignment_is_for_student('10000000-0000-0000-0000-000000000001') then raise exception 'Empty selected audience widened';end if;end$$;
 reset role;
 insert into pilot_private.practice_authorisation values ('00000000-0000-0000-0000-000000000001',now()-interval '1 day',now()+interval '1 day',null,'test-v1','synthetic-only');
 set role authenticated;
@@ -40,3 +47,10 @@ set role authenticated;
 do $$begin if public.practice_cloud_allowed() is distinct from false or exists(select 1 from public.student_practice_sessions) then raise exception 'Withdrawal failed';end if;end$$;
 reset role;
 select 'Pilot candidates: atomic publication, explicit audience, consent-gated practice and stale/checked-answer protections passed';
+
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000003',false);
+select public.publish_activity_assignment('10000000-0000-0000-0000-000000000005','20000000-0000-0000-0000-000000000001','Whole class','','practice.html','2030-01-01','2030-01-02',false,'class','{}');
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',false);
+do $$begin if not public.assignment_is_for_student('10000000-0000-0000-0000-000000000005') then raise exception 'Whole-class learner denied';end if;end$$;
+reset role;

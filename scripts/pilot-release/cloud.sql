@@ -13,9 +13,9 @@ create table pilot_private.practice_authorisation(
 );
 alter table pilot_private.practice_authorisation enable row level security;
 revoke all on pilot_private.practice_authorisation from public,anon,authenticated;
-create function public.practice_cloud_allowed() returns boolean language sql stable security definer set search_path='' as $
- select public.current_role()='student' and exists(select 1 from pilot_private.practice_authorisation a where a.student_id=auth.uid() and a.withdrawn_at is null and a.verified_at<=now() and a.expires_at>now());
-$;
+create function public.practice_cloud_allowed() returns boolean language sql stable security definer set search_path='' as $consent$
+ select coalesce(public.current_role()='student',false) and exists(select 1 from pilot_private.practice_authorisation a where a.student_id=auth.uid() and a.withdrawn_at is null and a.verified_at<=now() and a.expires_at>now());
+$consent$;
 revoke execute on function public.practice_cloud_allowed() from public,anon;
 grant execute on function public.practice_cloud_allowed() to authenticated;
 create table if not exists public.student_practice_sessions (

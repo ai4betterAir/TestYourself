@@ -11,6 +11,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - name: Print DNS answers (diagnostic only)
+        run: |
+          for host in acornandshine.com www.acornandshine.com; do
+            echo "DNS for $host"
+            for type in A AAAA CNAME CAA; do dig +time=3 +tries=1 +short "$host" "$type" || true; done
+          done
       - name: Verify canonical HTTPS and HTTP redirects
         shell: bash
         run: |

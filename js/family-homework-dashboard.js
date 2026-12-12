@@ -1,5 +1,5 @@
 import {sameChildScope} from './parent-dashboard-model.js';
-import {loadAssignmentActivity, renderAssignmentBoard} from './assignment-board.js?v=e12-3-20261212';
+import {loadAssignmentActivity, renderAssignmentBoard} from './assignment-board.js?v=pilot-20261213';
 import {ensureTeacherGroups} from './teacher-groups-api.js';
 import {supabase, getProfile, friendlyError, formatDate} from './supabase-client.js?v=profile-setup-fix';
 import {examProgrammes, getExamHomeworkBank, makeExamHomework} from './exam-homework-bank.js';
