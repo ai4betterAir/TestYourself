@@ -13,7 +13,7 @@ These are real teacher-owned groups, not shared public classes. A second sign-in
 
 ## Add a registered student
 
-Teacher dashboard → Add student by email or ID. Choose a group and enter the exact registered email, an `SU-12345678` ID or its eight digits. The existing account must be an active student. No new account or email message is created.
+Teacher dashboard → Add connected student by email or ID. Choose a group and enter the exact registered email, an `SU-12345678` ID or its eight digits. The learner must already have an accepted student-initiated request or existing class membership with the teacher, and be active. For new connections, ask the learner to initiate a request or join by class code. No new account or email message is created. Production enforcement was applied in migration 20261212113755; do not rerun older SQL that replaces these restrictions.
 
 ## Student requests
 

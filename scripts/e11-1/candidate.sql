@@ -1,4 +1,4 @@
--- E11.1 staged candidate. Apply only after isolated tests and production review.
+-- E11.1 tested candidate; deployed as migration 20261212113755. Retained for repeatable isolated tests.
 -- Preserve existing connections and function signatures. No user records are changed.
 begin;
 create or replace function public.add_student_to_group_by_identifier(class_input uuid, identifier_input text)

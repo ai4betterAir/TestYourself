@@ -44,3 +44,7 @@ Advisor references:
 - https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable
 - https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy
 - https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection
+
+## E11.1 follow-up — 12 December 2026
+
+New identifier-only teacher enrolment is now restricted at the database layer, migration 20261212113755. Both RPC definitions verified in live catalog; synthetic PostgreSQL assertions and all five post-change catalog checks passed. Existing relationships retained; historical provenance, actual JWT tests and all other E11 release gates remain open. See teacher-enrolment-e11-1.md. No launch approval.
