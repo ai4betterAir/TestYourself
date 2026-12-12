@@ -1,0 +1,46 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createRequire} from 'node:module';
+const m=await import('data:text/javascript;base64,'+Buffer.from(readFileSync(new URL('../js/teacher-dashboard-model.js',import.meta.url))).toString('base64'));
+const groups=[{id:'a',teacher_id:'t'},{id:'b',teacher_id:'t'},{id:'archived',teacher_id:'t',archived_at:'2026-12-12'},{id:'foreign',teacher_id:'other'}],members=[{class_id:'a',student_id:'one'},{class_id:'b',student_id:'one'},{class_id:'b',student_id:'two'},{class_id:'foreign',student_id:'three'}];
+const rows=[{class_id:'a',teacher_id:'t',student_id:'one'},{class_id:'b',teacher_id:'t',student_id:'two'},{class_id:'foreign',teacher_id:'other',student_id:'three'},{class_id:'a',teacher_id:'other',student_id:'one'},{class_id:'archived',teacher_id:'t',student_id:'one'}];
+assert.equal(m.teacherScope(rows,groups,'t').length,2);
+assert.equal(m.teacherScope(rows,groups,'t','a').length,1);
+assert.equal(m.teacherScope(rows,groups,'t','b','one').length,0);
+assert.deepEqual(m.groupLearners(members,groups,'t').sort(),['one','two']);
+assert.equal(m.teacherScopeSignature(groups,members,'t'),m.teacherScopeSignature([...groups].reverse(),[...members].reverse(),'t'));
+assert.notEqual(m.teacherScopeSignature(groups,members,'t'),m.teacherScopeSignature(groups,members.slice(1),'t'));
+const {chromium}=createRequire(import.meta.url)('playwright');
+const base=process.env.SKILLUP_TEST_URL||'http://127.0.0.1:4173',origin=new URL(base).origin;
+const browser=await chromium.launch({headless:true});
+try{
+ const context=await browser.newContext({viewport:{width:1100,height:900}});
+ await context.route('**/*',route=>{
+ const u=new URL(route.request().url());if(u.origin!==origin)return route.abort();
+ if(u.pathname.endsWith('/js/supabase-client.js'))return route.fulfill({contentType:'text/javascript',body:"export const supabase=null,isSupabaseConfigured=false;export const formatDate=v=>String(v||'—');export const getProfile=async()=>null,requireUser=async()=>null,showSetupNotice=()=>false,friendlyError=e=>e.message;"});
+ return route.continue();});
+ const page=await context.newPage();await page.goto(base+'/dashboard.html?demo=teacher');
+ const group=page.locator('#teacherGroupScope'),learner=page.locator('#teacherLearnerScope'),board=page.locator('#overviewSection [data-family-homework-list]');
+ await group.waitFor({state:'visible'});await board.locator('.assignment-board-card').first().waitFor();
+ assert.equal(await group.locator('option').count(),3);
+ assert.equal(await board.locator('.assignment-board-card').count(),2);
+ await group.selectOption('class-4b');
+ assert.equal(await board.locator('.assignment-board-card').count(),1);
+ assert.ok((await board.textContent()).includes('Alex'));
+ assert.ok(!(await board.textContent()).includes('Jamie'));
+ await learner.selectOption('student-2');
+ assert.equal(await board.locator('.assignment-board-card').count(),0);
+ await learner.selectOption('demo-student');
+ assert.equal(await board.locator('.assignment-board-card').count(),1);
+ await page.locator('.dashboard-nav [data-section="progress"]').click();
+ assert.ok((await page.locator('#adultReportContent').textContent()).includes('4B Maths'));
+ assert.ok(!(await page.locator('#adultReportContent').textContent()).includes('Year 4 English'));
+ assert.ok((await page.locator('#adultReportContent').textContent()).includes('Alex'));
+ assert.ok(!(await page.locator('#adultReportContent').textContent()).includes('Aisha'));
+ await group.selectOption('class-eng');
+ assert.equal(await learner.inputValue(),'all');
+ assert.ok((await page.locator('#adultReportContent').textContent()).includes('Year 4 English'));
+ assert.ok(!(await page.locator('#adultReportContent').textContent()).includes('4B Maths'));
+ await context.close();
+ console.log('E12.3 teacher group/learner scope and report browser tests passed.');
+}finally{await browser.close();}

@@ -1,3 +1,4 @@
+import {teacherScope,teacherScopeSignature} from './teacher-dashboard-model.js';
 import {studentWorkState,studentAssignmentHref} from './student-dashboard-model.js';
 // One board for topic homework and older activity-link assignments. All reads use account RLS.
 import {supabase, formatDate} from './supabase-client.js?v=profile-setup-fix';
@@ -68,7 +69,18 @@ export function renderAssignmentBoard(host,rows,role,{filter='all',notice='',pre
  });
 }
 export async function loadAssignmentActivity(role,userId) {
- let allowed=null;
+ let allowed=null,ownedGroups=null,ownedMembers=null;
+ if(role==='teacher'){
+   const auth=await supabase.auth.getUser();if(auth.error||auth.data?.user?.id!==userId)throw new Error('Teacher session changed');
+   const roleCheck=await supabase.rpc('current_role');if(roleCheck.error||roleCheck.data!=='teacher')throw new Error('Teacher access unavailable');
+   const groups=await supabase.from('classes').select('id,teacher_id,archived_at').eq('teacher_id',userId).is('archived_at',null);
+   if(groups.error||!Array.isArray(groups.data))throw new Error('Learning groups unavailable');
+   ownedGroups=groups.data.filter(g=>g.teacher_id===userId&&!g.archived_at);
+   const ids=ownedGroups.map(g=>g.id);
+   const members=ids.length?await supabase.from('class_members').select('class_id,student_id').in('class_id',ids):{data:[]};
+   if(members.error||!Array.isArray(members.data))throw new Error('Membership unavailable');
+   ownedMembers=members.data;
+ }
  if(role==='parent'){
    const auth=await supabase.auth.getUser();if(auth.error||auth.data?.user?.id!==userId)throw new Error('Family session changed');
    const links=await supabase.from('guardian_links').select('student_id').eq('parent_id',userId).eq('status','approved');if(links.error||!Array.isArray(links.data))throw new Error('Family connections unavailable');
@@ -88,5 +100,5 @@ export async function loadAssignmentActivity(role,userId) {
  if(ids.length){const result=await supabase.from('profiles').select('id,full_name,role').in('id',ids);people=result.data||[];}
  const errors=[homeworkQuery.error,assignments.error,submissions.error,members.error,targets.error].filter(Boolean);
  const rows=mergeAssignmentActivity(homework,assignments.data||[],submissions.data||[],members.data||[],targets.data||[],people,role,userId);
- return {rows:allowed?rows.filter(r=>allowed.has(r.student_id)):rows,notice:errors.length?'Some work could not load. Refresh or check the homework SQL setup.':'',...(allowed?{childIds:[...allowed].sort()}:{})};
+ return {rows:allowed?rows.filter(r=>allowed.has(r.student_id)):ownedGroups?teacherScope(rows,ownedGroups,userId):rows,notice:errors.length?'Some work could not load. Refresh or check the homework SQL setup.':'',...(allowed?{childIds:[...allowed].sort()}:{}),...(ownedGroups?{teacherScopeKey:teacherScopeSignature(ownedGroups,ownedMembers,userId)}:{})};
 }

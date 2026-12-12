@@ -1,3 +1,4 @@
+import {teacherGroups,teacherScope,groupLearners,teacherScopeSignature} from './teacher-dashboard-model.js';
 import {parentScope,parentReportRecords,sameChildScope} from './parent-dashboard-model.js';
 import {studentWorkSummary,studentWorkState,studentAssignmentHref,studentRows} from './student-dashboard-model.js';
 import {summarizeReport} from './progress-report.js?v=20261212';
@@ -9,16 +10,28 @@ const $ = id => document.getElementById(id);
 const esc = value => String(value ?? '').replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
 let user, profile, classes = [], classMembers = [], assignments = [], submissions = [], children = [], leaderboardRows = [];
 let assignmentBoardRows=null, parentLinks=[], parentSelected='all', parentAccessLocked=false;
+let teacherSelected='all',teacherLearner='all',teacherPeople=[],teacherLocked=false;
 document.addEventListener('assignment-board-data',event=>{
- if(parentAccessLocked)return;
+ if(parentAccessLocked||teacherLocked)return;
  if(event.detail?.complete){assignmentBoardRows=event.detail.rows;applyAssignmentBoardSummary();}
  else if(profile?.role==='parent'){
   assignmentBoardRows=null;
   $('parentScopeStatus').textContent='Assignment activity could not be fully verified. Combined summaries are unavailable until refreshed.';
   renderParent();renderProgress();
+ }else if(profile?.role==='teacher'){
+  assignmentBoardRows=null;$('teacherScopeStatus').textContent='Assignment activity could not be fully verified. Refresh the assignment board.';renderTeacher();renderProgress();
  }
 });
 document.addEventListener('parent-access-invalidated',()=>lockParentAccess());
+document.addEventListener('teacher-access-invalidated',()=>lockTeacherAccess());
+function lockTeacherAccess(){
+ if(profile?.role!=='teacher'||demoRole||teacherLocked)return;
+ teacherLocked=true;classes=[];classMembers=[];teacherPeople=[];assignments=[];submissions=[];assignmentBoardRows=null;
+ document.querySelectorAll('.dashboard-section,.modal,#teacherScopePanel').forEach(n=>{n.hidden=true;});
+ for(const id of ['mainAction','workAction','addStudentAction','peopleAction'])$(id).hidden=true;
+ $('setupNotice').hidden=false;$('setupNotice').textContent='Teaching access or group membership could not be confirmed. Reload the dashboard to view currently authorised records.';
+ const link=document.createElement('a');link.href='dashboard.html';link.textContent=' Reload dashboard';$('setupNotice').append(link);
+}
 function lockParentAccess(){
  if(profile?.role!=='parent'||demoRole||parentAccessLocked)return;
  parentAccessLocked=true;children=[];submissions=[];assignments=[];assignmentBoardRows=null;parentLinks=[];
@@ -79,6 +92,7 @@ function renderDemo(role) {
   } else if (previewRole === 'parent') {
     children = [{id:'demo-student',full_name:'Alex',year_level:'4'},{id:'demo-child-2',full_name:'Jamie',year_level:'5'}];parentLinks=children.map(c=>({student_id:c.id,status:'approved'}));
   } else children = [];
+  if(previewRole==='teacher')teacherPeople=[{id:'demo-student',full_name:'Alex'},{id:'student-2',full_name:'Aisha'},{id:'student-3',full_name:'Noah'},{id:'student-4',full_name:'Mia'},{id:'student-5',full_name:'Jamie'}];
   $('userName').textContent = profile.full_name;
   $('userRole').textContent = previewRole === 'student' ? `Student preview · ${profile.skillup_id || 'ID pending'}` : previewRole === 'parent' ? 'Parent / guardian preview' : `${previewRole} preview`;
   $('profileName').value = profile.full_name;
@@ -158,6 +172,9 @@ async function init() {
     window.addEventListener('focus',verify);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verify();});
     supabase.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||(session?.user?.id&&session.user.id!==user.id))lockParentAccess();});
   }
+  if(profile.role==='teacher'){
+    supabase.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||(session?.user?.id&&session.user.id!==user.id))lockTeacherAccess();});
+  }
   if (new URLSearchParams(location.search).get('section') === 'people') showSection('people', $('peopleNav').textContent);
 }
 
@@ -170,7 +187,9 @@ async function loadRoleData() {
     if(classIds.length){
       const members=await supabase.from('class_members').select('class_id,student_id,joined_at').in('class_id',classIds);
       if(members.error)throw members.error;
-      classMembers=members.data||[];
+      classMembers=studentRows(members,'Group membership');
+      const ids=[...new Set(classMembers.map(m=>m.student_id))];
+      if(ids.length)teacherPeople=studentRows(await supabase.from('profiles').select('id,full_name,year_level').in('id',ids).eq('role','student').eq('status','active'),'Current learners');
     }
     const work=await supabase.from('assignments').select('*').eq('teacher_id',user.id).order('due_at',{ascending:false});
     if(work.error)throw work.error;
@@ -254,7 +273,7 @@ function configureRole() {
   $('workTitle').textContent = teacher ? 'Assignments' : student ? 'My work' : 'Children’s work';
   $('peopleTitle').textContent = teacher ? 'Groups and students' : student ? 'My classes' : 'My children';
   $('peopleSubtitle').textContent = teacher ? 'Manage classes, batches, subjects and student requests' : student ? 'Classes you have joined' : 'Read-only progress for linked children';
-  configureParentScope();
+  configureParentScope();configureTeacherScope();
 }
 
 function configureParentScope(){
@@ -269,6 +288,31 @@ function configureParentScope(){
    document.dispatchEvent(new CustomEvent('parent-scope-changed',{detail:{childId:parentSelected}}));
    renderParent();renderProgress();applyAssignmentBoardSummary();
  };
+}
+function configureTeacherScope(){
+ const panel=$('teacherScopePanel'),group=$('teacherGroupScope'),learner=$('teacherLearnerScope');
+ panel.hidden=profile.role!=='teacher';if(panel.hidden)return;
+ const owned=teacherGroups(classes,user.id);
+ group.replaceChildren(new Option('All active groups','all'),...owned.map(g=>new Option(g.name||'Learning group',g.id)));
+ group.value=teacherSelected;group.disabled=!owned.length;
+ function populateLearners(){
+   const ids=new Set(groupLearners(classMembers,classes,user.id,teacherSelected));
+   const people=teacherPeople.filter(c=>ids.has(c.id));
+   if(!people.some(c=>c.id===teacherLearner))teacherLearner='all';
+   learner.replaceChildren(new Option('All learners','all'),...people.map(c=>new Option(c.full_name||'Learner',c.id)));
+   learner.value=teacherLearner;learner.disabled=!people.length;
+ }
+ function changed(){
+   document.dispatchEvent(new CustomEvent('teacher-scope-changed',{detail:{groupId:teacherSelected,studentId:teacherLearner}}));
+   renderTeacher();renderProgress();applyAssignmentBoardSummary();
+ }
+ group.onchange=()=>{teacherSelected=group.value;teacherLearner='all';populateLearners();changed();};
+ learner.onchange=()=>{teacherLearner=learner.value;changed();};populateLearners();
+ $('teacherScopeStatus').textContent='Assignment summaries include your active groups and recorded results. Learner selector lists current active members; the writing inbox and connection roster remain unfiltered.';
+}
+function scopedTeacherRows(){
+ if(!assignmentBoardRows)return null;
+ return teacherScope(assignmentBoardRows,classes,user.id,teacherSelected,teacherLearner);
 }
 function scopedChildren(){return children.filter(c=>parentSelected==='all'||c.id===parentSelected);}
 function render() {
@@ -287,8 +331,9 @@ function applyAssignmentBoardSummary() {
   const marks=scored.reduce((sum,r)=>sum+Number(r.score),0),total=scored.reduce((sum,r)=>sum+Number(r.total),0);
   const adapted=scored.map(r=>({assignment_id:r.id,student_id:r.student_id,subject:r.subject,score:r.score,max_score:r.total,submitted_at:r.submitted_at}));
   if(profile.role==='teacher'){
-    metrics([{label:'Active classes',value:classes.length,note:'Your learning groups'},{label:'Students',value:new Set(classMembers.map(m=>m.student_id)).size,note:'Unique learners'},{label:'Awaiting submission',value:pending.length,note:'Student assignments'},{label:'Submissions',value:complete.length,note:'Saved results received'}]);
-    $('insightPanel').innerHTML=complete.length?`<strong>${complete.length} submission${complete.length===1?'':'s'} received</strong>View scores and submitted homework answers on your assignment board.`:'<strong>Waiting for submissions</strong>Published work is listed on your assignment board.';
+    renderTeacher();renderProgress();
+    $('workContent').innerHTML='<p class="panel-subtitle">Use the assignment board above to review work for the selected group or learner. Closed and scheduled work are separate from work to do.</p>';
+    return;
   }else if(profile.role==='parent'){
     renderParent();renderProgress();
     $('workContent').innerHTML='<p class="panel-subtitle">Use the assignment board above to filter and review work for the selected learner.</p>';
@@ -331,16 +376,25 @@ function assignmentState(item, submission) {
 function metrics(items) { $('metricGrid').innerHTML = items.map(item => `<article class="metric"><span>${esc(item.label)}</span><strong>${esc(item.value)}</strong><small>${esc(item.note || '')}</small></article>`).join(''); }
 
 function renderTeacher() {
-  const studentIds = new Set(classMembers.map(item => item.student_id));
-  const dueSoon = assignments.filter(item => item.due_at && new Date(item.due_at) > new Date() && new Date(item.due_at) < new Date(Date.now() + 7*864e5)).length;
-  const submitted = submissions.filter(item => item.submitted_at).length;
-  metrics([{label:'Active classes',value:classes.length,note:'Across Acorn & Shine'},{label:'Students',value:studentIds.size,note:'Unique learners'},{label:'Due this week',value:dueSoon,note:'Published work'},{label:'Submissions',value:submitted,note:'Ready to review'}]);
-  $('primaryPanelTitle').textContent = 'Assignment activity';
-  $('primaryPanel').innerHTML = assignmentTable(assignments.slice(0,6), true);
-  $('progressPanel').innerHTML = subjectProgress(submissions);
-  $('progressPanel').closest('.panel').querySelector('h2').textContent = 'Class progress by subject';
-  $('quickActions').innerHTML = `<button class="quick-action" data-open="assignmentModal"><strong>Create an assignment</strong><span>Choose content, students and a due date</span></button><button class="quick-action" data-open="addStudentModal"><strong>Add student by email or ID</strong><span>Enter the registered student email or ID and choose a group</span></button><button class="quick-action" data-open="classModal"><strong>Create a learning group</strong><span>Set up a class, batch, subject or custom group</span></button>`;
-  $('insightPanel').innerHTML = submitted ? `<strong>${submitted} submitted attempt${submitted === 1 ? '' : 's'}</strong>Open Assignments to see who has finished and who may need a reminder.` : '<strong>No submissions yet</strong>Publish an assignment to start building class insights.';
+ if(teacherLocked)return;
+ const groups=teacherGroups(classes,user.id,teacherSelected);
+ const learnerIds=new Set(groupLearners(classMembers,classes,user.id,teacherSelected));
+ const activePeople=teacherPeople.filter(p=>learnerIds.has(p.id)&&(teacherLearner==='all'||p.id===teacherLearner));
+ const rows=scopedTeacherRows(),summary=rows?studentWorkSummary(rows):null;
+ metrics([{label:'Active groups',value:groups.length,note:'Selected learning groups'},{label:'Active learners',value:activePeople.length,note:'Current active members'},{label:'To complete',value:summary?summary.actionable.length:'—',note:'Open or overdue learner work'},{label:'Submissions',value:summary?summary.completed.length:'—',note:'Recorded results'}]);
+ $('primaryPanelTitle').textContent='Learning group overview';
+ $('primaryPanel').innerHTML=groups.length?'<div class="task-list">'+groups.map(g=>{
+  const gr=rows?studentWorkSummary(rows.filter(r=>r.class_id===g.id)):null;
+  const ids=new Set(groupLearners(classMembers,classes,user.id,g.id));
+  const count=activePeople.filter(p=>ids.has(p.id)).length;
+  return '<article class="task-card"><div><h3>'+esc(g.name)+'</h3><p>'+count+' active learners · '+(gr?gr.actionable.length+' to do · '+gr.completed.length+' submitted':'Assignment summary unavailable')+'</p><p>'+(gr?.accuracy==null?'No recorded scored results':gr.accuracy+'% weighted recorded accuracy')+'</p></div><button class="secondary-button" type="button" data-teacher-focus="'+esc(g.id)+'">View group</button></article>';
+ }).join('')+'</div>':empty('No active learning groups','Create a group to organise learners.');
+ $('primaryPanel').querySelectorAll('[data-teacher-focus]').forEach(b=>b.onclick=()=>{$('teacherGroupScope').value=b.dataset.teacherFocus;$('teacherGroupScope').onchange();showSection('work',$('workNav').textContent);});
+ $('progressPanel').innerHTML=rows?subjectProgress(parentReportRecords(rows)):empty('Combined progress unavailable','Refresh the assignment board.');
+ $('progressPanel').closest('.panel').querySelector('h2').textContent='Group progress by subject';
+ $('quickActions').innerHTML='<button class="quick-action" data-open="assignmentModal"><strong>Create an assignment</strong><span>Choose content, group and due date</span></button><button class="quick-action" data-open="addStudentModal"><strong>Add connected student</strong><span>Place an already connected learner into a group</span></button><button class="quick-action" data-open="classModal"><strong>Create a learning group</strong><span>Set up a class, batch or subject group</span></button>';
+ if(demoRole)$('quickActions').querySelectorAll('button').forEach(b=>b.disabled=true);
+ $('insightPanel').innerHTML=summary?'<strong>'+summary.completed.length+' submitted · '+summary.overdue+' overdue</strong>Review individual results and support learners without ranking them.':'<strong>Assignment data unavailable</strong>Refresh the assignment board to view the combined results.';
 }
 
 function adaptiveSubjectSuggestions(records, year) {
@@ -492,12 +546,14 @@ function roleProgressReports(days,now) {
     return learners.length?learners.map(child=>'<section class="report-unit"><h3>'+esc(child.full_name||'Learner')+'</h3><p>'+esc(child.year_level==='K'?'Kindergarten':child.year_level?'Year '+child.year_level:'Year not set')+'</p>'+reportSummary(records.filter(x=>x.student_id===child.id),days,now)+'</section>').join(''):empty('No linked children','Approved active child connections will appear here.');
   }
   if(profile.role==='teacher'){
-    return classes.filter(group=>group.teacher_id===user.id).map(group=>{
-      const ids=new Set(classMembers.filter(x=>x.class_id===group.id).map(x=>x.student_id));
-      const work=new Set(assignments.filter(x=>x.class_id===group.id && x.teacher_id===user.id).map(x=>x.id));
-      const records=submissions.filter(x=>ids.has(x.student_id)&&work.has(x.assignment_id));
-      const result=summarizeReport(records,days,now);
-      return '<section class="report-unit"><h3>'+esc(group.name)+'</h3><p>'+ids.size+' current members · '+result.learners+' with recorded submissions in this period</p>'+reportSummary(records,days,now)+'</section>';
+    const rows=scopedTeacherRows();
+    if(!rows)return empty('Combined report unavailable','Refresh the assignment board first.');
+    return teacherGroups(classes,user.id,teacherSelected).map(group=>{
+      const ids=new Set(groupLearners(classMembers,classes,user.id,group.id));
+      const current=teacherPeople.filter(p=>ids.has(p.id)&&(teacherLearner==='all'||p.id===teacherLearner));
+      const records=parentReportRecords(rows.filter(r=>r.class_id===group.id));
+      const individual=current.map(p=>'<section class="report-unit"><h4>'+esc(p.full_name||'Learner')+'</h4>'+reportSummary(records.filter(r=>r.student_id===p.id),days,now)+'</section>').join('');
+      return '<section class="report-unit"><h3>'+esc(group.name)+'</h3><p>'+current.length+' current active learners · recorded group work includes historical submissions where still authorised</p>'+reportSummary(records,days,now)+individual+'</section>';
     }).join('')||empty('No active groups','Create a learning group to view its progress.');
   }
   return '';
@@ -515,7 +571,7 @@ function renderAdultReports(){
   };
   select.onchange=render;
   $('printAdultReport').onclick=()=>{
-    if(panel.hidden||parentAccessLocked||(profile.role==='parent'&&!assignmentBoardRows)||!document.getElementById('progressSection').classList.contains('active'))return;
+    if(panel.hidden||parentAccessLocked||teacherLocked||(['parent','teacher'].includes(profile.role)&&!assignmentBoardRows)||!document.getElementById('progressSection').classList.contains('active'))return;
     document.body.classList.add('print-adult-report');
     try{window.print();}finally{document.body.classList.remove('print-adult-report');}
   };
@@ -523,6 +579,11 @@ function renderAdultReports(){
 }
 
 function renderProgress() {
+  if(profile.role==='teacher'){
+    const rows=scopedTeacherRows(),data=rows?studentWorkSummary(rows):null;
+    $('fullProgress').innerHTML=data?'<div class="metric-grid"><article class="metric"><span>Submitted</span><strong>'+data.completed.length+'</strong></article><article class="metric"><span>Weighted accuracy</span><strong>'+(data.accuracy===null?'—':data.accuracy+'%')+'</strong></article><article class="metric"><span>To do</span><strong>'+data.actionable.length+'</strong></article><article class="metric"><span>Overdue</span><strong>'+data.overdue+'</strong></article></div><h2>Progress by subject</h2>'+subjectProgress(parentReportRecords(rows))+'<p class="panel-subtitle">Combined teacher-assigned homework and activity results; recorded marks, not independent assessments.</p>':empty('Progress unavailable','Refresh the assignment board.');
+    renderAdultReports();return;
+  }
   if(profile.role==='parent'){
     const rows=assignmentBoardRows?parentScope(assignmentBoardRows,children,parentSelected):null;
     const data=rows?studentWorkSummary(rows):null;

@@ -1,5 +1,5 @@
 import {sameChildScope} from './parent-dashboard-model.js';
-import {loadAssignmentActivity, renderAssignmentBoard} from './assignment-board.js?v=e12-2-20261212';
+import {loadAssignmentActivity, renderAssignmentBoard} from './assignment-board.js?v=e12-3-20261212';
 import {ensureTeacherGroups} from './teacher-groups-api.js';
 import {supabase, getProfile, friendlyError, formatDate} from './supabase-client.js?v=profile-setup-fix';
 import {examProgrammes, getExamHomeworkBank, makeExamHomework} from './exam-homework-bank.js';
@@ -110,12 +110,14 @@ function setupModal() {
   for(const id of ['homeworkProgramme','homeworkSubject','homeworkMode']) $(id).onchange=updateTopics;
   $('familyHomeworkForm').onsubmit=publish;
 }
-let boardUserId,refreshing=false,boardRows=[],boardSignature='',boardNotice='',boardChildIds=null,boardLocked=false;
+let boardUserId,refreshing=false,boardRows=[],boardSignature='',boardNotice='',boardChildIds=null,boardLocked=false,boardTeacherKey=null;
 function paintBoards(preview=false){
  const selected=$('parentChildScope')?.value||'all';
- const rows=profile.role==='parent'&&selected!=='all'?boardRows.filter(r=>r.student_id===selected):boardRows;
+ const group=$('teacherGroupScope')?.value||'all',learner=$('teacherLearnerScope')?.value||'all';
+ const rows=profile.role==='parent'&&selected!=='all'?boardRows.filter(r=>r.student_id===selected):profile.role==='teacher'?boardRows.filter(r=>(group==='all'||r.class_id===group)&&(learner==='all'||r.student_id===learner)):boardRows;
  document.querySelectorAll('[data-family-homework-list]').forEach(host=>renderAssignmentBoard(host,rows,profile.role,{notice:boardNotice,filter:host.dataset.boardFilter||'all',preview}));
 }
+document.addEventListener('teacher-scope-changed',()=>{if(profile?.role==='teacher'&&!boardLocked)paintBoards(new URLSearchParams(location.search).get('demo')==='teacher');});
 document.addEventListener('parent-scope-changed',()=>{if(profile?.role==='parent'&&!boardLocked)paintBoards(new URLSearchParams(location.search).get('demo')==='parent');});
 
 function mountBoards() {
@@ -135,6 +137,11 @@ async function refresh(force=true) {
       boardChildIds=result.childIds;
       if(result.notice)result.rows=[];
     }
+    if(profile.role==='teacher'){
+      if(boardTeacherKey!==null&&boardTeacherKey!==result.teacherScopeKey){boardLocked=true;boardRows=[];document.dispatchEvent(new CustomEvent('teacher-access-invalidated'));return;}
+      boardTeacherKey=result.teacherScopeKey;
+      if(result.notice)result.rows=[];
+    }
     const signature=JSON.stringify(result);
     if(force||signature!==boardSignature){
       boardRows=result.rows;boardNotice=result.notice;boardSignature=signature;
@@ -142,7 +149,7 @@ async function refresh(force=true) {
       paintBoards();
     }
   }catch(error){
-    if(profile.role==='parent'){boardLocked=true;boardRows=[];document.dispatchEvent(new CustomEvent('parent-access-invalidated'));return;}
+    if(profile.role==='parent'||profile.role==='teacher'){boardLocked=true;boardRows=[];document.dispatchEvent(new CustomEvent(profile.role==='parent'?'parent-access-invalidated':'teacher-access-invalidated'));return;}
     document.querySelectorAll('[data-family-homework-list]').forEach(host=>renderAssignmentBoard(host,boardRows,profile.role,{notice:'Could not refresh assignment activity. Your last loaded work is still shown. Try Refresh.',filter:host.dataset.boardFilter||'all'}));
   }finally{refreshing=false;}
 }
@@ -159,6 +166,10 @@ async function init() {
     if(demo==='parent'){
       samples[0].student_id='demo-student';samples[0].student_name='Alex';
       samples[1].student_id='demo-child-2';samples[1].student_name='Jamie';
+    }
+    if(demo==='teacher'){
+      samples[0].class_id='class-eng';samples[0].teacher_id='demo-user';samples[0].student_id='student-5';samples[0].student_name='Jamie';
+      samples[1].class_id='class-4b';samples[1].teacher_id='demo-user';samples[1].student_id='demo-student';samples[1].student_name='Alex';
     }
     boardRows=samples;paintBoards(true);
     document.dispatchEvent(new CustomEvent('assignment-board-data',{detail:{rows:samples,complete:true}}));
