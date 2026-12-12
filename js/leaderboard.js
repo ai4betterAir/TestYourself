@@ -118,7 +118,7 @@ async function renderAssignedHomework(preview=false) {
   host.innerHTML=work.length?work.map(item=>`<article><div><h3>${esc(item.title)}</h3><p>${item.teacher_id?'Teacher':'Family'} assignment · ${esc(item.subject)} · ${item.questions.length} questions</p><p>${item.submitted_at?`Completed · ${Number(item.score)}/${item.questions.length}`:'To do · Due '+esc(new Date(item.due_at).toLocaleDateString())}</p></div>${preview?'<span>Sample assignment</span>':`<a href="family-homework.html?id=${encodeURIComponent(item.id)}">${item.submitted_at?'View result':'Start assignment'} →</a>`}</article>`).join(''):'<p>No homework assigned yet. Parent and teacher assignments will appear here.</p>';
 }
 async function load() {
-  if (new URLSearchParams(location.search).get('demo') === 'student' || !isSupabaseConfigured || !supabase) {
+  if (new URLSearchParams(location.search).get('demo') === 'student') {
     rows = sampleRows.map(row => ({...row, year_level: currentYear}));
     currentStudentId = 'demo-student';
     setText('lbModeBanner', 'Sample rankings · Preview data');
@@ -127,25 +127,14 @@ async function load() {
     await renderAssignedHomework(true);
     return;
   }
-  const user = await requireUser();
-  if (!user) return;
-  currentStudentId = user.id;
-  const profile = await getProfile(user.id);
-  currentYear = profile.year_level || '5';
-  setText('lbUserName', profile.full_name || 'Student');
-  $('lbYearSelect').value = currentYear;
-  $('lbYearSelect').disabled = true;
-  setText('lbUserRole', 'Student · ' + yearLabel(currentYear));
-  const { data, error } = await supabase.rpc('get_student_leaderboard', { year_level_input: currentYear, period_input: currentPeriod });
-  if (error) {
-    rows = [];
-    setText('lbModeBanner', 'Your secure leaderboard is ready after the Supabase leaderboard migration is applied.');
-  } else {
-    rows = data || [];
-    setText('lbModeBanner', 'Live results · Submitted tests and homework count after the homework leaderboard migration is applied. Comparisons stay within your school year.');
-  }
-  renderAll();
-  await renderAssignedHomework();
+  rows=[];currentStudentId=null;
+  setText('lbModeBanner','Peer rankings are paused while score integrity and child privacy are reviewed. Your own progress remains in your dashboard.');
+  $('lbYearSelect').disabled=true;
+  document.querySelectorAll('[data-time],[data-scope]').forEach(b=>b.disabled=true);
+  for(const id of ['lbMetricRank','lbMetricPoints','lbMetricTests'])setText(id,'—');
+  $('lbList').innerHTML='<tr><td colspan="5">Peer rankings are unavailable. Continue your own learning journey.</td></tr>';
+  $('lbHomeworkList').textContent='Open your student dashboard for your authorised assignments and progress.';
+
 }
 $('lbYearSelect').value = currentYear;
 $('lbYearSelect').addEventListener('change', async event => { currentYear = event.target.value; await load(); });

@@ -1,0 +1,28 @@
+# E18 final release gate register — 13 December 2026 (Sydney)
+
+Decision: **development candidate only; unrestricted child-account launch NOT approved.** Preserve existing guest content and accounts; pause new student signup in site UI and peer ranking displays. No claim of legal compliance, physical device tests, independent backups or production assessment certification.
+
+| Gate | Evidence / status | Acceptance condition |
+|---|---|---|
+| E01 TLS | CNAME and canonical HTTPS source verified; live checks pending | Valid certificates, apex/www redirects, Pages enforced HTTPS |
+| E10 Auth | Synthetic recovery/auth passed | Actual email delivery, recovery, logout and session revocation |
+| E11 access | Four production migrations; 13/13 RLS; integrated synthetic tests | Full real JWT staging, remaining privileged function review, MFA enrollment/recovery then strict DB gate |
+| E12 integration | Final site workflow 48977741651 passed | Real student/parent/teacher/admin account flows; review RPC deploy |
+| E13 content | 48978752481 passed; 217 science and 146 core reading questions; 115,800 generator checks | Independent educator outcome mapping, semantic/diagram/content rights review |
+| E14 integrity | Website legacy unscored completion, ranking pause; staged DB candidate | Candidate verified/deployed, tampered/replay/foreign ID tests; score provenance, atomic selected targets, server grading for remaining assessment types and cloud practice |
+| E15 consent | Student signup UI hold, child-friendly privacy/safety page; pending-profile trigger staged | Direct API activation protection verified, operator/legal review, verified adult authority and versioned consent, withdrawal and deletion rights workflow |
+| E16 recovery | Same-repository checkpoint at efada8a31f0bc2aec8b1b5fe8cc643ee4bd2c452; synthetic restore workflow | Independently encrypted current backup, retention/PITR confirmed, actual isolated restore including Auth/RLS, RPO/RTO measured |
+| E17 devices | Existing Chromium responsive/role checks passed, new three-engine suite | Cross-engine results, physical iPhone/iPad/Android/desktop keyboard and assistive-tech checks |
+| E18 acceptance | This register and release decision | All critical gates passed, dated owner sign-off, controlled pilot before broad launch |
+
+## Owner manual acceptance (no real children used in staging)
+Use isolated synthetic users with test mailbox only. Verify normal and adversarial flows for each role, recovery links, family invite/approval/revocation, group placement, assignment creation/submit/review, account switch/logout, phone/desktop layouts, keyboard focus and printing. Test with Safari on iPhone/iPad, Chrome on Android, desktop Chrome/Edge/Firefox; record OS, browser, viewport, test, actual result, date and evidence. Never submit production credentials or screenshots of child records to the repo. Review content rights and accessibility independently.
+
+## Release procedure
+1. Verify current DB backup and source checkpoint; confirm domain/HTTPS.
+2. Deploy only individually reviewed migrations after tests and live preflight; compare inventory/permissions and migration ledger.
+3. Complete owner MFA and verified parental consent before enabling unrestricted registration.
+4. Repeat integrated validation, monitor private support mailbox, document rollback instructions and owner sign-off.
+5. Keep payments, visitor tracking, AI, native apps and selected legacy assignments disabled/deferred until separately reviewed.
+
+A failed test or unverified gate is not a pass. Source checkpoints and synthetic restore drills do not establish disaster recovery for real data. Do not restore or reset production to test recovery.

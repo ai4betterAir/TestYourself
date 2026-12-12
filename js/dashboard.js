@@ -286,7 +286,7 @@ async function loadRoleData() {
     const classIds=classMembers.map(item=>item.class_id);
     classes=classIds.length?studentRows(await supabase.from('classes').select('*').in('id',classIds),'Your class details'):[];
     // Ranking is optional and never blocks access to assigned learning.
-    try{const result=await supabase.rpc('get_student_leaderboard',{year_level_input:profile.year_level||'1',period_input:'all'});leaderboardRows=result.error?[]:(result.data||[]);}catch{leaderboardRows=[];}
+    leaderboardRows=[]; // Peer rankings paused; no cohort lookup.
 
   } else if (profile.role === 'parent') {
     const links = await supabase.from('guardian_links').select('student_id,status,created_at').eq('parent_id', user.id);
@@ -410,7 +410,7 @@ function applyAssignmentBoardSummary() {
     const summary=studentWorkSummary(rows);
     const analytics=progressAnalytics(adapted);
     const rank=leaderboardRows.find(r=>r.student_id===user?.id)?.rank_position||'—';
-    metrics([{label:'Acorn & Shine mark',value:analytics.accuracy===null?'—':analytics.accuracy+'/100',note:'Reported accuracy — not independently verified'},{label:'Available marks',value:analytics.max,note:'Completed scored work'},{label:'Marks achieved',value:analytics.marks,note:'Recorded marks'},{label:'Leaderboard rank',value:rank,note:'Separate provisional year-level ranking'}]);
+    metrics([{label:'Acorn & Shine mark',value:analytics.accuracy===null?'—':analytics.accuracy+'/100',note:'Reported accuracy — not independently verified'},{label:'Available marks',value:analytics.max,note:'Completed scored work'},{label:'Marks achieved',value:analytics.marks,note:'Recorded marks'},{label:'Leaderboard rank',value:rank,note:demoRole?'Sample year-level ranking':'Peer rankings paused'}]);
     $('insightPanel').innerHTML=adaptiveSubjectSuggestions(adapted,profile.year_level);
   }
   if(profile.role==='student'){
@@ -483,7 +483,7 @@ function renderStudent() {
   const average = scored.length ? Math.round(scored.reduce((sum,item) => sum + Number(item.score)/Number(item.max_score)*100,0)/scored.length) : 0;
   const ownRow = leaderboardRows.find(row => row.student_id === user.id);
   const rank = ownRow?.rank_position || '—';
-  metrics([{label:'Acorn & Shine mark',value:questionsAnswered ? `${weightedMark}/100` : '—',note:'Reported accuracy — not independently verified'},{label:'Questions answered',value:questionsAnswered,note:'Reported maximum marks'},{label:'Marks achieved',value:marksAchieved,note:'Total correct marks'},{label:'Leaderboard rank',value:rank,note:'Year-level ranking'}]);
+  metrics([{label:'Acorn & Shine mark',value:questionsAnswered ? `${weightedMark}/100` : '—',note:'Reported accuracy — not independently verified'},{label:'Questions answered',value:questionsAnswered,note:'Reported maximum marks'},{label:'Marks achieved',value:marksAchieved,note:'Total correct marks'},{label:'Leaderboard rank',value:rank,note:demoRole?'Sample year-level ranking':'Peer rankings paused'}]);
   const year = ['K','1','2','3','4','5','6'].includes(String(profile.year_level)) ? String(profile.year_level) : '';
   const learningUrl = year ? 'learning.html?year='+encodeURIComponent(year) : 'learning.html';
   $('primaryPanelTitle').textContent = 'Your next learning step';

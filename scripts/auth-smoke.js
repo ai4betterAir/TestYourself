@@ -93,6 +93,18 @@ try {
     await page.route('**/dashboard.html',route=>route.fulfill({contentType:'text/html',body:'<h1>Synthetic dashboard</h1>'}));
     await Promise.all([page.waitForURL('**/dashboard.html'),submit(page)]);await context.close();
   }
+  // E15: paused student signup must remain blocked even on a forged submit.
+  {
+    const {page,context}=await fixture('sign-up.html','success');
+    assert.equal(await page.locator('#createAccountButton').isDisabled(),true);
+    await page.evaluate(()=>{document.querySelector('#signUpForm').dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}));});
+    assert.deepEqual(await page.evaluate(()=>window.authCalls),[]);
+    await page.locator('input[name=role][value=parent]').check();
+    assert.equal(await page.locator('#createAccountButton').isEnabled(),true);
+    await page.locator('input[name=role][value=student]').check();
+    assert.equal(await page.locator('#createAccountButton').isDisabled(),true);
+    await context.close();
+  }
   for(const scenario of ['success','duplicate']){
     const {page,context}=await fixture('sign-up.html',scenario);
     await page.locator('input[name=role][value=parent]').check();

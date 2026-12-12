@@ -90,14 +90,15 @@ if (signUpForm) {
     const roleLabel = role === 'parent' ? 'parent / guardian' : role;
     const button = document.getElementById('createAccountButton');
     if (button && signUpForm.dataset.submitting !== 'true') {
-      button.textContent = 'Create ' + roleLabel + ' account';
+      button.textContent = role === 'student' ? 'Student registration paused' : 'Create ' + roleLabel + ' account';
+      button.disabled = !supabase || role === 'student';
       button.dataset.label = button.textContent;
     }
     const help = document.getElementById('roleHelp');
     if (help) help.textContent = role === 'parent'
       ? 'Create your own parent or guardian account and confirm your email. Request a link only for a learner you are authorised to support. A learner’s approval is not independent proof of parental responsibility.'
       : role === 'teacher' ? 'Create a teacher account using your own email. Email confirmation is required for teacher access, but professional teacher status is not independently verified.'
-      : 'Choose your school year to open your student dashboard.';
+      : 'New student registration is paused while verified parental authorisation is prepared. Use guest learning or contact Support. Existing accounts can sign in.';
   };
   signUpForm.addEventListener('change', event => {
     if (event.target.name === 'role') updateRoleFields();
@@ -108,6 +109,7 @@ if (signUpForm) {
     event.preventDefault();
     const data = new FormData(signUpForm);
     const role = data.get('role');
+    if(role==='student')return message('New student registration is paused. Use guest learning or contact Support.');
     const email = document.getElementById('email').value.trim().toLowerCase();
     const fullName = document.getElementById('fullName').value.trim();
     const password = document.getElementById('password').value;
@@ -161,7 +163,7 @@ if (signUpForm) {
     }
   });
   signUpForm.dataset.authReady = 'true';
-  signUpForm.querySelector('button[type="submit"]').disabled = !supabase;
+  signUpForm.querySelector('button[type="submit"]').disabled = !supabase || new FormData(signUpForm).get('role')==='student';
   if (supabase) message('');
 }
 

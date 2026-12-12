@@ -1,0 +1,45 @@
+name: E14–E16 integrity, consent and synthetic restore tests
+on:
+  push:
+    branches: [main]
+    paths: ['scripts/e14-15/**', '.github/workflows/e14-release-check.yml']
+  pull_request:
+    paths: ['scripts/e14-15/**', '.github/workflows/e14-release-check.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  synthetic-postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: disposable-ci-only
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run integrity and consent assertions
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          for file in fixture.sql candidate.sql assertions.sql; do
+            docker exec -i "$PG_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < "scripts/e14-15/$file"
+          done
+      - name: Synthetic logical backup and restore drill
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          docker exec "$PG_CONTAINER" pg_dump -U postgres --format=custom -d postgres > /tmp/synthetic-release.dump
+          test -s /tmp/synthetic-release.dump
+          docker exec "$PG_CONTAINER" createdb -U postgres restore_check
+          docker exec -i "$PG_CONTAINER" pg_restore -U postgres -d restore_check --exit-on-error < /tmp/synthetic-release.dump
+          docker exec "$PG_CONTAINER" psql -U postgres -d restore_check -v ON_ERROR_STOP=1 -c "DO \$\$ BEGIN IF (select count(*) from public.profiles where status='pending')<>2 OR (select count(*) from public.submissions where submitted_at is not null)<>2 THEN RAISE EXCEPTION 'Synthetic restore mismatch'; END IF; END \$\$;"
+          rm -f /tmp/synthetic-release.dump
+          echo 'Synthetic restore verified; no production data used.'

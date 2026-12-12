@@ -1,0 +1,33 @@
+name: E17 cross-engine release checks
+on:
+  push:
+    branches: [main]
+    paths: ['scripts/release-device-smoke.js','.github/workflows/e17-device-check.yml','safe-learning.html','curriculum-guide.html','sign-up.html','leaderboard.html','dashboard.html','js/auth.js','js/leaderboard.js','js/dashboard.js']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm install --no-save playwright@1.62.1
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Test release safeguards and responsive previews
+        env:
+          TEST_BROWSER: ${{ matrix.browser }}
+        run: |
+          set -euo pipefail
+          python3 -m http.server 4173 >/tmp/acorn-release-http.log 2>&1 &
+          for attempt in {1..20}; do
+            curl --fail --silent http://127.0.0.1:4173/index.html >/dev/null && break
+            sleep 1
+          done
+          node scripts/release-device-smoke.js
