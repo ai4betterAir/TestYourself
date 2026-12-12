@@ -10,3 +10,5 @@ Acceptance tests with synthetic accounts in isolated environment: student A cann
 
 ## E18 update — 13 December 2026
 See [E18 release gate register](release-gates-e18.md) and [E14–E18 development report](release-readiness-e14-e18.md). Prior records above are historical. E13 and E12 combined workflows passed. No unrestricted launch approval; existing accounts and guest learning retained.
+
+E14/E15 migration 20261212182957 deployed after synthetic and preflight checks; live inventory 31 privileged functions, 27 authenticated executable, 0 anon/PUBLIC; 13/13 RLS and 33 policies. E16 synthetic restore passed; E17 84 cross-engine scenarios passed. Production backup and full real-account acceptance remain open.

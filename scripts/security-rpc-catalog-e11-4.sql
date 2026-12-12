@@ -10,7 +10,7 @@ with expected(name,args,auth_exec) as (values
 ('current_role','',true),
 ('ensure_teacher_learning_groups','',true),
 ('generate_student_skillup_id','',false),
-('get_student_leaderboard','year_level_input text, period_input text',true),
+('get_student_leaderboard','year_level_input text, period_input text',false),
 ('handle_new_user','',false),
 ('is_class_student','class_uuid uuid, student_uuid uuid',true),
 ('is_class_teacher','class_uuid uuid',true),

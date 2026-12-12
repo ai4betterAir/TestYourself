@@ -9,10 +9,10 @@ Decision: **development candidate only; unrestricted child-account launch NOT ap
 | E11 access | Four production migrations; 13/13 RLS; integrated synthetic tests | Full real JWT staging, remaining privileged function review, MFA enrollment/recovery then strict DB gate |
 | E12 integration | Final site workflow 48977741651 passed | Real student/parent/teacher/admin account flows; review RPC deploy |
 | E13 content | 48978752481 passed; 217 science and 146 core reading questions; 115,800 generator checks | Independent educator outcome mapping, semantic/diagram/content rights review |
-| E14 integrity | Website legacy unscored completion, ranking pause; staged DB candidate | Candidate verified/deployed, tampered/replay/foreign ID tests; score provenance, atomic selected targets, server grading for remaining assessment types and cloud practice |
-| E15 consent | Student signup UI hold, child-friendly privacy/safety page; pending-profile trigger staged | Direct API activation protection verified, operator/legal review, verified adult authority and versioned consent, withdrawal and deletion rights workflow |
-| E16 recovery | Same-repository checkpoint at efada8a31f0bc2aec8b1b5fe8cc643ee4bd2c452; synthetic restore workflow | Independently encrypted current backup, retention/PITR confirmed, actual isolated restore including Auth/RLS, RPO/RTO measured |
-| E17 devices | Existing Chromium responsive/role checks passed, new three-engine suite | Cross-engine results, physical iPhone/iPad/Android/desktop keyboard and assistive-tech checks |
+| E14 integrity | Legacy unscored completion, peer ranking pause, tested DB migration applied | Synthetic tampered/replay/foreign ID checks passed; actual JWT tests, score provenance, atomic selected targets, server grading for remaining assessment types and cloud practice |
+| E15 consent | Student signup UI hold, child-friendly privacy/safety page; pending-profile trigger deployed | Catalog and synthetic activation protections verified; real JWT/signup test, operator/legal review, verified adult authority and versioned consent, withdrawal and deletion rights workflow |
+| E16 recovery | Same-repository checkpoint at efada8a31f0bc2aec8b1b5fe8cc643ee4bd2c452; synthetic restore passed | Independently encrypted current backup, retention/PITR confirmed, actual isolated restore including Auth/RLS, RPO/RTO measured |
+| E17 devices | Existing Chromium responsive/role checks passed, new three-engine suite passed (84 scenarios) | Physical iPhone/iPad/Android/desktop keyboard and assistive-tech checks |
 | E18 acceptance | This register and release decision | All critical gates passed, dated owner sign-off, controlled pilot before broad launch |
 
 ## Owner manual acceptance (no real children used in staging)
