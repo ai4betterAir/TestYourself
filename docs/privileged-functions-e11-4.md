@@ -12,3 +12,6 @@ E11.2 run 48970464807 and E11.3 run 48970464850 both passed; their patches still
 
 ## Follow-up
 Isolated phase A workflow 48970774014 passed. No production change to those functions yet.
+
+## E11.7 production enforcement — 12 December 2026
+Migration 20261212120308 applied after isolated test 48970774014. Verified three strict search paths and preserved execution grants. Live total 31 privileged functions: 14 strict paths, 17 public paths. All three inventory checks passed. 28 authenticated executable functions remain; review remaining bodies/default grants without indiscriminate revocation.

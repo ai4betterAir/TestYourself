@@ -12,3 +12,6 @@ Deployment gate: isolated tests must pass, check production schema and helper fi
 
 ## Test follow-up
 Initial CI 48969996115 failed on PL/pgSQL IF/CASE assertion syntax; candidate DDL loaded before that failure. Parenthesised CASE in the assertion; rerun pending. No E11.2 production changes.
+
+## E11.7 production enforcement — 12 December 2026
+Isolated test 48970464807 and integrated test 48971645943 passed. Migration 20261212120224 applied with original helper fingerprints and policy-count preflight. Verified 11 restrictive ALL policies with USING and WITH CHECK, 33 total public policies, and all three helper role checks. No account status or learner row modified. Real JWT/REST testing remains outstanding.

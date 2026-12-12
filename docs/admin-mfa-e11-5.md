@@ -9,3 +9,6 @@ Strict candidate scripts/e11-5/candidate.sql builds on E11.2 and E11.3, requires
 Owner enrollment: visit https://acornandshine.com/Master.html after deployed; sign in, choose Set up authenticator, enter key into an authenticator app as time-based, verify six-digit code. Keep key private; do not send to chat. Sign out and sign in again; verify existing factor challenge. Supabase supports multiple factors but not recovery codes; arrange a tested second factor/recovery procedure before strict enforcement. If enrollment interrupted, unverified factors may remain and require owner review. Verify actual Auth TOTP settings and delivery/runtime behavior; no live test account used.
 
 References: https://supabase.com/docs/reference/javascript/auth-mfa-enroll ; https://supabase.com/docs/reference/javascript/auth-mfa-getauthenticatorassurancelevel ; https://supabase.com/docs/guides/auth/jwt-fields .
+
+## E11.7 acceptance update — 12 December 2026
+MFA browser regression run 48971317611 and integrated strict SQL test 48971645943 passed. Live enrollment aggregate: one active admin, zero verified TOTP. Strict database MFA candidate deliberately NOT applied. Owner must enroll, sign out/in, and confirm tested recovery before enforcement.

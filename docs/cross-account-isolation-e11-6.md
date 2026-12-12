@@ -9,3 +9,6 @@ This is a synthetic test of SQL roles, RLS expressions and staged changes, not f
 Potential issues beyond scope: attempts can still be client-supplied for own submissions; assignments target check allows any connected learner rather than explicitly requiring membership of the target class; score integrity E14, enrollment history, guardian verification, real JWT tests, abuse throttling and owner MFA enrollment remain open. Admin question-attempt reads not explicitly permitted by existing policy. Review these as product/security requirements, not indiscriminately broaden access. Full staging still unavailable.
 
 Acceptance: pass integrated CI, validate full staging with real synthetic Auth users and JWT REST calls; deploy E11.2 then E11.3 and E11.4 only after review; verify each migration and repeat catalog checks. Strict E11.5 must wait for actual owner enrollment, repeat MFA sign-in and recovery procedure. No unrestricted launch approval.
+
+## E11.7 acceptance update — 12 December 2026
+Integrated SQL run 48971645943 succeeded. E11.2, E11.3 and E11.4 phase A subsequently deployed with live catalog verification. Synthetic tests do not establish real JWT/REST isolation. No staging project available; actual-account tests remain a release gate.
