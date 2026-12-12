@@ -170,14 +170,28 @@ for (const [relative, scripts] of Object.entries(ordering)) {
 }
 
 {
-  const shell = fs.readFileSync(path.join(root, 'js/site-shell.js'), 'utf8');
-  for (const page of ['vocabulary-year3.html', 'vocabulary-year4.html', 'vocabulary-year5.html', 'vocabulary-year6.html']) {
-    if (!shell.includes(page)) failures.push(`Consistency: ${page} is not connected to the six-question Vocabulary layout`);
+  // Layout scripts are loaded directly by their pages after the course scripts.
+  // Check the real dependencies rather than a stale site-shell implementation detail.
+  for (const [page, kind, dependency] of [
+    ['vocabulary-year3.html', 'vocabulary', 'js/vocabulary-y3.js'],
+    ['vocabulary-year4.html', 'vocabulary', 'js/vocabulary-y4.js'],
+    ['vocabulary-year5.html', 'vocabulary', 'js/vocabulary-y5.js'],
+    ['vocabulary-year6.html', 'vocabulary', 'js/vocabulary-y6.js'],
+    ['english-practice.html', 'english', 'js/english-test.js']
+  ]) {
+    const html = fs.readFileSync(path.join(root, page), 'utf8');
+    const script = 'js/' + kind + '-six-question.js';
+    const css = 'css/' + kind + '-six.css';
+    for (const asset of [script, css]) {
+      if (!fs.existsSync(path.join(root, asset))) failures.push('Consistency: missing ' + asset);
+    }
+    const source = html.indexOf(dependency);
+    const layout = html.indexOf('src="' + script + '"');
+    const shell = html.indexOf('js/site-shell.js');
+    if (source < 0 || layout <= source || shell <= layout || !html.includes('href="' + css + '"')) {
+      failures.push('Consistency: ' + page + ' is not connected to its batch layout in the required order');
+    }
   }
-  for (const asset of ['css/vocabulary-six.css', 'js/vocabulary-six-question.js', 'css/english-six.css', 'js/english-six-question.js']) {
-    if (!fs.existsSync(path.join(root, asset))) failures.push(`Consistency: missing ${asset}`);
-  }
-  if (!shell.includes("pageName === 'english-practice.html'")) failures.push('Consistency: English practice is not connected to the all-questions layout');
 }
 
 if (failures.length) {

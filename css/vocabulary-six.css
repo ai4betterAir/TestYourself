@@ -12,3 +12,6 @@
 .six-question-feedback{min-height:26px;margin:12px 0 0;font-weight:900;overflow-wrap:anywhere}
 .six-question-summary{min-height:26px;margin-top:16px;font-weight:900;color:#405371}
 @media(max-width:620px){.six-question-card .six-answers{grid-template-columns:1fr}}
+
+.six-question-enabled .vocab-progress,.six-question-enabled .vocab-question,.six-question-enabled .word-coach{display:none}
+.six-question-batch{grid-column:1/-1;min-width:0}

@@ -77,7 +77,18 @@
           summary.textContent = completed === items.length
             ? `Practice complete: ${score} / ${items.length} correct.`
             : `${completed} of ${items.length} questions answered.`;
-          if (completed === items.length) setDone(lesson);
+          if (completed === items.length) {
+            setDone(lesson);
+            renderLessons();
+            if (lesson < currentLessons().length - 1) {
+              const next = document.createElement('button');
+              next.type = 'button';
+              next.className = 'batch-next';
+              next.textContent = 'Next lesson →';
+              next.onclick = () => { lesson++; qIndex = 0; renderAll(); };
+              summary.after(next);
+            }
+          }
         };
       card.append(meta, heading, answers, check, feedback);
       list.appendChild(card);
@@ -93,9 +104,6 @@
     const current = currentLessons()[lesson];
     $('learnTitle').textContent = 'Reading strategy';
     $('learnText').textContent = current.learn;
-    $('passageLevel').textContent = `YEAR ${grade} READING`;
-    $('passageTitle').textContent = current.t;
-    $('passageText').textContent = current.p;
     completed = 0;
     score = 0;
     const host = $('readingActivity');
