@@ -1,4 +1,4 @@
-import {showPlanning} from './admin-planning.js?v=privacy-analytics-20261211';
+import {showPlanning} from './admin-planning.js?v=e12-4-20261212';
 import { supabase, isSupabaseConfigured, getProfile } from './supabase-client.js?v=profile-setup-fix';
 
 import {trustedAdmin,mfaState} from './admin-mfa.js';
@@ -116,10 +116,14 @@ async function showView(view) {
   document.querySelectorAll('.admin-sidebar [data-view]').forEach(button => button.classList.toggle('active', button.dataset.view === view));
   $('adminPreviews').hidden = view !== 'previews';
   $('adminContent').hidden = view === 'previews';
+  $('adminContent').replaceChildren();
   try {
-    if (authorised) { try { await verifyAdminSession(); } catch(error){lockWorkspace(error.message);return;} if(sequence!==viewSequence||!authorised)return; }
+    if (authorised) { try { await verifyAdminSession(); } catch(error){if(sequence===viewSequence)lockWorkspace(error.message);return;} if(sequence!==viewSequence||!authorised)return; }
     if (view === 'previews') return;
-    if (view === 'planning' && authorised) return showPlanning($('adminContent'));
+    if (view === 'planning' && authorised) return await showPlanning($('adminContent'),{
+      isCurrent:()=>authorised&&sequence===viewSequence,
+      verify:async()=>{try{await verifyAdminSession();}catch(error){if(sequence===viewSequence&&authorised)lockWorkspace('Administrator access could not be confirmed.');throw error;}}
+    });
     if (view === 'planning') { $('adminContent').textContent = 'Administrator sign-in required.'; return; }
     if (view === 'pages') return pageCatalogue();
     if (view === 'users' || view === 'results') return await renderRecords(view, sequence);
@@ -190,7 +194,9 @@ async function initialise() {
     const version=++sessionCheck;
     setTimeout(async()=>{if(!authorised||version!==sessionCheck)return;try{await verifyAdminSession();}catch(error){if(version===sessionCheck)lockWorkspace(error.message);}},0);
   });
-  window.addEventListener('focus',async()=>{if(authorised){try{await verifyAdminSession();}catch(error){lockWorkspace(error.message);}}});
+  const recheck=async()=>{if(authorised){try{await verifyAdminSession();}catch(error){lockWorkspace(error.message);}}};
+  window.addEventListener('focus',recheck);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)recheck();});
   $('adminGate').hidden = requireMfa;
   if(!requireMfa){
     $('adminGate').textContent='MFA enrollment is pending. Password-only administrator access is temporary.';

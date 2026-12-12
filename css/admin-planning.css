@@ -1,0 +1,6 @@
+.admin-planning-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin:16px 0}
+.admin-planning-kpi{display:flex;flex-direction:column;gap:6px;border:1px solid #dce8ea;border-radius:12px;padding:16px;background:#f5fbfa;min-width:0}
+.admin-planning-kpi strong{font-size:clamp(1.35rem,3vw,2rem);color:#006a60;overflow-wrap:anywhere}
+.admin-planning-kpi small{color:#415761}.admin-planning-kpi span{font-weight:800;color:#09164d}
+#planningReport .admin-table-wrap{max-width:100%;overflow-x:auto;margin-bottom:16px}
+#planningReport h2{margin-top:20px}

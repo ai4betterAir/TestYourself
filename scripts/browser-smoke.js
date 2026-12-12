@@ -127,3 +127,5 @@ await import('./student-dashboard-smoke.js');
 await import('./parent-dashboard-smoke.js');
 
 await import('./teacher-dashboard-smoke.js');
+
+await import('./admin-planning-smoke.js');
