@@ -44,7 +44,7 @@ for (const file of pages) {
   await page.close();
 }
 console.log('E08 accessibility audit (visible elements, unauthenticated desktop; review findings): ' + JSON.stringify(accessibilityReport));
-for (const file of ['index.html','learning.html','about.html','resources.html','mobile-app.html','sign-in.html','sign-up.html','english-practice.html','maths-practice.html','vocabulary-year3.html','vocabulary-year4.html','vocabulary-year5.html','vocabulary-year6.html']) {
+for (const file of ['index.html','learning.html','about.html','resources.html','mobile-app.html','sign-in.html','sign-up.html','english-practice.html','maths-practice.html','vocabulary-year3.html','vocabulary-year4.html','vocabulary-year5.html','vocabulary-year6.html','early-topic.html','early-topic.html?year=2&subject=maths&lesson=1']) {
   const page = await visit(desktop, file);
   const result = await page.evaluate(() => {
     const main = document.querySelector('main, [role="main"]');
