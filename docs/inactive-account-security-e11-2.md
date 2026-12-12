@@ -9,3 +9,6 @@ The isolated PostgreSQL fixture models the current role helper and the three rel
 Important effects: a suspended account will be denied fresh protected database requests even with an existing JWT subject; cached data already delivered to a browser is not erased and Auth sign-in/token refresh is not revoked by RLS. A teacher without confirmed email or admin without trusted role metadata also loses protected access by design. This does not solve guardian proof, historical relationships or MFA. Other authorized users' access to historical records is unchanged.
 
 Deployment gate: isolated tests must pass, check production schema and helper fingerprints; review impact, apply transaction only if approved, verify policies and catalog checks. Full staging and real-account authorization regression remain required. No production changes yet.
+
+## Test follow-up
+Initial CI 48969996115 failed on PL/pgSQL IF/CASE assertion syntax; candidate DDL loaded before that failure. Parenthesised CASE in the assertion; rerun pending. No E11.2 production changes.

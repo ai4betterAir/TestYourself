@@ -13,7 +13,7 @@ begin
     perform set_config('request.jwt.claim.sub',caller::text,false);
     foreach t in array array['assignment_targets','assignments','class_members','classes','family_homework','guardian_links','profiles','question_attempts','student_teacher_requests','submissions','writing_pieces'] loop
       execute format('select count(*) from public.%I',t) into n;
-      if n<>case when i<=4 then 1 else 0 end then raise exception 'Unexpected read % for fixture %: %',t,i,n; end if;
+      if n<>(case when i<=4 then 1 else 0 end) then raise exception 'Unexpected read % for fixture %: %',t,i,n; end if;
       if i>=5 then
         execute format('update public.%I set note=''bad'' where owner_id=$1',t) using caller;
         get diagnostics n=row_count;
