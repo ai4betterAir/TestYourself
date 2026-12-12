@@ -1,10 +1,15 @@
 import {showPlanning} from './admin-planning.js?v=privacy-analytics-20261211';
 import { supabase, isSupabaseConfigured, getProfile } from './supabase-client.js?v=profile-setup-fix';
 
+import {trustedAdmin,mfaState} from './admin-mfa.js';
+
 const $ = id => document.getElementById(id);
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const previewOnly = new URLSearchParams(location.search).get('preview') === '1';
 let authorised = false;
+let adminUserId = null;
+let requireMfa = false;
+let sessionCheck = 0;
 let selectedRole = 'teacher';
 let viewSequence = 0;
 const pages = [
@@ -68,6 +73,21 @@ function pageCatalogue() {
   $('catalogueSubject').onchange = update;
   update();
 }
+function lockWorkspace(message){
+  authorised=false;++viewSequence;++sessionCheck;
+  $('adminWorkspace').hidden=true;$('adminContent').replaceChildren();$('dashboardPreview').removeAttribute('src');
+  $('adminGate').hidden=false;$('adminGate').textContent=message;
+  const link=document.createElement('a');link.href='Master.html';link.textContent=' Sign in again';$('adminGate').append(link);
+}
+async function verifyAdminSession(){
+  const {data,error}=await supabase.auth.getUser();
+  if(error||!trustedAdmin(data?.user)||data.user.id!==adminUserId)throw new Error('Administrator session is no longer valid.');
+  const state=await mfaState(supabase);
+  if(state.mode!=='verified'&&(state.mode!=='setup'||requireMfa))throw new Error('Authenticator verification is required.');
+  if(state.mode==='verified')requireMfa=true;
+  const {data:role,error:roleError}=await supabase.rpc('current_role');
+  if(roleError||role!=='admin')throw new Error('Administrator database access is no longer valid.');
+}
 async function renderRecords(view, sequence) {
   if (!authorised) {
     $('adminContent').innerHTML = '<h2>Live records require developer access</h2><p>This design preview uses sample dashboards. Sign in with an active administrator account to review live records.</p><a class="primary" href="Master.html">Master Admin sign in</a>';
@@ -79,8 +99,10 @@ async function renderRecords(view, sequence) {
     ? supabase.from('profiles').select('full_name,email,role,status,year_level').order('created_at', {ascending:false}).limit(100)
     : supabase.from('submissions').select('assignment_id,status,score,max_score,submitted_at').order('submitted_at', {ascending:false}).limit(100);
   const {data, error} = await query;
-  if (sequence !== viewSequence) return;
+  if (sequence !== viewSequence || !authorised) return;
   if (error) throw error;
+  await verifyAdminSession();
+  if (sequence !== viewSequence || !authorised) return;
   const rows = users
     ? (data || []).map(row => [row.full_name,maskEmail(row.email),row.role,row.status,row.year_level || '—'])
     : (data || []).map(row => [row.assignment_id,row.status,row.max_score ? row.score + '/' + row.max_score : '—',row.submitted_at ? new Date(row.submitted_at).toLocaleDateString('en-AU') : '—']);
@@ -95,6 +117,7 @@ async function showView(view) {
   $('adminPreviews').hidden = view !== 'previews';
   $('adminContent').hidden = view === 'previews';
   try {
+    if (authorised) { try { await verifyAdminSession(); } catch(error){lockWorkspace(error.message);return;} if(sequence!==viewSequence||!authorised)return; }
     if (view === 'previews') return;
     if (view === 'planning' && authorised) return showPlanning($('adminContent'));
     if (view === 'planning') { $('adminContent').textContent = 'Administrator sign-in required.'; return; }
@@ -112,7 +135,7 @@ async function showView(view) {
       $('mobilePreview').onclick = () => { $('dashboardPreview').classList.add('mobile-preview'); showView('previews'); };
     }
   } catch (error) {
-    if (sequence === viewSequence) $('adminContent').textContent = error.message || 'These records could not be loaded.';
+    if (sequence === viewSequence) { if(authorised)lockWorkspace('Administrator access could not be confirmed.');else $('adminContent').textContent=error.message||'These records could not be loaded.'; }
   }
 }
 
@@ -154,16 +177,25 @@ async function initialise() {
   if (!['admin','masteradmin'].includes(claim) || profile.role !== 'admin' || profile.status !== 'active') {
     throw new Error('Developer access needs an active admin profile and an administrator claim assigned in Supabase.');
   }
+  adminUserId=data.user.id;
+  const state=await mfaState(supabase);
+  if(state.mode!=='verified'&&state.mode!=='setup'){location.replace('Master.html');return;}
+  requireMfa=state.mode==='verified';
+  await verifyAdminSession();
   authorised = true;
-  supabase.auth.onAuthStateChange(event=>{
-    if(event==='SIGNED_OUT'){
-      authorised=false; ++viewSequence;
-      $('adminWorkspace').hidden=true;
-      $('adminContent').replaceChildren();
-      location.replace('Master.html');
+  supabase.auth.onAuthStateChange((event,session)=>{
+    if(event==='SIGNED_OUT'||(session?.user?.id&&session.user.id!==adminUserId)){
+      lockWorkspace('Administrator session ended.');location.replace('Master.html');return;
     }
+    const version=++sessionCheck;
+    setTimeout(async()=>{if(!authorised||version!==sessionCheck)return;try{await verifyAdminSession();}catch(error){if(version===sessionCheck)lockWorkspace(error.message);}},0);
   });
-  $('adminGate').hidden = true;
+  window.addEventListener('focus',async()=>{if(authorised){try{await verifyAdminSession();}catch(error){lockWorkspace(error.message);}}});
+  $('adminGate').hidden = requireMfa;
+  if(!requireMfa){
+    $('adminGate').textContent='MFA enrollment is pending. Password-only administrator access is temporary.';
+    const link=document.createElement('a');link.href='Master.html';link.textContent=' Set up authenticator';$('adminGate').append(link);
+  }
   $('adminWorkspace').hidden = false;
   await showView('planning');
 }

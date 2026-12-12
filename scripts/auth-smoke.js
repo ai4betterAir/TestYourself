@@ -20,7 +20,11 @@ const origin = new URL(base).origin;
 const browser = await chromium.launch({headless:true});
 const mock = `
 const calls = window.authCalls = [];
-const user = {id:'synthetic-user',app_metadata:{role:'student'}};
+const adminScenario=window.authScenario.startsWith('admin-');
+const user = {id:'synthetic-user',app_metadata:{role:adminScenario?'admin':'student'}};
+let aal=window.authScenario==='admin-verified'?'aal2':'aal1';
+let factorVerified=['admin-challenge','admin-verified'].includes(window.authScenario);
+let factorCreated=false;
 const session = {user};
 let listener;
 let currentUser = user;
@@ -32,8 +36,15 @@ const failure = () => ({error:{code:'invalid_credentials',message:'invalid login
 export const isSupabaseConfigured = true;
 export const showSetupNotice = () => {};
 export const friendlyError = e => e?.message || 'Error';
-export const getProfile = async () => ({role:'student',status:'active'});
-export const supabase = {auth:{
+export const getProfile = async () => ({role:adminScenario?'admin':'student',status:'active'});
+export const supabase = {rpc:async()=>({data:'admin',error:null}),auth:{
+  mfa:{
+    getAuthenticatorAssuranceLevel:async()=>({data:{currentLevel:aal,nextLevel:factorVerified?'aal2':'aal1'},error:null}),
+    listFactors:async()=>({data:{all:factorVerified||factorCreated?[{id:'synthetic-factor',factor_type:'totp',status:factorVerified?'verified':'unverified',friendly_name:'Synthetic authenticator'}]:[]},error:null}),
+    enroll:async()=>{factorCreated=true;calls.push(['enroll']);return {data:{id:'synthetic-factor',totp:{secret:'SYNTHETIC-TEST-KEY'}},error:null};},
+    challenge:async()=>({data:{id:'synthetic-challenge'},error:null}),
+    verify:async ({code})=>{if(code!=='123456')return {error:{message:'invalid'}};factorVerified=true;aal='aal2';calls.push(['mfa-verified']);return {data:{},error:null};}
+  },
   signInWithPassword: async input => {calls.push(['login',input.email]);return window.authScenario==='invalid' ? failure() : {data:{user,session},error:null};},
   signUp: async input => {calls.push(['signup',input.options.data.requested_role]);return {data:{user:{identities:window.authScenario==='duplicate'?[]:[{}]},session:null},error:null};},
   resetPasswordForEmail: async (email,options) => {calls.push(['forgot',options.redirectTo]);if(window.authScenario==='network')throw new Error('Failed to fetch');return {error:null};},
@@ -114,5 +125,39 @@ try {
     const {page,context}=await fixture('Master.html');await fillLogin(page);await submit(page);
     await waitText(page,'#status','Unable to open');assert.deepEqual(await page.evaluate(()=>window.authCalls),[['login','synthetic@example.invalid'],['logout']]);await context.close();
   }
+  // E11.5: test real Master UI with intercepted SDK, never real credentials.
+  for(const scenario of ['admin-setup','admin-challenge','admin-verified']){
+    const {page,context}=await fixture('Master.html',scenario);
+    await page.route('**/masteradmin.html',route=>route.fulfill({contentType:'text/html',body:'<h1>Synthetic admin dashboard</h1>'}));
+    await fillLogin(page);
+    if(scenario==='admin-verified'){
+      await Promise.all([page.waitForURL('**/masteradmin.html'),submit(page)]);
+    }else{
+      await submit(page);
+      await page.locator('#adminMfa').waitFor({state:'visible'});
+      if(scenario==='admin-setup'){
+        await page.locator('#mfaEnroll').click();
+        await page.locator('#mfaSecretHelp').waitFor({state:'visible'});
+        assert.equal(await page.locator('#mfaSecret').textContent(),'SYNTHETIC-TEST-KEY');
+      }else assert.equal(await page.locator('#mfaContinue').isVisible(),false);
+      await page.locator('#mfaCode').fill('999999');
+      await page.locator('#mfaVerify').click();
+      await waitText(page,'#mfaStatus','Code verification failed');
+      assert.ok(page.url().endsWith('Master.html'));
+      await page.locator('#mfaCode').fill('123456');
+      await Promise.all([page.waitForURL('**/masteradmin.html'),page.locator('#mfaVerify').click()]);
+    }
+    await context.close();
+  }
+  {
+    const {page,context}=await fixture('Master.html','admin-setup');
+    await fillLogin(page);await submit(page);
+    await page.locator('#adminMfa').waitFor({state:'visible'});
+    await page.locator('#mfaCancel').click();
+    await page.locator('#adminLogin').waitFor({state:'visible'});
+    assert.deepEqual(await page.evaluate(()=>window.authCalls),[['login','synthetic@example.invalid'],['logout']]);
+    await context.close();
+  }
+  console.log('E11.5 synthetic administrator MFA tests passed.');
   console.log('E10 synthetic authentication tests passed: blocked SDK, redirect validation, sign-in, sign-up, recovery request, recovery state, update/sign-out and admin denial.');
 } finally {await browser.close();}

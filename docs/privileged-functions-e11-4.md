@@ -9,3 +9,6 @@ Phase A candidate: 3 functions only (create_guardian_invite, generate_student_sk
 Other 22 public-search-path functions require incremental review; E11.2 and E11.3 candidates handle overlapping helpers. Do not blindly alter all paths or revoke necessary policy helpers. Assignment score integrity, relationship provenance, identifier enumeration, default ACL changes and verified guardian/teacher status remain unresolved.
 
 E11.2 run 48970464807 and E11.3 run 48970464850 both passed; their patches still not applied to production. E11.3 depends on E11.2. No production DDL or account changes this turn. Phase A candidate stays outside migration directory pending CI and review. Full staging unavailable. No launch approval.
+
+## Follow-up
+Isolated phase A workflow 48970774014 passed. No production change to those functions yet.
