@@ -1,0 +1,33 @@
+name: E11.6 cross-account isolation SQL tests
+on:
+  push:
+    branches: [main]
+    paths: ['scripts/e11-6/**', 'scripts/e11-2/**', 'scripts/e11-3/**', 'scripts/e11-5/**', '.github/workflows/e11-isolation-check.yml']
+  pull_request:
+    paths: ['scripts/e11-6/**', '.github/workflows/e11-isolation-check.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  synthetic-postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: disposable-ci-only
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run captured policy fixture, staged restrictions and isolation assertions
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          for file in scripts/e11-6/fixture.sql scripts/e11-2/candidate.sql scripts/e11-6/guardian-helpers.sql scripts/e11-6/assertions.sql scripts/e11-5/candidate.sql scripts/e11-6/mfa-assertions.sql; do
+            docker exec -i "$PG_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < "$file"
+          done
