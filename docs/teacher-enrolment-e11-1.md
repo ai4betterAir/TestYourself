@@ -1,0 +1,11 @@
+# E11.1 — Teacher enrolment authorization — 12 December 2026
+
+Live definitions verified: both identifier-based enrolment RPCs allow a teacher to create membership solely by matching an active learner email or ID; the newer RPC also creates/overwrites accepted requests. Existing is_teacher_of subsequently authorizes access. No real child records retrieved.
+
+Source changes: dashboard checks its already-connected roster before adding by identifier and updates the instructions; this is a UX safeguard, NOT a database security boundary. New learners can initiate a connection request or join by class code. Existing teacher placement and student-initiated request UI preserved.
+
+Candidate scripts/e11-1/candidate.sql replaces both RPCs without changing signatures or deleting records. Restricts lookup to existing accepted request or membership, locks destination/relationship, leaves request status unchanged, uses a common denial for absent/unrelated/pending/declined/inactive learners, delegates legacy ID RPC, preserves authenticated execution only. Existing memberships and accepted requests are grandfathered; their provenance is not verified and may include previously unauthorized links. Review existing links separately. This does not establish verified teacher identity, parental consent, or robust class-code throttling.
+
+An isolated PostgreSQL 17 CI job runs fixture, candidate and assertions with synthetic data and no production credentials. Tests include both RPCs, missing/unrelated/pending/declined/inactive students, foreign and archived classes, teacher B, suspended teacher, student caller, anonymous execute, accepted and existing membership success, repeat placement and no unintended request mutation. Fixture models relevant tables and helpers, not the full Supabase schema or real JWT/RLS interactions.
+
+No existing Supabase development branch was found. No paid branch created; no production database DDL applied. Candidate is deliberately outside automatic migration directory. Acceptance: confirm isolated CI, test on a full staging Supabase project with actual JWTs and production-equivalent migrations, review historical relationships, then apply approved migration and run live catalog verification. Until then direct RPC access remains a critical release blocker. 

@@ -1,0 +1,37 @@
+name: E11.1 enrolment SQL tests
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/e11-1/**'
+      - '.github/workflows/e11-enrolment-check.yml'
+  pull_request:
+    paths:
+      - 'scripts/e11-1/**'
+      - '.github/workflows/e11-enrolment-check.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  synthetic-postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: disposable-ci-only
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run isolated SQL fixtures, candidate and assertions
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          for file in fixture.sql candidate.sql assertions.sql; do
+            docker exec -i "$PG_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < "scripts/e11-1/$file"
+          done

@@ -528,6 +528,14 @@ async function addStudentBySkillupId(event){
   if(!classes.some(item=>item.id===group)||!identifier){out.textContent='Choose your learning group and enter a student email or ID.';return;}
   button.disabled=true;
   try{
+    // Convenience check only: server-side enforcement is required independently.
+    const {data: roster,error: rosterError}=await supabase.rpc('list_teacher_students');
+    if(rosterError)throw rosterError;
+    const typed=identifier.toLowerCase();
+    const normalId=/^\d{8}$/.test(typed)?'su-'+typed:typed;
+    if(!Array.isArray(roster)||!roster.some(row=>String(row.email||'').toLowerCase()===typed||String(row.skillup_id||'').toLowerCase()===normalId)){
+      out.textContent='No connected student matches. Ask the learner to invite you or join using your class code.';return;
+    }
     const {error}=await supabase.rpc('add_student_to_group_by_identifier',{class_input:group,identifier_input:identifier});
     if(error)throw error;
     out.classList.add('success');out.textContent='Student added to the class.';
