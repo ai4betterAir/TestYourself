@@ -545,14 +545,14 @@ const year6Lessons = {
         "lesson": {
           "model": "Longitude measures position east or west of the prime meridian."
         },
-        "question": "Which pair describes the same longitude?",
+        "question": "Which pair describes two locations on the same meridian?",
         "answers": [
           "30° east and 30° west",
-          "30° east and 30° east",
+          "30° east at 10° north and 30° east at 20° south",
           "0° and 90° east"
         ],
         "correct": 1,
-        "explain": "The direction and number must both match.",
+        "explain": "Longitude is the east–west coordinate; locations on the same meridian can have different latitudes.",
         "image": "general-knowledge-homepages/6-1.webp"
       },
       {

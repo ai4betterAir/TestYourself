@@ -17,6 +17,7 @@ for (const relative of [
 
 const failures = [];
 let generated = 0;
+let arithmeticChecked = 0;
 const topicId = topic => Array.isArray(topic) ? topic[0] : topic.id || topic.key || topic.slug || topic.name;
 
 function validate(question, label) {
@@ -33,6 +34,19 @@ function validate(question, label) {
   if (unique.size !== choices.length) failures.push(`${label}: duplicate choices — ${text}`);
   if (!unique.has(String(answer))) failures.push(`${label}: answer missing from choices — ${text}`);
   if (/word form/i.test(text) && /^[\d,.$\s-]+$/.test(String(answer))) failures.push(`${label}: word-form answer is numeric — ${text}`);
+  // Independent arithmetic oracle for unambiguous standalone expressions.
+  const arithmetic = text.trim().match(/^([\d,]+)\s*([+−–×÷*\/\-])\s*([\d,]+)\s*(?:=\s*\?|=\s*___|=|\?)?$/u);
+  if (arithmetic) {
+    const a=Number(arithmetic[1].replace(/,/g,'')), b=Number(arithmetic[3].replace(/,/g,''));
+    const op=arithmetic[2], expected=op==='+'?a+b:['−','–','-'].includes(op)?a-b:['×','*'].includes(op)?a*b:b!==0?a/b:NaN;
+    const value=String(answer).replace(/,/g,'').trim();
+    const remainder=value.match(/^(\d+)\s*(?:remainder|r)\s*(\d+)$/i);
+    const division=['÷','/'].includes(op);
+    const actual=Number(value);
+    const correct=remainder ? division && b>0 && Number(remainder[1])===Math.floor(a/b) && Number(remainder[2])===a%b : Number.isFinite(actual) && Math.abs(actual-expected)<=1e-9;
+    if (Number.isFinite(expected)) arithmeticChecked++;
+    if (Number.isFinite(expected) && !correct) failures.push(`${label}: arithmetic oracle mismatch — ${text} [answer: ${value}]`);
+  }
   const equalGroups = text.match(/^([\d,]+) books are packed equally into (\d+) boxes/i);
   if (equalGroups && Number(equalGroups[1].replace(/,/g, '')) % Number(equalGroups[2]) !== 0) failures.push(`${label}: equal grouping is not divisible — ${text}`);
   if (/How much remains/i.test(text) && /^\$-/.test(String(answer))) failures.push(`${label}: unintended negative money answer — ${text}`);
@@ -63,6 +77,7 @@ if (multi?.topics && typeof multi.question === 'function') {
 }
 
 if (!generated) failures.push('No questions generated');
+console.log('Independent arithmetic expressions checked: '+arithmeticChecked);
 if (failures.length) {
   console.error(`Question validation failed with ${failures.length} issue(s) across ${generated.toLocaleString()} generated questions.`);
   failures.slice(0, 20).forEach(failure => console.error(` - ${failure}`));
