@@ -48,7 +48,8 @@ export const supabase={auth:{getUser:async()=>({data:{user:null}}),onAuthStateCh
      const label=engine+' '+viewport.width+'x'+viewport.height+' '+path;
      assert.ok((await page.goto(base+'/'+path)).ok(),label+' HTTP');
      await page.waitForFunction(()=>document.querySelector('main, [role="main"]')?.getAttribute('tabindex')==='-1');
-     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+3),label+' overflow');
+     const overflow=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,offenders:[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.right>document.documentElement.clientWidth+3}).slice(0,12).map(e=>({tag:e.tagName,id:e.id,classes:typeof e.className==='string'?e.className:'',right:Math.round(e.getBoundingClientRect().right)}))}));
+     assert.ok(overflow.scroll<=overflow.width+3,label+' overflow '+JSON.stringify(overflow));
      const skip=page.getByRole('link',{name:/skip to (main )?content/i}).first();
      await skip.focus();
      await page.keyboard.press('Enter');
