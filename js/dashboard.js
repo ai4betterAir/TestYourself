@@ -54,6 +54,10 @@ function lockDashboard(message){
  document.querySelectorAll('.dashboard-section,.modal,#teacherScopePanel,#parentScopePanel,#studentIdentityCard,#mainAction').forEach(n=>n.hidden=true);
  $('userName').textContent='Account unavailable';$('userRole').textContent='Sign in again';
  $('reminderContent').replaceChildren();
+ $('activityManagement').hidden=true;
+ $('activityManagementContent').replaceChildren();
+ $('activityManagementStatus').textContent='';
+ $('refreshActivityManagement').disabled=true;
  document.dispatchEvent(new CustomEvent('dashboard-access-invalidated'));
  $('setupNotice').hidden=false;$('setupNotice').textContent=message;
  const link=document.createElement('a');link.href='dashboard.html';link.textContent=' Reload dashboard';$('setupNotice').append(link);
@@ -565,10 +569,10 @@ async function refreshActivityManagement(){
        if(result.error||!Number.isFinite(Date.parse(result.data)))throw Error('Closure could not be confirmed');
        await verifyDashboardAccount();
        status.textContent='Assignment closed. Refreshing the dashboard…';location.reload();
-     }catch{status.textContent='Closure could not be confirmed. Refresh this list before retrying.';host.replaceChildren();}
+     }catch{if(!dashboardLocked&&!teacherLocked){status.textContent='Closure could not be confirmed. Refresh this list before retrying.';host.replaceChildren();}}
      finally{activityManagementBusy=false;refresh.disabled=dashboardLocked||teacherLocked;}
    });
- }catch{status.textContent='Activity management could not be loaded. Refresh to retry.';}
+ }catch{if(!dashboardLocked&&!teacherLocked)status.textContent='Activity management could not be loaded. Refresh to retry.';}
  finally{activityManagementBusy=false;refresh.disabled=dashboardLocked||teacherLocked;}
 }
 function renderWork() { $('workContent').innerHTML = assignmentTable(assignments, profile.role === 'teacher'); }
