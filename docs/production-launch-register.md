@@ -18,3 +18,23 @@ Decision: unrestricted child-account launch not approved by this source review. 
 | L12 AI/offline/native apps | Deferred | Separate safety and readiness gates; not required for initial release |
 
 Existing educational-quality-register.md and phase-9-readiness-register.md remain open. Earlier phase security and privacy tasks remain applicable. Source inspection is not a release approval. Record owner, evidence, date and approval for each gate before unrestricted launch.
+
+
+## I10 / R01 readiness update — 13 December 2026 (Sydney)
+
+Release baseline: I04 merged at c1139f411bff1734a9fad7f6ffcffc9098144642; I07 monitoring and site deployment at ff1e60a2fe8b03880143bf98d42aa1ae8e26cd85 passed (49101910100, 49101910085, 49101908798). I08 PR #43 corrected the 320px overflow: cross-engine run 49103115267 and public regression 49103115287 passed at 11e862a86f45b7d29e9fc5ed4d965ace57e37b48. Full site run 49103115272 pending at this checkpoint. I09 PR #44 membership-specific check and public regression 49102983888 passed; full site run 49102983484 pending. Neither PR merged at this checkpoint.
+
+| ID | Remaining acceptance work | Status |
+|---|---|---|
+| R01 | I08/I09 final CI, merge and deployment verification | Partial; targeted tests passed |
+| R02 | Owner MFA enrollment, recovery test and server-side enforcement | Pending |
+| R03 | Verify independent source/data backups, retention and isolated recovery | Pending |
+| R04 | Actual Auth confirmation and recovery mail, expiry and reuse | Pending |
+| R05 | Live signed-token cross-account and cross-role isolation | Pending; catalog checks passed |
+| R06 | Approved parental authority, consent, withdrawal and retention procedures | Pending; private SQL candidate staged |
+| R07 | Physical mobile/tablet, keyboard and assistive-technology acceptance | Pending; emulated tests passed |
+| R08 | Independent educational answer review, difficulty and syllabus mapping | Pending; structural and targeted tests passed |
+| R09 | Cloud practice privacy gates and isolated sync acceptance | Deferred |
+| R10 | Adult billing, approved pricing, sandbox and separate live approval | Deferred |
+
+Public free guest learning remains operational. No unrestricted child-account or commercial launch approval. Synthetic/browser results are not actual hosted Auth, physical-device or production restoration evidence. Do not record passwords, tokens, learner identities or raw consent evidence in this register. No production database settings, account permissions or billing changes.
