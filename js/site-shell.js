@@ -80,6 +80,8 @@ import('./accessibility-core.js').catch(error => console.error('Accessibility se
       const { data, error } = await client.supabase.auth.getUser();
       if (error || !data?.user) return;
       const session = {user:data.user};
+      const {applyEducationPathways}=await import(new URL(root+'js/education-pathways.js',location.href).href);
+      applyEducationPathways(session.user.user_metadata);
       const profile = await client.getProfile(session.user.id).catch(() => null);
       if (!profile || profile.status !== 'active') return;
       const isAdmin = ['admin','masteradmin'].includes(session.user.app_metadata?.role)
