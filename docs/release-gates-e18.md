@@ -35,3 +35,6 @@ P01 teacher activity closure deployed; P02/P03 private operator consent candidat
 
 ## P01–P05 automated acceptance update
 Pilot consent tests 49053053315, website validation 49053053278 and Pages deployment 49053052128 passed. MFA aggregate still zero verified factors; consent and cloud infrastructure remain staged, not enabled. See pilot consent/retention report for owner evidence and proposed pilot-wide pause and policy rollover controls. No further unrestricted launch decision or real-account testing is implied by automated success.
+
+## Consolidated owner acceptance sheet
+See [owner acceptance tests](owner-acceptance-tests.md) for the remaining manual evidence, with automated evidence separated from actual account tests. Latest consent pause and private retention SQL tests passed 49053684163. Owner MFA and backup/policy gates remain open. No consent/cloud migration applied.

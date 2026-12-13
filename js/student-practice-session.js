@@ -1,6 +1,6 @@
 import {supabase,requireUser,getProfile} from './supabase-client.js?v=profile-setup-fix';
 import {getHomeworkBank,makeHomework} from './homework-bank.js';
-import {practiceStore} from './student-practice-store.js?v=privacy-20261213';
+import {practiceStore} from './student-practice-store.js?v=privacy-clear-20261213';
 import {progress,label,newSession,choose,check,move,YEARS,SUBJECTS} from './student-practice-model.js';
 import {tutorHints} from './shine-tutor.js?v=20261212';
 import {practiceRecommendations} from './adaptive-practice.js?v=20261212';
@@ -11,13 +11,14 @@ let session,store,queue=Promise.resolve(),pending=0,saveError=false,review=false
 function persist(){
   if(locked)return;
   if(preview){saveStatus.textContent="Design preview · Your answers are not saved.";return;}
+  if(!store.isCurrent()){lockPractice();return;}
   session.updated_at=new Date().toISOString();session.unsynced=true;
   const local=store.write(session),snapshot=structuredClone(session);pending++;
   saveStatus.textContent=local?'Saved in this browser · syncing…':'Saving to your account…';
   queue=queue.then(async()=>{
     try{if(locked)return;if(!await store.verifyOwner()){lockPractice();return;}if(conflict)throw Object.assign(new Error('Session conflict'),{code:'40001'});snapshot.version=session.version;const result=await store.save(snapshot);session.version=result.version;saveError=false;}
     catch(error){saveError=true;if(error?.code==='40001')conflict=true;saveStatus.textContent=error?.code==='40001'?'This session changed in another tab. Refresh to load the latest saved version.':local?'Saved in this browser. Account sync is unavailable right now.':'Could not save progress. Keep this tab open and check your connection.';}
-    finally{pending--;if(!locked){session.unsynced=saveError||pending>0;store.write(session);if(!pending&&!saveError)saveStatus.textContent='Saved to your account ✓';}}
+    finally{pending--;if(!locked&&!store.isCurrent())lockPractice();if(!locked){session.unsynced=saveError||pending>0;store.write(session);if(!pending&&!saveError)saveStatus.textContent='Saved to your account ✓';}}
   });
 }
 function structuredFeedback(q,selected){
@@ -74,6 +75,7 @@ async function init(){
   if(!await store.verifyOwner()){lockPractice();return;}
   const verify=async()=>{if(!locked&&!await store.verifyOwner())lockPractice();};
   supabase.auth.onAuthStateChange((event,s)=>{if(event==='SIGNED_OUT'||(s?.user?.id&&s.user.id!==user.id))lockPractice();});
+  window.addEventListener('storage',event=>{if(event.key===store.clearMarkerKey||event.key===null){if(!store.isCurrent())lockPractice();}});
   window.addEventListener('focus',verify);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verify();});
   const params=new URLSearchParams(location.search),id=params.get('session');
   if(id){session=await store.load(id);if(locked||!await store.verifyOwner()){lockPractice();return;}if(!session)throw new Error('This saved practice is unavailable. Return to My practice and choose a topic.');saveStatus.textContent=session.unsynced?'Loaded your saved browser progress.':'Loaded your saved practice.';if(session.unsynced)persist();}

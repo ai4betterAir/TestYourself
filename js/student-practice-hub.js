@@ -1,6 +1,6 @@
 import {supabase,getProfile} from './supabase-client.js?v=profile-setup-fix';
 import {getHomeworkBank,subjects} from './homework-bank.js';
-import {practiceStore} from './student-practice-store.js?v=privacy-20261213';
+import {practiceStore} from './student-practice-store.js?v=privacy-clear-20261213';
 import {progress,label,YEARS} from './student-practice-model.js';
 const $=id=>document.getElementById(id);
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -75,10 +75,12 @@ async function init(){
   const lock=()=>{if(locked)return;locked=true;++loadVersion;$('practiceHub').hidden=true;$('continuePractice').replaceChildren();$('recentPractice').replaceChildren();$('practiceGreeting').textContent='Learning practice';$('practiceGate').hidden=false;$('practiceGate').textContent='Account access changed. Sign in again to view your practice.';};
   const recheck=async()=>{if(locked||checking)return;checking=true;try{if(!await store.verifyOwner())lock();}finally{checking=false;}};
   supabase.auth.onAuthStateChange((event,s)=>{if(event==='SIGNED_OUT'||(s?.user?.id&&s.user.id!==user.id))lock();});
+  window.addEventListener('storage',event=>{if(event.key===store.clearMarkerKey||event.key===null){if(!store.isCurrent())lock();}});
   window.addEventListener('focus',recheck);document.addEventListener('visibilitychange',()=>{if(!document.hidden)recheck();});
   if(!await store.verifyOwner()){lock();return;}
   $('clearPracticeDevice').hidden=false;
   $('clearPracticeDevice').onclick=async()=>{if(locked||!await store.verifyOwner()){lock();return;}if(!window.confirm('Remove saved practice for this account from this browser? Unsynced practice will be lost. Cloud records, if any, are not deleted.'))return;
+    if(!await store.verifyOwner()){lock();return;}
     if(store.clearLocal()){location.reload();}else $('practiceSaveNote').textContent='Browser data could not be fully cleared. Use your browser settings for this site.';
   };
   const history=await store.list();if(locked||!await store.verifyOwner()){lock();return;}renderHistory(history.rows);
