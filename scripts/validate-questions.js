@@ -39,9 +39,13 @@ function validate(question, label) {
   if (arithmetic) {
     const a=Number(arithmetic[1].replace(/,/g,'')), b=Number(arithmetic[3].replace(/,/g,''));
     const op=arithmetic[2], expected=op==='+'?a+b:['−','–','-'].includes(op)?a-b:['×','*'].includes(op)?a*b:b!==0?a/b:NaN;
-    const actual=Number(String(answer).replace(/,/g,'').trim());
+    const value=String(answer).replace(/,/g,'').trim();
+    const remainder=value.match(/^(\d+)\s*(?:remainder|r)\s*(\d+)$/i);
+    const division=['÷','/'].includes(op);
+    const actual=Number(value);
+    const correct=remainder ? division && b>0 && Number(remainder[1])===Math.floor(a/b) && Number(remainder[2])===a%b : Number.isFinite(actual) && Math.abs(actual-expected)<=1e-9;
     if (Number.isFinite(expected)) arithmeticChecked++;
-    if (Number.isFinite(expected) && (!Number.isFinite(actual) || Math.abs(actual-expected)>1e-9)) failures.push(`${label}: arithmetic oracle mismatch — ${text}`);
+    if (Number.isFinite(expected) && !correct) failures.push(`${label}: arithmetic oracle mismatch — ${text} [answer: ${value}]`);
   }
   const equalGroups = text.match(/^([\d,]+) books are packed equally into (\d+) boxes/i);
   if (equalGroups && Number(equalGroups[1].replace(/,/g, '')) % Number(equalGroups[2]) !== 0) failures.push(`${label}: equal grouping is not divisible — ${text}`);
