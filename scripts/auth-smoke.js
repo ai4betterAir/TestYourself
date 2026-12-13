@@ -3,7 +3,10 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 const require = createRequire(import.meta.url);
-const { chromium } = require('playwright');
+const { chromium, firefox, webkit } = require('playwright');
+const engine = process.env.TEST_BROWSER || 'chromium';
+const browserType = {chromium,firefox,webkit}[engine];
+if (!browserType) throw new Error('Unsupported test browser: '+engine);
 const guards = await import('data:text/javascript;base64,' + Buffer.from(readFileSync(new URL('../js/auth-guards.js', import.meta.url))).toString('base64'));
 for (const value of [null,'https://example.invalid','//example.invalid','../dashboard.html','javascript:alert(1)','dashboard.html#x','unknown.html']) assert.equal(guards.safeNext(value),'dashboard.html');
 assert.equal(guards.safeNext('student-practice.html?id=123&demo=student'),'student-practice.html?id=123');
@@ -17,7 +20,7 @@ assert.equal(guards.recoveryState('a','SIGNED_OUT',null),null);
 
 const base = process.env.SKILLUP_TEST_URL || 'http://127.0.0.1:4173';
 const origin = new URL(base).origin;
-const browser = await chromium.launch({headless:true});
+const browser = await browserType.launch({headless:true});
 const mock = `
 const calls = window.authCalls = [];
 const adminScenario=window.authScenario.startsWith('admin-');
