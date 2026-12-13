@@ -32,4 +32,42 @@ export const supabase={auth:{getUser:async()=>({data:{user:null}}),onAuthStateCh
   await ctx.close();
  }
  console.log(engine+': 28 release scenarios passed across four viewport widths.');
+ // Touch-oriented and landscape viewport checks; Firefox does not support isMobile.
+ for(const viewport of [{width:320,height:568},{width:390,height:844},{width:844,height:390}]){
+  const ctx=await browser.newContext({viewport,hasTouch:true,reducedMotion:'reduce',...(engine==='firefox'?{}:{isMobile:true})});
+  await ctx.route('**/*',route=>{
+   const u=new URL(route.request().url());
+   if(u.origin!==origin)return route.abort();
+   if(u.pathname.endsWith('/js/supabase-client.js'))return route.fulfill({contentType:'text/javascript',body:'export const supabase=null,isSupabaseConfigured=false;export const requireUser=async()=>null,getProfile=async()=>null,showSetupNotice=()=>false,friendlyError=e=>e.message,formatDate=v=>String(v||"—");'});
+   return route.continue();
+  });
+  try{
+   for(const path of ['index.html','learning.html','privacy.html','support.html']){
+    const page=await ctx.newPage();
+    try{
+     const label=engine+' '+viewport.width+'x'+viewport.height+' '+path;
+     assert.ok((await page.goto(base+'/'+path)).ok(),label+' HTTP');
+     await page.waitForFunction(()=>document.querySelector('main, [role="main"]')?.getAttribute('tabindex')==='-1');
+     const overflow=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,offenders:[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.right>document.documentElement.clientWidth+3}).slice(0,12).map(e=>({tag:e.tagName,id:e.id,classes:typeof e.className==='string'?e.className:'',right:Math.round(e.getBoundingClientRect().right)}))}));
+     assert.ok(overflow.scroll<=overflow.width+3,label+' overflow '+JSON.stringify(overflow));
+     const skip=page.getByRole('link',{name:/skip to (main )?content/i}).first();
+     await skip.focus();
+     await page.keyboard.press('Enter');
+     assert.ok(await page.evaluate(()=>document.activeElement===document.querySelector('main, [role="main"]')),label+' skip focus');
+     const menu=page.locator('body > header .as-mobile-trigger').first();
+     await menu.waitFor({state:'visible'});
+     assert.ok(await menu.evaluate(b=>b.getBoundingClientRect().width>=44&&b.getBoundingClientRect().height>=44),label+' touch target');
+     await menu.tap();
+     assert.equal(await menu.getAttribute('aria-expanded'),'true',label+' menu open');
+     const panel=page.locator('body > header .as-mobile-panel').first();
+     assert.ok(await panel.isVisible(),label+' visible navigation');
+     await page.keyboard.press('Escape');
+     assert.equal(await menu.getAttribute('aria-expanded'),'false',label+' menu closed');
+     assert.ok(await menu.evaluate(b=>document.activeElement===b),label+' restored menu focus');
+     assert.equal(await panel.isVisible(),false,label+' hidden navigation');
+    }finally{await page.close();}
+   }
+  }finally{await ctx.close();}
+ }
+ console.log(engine+': 12 extra touch, landscape and keyboard-navigation scenarios passed.');
 }finally{await browser.close();}
