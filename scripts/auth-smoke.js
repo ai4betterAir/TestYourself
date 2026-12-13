@@ -120,6 +120,24 @@ try {
     assert.equal(await page.locator('#createAccountButton').isDisabled(),true);
     await context.close();
   }
+  {
+    const {page,context}=await fixture('sign-up.html');
+    const result=await page.evaluate(async()=>{
+      const {applyEducationPathways}=await import('./js/education-pathways.js');
+      const a=document.createElement('a');a.href='selective.html';document.body.append(a);
+      const b=document.createElement('a');b.href='learning.html';document.body.append(b);
+      applyEducationPathways({education_country:'BD'});
+      const bd=a.hasAttribute('data-education-hidden')&&!b.hasAttribute('data-education-hidden');
+      const dynamic=document.createElement('a');dynamic.href='naplan.html';document.body.append(dynamic);
+      await new Promise(resolve=>setTimeout(resolve,0));
+      const late=dynamic.hasAttribute('data-education-hidden');
+      applyEducationPathways({education_country:'AU'});
+      const au=!a.hasAttribute('data-education-hidden')&&!dynamic.hasAttribute('data-education-hidden');
+      applyEducationPathways({});
+      return {bd,late,au,unknown:a.hasAttribute('data-education-hidden')};
+    });
+    assert.deepEqual(result,{bd:true,late:true,au:true,unknown:true});await context.close();
+  }
   for(const scenario of ['success','duplicate']){
     const {page,context}=await fixture('sign-up.html',scenario);
     await page.locator('input[name=role][value=parent]').check();
