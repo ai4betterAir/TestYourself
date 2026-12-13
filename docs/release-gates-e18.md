@@ -38,3 +38,19 @@ Pilot consent tests 49053053315, website validation 49053053278 and Pages deploy
 
 ## Consolidated owner acceptance sheet
 See [owner acceptance tests](owner-acceptance-tests.md) for the remaining manual evidence, with automated evidence separated from actual account tests. Latest consent pause and private retention SQL tests passed 49053684163. Owner MFA and backup/policy gates remain open. No consent/cloud migration applied.
+
+## F08 release decision — 13 December 2026 (Sydney)
+Verified development baseline: 3b14addfd2ce236b7e26bde5a5b8c1f16bd8e8fe. F07 cross-engine 49080519059 all three jobs passed: 84 release scenarios and nine simulated signed-in practice scenarios, plus synthetic Auth/MFA. Full site 49080523046 and Pages 49080521843 passed. F04 regression 49055390969 passed, F05 synthetic restore 49057336288 both passed, F06 consent SQL 49057336327 passed. Live read-only audit: 13/13 public ordinary tables with RLS, 33 public policies (11 restrictive active-role policies), 34 expected security-definer routines, zero anonymous/PUBLIC EXECUTE, no untrusted schema CREATE, no direct authenticated INSERT/UPDATE/DELETE on assignments or targets. One active trusted admin, zero verified TOTP. Consent roster and cloud practice are not deployed. Advisor findings remain: two RLS/no-policy informational (intentional private tables), 30 authenticated security-definer warnings (reviewed inventory, not blanket security certification), one leaked-password warning (Free plan). No production schema or accounts modified.
+
+| Gate | Decision |
+|---|---|
+| F01 website regression/deploy | Verified at baseline |
+| F02 DB specified security catalog checks | Passed; advisor findings remain |
+| F03 admin MFA + recovery | BLOCKED: owner enrollment and recovery evidence absent |
+| F04 auth hardening | Browser regression passed; server password/rate limits, actual email/revocation not verified; native leaked-password protection plan restriction |
+| F05 recovery | Synthetic restore passed; actual encrypted independent production backup and restore not verified |
+| F06 parental consent | Staged candidate passed synthetic SQL; authority verification, policy/retention approval, combined MFA/consent candidate review pending |
+| F07 workflow/device | Automated tests passed; physical devices and real JWT/email/role flow staging pending |
+| F08 pilot release | NO-GO for new child pilot and unrestricted launch; public learning and existing access unchanged |
+
+Owner-only acceptance: complete actual MFA and recovery; confirm secure backup and measured isolated restore; approve consent and retention procedures; authorise isolated real-account testing and physical-device/educator review. Use fictional test accounts with dedicated test email, no live child records. Record dated non-sensitive evidence privately. No forced plan upgrade. Do not activate or expand the pilot until all critical gates have independent evidence and explicit release approval. No public release date or certification implied. Same-repository checkpoint is not independent backup.
