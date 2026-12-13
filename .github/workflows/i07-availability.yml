@@ -1,0 +1,37 @@
+name: I07 public availability monitoring
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 */6 * * *'
+  push:
+    branches: [main]
+    paths: ['.github/workflows/i07-availability.yml']
+permissions:
+  contents: read
+concurrency:
+  group: i07-availability
+  cancel-in-progress: false
+jobs:
+  public-availability:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Check public HTTPS routes without account data
+        shell: bash
+        run: |
+          set -euo pipefail
+          failures=0
+          for route in / /learning.html /sign-in.html /forgot-password.html /privacy.html /support.html; do
+            if result=$(curl --silent --show-error --fail --location --max-redirs 4 --connect-timeout 10 --max-time 25 --retry 1 --proto '=https' --proto-redir '=https' --output /dev/null --write-out '%{http_code} %{url_effective} %{time_total}' "https://acornandshine.com$route"); then
+              read -r status final seconds <<< "$result"
+              echo "$route HTTP $status in ${seconds}s"
+              if [[ "$status" != 200 || "$final" != "https://acornandshine.com$route" ]]; then
+                echo "::error::Unexpected response for $route"
+                failures=$((failures+1))
+              fi
+            else
+              echo "::error::Availability or TLS failure for $route"
+              failures=$((failures+1))
+            fi
+          done
+          test "$failures" -eq 0
