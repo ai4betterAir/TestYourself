@@ -27,6 +27,17 @@ for(const year of ['1','2','3','4','5','6']){
  englishInventory.push({year,reading:rows.reduce((n,l)=>n+l.qs.length,0),grammar:grammar.reduce((n,l)=>n+l.qs.length,0),spelling:spelling.reduce((n,l)=>n+l.words.length,0),writing:writing.length});
  for(const lesson of rows){assert.ok(lesson.t&&lesson.p&&lesson.learn);for(const [prompt,choices,answer,tip] of lesson.qs){assert.ok(prompt&&tip,lesson.t);assert.equal(choices.length,4,prompt);assert.equal(new Set(choices).size,4,prompt);assert.ok(Number.isInteger(answer)&&answer>=0&&answer<choices.length,prompt);readingCount++;}}
 }
+// R08: report repeated prompts rather than silently dropping saved question IDs.
+const repeatedScience=[];
+for(const year of ['K','1','2','3','4','5','6']){
+ const seen=new Map();
+ for(const q of science[year]){
+  const key=q.text.normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
+  if(seen.has(key))repeatedScience.push({year,prompt:q.text,topic:q.topic});
+  seen.set(key,q.topic);
+ }
+}
+console.log('R08 repeated science prompts for educator review: '+JSON.stringify(repeatedScience));
 assert.ok(scienceCount>=231,'H03 science inventory minimum');
 console.log('English core inventory: '+JSON.stringify(englishInventory));
 console.log('Science inventory: '+JSON.stringify(scienceInventory));
