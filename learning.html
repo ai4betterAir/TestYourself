@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-AU">
 <head><style>
 html.preparing-section body{visibility:hidden!important}
 html.preparing-section::before{content:"Loading…";position:fixed;top:1.25rem;left:clamp(1rem,4vw,4rem);color:#355545;font:600 1rem system-ui}
@@ -161,7 +161,7 @@ window.addEventListener('load',()=>document.documentElement.classList.remove('pr
 </section>
 
 <section id="year-hub" class="year-hub" hidden>
-<div class="year-hero"><div class="shell year-hero-grid"><div class="year-copy"><div class="breadcrumb"><a href="index.html">Home</a><span>•</span><a href="learning.html">Learn</a><span>•</span><b id="crumb-year">Year 1</b></div><span class="eyebrow">Your learning space</span><h1><span id="hub-year">Year 1</span><br><em>Learning Hub</em></h1><h2 id="hub-tagline">Explore. Practice. Grow.</h2><p id="hub-copy">Build strong foundations with clear, age-appropriate learning pathways.</p><div class="hero-actions"><a class="btn primary" href="#subjects">Choose a subject</a><a class="btn secondary" href="index.html">Back to home</a><a class="btn secondary" id="yearVideoLessons" href="video-lessons.html">Video lessons</a><a class="btn secondary" id="yearInternational" href="international-learning.html">International learning</a></div></div><div class="year-graphic">
+<div class="year-hero"><div class="shell year-hero-grid"><div class="year-copy"><nav class="breadcrumb" aria-label="Learning breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">•</span><a href="learning.html">Change year</a><span aria-hidden="true">•</span><b id="crumb-year" aria-current="page">Year 1</b></nav><span class="eyebrow">Your learning space</span><h1><span id="hub-year">Year 1</span><br><em>Learning Hub</em></h1><h2 id="hub-tagline">Explore. Practice. Grow.</h2><p id="hub-copy">Build strong foundations with clear, age-appropriate learning pathways.</p><div class="hero-actions"><a class="btn primary" href="#subjects">Choose a subject</a><a class="btn secondary" href="index.html">Back to home</a><a class="btn secondary" id="yearVideoLessons" href="video-lessons.html">Video lessons</a><a class="btn secondary" id="yearInternational" href="international-learning.html">International learning</a></div></div><div class="year-graphic">
   <img class="default-year-art" src="assets/year-hub-hero.svg" alt="Learning books on a bright landscape" width="760" height="500">
   <div class="year5-dashboard" id="year5Dashboard" aria-label="Example learning dashboard">
     <p class="y5-dashboard-sample-note">Example dashboard · sample learner data</p>
@@ -268,7 +268,7 @@ window.addEventListener('load',()=>document.documentElement.classList.remove('pr
  const selector=document.getElementById('year-selector'),hub=document.getElementById('year-hub');
  if(!valid.includes(y)){selector.hidden=false;hub.hidden=true;document.getElementById('library-overview').hidden=false;return}
  document.querySelector('link[rel="canonical"]').href='https://acornandshine.com/learning.html?year='+encodeURIComponent(y);
- selector.hidden=true;hub.hidden=false;document.getElementById('library-overview').hidden=true;localStorage.setItem('skillupYear',y);
+ selector.hidden=true;hub.hidden=false;document.getElementById('library-overview').hidden=true;try{localStorage.setItem('skillupYear',y);}catch{/* Storage may be disabled; navigation must still work. */}
  const label=y==='K'?'Kindy':'Year '+y;
  const text={
  K:['Explore. Play. Discover.','Build early confidence with simple, playful learning experiences.'],
