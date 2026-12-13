@@ -17,8 +17,19 @@ window.addEventListener('load',()=>document.documentElement.classList.remove('pr
 <link rel="stylesheet" href="css/home.css?v=20260925-redesign">
 <link rel="stylesheet" href="css/learn-hub.css?v=20261115-width"><link rel="stylesheet" href="css/learn-library-polish.css?v=20260926b">
 <link rel="stylesheet" href="css/year-cards.css?v=20261114a">
-<link rel="stylesheet" href="css/kindy-reference.css">
-<link rel="stylesheet" href="css/year-one-reference.css">
+<script>
+/* Only load the artwork stylesheet for the requested early-learning year.
+   Insert at the original cascade position, before the following style block. */
+(function(){
+  const year=new URLSearchParams(location.search).get('year');
+  const href=year==='K'?'css/kindy-reference.css':year==='1'?'css/year-one-reference.css':null;
+  if(!href)return;
+  const link=document.createElement('link');
+  link.rel='stylesheet';
+  link.href=href;
+  document.currentScript.before(link);
+})();
+</script>
 <style>
 @media (min-width: 960px) {
   body[data-year] .nav-shell {height:76px}
