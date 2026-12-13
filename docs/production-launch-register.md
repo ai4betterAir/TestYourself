@@ -38,3 +38,16 @@ Release baseline: I04 merged at c1139f411bff1734a9fad7f6ffcffc9098144642; I07 mo
 | R10 | Adult billing, approved pricing, sandbox and separate live approval | Deferred |
 
 Public free guest learning remains operational. No unrestricted child-account or commercial launch approval. Synthetic/browser results are not actual hosted Auth, physical-device or production restoration evidence. Do not record passwords, tokens, learner identities or raw consent evidence in this register. No production database settings, account permissions or billing changes.
+
+## Consolidated R06–R10 handover — 13 December 2026
+Combined I08/I09 Pages deployment 49105628093 passed at 046c46fa0c50bb8aa770935eebd6c2706aada8b9. I08 main cross-engine check 49105614287 passed. R04 PR #45 validation pending at inspection. R05 repeated live catalog assertions passed: 13 RLS tables, 11 restrictive guards, 34 definer functions denied to anon; 0/1 verified administrator TOTP, cloud practice table absent.
+
+| Stage | Developer disposition | Release blocker |
+|---|---|---|
+| R06 | Existing private operator consent candidate and withdrawal design retained | Verified adult authority, approved policy/retention, MFA and recovery; no production activation |
+| R07 | Responsive regression deployed, 320px correction passed | Physical devices and assistive technology cannot be certified by emulation |
+| R08 | Updated educational register and repeated Science prompt reporting | Independent educator and outcome mapping review |
+| R09 | Retain browser-only practice and existing isolated cloud candidate | No new child data collection; consent, retention and real account isolation acceptance |
+| R10 | Retain deployed payment-disabled membership validation | Approved pricing, provider setup, sandbox acceptance and separate live approval |
+
+Owner-dependent and external gates intentionally deferred, not marked passed. Existing free guest learning remains available. No new accounts, production SQL changes, cloud activation, payment provider changes or charges. See existing pilot-operator-checklist, i08-device-acceptance, educational-quality-register, cloud-practice-release-plan and i09-payment-acceptance for detailed evidence requirements.
