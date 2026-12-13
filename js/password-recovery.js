@@ -10,6 +10,7 @@ const success = document.getElementById('recoverySuccess');
 const summary = document.getElementById('recoveryEmailSummary');
 const returnLink = document.querySelector('.recovery-return');
 let submitting = false;
+let retryAfter = 0;
 
 try {
   const remembered = window.localStorage.getItem('skillupRememberedEmail');
@@ -37,6 +38,10 @@ if (!supabase) {
 form.addEventListener('submit', async event => {
   event.preventDefault();
   if (submitting || !supabase || !form.reportValidity()) return;
+  if (Date.now() < retryAfter) {
+    message.textContent = 'Please wait a few minutes before requesting another reset link.';
+    return;
+  }
   const email = input.value.trim().toLowerCase();
   submitting = true;
   button.disabled = true;
@@ -54,6 +59,7 @@ form.addEventListener('submit', async event => {
     returnLink.hidden = true;
     document.getElementById('recovery-success-heading').focus();
   } catch (error) {
+    if (error?.status === 429 || /rate.limit|too many requests/i.test(error?.message || '')) retryAfter = Date.now() + 60000;
     message.textContent = recoveryError(error);
   } finally {
     submitting = false;
