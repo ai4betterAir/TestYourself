@@ -16,6 +16,34 @@ set role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false);
 do $$begin if public.current_role() is distinct from 'student'::public.user_role then raise exception 'Approved learner denied';end if;end$$;
 reset role;
+-- Missing ledger records must not turn a pilot account into a legacy account.
+begin;
+delete from pilot_private.learner_authorisation where student_id='00000000-0000-0000-0000-000000000001';
+set local role authenticated;
+do $missing$begin
+ if public.current_role() is not null then raise exception 'Missing authorisation allowed access';end if;
+end $missing$;
+rollback;
+-- Guardian suspension, loss of learner email confirmation and anonymous identity are denied.
+begin;
+update public.profiles set status='suspended' where id='00000000-0000-0000-0000-000000000002';
+set local role authenticated;
+do $guardian$begin if public.current_role() is not null then raise exception 'Inactive guardian accepted';end if;end $guardian$;
+rollback;
+begin;
+update auth.users set email_confirmed_at=null where id='00000000-0000-0000-0000-000000000001';
+set local role authenticated;
+do $email$begin if public.current_role() is not null then raise exception 'Unconfirmed pilot learner allowed';end if;end $email$;
+rollback;
+begin;
+update auth.users set is_anonymous=true where id='00000000-0000-0000-0000-000000000001';
+set local role authenticated;
+do $anonymous$begin if public.current_role() is not null then raise exception 'Anonymous pilot learner allowed';end if;end $anonymous$;
+rollback;
+do $private$begin
+ if has_table_privilege('authenticated','pilot_private.learner_roster','SELECT,INSERT,UPDATE,DELETE') or has_table_privilege('anon','pilot_private.learner_roster','SELECT,INSERT,UPDATE,DELETE') then raise exception 'Pilot roster exposed';end if;
+end $private$;
+select 'F06: missing consent, inactive guardian, unconfirmed or anonymous pilot identity denied';
 -- Pilot-wide pause and policy version rollover fail closed for pilot participants only.
 update pilot_private.learner_release_control set enabled=false;
 set role authenticated;
