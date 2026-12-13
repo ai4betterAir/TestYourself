@@ -11,7 +11,7 @@ q("Weather","What can you see in the sky on a clear day?","The Sun",["The Sun","
 q("Materials","Which object is usually made of glass?","A window",["A window","A jumper","A pencil","A wooden chair"],"Many windows are made from clear glass."),
 q("Materials","Which material feels soft?","Cotton",["Cotton","Metal","Stone","Glass"],"Cotton is a soft material used for clothes."),
 q("Materials","Which material is good for a raincoat because it keeps water out?","Waterproof plastic",["Waterproof plastic","Paper","Tissue","Dry sand"],"Waterproof plastic helps keep rain out."),
-q("Movement","A push can make a toy car…","Move away from you",["Move away from you","Turn into water","Grow leaves","Become heavier"],"A push moves an object away."),
+q("Movement","A push can make a toy car…","Move away from you",["Move away from you","Turn into water","Grow leaves","Become heavier"],"A push is a force that can start, stop or change an object's movement."),
 q("Movement","Which action is a pull?","Opening a drawer",["Opening a drawer","Kicking a ball","Blowing a bubble","Dropping a pencil"],"You pull a drawer towards you."),
 q("Movement","What happens when a ball rolls down a ramp?","It moves",["It moves","It grows","It melts","It changes colour"],"A ramp can help an object move."),
 q("Earth & sky","What do we see at night that can look round?","The Moon",["The Moon","A rainbow only","A tree","A chair"],"The Moon can be seen in the night sky."),
@@ -53,7 +53,7 @@ q("Earth & sky","Which object is a star?","The Sun",["The Sun","Earth","The Moon
 q("Earth & sky","What causes day and night?","Earth turning",["Earth turning","The Moon melting","Clouds moving","Trees growing"],"Earth rotates, giving us day and night."),
 q("Earth & sky","The Moon is a…","Natural satellite of Earth",["Natural satellite of Earth","Star bigger than the Sun","Type of cloud","Country"],"The Moon orbits Earth."),
 q("Forces & movement","A push or a pull is a…","Force",["Force","Colour","Sound","Material"],"A force is a push or a pull."),
-q("Forces & movement","Which surface makes a toy car slow down most?","A rough carpet",["A rough carpet","Smooth ice","A polished table","A glass slide"],"Rough surfaces create more friction."),
+q("Forces & movement","Which surface makes a toy car slow down most?","A rough carpet",["A rough carpet","Smooth ice","A polished table","A glass slide"],"A rough carpet usually offers greater resistance to the rolling car than the listed smooth surfaces."),
 q("Forces & movement","What force pulls objects towards Earth?","Gravity",["Gravity","Light","Magnetism only","Sound"],"Gravity pulls objects towards Earth."),
 q("Investigating","What should you do to make a fair comparison?","Change one thing at a time",["Change one thing at a time","Change everything","Do not measure","Guess the result"],"Changing one variable makes a comparison fair."),
 q("Investigating","Which tool measures length?","A ruler",["A ruler","A thermometer","A balance","A stopwatch"],"A ruler measures length."),
@@ -76,7 +76,7 @@ q("Materials","Which change is reversible?","Ice melting",["Ice melting","Paper 
 q("Materials","Which material is absorbent?","A sponge",["A sponge","A glass tile","A metal spoon","A plastic lid"],"A sponge soaks up liquid."),
 q("Materials","Why are windows made from clear materials?","So light can pass through",["So light can pass through","So they can grow","So they absorb all water","So they are heavier"],"Clear materials let light through."),
 q("Forces","Which force can attract some metal objects without touching them?","Magnetism",["Magnetism","Sound","Heat","Rain"],"Magnets attract some metals at a distance."),
-q("Forces","A ramp makes it easier to move a heavy object because it…","Changes the direction and size of the force needed",["Changes the direction and size of the force needed","Makes it weightless","Stops gravity","Adds water"],"A ramp is an inclined plane that reduces effort."),
+q("Forces","A ramp makes it easier to move a heavy object because it…","Changes the direction and size of the force needed",["Changes the direction and size of the force needed","Makes it weightless","Stops gravity","Adds water"],"A ramp can reduce the force needed to lift an object by spreading the lift over a longer distance."),
 q("Forces","What can a force change?","An object's speed or direction",["An object's speed or direction","Its birthday","Its name","Its smell only"],"Forces can change motion."),
 q("Earth & weather","What is water changing from liquid to vapour called?","Evaporation",["Evaporation","Freezing","Melting","Falling"],"Heat can change liquid water into vapour."),
 q("Earth & weather","Clouds form when water vapour…","Cools and condenses",["Cools and condenses","Turns into metal","Gets louder","Becomes soil"],"Cooling water vapour forms tiny droplets."),
@@ -85,16 +85,16 @@ q("Investigations","A prediction is…","An idea about what may happen",["An ide
 q("Investigations","Why record results in a table?","To organise observations",["To organise observations","To make objects grow","To hide mistakes","To change the weather"],"Tables make results clear and easy to compare."),
 q("Investigations","Which result is most useful?","A measurement with a unit",["A measurement with a unit","A guess with no evidence","A drawing only","A secret"],"Units tell us what a number means."),
 q("Habitats","Which living thing helps pollinate many flowers?","A bee",["A bee","A rock","A pencil","A cloud"],"Bees carry pollen between flowers."),
-q("Life cycles","What do plants make from flowers after pollination?","Seeds",["Seeds","Plastic","Rocks","Metal"],"Seeds allow new plants to grow."),
+q("Life cycles","What do plants make from flowers after pollination?","Seeds",["Seeds","Plastic","Rocks","Metal"],"After successful fertilisation, seeds can develop and later grow into new plants."),
 q("Life cycles","What hatches from a frog egg?","A tadpole",["A tadpole","A chick","A seedling","A butterfly"],"A tadpole is an early stage of a frog's life."),
 q("Habitats","Why do many birds build nests?","To shelter eggs and young",["To shelter eggs and young","To make rain","To store sunlight","To grow roots"],"Nests provide a place for eggs and young birds."),
 q("Materials","What happens to liquid water in a freezer?","It freezes",["It freezes","It burns","It becomes sand","It becomes metal"],"Water becomes solid ice when cold enough."),
-q("Forces","Which object is usually attracted to a magnet?","A steel paperclip",["A steel paperclip","A wooden peg","A plastic spoon","A rubber band"],"Steel contains iron, which is attracted to magnets."),
+q("Forces","Which object is usually attracted to a magnet?","A steel paperclip",["A steel paperclip","A wooden peg","A plastic spoon","A rubber band"],"Many steel paperclips contain magnetic iron-based material, although not all types of steel are attracted to magnets."),
 q("Earth & weather","What happens to a puddle as water evaporates?","It becomes smaller",["It becomes smaller","It becomes deeper","It becomes a rock","It becomes salt"],"Liquid water changes into water vapour."),
 q("Investigations","To compare how plants grow with different amounts of water, what should stay the same?","The type of plant",["The type of plant","The amount of water","The final height","The result"],"Keep the plant type the same and vary the water amount.")
 ],
 "3":[
-q("Living world","What is a group of the same kind of organism called?","A species",["A species","A weather front","A mineral","A force"],"A species is a group that can reproduce similar young."),
+q("Living world","What is a group of the same kind of organism called?","A species",["A species","A weather front","A mineral","A force"],"Many species consist of organisms that can reproduce with one another; scientists also use other evidence to identify species."),
 q("Living world","Which feature helps a camel survive in a hot, dry habitat?","It can go a long time without water",["It can go a long time without water","It has gills","It needs snow","It cannot store fat"],"Camel adaptations help it survive dry conditions."),
 q("Living world","In a food chain, plants are usually…","Producers",["Producers","Decomposers only","Top predators","Non-living"],"Plants make their own food using sunlight."),
 q("Living world","What do decomposers do?","Break down dead material",["Break down dead material","Make sunlight","Stop all growth","Create gravity"],"Decomposers recycle nutrients."),
@@ -111,7 +111,7 @@ q("Earth & space","Earth takes about how long to orbit the Sun?","365 days",["36
 q("Earth & space","A fossil is evidence of…","Past life",["Past life","Future weather","A new planet","Electric current"],"Fossils preserve traces of ancient organisms."),
 q("Patterns in nature","Which is a repeating natural cycle?","Day and night",["Day and night","A single pencil","A broken cup","A one-off sound"],"Day and night repeat as Earth rotates."),
 q("Investigations","The variable you deliberately change is the…","Independent variable",["Independent variable","Result only","Conclusion","Unit"],"The independent variable is what you change."),
-q("Investigations","Why repeat a measurement?","To improve reliability",["To improve reliability","To remove all data","To change the question","To stop observation"],"Repeated results help identify a reliable pattern."),
+q("Investigations","Why repeat a measurement?","To improve reliability",["To improve reliability","To remove all data","To change the question","To stop observation"],"Repeated measurements help reveal variation and improve confidence in a pattern, but do not automatically remove systematic error."),
 q("Investigations","A conclusion should be based on…","Evidence from the results",["Evidence from the results","A random guess","The title only","A picture with no data"],"Conclusions explain what the evidence shows."),
 q("Living world","Which relationship benefits both a bee and a flowering plant?","Pollination",["Pollination","Rusting","Evaporation","Reflection"],"Bees get nectar and plants are pollinated."),
 q("Living world","In the food chain grass → grasshopper → frog, what eats the grass?","Grasshopper",["Grasshopper","Frog","Grass","Sun"],"The arrow from grass to grasshopper shows that the grasshopper eats grass."),
@@ -158,7 +158,7 @@ q("Material world","Which is a physical change?","Crushing a can",["Crushing a c
 q("Material world","Which is a chemical change?","Burning wood",["Burning wood","Freezing water","Cutting cloth","Dissolving sugar"],"Burning creates new substances such as ash and gases."),
 q("Material world","What is the best way to separate iron filings from sand?","A magnet",["A magnet","A sieve with water","A thermometer","A ruler"],"Iron is attracted to magnets."),
 q("Material world","In salt water, the salt is the…","Solute",["Solute","Solvent","Precipitate only","Gas"],"The solute dissolves in the solvent."),
-q("Physical world","A torch changes stored chemical energy in its battery mainly into…","Light energy",["Light energy","Mass","Soil","Gravity"],"The battery supplies energy for the lamp."),
+q("Physical world","A torch changes stored chemical energy in its battery mainly into…","Light energy",["Light energy","Mass","Soil","Gravity"],"The battery supplies electrical energy to the lamp, which produces light and also transfers energy as heat."),
 q("Physical world","Which circuit component provides electrical energy?","A battery",["A battery","A switch only","A wire only","A bulb cover"],"A battery provides a potential difference."),
 q("Physical world","What happens to current in a series circuit if the circuit is open?","It stops flowing",["It stops flowing","It doubles","It becomes water","It travels through air"],"An open circuit has a break."),
 q("Physical world","Which force opposes motion between surfaces?","Friction",["Friction","Gravity only","Light","Sound"],"Friction acts against sliding."),
@@ -369,16 +369,7 @@ q("Scientific inquiry","A plant grows 2, 3 and 4 cm in three repeated trials. Wh
   ],
   "K": [
     [
-      "Materials",
-      "Which object is best for soaking up a small spill?",
-      "A sponge",
-      [
-        "A sponge",
-        "A glass marble",
-        "A metal spoon",
-        "A plastic lid"
-      ],
-      "A sponge has spaces that can hold water."
+      "Materials","Which object would you choose to bend around a curved shape?","A rubber band",["A rubber band","A glass jar","A stone","A ceramic tile"],"Rubber can bend and stretch without breaking easily."
     ],
     [
       "Living things",
