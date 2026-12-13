@@ -5,8 +5,10 @@ vm.createContext(c);
 vm.runInContext(read('js/science-bank.js'),c);
 const science=c.window.SKILLUP_SCIENCE;
 let scienceCount=0;
+const scienceInventory=[];
 for(const year of ['K','1','2','3','4','5','6']){
  const rows=science[year];assert.ok(rows.length>=30,year+' science minimum');
+ scienceInventory.push({year,questions:rows.length,topics:[...new Set(rows.map(q=>q.topic))].sort()});
  for(const q of rows){assert.ok(q.text?.trim()&&q.topic?.trim()&&q.explanation?.trim(),year+' missing question metadata');assert.ok(q.options.length>=2&&q.options.every(x=>typeof x==='string'&&x.trim()),q.text);assert.equal(new Set(q.options.map(x=>x.trim().normalize('NFKC'))).size,q.options.length,q.text);assert.ok(q.options.includes(q.answer),q.text);scienceCount++;}
 }
 vm.runInContext(read('js/english-data.js'),c);vm.runInContext('window.__english=DATA',c);
@@ -15,6 +17,8 @@ for(const year of ['1','2','3','4','5','6']){
  const rows=c.window.__english.reading[year];assert.ok(rows.length>=1);
  for(const lesson of rows){assert.ok(lesson.t&&lesson.p&&lesson.learn);for(const [prompt,choices,answer,tip] of lesson.qs){assert.ok(prompt&&tip,lesson.t);assert.equal(choices.length,4,prompt);assert.equal(new Set(choices).size,4,prompt);assert.ok(Number.isInteger(answer)&&answer>=0&&answer<choices.length,prompt);readingCount++;}}
 }
+assert.ok(scienceCount>=231,'H03 science inventory minimum');
+console.log('Science inventory: '+JSON.stringify(scienceInventory));
 const sample=['A','B','C','D'];c.sample=sample;
 const permutations=new Set();for(let i=0;i<120;i++){const v=vm.runInContext('asShuffleChoices(sample)',c);assert.equal([...v].sort().join(''),sample.join(''));permutations.add(v.join(''));}
 assert.ok(permutations.size>=8,'shuffle must vary order');assert.deepEqual(sample,['A','B','C','D']);
