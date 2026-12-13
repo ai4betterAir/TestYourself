@@ -4,12 +4,12 @@ Decision: **development candidate only; unrestricted child-account launch NOT ap
 
 | Gate | Evidence / status | Acceptance condition |
 |---|---|---|
-| E01 TLS | CNAME and canonical HTTPS source verified; first live HTTP check failed, detailed diagnostic added | Valid certificates, apex/www redirects, Pages enforced HTTPS |
+| E01 TLS | 12/12 live HTTPS and canonical redirect checks passed 13 Dec 2026 | Completed at verification; periodically recheck |
 | E10 Auth | Synthetic recovery/auth passed | Actual email delivery, recovery, logout and session revocation |
 | E11 access | Four production migrations; 13/13 RLS; integrated synthetic tests | Full real JWT staging, remaining privileged function review, MFA enrollment/recovery then strict DB gate |
 | E12 integration | Final site workflow 48977741651 passed | Real student/parent/teacher/admin account flows; secure review RPC deployed after isolated tests |
 | E13 content | 48978752481 passed; 217 science and 146 core reading questions; 115,800 generator checks | Independent educator outcome mapping, semantic/diagram/content rights review |
-| E14 integrity | Legacy unscored completion, peer ranking pause, tested DB migration applied | Synthetic tampered/replay/foreign ID checks passed; actual JWT tests, score provenance, atomic selected targets, server grading for remaining assessment types and cloud practice |
+| E14 integrity | Legacy unscored completion, peer ranking pause, tested DB migration applied | Synthetic tampered/replay/foreign ID checks passed; actual JWT tests, score provenance, authenticated atomic publishing flow, server grading for remaining assessment types and cloud practice |
 | E15 consent | Student signup UI hold, child-friendly privacy/safety page; pending-profile trigger deployed | Catalog and synthetic activation protections verified; real JWT/signup test, operator/legal review, verified adult authority and versioned consent, withdrawal and deletion rights workflow |
 | E16 recovery | Same-repository checkpoint at efada8a31f0bc2aec8b1b5fe8cc643ee4bd2c452; synthetic restore passed | Independently encrypted current backup, retention/PITR confirmed, actual isolated restore including Auth/RLS, RPO/RTO measured |
 | E17 devices | Existing Chromium responsive/role checks passed, new three-engine suite passed (84 scenarios) | Physical iPhone/iPad/Android/desktop keyboard and assistive-tech checks |
@@ -28,4 +28,4 @@ Use isolated synthetic users with test mailbox only. Verify normal and adversari
 A failed test or unverified gate is not a pass. Source checkpoints and synthetic restore drills do not establish disaster recovery for real data. Do not restore or reset production to test recovery.
 
 ## Controlled-pilot preparation
-See [pilot preparation](pilot-release-preparation.md). Atomic publishing and cloud consent candidates staged for isolated tests; no production activation. Previous final regression and Pages deployment passed.
+See [pilot preparation](pilot-release-preparation.md). Atomic publishing deployed after isolated tests; cloud practice remains staged and disabled. Previous final regression and Pages deployment passed.

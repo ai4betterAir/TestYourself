@@ -22,6 +22,7 @@ with expected(name,args,auth_exec) as (values
 ('list_teacher_connection_requests','',true),
 ('list_teacher_students','',true),
 ('place_teacher_student','student_input uuid, destination_input uuid, source_input uuid',true),
+('publish_activity_assignment','request_input uuid, class_input uuid, title_input text, instructions_input text, resource_input text, opens_input timestamp with time zone, due_input timestamp with time zone, late_input boolean, audience_input text, students_input uuid[]',true),
 ('record_assignment_submission','assignment_uuid uuid, score_input numeric, max_score_input numeric',true),
 ('request_guardian_link_by_skillup_id','skillup_id_input text',true),
 ('request_teacher_connection','teacher_email_input text, message_input text',true),
