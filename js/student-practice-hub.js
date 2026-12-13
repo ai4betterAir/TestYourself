@@ -8,9 +8,9 @@ let year='1',subject='Maths',bank,loadVersion=0,selected=new Set(),expanded=fals
 const yearName=value=>value==='K'?'Kindergarten':'Year '+value;
 function startUrl(ids){if(new URLSearchParams(location.search).get('preview')==='1')return 'student-practice.html?preview=1';const p=new URLSearchParams({year,subject,topics:JSON.stringify(ids)});return 'student-practice.html?'+p.toString();}
 function resumeUrl(row){if(new URLSearchParams(location.search).get('preview')==='1')return 'student-practice.html?preview=1';return 'student-practice.html?session='+encodeURIComponent(row.id);}
-function mixState(){const count=selected.size;$('mixCount').textContent=count?count+' topics selected · 10 questions':'Select 2–10 topics for mixed practice.';$('startMixedPractice').disabled=count<2||count>10;}
+function mixState(){const count=selected.size;$('mixCount').textContent=count===1?'1 topic selected · choose at least one more':count?count+' topics selected · 10 questions':'Select 2–10 topics for mixed practice.';$('startMixedPractice').disabled=count<2||count>10;}
 function renderTopics(){
-  const term=$('topicSearch').value.trim().toLowerCase(),matches=bank?.topics.filter(t=>t.label.toLowerCase().includes(term))||[],topics=term||expanded?matches:matches.slice(0,8);
+  const term=$('topicSearch').value.trim().toLowerCase(),matches=bank?.topics.filter(t=>term.split(/\s+/).every(word=>t.label.toLowerCase().includes(word)))||[],topics=term||expanded?matches:matches.slice(0,8);
   $('showAllPracticeTopics').hidden=Boolean(term)||matches.length<=8;
   $('showAllPracticeTopics').textContent=expanded?'Show fewer topics':'Show all '+matches.length+' topics';
   $('showAllPracticeTopics').onclick=()=>{expanded=!expanded;renderTopics();};
