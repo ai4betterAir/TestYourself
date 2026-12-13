@@ -1,3 +1,4 @@
+import {mountRegion,regionValues} from './education-region.js';
 import {reminderSummary,profileChanges} from './dashboard-finish-model.js';
 import {progressAnalytics,recommendations,scoreValid,subjectName} from './learning-analytics.js';
 import {teacherGroups,teacherScope,groupLearners,teacherScopeSignature} from './teacher-dashboard-model.js';
@@ -215,6 +216,20 @@ async function init() {
   $('profileName').value = profile.full_name || '';
   $('profileYear').value = profile.year_level || '1';
   $('profileYearField').hidden = profile.role !== 'student';
+  const regionForm=$('profileRegionForm');
+  if(regionForm){
+    mountRegion(regionForm,user.user_metadata);regionForm.hidden=false;
+    regionForm.addEventListener('submit',async event=>{
+      event.preventDefault();const button=regionForm.querySelector('button'),out=$('profileRegionMessage');
+      if(button.disabled||demoRole||dashboardLocked)return;
+      const region=regionValues(regionForm);if(!region.education_country){out.textContent='Choose your country.';return;}
+      button.disabled=true;
+      try{await verifyDashboardAccount();const {data,error}=await supabase.auth.updateUser({data:region});if(error)throw error;
+        if(data?.user?.id!==user.id||data.user.user_metadata?.education_country!==region.education_country||data.user.user_metadata?.education_state!==region.education_state)throw Error('Learning location could not be confirmed.');
+        await verifyDashboardAccount();out.textContent='Learning location saved.';location.reload();
+      }catch(error){out.textContent=friendlyError(error);}finally{button.disabled=dashboardLocked;}
+    });
+  }
   initAvatarEditor(user,profile,supabase);
   renderStudentIdentity();
   if (profile.role === 'teacher' && profile.status !== 'active') {
