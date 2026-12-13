@@ -58,6 +58,17 @@ CREATE OR REPLACE FUNCTION public."current_role"()
  LANGUAGE sql
  STABLE SECURITY DEFINER
  SET search_path TO ''
-AS $function$ select p.role from public.profiles p where p.id=(select auth.uid()) and p.status='active' and (p.role <> 'admin'::public.user_role or exists (select 1 from auth.users u where u.id=p.id and u.raw_app_meta_data->>'role' in ('admin','masteradmin'))) and (p.role not in ('teacher'::public.user_role,'parent'::public.user_role) or exists (select 1 from auth.users u where u.id=p.id and u.email_confirmed_at is not null and coalesce(u.is_anonymous,false)=false)) and (p.role<>'student'::public.user_role or not exists(select 1 from pilot_private.learner_authorisation la where la.student_id=p.id) or exists(select 1 from pilot_private.learner_authorisation la join public.profiles g on g.id=la.guardian_id join auth.users gu on gu.id=g.id where la.student_id=p.id and la.withdrawn_at is null and la.verified_at<=now() and la.expires_at>now() and g.role='parent' and g.status='active' and gu.email_confirmed_at is not null and coalesce(gu.is_anonymous,false)=false)) $function$;
+AS $function$ select p.role from public.profiles p where p.id=(select auth.uid()) and p.status='active' and (p.role <> 'admin'::public.user_role or exists (select 1 from auth.users u where u.id=p.id and u.raw_app_meta_data->>'role' in ('admin','masteradmin'))) and (p.role not in ('teacher'::public.user_role,'parent'::public.user_role) or exists (select 1 from auth.users u where u.id=p.id and u.email_confirmed_at is not null and coalesce(u.is_anonymous,false)=false)) and (p.role<>'student'::public.user_role or not exists(select 1 from pilot_private.learner_authorisation la where la.student_id=p.id) or exists(select 1 from pilot_private.learner_authorisation la join public.profiles g on g.id=la.guardian_id join auth.users gu on gu.id=g.id where la.student_id=p.id and exists(select 1 from pilot_private.learner_release_control gate where gate.singleton and gate.enabled and gate.policy_version=la.policy_version) and la.withdrawn_at is null and la.verified_at<=now() and la.expires_at>now() and g.role='parent' and g.status='active' and gu.email_confirmed_at is not null and coalesce(gu.is_anonymous,false)=false)) $function$;
+-- Operator-only counts for retention review, not a deletion job or public report.
+create function pilot_private.retention_review_summary()
+returns table(total_authorisations bigint,withdrawn bigint,expired bigint,review_due bigint,missing_guardian bigint)
+language sql stable security invoker set search_path='' as $retention$
+ select count(*),count(*) filter(where withdrawn_at is not null),
+ count(*) filter(where expires_at<=now()),
+ count(*) filter(where retention_review_at<=now()),
+ count(*) filter(where guardian_id is null)
+ from pilot_private.learner_authorisation;
+$retention$;
+revoke all on function pilot_private.retention_review_summary() from public,anon,authenticated;
 -- Owner reviews due records; no automatic destructive deletion.
 commit;

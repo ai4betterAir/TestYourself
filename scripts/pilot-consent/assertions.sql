@@ -16,6 +16,24 @@ set role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false);
 do $$begin if public.current_role() is distinct from 'student'::public.user_role then raise exception 'Approved learner denied';end if;end$$;
 reset role;
+-- Pilot-wide pause and policy version rollover fail closed for pilot participants only.
+update pilot_private.learner_release_control set enabled=false;
+set role authenticated;
+do $pause$begin
+ if public.current_role() is not null then raise exception 'Paused pilot access allowed';end if;
+ perform set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000004',false);
+ if public.current_role() is distinct from 'student'::public.user_role then raise exception 'Pilot pause affected legacy learner';end if;
+end $pause$;
+reset role;
+update pilot_private.learner_release_control set enabled=true,policy_version='pilot-v2';
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false);
+do $version$begin if public.current_role() is not null then raise exception 'Outdated policy accepted';end if;end $version$;
+reset role;
+update pilot_private.learner_release_control set policy_version='pilot-v1';
+set role authenticated;
+do $resume$begin if public.current_role() is distinct from 'student'::public.user_role then raise exception 'Valid authorisation denied after resume';end if;end $resume$;
+reset role;
 select pilot_private.withdraw_learner('00000000-0000-0000-0000-000000000001');
 update pilot_private.learner_authorisation set verified_at=now()-interval '2 days',expires_at=now()-interval '1 day' where student_id='00000000-0000-0000-0000-000000000005';
 set role authenticated;
@@ -28,3 +46,15 @@ do $$begin
 end$$;
 reset role;
 select 'Pilot operator controls: closed default, MFA readiness, policy match, private ledger, activation, withdrawal, expiry and legacy preservation passed';
+
+-- Due-for-review counts must not grant access to any personal records.
+update pilot_private.learner_authorisation set retention_review_at=now()-interval '1 hour' where student_id='00000000-0000-0000-0000-000000000005';
+do $review$
+declare s record;
+begin
+ select * into s from pilot_private.retention_review_summary();
+ if s.total_authorisations<>2 or s.withdrawn<>1 or s.expired<>1 or s.review_due<>1 or s.missing_guardian<>0 then raise exception 'Incorrect retention review counts';end if;
+ if has_function_privilege('authenticated','pilot_private.retention_review_summary()','EXECUTE') or has_function_privilege('anon','pilot_private.retention_review_summary()','EXECUTE') then raise exception 'Review report exposed';end if;
+ if (select count(*) from pilot_private.learner_authorisation)<>2 then raise exception 'Review unexpectedly removed data';end if;
+end $review$;
+select 'Pilot-wide pause, policy version rollover, resume and private retention review checks passed';

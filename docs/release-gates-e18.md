@@ -32,3 +32,6 @@ See [pilot preparation](pilot-release-preparation.md). Atomic publishing deploye
 
 ## P01–P05 update
 P01 teacher activity closure deployed; P02/P03 private operator consent candidate staged with release gates disabled by default, no client-accessible ledger, no guardian auto-link, expiry/withdrawal denial. P04 browser-specific practice removal added, no production cloud deletion or fixed policy approved. P05 new isolated SQL and JS privacy tests; actual JWT/REST and physical device checks remain open. Administrator MFA intentionally deferred by owner. See [pilot consent and retention](pilot-consent-retention.md).
+
+## P01–P05 automated acceptance update
+Pilot consent tests 49053053315, website validation 49053053278 and Pages deployment 49053052128 passed. MFA aggregate still zero verified factors; consent and cloud infrastructure remain staged, not enabled. See pilot consent/retention report for owner evidence and proposed pilot-wide pause and policy rollover controls. No further unrestricted launch decision or real-account testing is implied by automated success.
