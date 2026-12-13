@@ -28,6 +28,6 @@ jobs:
           PG_CONTAINER: ${{ job.services.postgres.id }}
         run: |
           set -euo pipefail
-          for file in fixture.sql atomic.sql cloud.sql assertions.sql; do
+          for file in fixture.sql atomic.sql cloud.sql assertions.sql lifecycle.sql lifecycle-assertions.sql; do
             docker exec -i "$PG_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < "scripts/pilot-release/$file"
           done

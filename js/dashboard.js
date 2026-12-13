@@ -12,7 +12,7 @@ const $ = id => document.getElementById(id);
 const esc = value => String(value ?? '').replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
 let user, profile, classes = [], classMembers = [], assignments = [], submissions = [], children = [], leaderboardRows = [];
 let analyticsPeriod=0;
-let atomicPublicationReady=false;
+let atomicPublicationReady=false,activityCloseReady=false,activityManagementBusy=false;
 let dashboardLocked=false,reminderConnections=null,reminderCheck=0,accountCheckBusy=false,modalReturn=null;
 let assignmentBoardRows=null, parentLinks=[], parentSelected='all', parentAccessLocked=false;
 let teacherSelected='all',teacherLearner='all',teacherPeople=[],teacherLocked=false;
@@ -227,9 +227,10 @@ async function init() {
   await verifyDashboardAccount();
   await loadRoleData();
   if(profile.role==='teacher'){
-    try{const probe=await supabase.from('assignments').select('audience',{head:true,count:'exact'}).limit(1);atomicPublicationReady=!probe.error;}catch{atomicPublicationReady=false;}
+    try{const probe=await supabase.from('assignments').select('audience',{head:true,count:'exact'}).limit(1);atomicPublicationReady=!probe.error; if(atomicPublicationReady){const closeProbe=await supabase.from('assignments').select('teacher_closed_at',{head:true,count:'exact'}).limit(1);activityCloseReady=!closeProbe.error;}}catch{atomicPublicationReady=false;}
   }
   configureRole(); render(); bindEvents();setupDashboardNavigation();renderReminders();
+  if(profile.role==='teacher'&&activityCloseReady){$('refreshActivityManagement').onclick=refreshActivityManagement;await refreshActivityManagement();}
   await refreshConnectionReminders();
   supabase.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||(session?.user?.id&&session.user.id!==user.id))lockDashboard('Your account session ended. Sign in again.');});
   window.addEventListener('focus',recheckAccount);document.addEventListener('visibilitychange',()=>{if(!document.hidden)recheckAccount();});
@@ -540,6 +541,36 @@ function scoreSummary(list) {
   return `<div class="task-list">${scored.map(item=>{const pct=Math.round(Number(item.score)/Number(item.max_score)*100);return `<div><div class="panel-heading"><span class="item-title">${formatDate(item.submitted_at)}</span><strong>${pct}%</strong></div><div class="progress-bar"><span style="width:${pct}%"></span></div></div>`}).join('')}</div>`;
 }
 
+async function refreshActivityManagement(){
+ const panel=$('activityManagement'),host=$('activityManagementContent'),status=$('activityManagementStatus'),refresh=$('refreshActivityManagement');
+ if(!activityCloseReady||demoRole||profile?.role!=='teacher'||dashboardLocked||teacherLocked||activityManagementBusy)return;
+ activityManagementBusy=true;panel.hidden=false;refresh.disabled=true;host.replaceChildren();status.textContent='Loading your activity assignments…';
+ try{
+   await verifyDashboardAccount();
+   const groups=studentRows(await supabase.from('classes').select('id,name').eq('teacher_id',user.id).is('archived_at',null),'Learning groups');
+   const groupIds=groups.map(g=>g.id);
+   const rows=groupIds.length?studentRows(await supabase.from('assignments').select('id,teacher_id,class_id,title,status,audience,due_at,teacher_closed_at').eq('teacher_id',user.id).in('class_id',groupIds).in('status',['published','closed']).order('due_at').limit(100),'Activity assignments'):[];
+   await verifyDashboardAccount();if(dashboardLocked||teacherLocked)return;
+   const owned=rows.filter(a=>a.teacher_id===user.id&&groupIds.includes(a.class_id));
+   host.innerHTML=owned.length?'<div class="task-list">'+owned.map(a=>'<article class="task-card"><div><h3>'+esc(a.title)+'</h3><p>'+esc(groups.find(g=>g.id===a.class_id)?.name)+' · '+esc(a.audience==='selected'?'Selected students':'Whole class')+' · '+esc(a.status)+'</p><p>Due '+esc(formatDate(a.due_at,true))+(a.teacher_closed_at?' · Closed '+esc(formatDate(a.teacher_closed_at,true)):'')+'</p></div>'+(a.status==='published'?'<button type="button" class="secondary-button" data-close-activity="'+esc(a.id)+'">Close assignment</button>':'<span>Closed</span>')+'</article>').join('')+'</div>':empty('No activity assignments','Create an activity assignment to manage it here.');
+   status.textContent='Showing up to 100 assignments across your active groups. This management list is not filtered by individual learner.';
+   host.querySelectorAll('[data-close-activity]').forEach(button=>button.onclick=async()=>{
+     if(activityManagementBusy||dashboardLocked||teacherLocked)return;
+     const a=owned.find(row=>row.id===button.dataset.closeActivity);
+     if(!a||a.status!=='published'||!window.confirm('Close "'+a.title+'" for its entire original audience? New submissions will stop. Existing results stay saved. This cannot be undone here.'))return;
+     activityManagementBusy=true;refresh.disabled=true;host.querySelectorAll('button').forEach(b=>b.disabled=true);
+     try{
+       await verifyDashboardAccount();if(dashboardLocked||teacherLocked)return;
+       const result=await supabase.rpc('close_activity_assignment',{assignment_input:a.id});
+       if(result.error||!Number.isFinite(Date.parse(result.data)))throw Error('Closure could not be confirmed');
+       await verifyDashboardAccount();
+       status.textContent='Assignment closed. Refreshing the dashboard…';location.reload();
+     }catch{status.textContent='Closure could not be confirmed. Refresh this list before retrying.';host.replaceChildren();}
+     finally{activityManagementBusy=false;refresh.disabled=dashboardLocked||teacherLocked;}
+   });
+ }catch{status.textContent='Activity management could not be loaded. Refresh to retry.';}
+ finally{activityManagementBusy=false;refresh.disabled=dashboardLocked||teacherLocked;}
+}
 function renderWork() { $('workContent').innerHTML = assignmentTable(assignments, profile.role === 'teacher'); }
 
 function renderPeople() {
