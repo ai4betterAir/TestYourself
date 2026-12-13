@@ -26,6 +26,8 @@ jobs:
         run: node scripts/validate-adaptive-practice.js
       - name: Validate practice privacy and device deletion
         run: node scripts/practice-privacy-smoke.js
+      - name: Validate membership preview and payment-disabled disclosures
+        run: node scripts/validate-membership-readiness.js
       - name: Install browser for responsive checks
         run: |
           npm install --no-save playwright@1.62.1
