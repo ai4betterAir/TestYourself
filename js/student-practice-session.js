@@ -1,22 +1,23 @@
 import {supabase,requireUser,getProfile} from './supabase-client.js?v=profile-setup-fix';
 import {getHomeworkBank,makeHomework} from './homework-bank.js';
-import {practiceStore} from './student-practice-store.js';
+import {practiceStore} from './student-practice-store.js?v=privacy-20261213';
 import {progress,label,newSession,choose,check,move,YEARS,SUBJECTS} from './student-practice-model.js';
 import {tutorHints} from './shine-tutor.js?v=20261212';
 import {practiceRecommendations} from './adaptive-practice.js?v=20261212';
 const host=document.getElementById('studentPracticeSession'),saveStatus=document.getElementById('sessionSaveStatus');
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let preview=false;
+let preview=false,locked=false;
 let session,store,queue=Promise.resolve(),pending=0,saveError=false,review=false,conflict=false;
 function persist(){
+  if(locked)return;
   if(preview){saveStatus.textContent="Design preview · Your answers are not saved.";return;}
   session.updated_at=new Date().toISOString();session.unsynced=true;
   const local=store.write(session),snapshot=structuredClone(session);pending++;
   saveStatus.textContent=local?'Saved in this browser · syncing…':'Saving to your account…';
   queue=queue.then(async()=>{
-    try{if(conflict)throw Object.assign(new Error('Session conflict'),{code:'40001'});snapshot.version=session.version;const result=await store.save(snapshot);session.version=result.version;saveError=false;}
+    try{if(locked)return;if(!await store.verifyOwner()){lockPractice();return;}if(conflict)throw Object.assign(new Error('Session conflict'),{code:'40001'});snapshot.version=session.version;const result=await store.save(snapshot);session.version=result.version;saveError=false;}
     catch(error){saveError=true;if(error?.code==='40001')conflict=true;saveStatus.textContent=error?.code==='40001'?'This session changed in another tab. Refresh to load the latest saved version.':local?'Saved in this browser. Account sync is unavailable right now.':'Could not save progress. Keep this tab open and check your connection.';}
-    finally{pending--;session.unsynced=saveError||pending>0;store.write(session);if(!pending&&!saveError)saveStatus.textContent='Saved to your account ✓';}
+    finally{pending--;if(!locked){session.unsynced=saveError||pending>0;store.write(session);if(!pending&&!saveError)saveStatus.textContent='Saved to your account ✓';}}
   });
 }
 function structuredFeedback(q,selected){
@@ -34,7 +35,9 @@ function nextPractice(){
   const url='student-practice.html?'+new URLSearchParams({year:session.year_level,subject:session.subject,topics:JSON.stringify([first.id])}).toString();
   return '<section class="sp-session-hint" aria-labelledby="nextPracticeTitle"><h2 id="nextPracticeTitle">Your next learning step</h2><p>Based only on this completed practice set. This is not a mastery rating or a formal assessment.</p><ul>'+rows.map(row=>'<li><strong>'+esc(row.label)+'</strong> · '+row.correct+' / '+row.total+' correct. '+esc(messages[row.action])+'</li>').join('')+'</ul>'+(!preview?'<a class="sp-outline" href="'+esc(url)+'">Practise '+esc(first.label)+' again →</a>':'<p>Preview only · no new session is saved.</p>')+'</section>';
 }
+function lockPractice(){if(locked)return;locked=true;host.replaceChildren();const h=document.createElement('h1');h.textContent='Practice unavailable';const link=document.createElement('a');link.href='sign-in.html';link.textContent='Sign in again';host.append(h,link);saveStatus.textContent='Account access changed. No further practice will be saved.';}
 function render(focus=false){
+  if(locked)return;
   const state=session.state,p=progress(state),q=state.questions[state.cursor],finished=p.complete;
   if(finished&&!review){
     host.innerHTML=`<span class="sp-eyebrow">PRACTICE COMPLETE</span><h1>${esc(label(session))}</h1><p class="sp-finish-score">${p.correct} / ${p.total}</p><p>Well done for finishing. Review your answers, or choose your next topic.</p>${nextPractice()}<div class="sp-session-actions"><a class="sp-primary" href="practice.html">Back to my practice →</a><button class="sp-outline" id="reviewPractice" type="button">Review answers</button></div>`;
@@ -67,14 +70,20 @@ async function init(){
   if(!supabase)throw new Error('Sign-in is temporarily unavailable.');
   const user=await requireUser();if(!user)return;const profile=await getProfile(user.id);
   if(profile.role!=='student'||profile.status!=='active')throw new Error('Sign in with an active student account to save your practice.');
-  store=practiceStore(supabase,user.id);const params=new URLSearchParams(location.search),id=params.get('session');
-  if(id){session=await store.load(id);if(!session)throw new Error('This saved practice is unavailable. Return to My practice and choose a topic.');saveStatus.textContent=session.unsynced?'Loaded your saved browser progress.':'Loaded your saved practice.';if(session.unsynced)persist();}
+  store=practiceStore(supabase,user.id);
+  if(!await store.verifyOwner()){lockPractice();return;}
+  const verify=async()=>{if(!locked&&!await store.verifyOwner())lockPractice();};
+  supabase.auth.onAuthStateChange((event,s)=>{if(event==='SIGNED_OUT'||(s?.user?.id&&s.user.id!==user.id))lockPractice();});
+  window.addEventListener('focus',verify);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verify();});
+  const params=new URLSearchParams(location.search),id=params.get('session');
+  if(id){session=await store.load(id);if(locked||!await store.verifyOwner()){lockPractice();return;}if(!session)throw new Error('This saved practice is unavailable. Return to My practice and choose a topic.');saveStatus.textContent=session.unsynced?'Loaded your saved browser progress.':'Loaded your saved practice.';if(session.unsynced)persist();}
   else{
     const year=params.get('year')||profile.year_level||'1',subject=params.get('subject')||'Maths';
     if(!YEARS.includes(year)||!SUBJECTS.includes(subject))throw new Error('Choose a valid year and subject from My practice.');
     let ids;try{ids=JSON.parse(params.get('topics')||'[]');}catch{throw new Error('Choose a topic from My practice.');}
     if(!Array.isArray(ids)||!ids.length||ids.length>10||new Set(ids).size!==ids.length)throw new Error('Choose 1 to 10 topics from My practice.');
     const bank=await getHomeworkBank(year,subject);
+    if(locked||!await store.verifyOwner()){lockPractice();return;}
     if(!ids.every(id=>typeof id==='string'&&bank.topics.some(t=>t.id===id)))throw new Error('Choose available topics from My practice.');
     const questions=makeHomework(bank,ids,10),labels=ids.map(id=>bank.topics.find(t=>t.id===id).label);
     session=newSession(crypto.randomUUID(),user.id,year,subject,ids,labels,questions);

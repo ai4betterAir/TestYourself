@@ -29,3 +29,6 @@ A failed test or unverified gate is not a pass. Source checkpoints and synthetic
 
 ## Controlled-pilot preparation
 See [pilot preparation](pilot-release-preparation.md). Atomic publishing deployed after isolated tests; cloud practice remains staged and disabled. Previous final regression and Pages deployment passed.
+
+## P01–P05 update
+P01 teacher activity closure deployed; P02/P03 private operator consent candidate staged with release gates disabled by default, no client-accessible ledger, no guardian auto-link, expiry/withdrawal denial. P04 browser-specific practice removal added, no production cloud deletion or fixed policy approved. P05 new isolated SQL and JS privacy tests; actual JWT/REST and physical device checks remain open. Administrator MFA intentionally deferred by owner. See [pilot consent and retention](pilot-consent-retention.md).

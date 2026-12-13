@@ -1,6 +1,6 @@
 import {supabase,getProfile} from './supabase-client.js?v=profile-setup-fix';
 import {getHomeworkBank,subjects} from './homework-bank.js';
-import {practiceStore} from './student-practice-store.js';
+import {practiceStore} from './student-practice-store.js?v=privacy-20261213';
 import {progress,label,YEARS} from './student-practice-model.js';
 const $=id=>document.getElementById(id);
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -70,12 +70,24 @@ async function init(){
   $('startMixedPractice').onclick=()=>{if(bank&&selected.size>=2&&selected.size<=10)location.assign(startUrl([...selected]));};
   $('practiceSignOut').onclick=async()=>{await supabase.auth.signOut();location.replace('sign-in.html');};
   $('practiceGate').hidden=true;$('practiceHub').hidden=false;
-  const store=practiceStore(supabase,user.id);const history=await store.list();renderHistory(history.rows);
+  const store=practiceStore(supabase,user.id);
+  let locked=false,checking=false;
+  const lock=()=>{if(locked)return;locked=true;++loadVersion;$('practiceHub').hidden=true;$('continuePractice').replaceChildren();$('recentPractice').replaceChildren();$('practiceGreeting').textContent='Learning practice';$('practiceGate').hidden=false;$('practiceGate').textContent='Account access changed. Sign in again to view your practice.';};
+  const recheck=async()=>{if(locked||checking)return;checking=true;try{if(!await store.verifyOwner())lock();}finally{checking=false;}};
+  supabase.auth.onAuthStateChange((event,s)=>{if(event==='SIGNED_OUT'||(s?.user?.id&&s.user.id!==user.id))lock();});
+  window.addEventListener('focus',recheck);document.addEventListener('visibilitychange',()=>{if(!document.hidden)recheck();});
+  if(!await store.verifyOwner()){lock();return;}
+  $('clearPracticeDevice').hidden=false;
+  $('clearPracticeDevice').onclick=async()=>{if(locked||!await store.verifyOwner()){lock();return;}if(!window.confirm('Remove saved practice for this account from this browser? Unsynced practice will be lost. Cloud records, if any, are not deleted.'))return;
+    if(store.clearLocal()){location.reload();}else $('practiceSaveNote').textContent='Browser data could not be fully cleared. Use your browser settings for this site.';
+  };
+  const history=await store.list();if(locked||!await store.verifyOwner()){lock();return;}renderHistory(history.rows);
   let complete=history.rows.filter(r=>progress(r.state).complete).length,active=history.rows.length-complete,scope='Recent';
   if(history.cloud){
     const counts=await Promise.allSettled(['completed','active'].map(status=>supabase.from('student_practice_sessions').select('id',{count:'exact',head:true}).eq('student_id',user.id).eq('status',status)));
     if(counts.every(r=>r.status==='fulfilled'&&!r.value.error&&Number.isInteger(r.value.count))){complete=counts[0].value.count;active=counts[1].value.count;scope='';}
   }
+  if(locked||!await store.verifyOwner()){lock();return;}
   $('practiceStats').innerHTML=`<div><strong>${complete}</strong><span>${scope} completed</span></div><div><strong>${active}</strong><span>${scope} in progress</span></div><div><strong>${esc(profile.year_level||'1')}</strong><span>School year</span></div>`;
   $('practiceSaveNote').textContent=history.cloud?'Account history is available. Unsynced changes may exist only in this browser. Practice scores are not verified assessments.':'Cross-device saving is unavailable. Practice may be saved in this browser only. Do not rely on this device as a permanent record.';
   await loadTopics();

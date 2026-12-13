@@ -4,6 +4,7 @@ with expected(name,args,auth_exec) as (values
 ('add_student_to_group_by_identifier','class_input uuid, identifier_input text',true),
 ('assignment_is_for_student','assignment_uuid uuid, student_uuid uuid',true),
 ('claim_guardian_invite','code_input text',true),
+('close_activity_assignment','assignment_input uuid',true),
 ('create_family_homework','child_input uuid, year_input text, subject_input text, topics_input text[], title_input text, instructions_input text, due_input timestamp with time zone, allow_late_input boolean, questions_input jsonb',true),
 ('create_guardian_invite','',true),
 ('create_teacher_homework','class_input uuid, students_input uuid[], year_input text, subject_input text, topics_input text[], title_input text, instructions_input text, due_input timestamp with time zone, allow_late_input boolean, questions_input jsonb',true),
