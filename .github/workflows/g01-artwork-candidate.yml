@@ -1,0 +1,50 @@
+name: G01 artwork optimisation candidate
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/g01-artwork-candidate.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  generate-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install system image processing tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y python3-pil
+      - name: Generate and compare optimized derivatives
+        run: |
+          set -euo pipefail
+          /usr/bin/python3 scripts/g01-optimize-artwork.py
+          git diff --exit-code -- assets/acorn-and-shine-logo-transparent.png 'assets/year-levels/*.webp'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Validate static assets and links
+        run: node scripts/validate-site.js
+      - name: Install browser and verify layouts
+        run: |
+          set -euo pipefail
+          npm install --no-save playwright@1.62.1
+          npx playwright install --with-deps chromium
+          python3 -m http.server 4173 >/tmp/acorn-g01-http.log 2>&1 &
+          for attempt in {1..20}; do
+            curl --fail --silent http://127.0.0.1:4173/index.html >/dev/null && break
+            sleep 1
+          done
+          node scripts/g01-performance-smoke.js
+      - name: Save verified candidate on separate review branch
+        run: |
+          set -euo pipefail
+          branch="performance/g01-artwork-${GITHUB_RUN_ID}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add -- index.html learning.html assets/acorn-and-shine-logo-display.webp assets/year-levels/optimized/
+          git diff --cached --stat
+          git commit -m "G01: optimized display artwork with original files retained"
+          git push origin "HEAD:refs/heads/$branch"
+          echo "Candidate branch: $branch"
