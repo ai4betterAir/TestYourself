@@ -45,13 +45,13 @@ export const supabase = {rpc:async()=>({data:'admin',error:null}),auth:{
     challenge:async()=>({data:{id:'synthetic-challenge'},error:null}),
     verify:async ({code})=>{if(code!=='123456')return {error:{message:'invalid'}};factorVerified=true;aal='aal2';calls.push(['mfa-verified']);return {data:{},error:null};}
   },
-  signInWithPassword: async input => {calls.push(['login',input.email]);return window.authScenario==='invalid' ? failure() : {data:{user,session},error:null};},
+  signInWithPassword: async input => {calls.push(['login',input.email]);return window.authScenario==='invalid' ? failure() : window.authScenario==='rate-limited' ? {error:{status:429,code:'over_request_rate_limit'}} : {data:{user,session},error:null};},
   signUp: async input => {calls.push(['signup',input.options.data.requested_role]);return {data:{user:{identities:window.authScenario==='duplicate'?[]:[{}]},session:null},error:null};},
   resetPasswordForEmail: async (email,options) => {calls.push(['forgot',options.redirectTo]);if(window.authScenario==='network')throw new Error('Failed to fetch');return {error:null};},
   onAuthStateChange: callback => {listener=callback;queueMicrotask(()=>callback('INITIAL_SESSION',session));return {data:{subscription:{unsubscribe(){}}}};},
   getUser: async () => ({data:{user:currentUser},error:null}),
   updateUser: async () => {calls.push(['update']);return {error:null};},
-  signOut: async () => {calls.push(['logout']);window.emitAuth('SIGNED_OUT',null);return {error:null};}
+  signOut: async (options) => {calls.push([options?.scope==='global'?'logout-global':'logout']);window.emitAuth('SIGNED_OUT',null);return {error:null};}
 }};
 `;
 async function fixture(file, scenario='success', blocked=false) {
@@ -93,6 +93,18 @@ try {
     await page.route('**/dashboard.html',route=>route.fulfill({contentType:'text/html',body:'<h1>Synthetic dashboard</h1>'}));
     await Promise.all([page.waitForURL('**/dashboard.html'),submit(page)]);await context.close();
   }
+  {
+    const {page,context}=await fixture('sign-in.html','rate-limited');await fillLogin(page);await submit(page);
+    await waitText(page,'#formMessage','Too many attempts');await submit(page);
+    assert.equal((await page.evaluate(()=>window.authCalls)).length,1);await context.close();
+  }
+  {
+    const {page,context}=await fixture('reset-password.html');await page.evaluate(()=>window.emitAuth('PASSWORD_RECOVERY'));
+    await page.locator('#password').fill('ShortPass123');await page.locator('#confirmPassword').fill('ShortPass123');
+    await page.evaluate(()=>document.querySelector('#resetForm').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true})));
+    await waitText(page,'#formMessage','at least 15 characters');assert.deepEqual(await page.evaluate(()=>window.authCalls),[]);
+    await context.close();
+  }
   // E15: paused student signup must remain blocked even on a forged submit.
   {
     const {page,context}=await fixture('sign-up.html','success');
@@ -131,7 +143,7 @@ try {
   {
     const {page,context}=await fixture('reset-password.html');await page.evaluate(()=>window.emitAuth('PASSWORD_RECOVERY'));
     await page.locator('#password').fill('Synthetic-New-Password-123');await page.locator('#confirmPassword').fill('Synthetic-New-Password-123');await submit(page);
-    await waitText(page,'#formMessage','Password updated');assert.deepEqual(await page.evaluate(()=>window.authCalls),[['update'],['logout']]);await context.close();
+    await waitText(page,'#formMessage','Password updated');assert.deepEqual(await page.evaluate(()=>window.authCalls),[['update'],['logout-global']]);await context.close();
   }
   {
     const {page,context}=await fixture('Master.html');await fillLogin(page);await submit(page);
