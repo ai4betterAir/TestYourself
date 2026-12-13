@@ -59,6 +59,13 @@ async function init(){
   const user=data?.user;if(!user)return;
   const profile=await getProfile(user.id);
   if(profile.role!=='student'||profile.status!=='active'){$('practiceGate').hidden=false;$('practiceGate').innerHTML='This practice hub is for active student accounts. <a href="dashboard.html">Open your dashboard →</a>';return;}
+  const store=practiceStore(supabase,user.id);
+  // Confirm the live account role before showing personal data or caching the profile.
+  if(!await store.verifyOwner()){
+    $('practiceGate').hidden=false;
+    $('practiceGate').textContent='Account access could not be confirmed. Sign in again or use guest learning.';
+    return;
+  }
   document.getElementById('publicPractice')?.setAttribute('hidden','');
   $('practiceSignOut').hidden=false;
   try{localStorage.setItem('tyProfile',JSON.stringify({studentName:profile.full_name,grade:profile.year_level||'1',guest:false,cloudAccount:true}));}catch{}
@@ -68,11 +75,15 @@ async function init(){
   $('practiceSubjects').querySelectorAll('button').forEach(b=>b.onclick=()=>{subject=b.dataset.subject;loadTopics();});
   $('hubYear').onchange=()=>{year=$('hubYear').value;loadTopics();};$('topicSearch').oninput=renderTopics;
   $('startMixedPractice').onclick=()=>{if(bank&&selected.size>=2&&selected.size<=10)location.assign(startUrl([...selected]));};
-  $('practiceSignOut').onclick=async()=>{await supabase.auth.signOut();location.replace('sign-in.html');};
+  $('practiceSignOut').onclick=async()=>{
+    const button=$('practiceSignOut');button.disabled=true;
+    try{const {error}=await supabase.auth.signOut();if(error)throw error;location.replace('sign-in.html');}
+    catch{lock();$('practiceGate').textContent='Sign-out could not be confirmed. Sign out before leaving this device unattended.';}
+    finally{button.disabled=false;}
+  };
   $('practiceGate').hidden=true;$('practiceHub').hidden=false;
-  const store=practiceStore(supabase,user.id);
   let locked=false,checking=false;
-  const lock=()=>{if(locked)return;locked=true;++loadVersion;$('practiceHub').hidden=true;$('continuePractice').replaceChildren();$('recentPractice').replaceChildren();$('practiceGreeting').textContent='Learning practice';$('practiceGate').hidden=false;$('practiceGate').textContent='Account access changed. Sign in again to view your practice.';};
+  const lock=()=>{if(locked)return;locked=true;++loadVersion;$('practiceHub').hidden=true;$('continuePractice').replaceChildren();$('recentPractice').replaceChildren();$('practiceStats').replaceChildren();$('practiceSaveNote').textContent='';$('practiceTopicGrid').replaceChildren();bank=null;selected.clear();$('practiceGreeting').textContent='Learning practice';$('practiceGate').hidden=false;$('practiceGate').textContent='Account access changed. Sign in again to view your practice.';};
   const recheck=async()=>{if(locked||checking)return;checking=true;try{if(!await store.verifyOwner())lock();}finally{checking=false;}};
   supabase.auth.onAuthStateChange((event,s)=>{if(event==='SIGNED_OUT'||(s?.user?.id&&s.user.id!==user.id))lock();});
   window.addEventListener('storage',event=>{if(event.key===store.clearMarkerKey||event.key===null){if(!store.isCurrent())lock();}});
