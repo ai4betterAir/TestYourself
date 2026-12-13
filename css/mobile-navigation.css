@@ -40,3 +40,15 @@
   .portal-auth > *, .portal-form, .portal-form fieldset, .portal-form label, .account-types label { min-width: 0; max-width: 100%; box-sizing: border-box; overflow-wrap: anywhere; }
   .account-types { flex-wrap: wrap; }
 }
+
+/* Compact phone header: let the logo shrink instead of displacing the menu. */
+@media (max-width: 860px) {
+  body > header.as-mobile-ready :is(.nav-shell,.header-inner) { min-width: 0; gap: 8px; }
+  body > header.as-mobile-ready :is(.brand,.info-logo,.account-logo,.portal-brand) { min-width: 0; flex: 0 1 auto; }
+  body > header.as-mobile-ready :is(.brand,.info-logo,.account-logo,.portal-brand) img { max-width: 100%; height: auto; }
+  body > header.as-mobile-ready .as-mobile-trigger { flex-shrink: 0; }
+}
+@media (max-width: 350px) {
+  .home-refresh .home-years-grid strong { overflow-wrap: anywhere; }
+  .home-refresh .welcome-links a { max-width: 100%; }
+}
