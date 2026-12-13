@@ -17,6 +17,7 @@ for (const relative of [
 
 const failures = [];
 let generated = 0;
+let arithmeticChecked = 0;
 const topicId = topic => Array.isArray(topic) ? topic[0] : topic.id || topic.key || topic.slug || topic.name;
 
 function validate(question, label) {
@@ -39,6 +40,7 @@ function validate(question, label) {
     const a=Number(arithmetic[1].replace(/,/g,'')), b=Number(arithmetic[3].replace(/,/g,''));
     const op=arithmetic[2], expected=op==='+'?a+b:['−','–','-'].includes(op)?a-b:['×','*'].includes(op)?a*b:b!==0?a/b:NaN;
     const actual=Number(String(answer).replace(/,/g,'').trim());
+    if (Number.isFinite(expected)) arithmeticChecked++;
     if (Number.isFinite(expected) && (!Number.isFinite(actual) || Math.abs(actual-expected)>1e-9)) failures.push(`${label}: arithmetic oracle mismatch — ${text}`);
   }
   const equalGroups = text.match(/^([\d,]+) books are packed equally into (\d+) boxes/i);
@@ -71,6 +73,7 @@ if (multi?.topics && typeof multi.question === 'function') {
 }
 
 if (!generated) failures.push('No questions generated');
+console.log('Independent arithmetic expressions checked: '+arithmeticChecked);
 if (failures.length) {
   console.error(`Question validation failed with ${failures.length} issue(s) across ${generated.toLocaleString()} generated questions.`);
   failures.slice(0, 20).forEach(failure => console.error(` - ${failure}`));
