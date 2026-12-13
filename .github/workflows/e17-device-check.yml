@@ -1,8 +1,8 @@
-name: E17 cross-engine release checks
+name: E17–F07 cross-engine release and user workflow checks
 on:
   push:
     branches: [main]
-    paths: ['scripts/release-device-smoke.js','.github/workflows/e17-device-check.yml','safe-learning.html','curriculum-guide.html','sign-up.html','leaderboard.html','dashboard.html','js/auth.js','js/leaderboard.js','js/dashboard.js']
+    paths: ['scripts/release-device-smoke.js','scripts/f07-practice-workflow.js','scripts/auth-smoke.js','practice.html','student-practice.html','js/student-practice-hub.js','js/student-practice-session.js','js/student-practice-store.js','js/admin-login.js','js/admin-mfa.js','sign-in.html','reset-password.html','forgot-password.html','Master.html','.github/workflows/e17-device-check.yml','safe-learning.html','curriculum-guide.html','sign-up.html','leaderboard.html','dashboard.html','js/auth.js','js/leaderboard.js','js/dashboard.js']
   workflow_dispatch:
 permissions:
   contents: read
@@ -31,3 +31,5 @@ jobs:
             sleep 1
           done
           node scripts/release-device-smoke.js
+          node scripts/auth-smoke.js
+          node scripts/f07-practice-workflow.js
