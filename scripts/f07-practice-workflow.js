@@ -9,7 +9,7 @@ const base=process.env.SKILLUP_TEST_URL||'http://127.0.0.1:4173',origin=new URL(
 const browser=await engines[engine].launch({headless:true});
 const mock=`
 let owner=sessionStorage.getItem('f07-account')||'a';
-let role='student';
+let role=sessionStorage.getItem('f07-role')==='denied'?null:'student';
 let listener;
 const user=()=>owner?{id:owner}:null;
 window.f07CloudWrites=0;
@@ -18,7 +18,7 @@ window.f07ChangeAccount=(value)=>{
  owner=value;sessionStorage.setItem('f07-account',value);
  listener?.(value?'SIGNED_IN':'SIGNED_OUT',value?{user:user()}:null);
 };
-window.f07Suspend=()=>{role=null;window.dispatchEvent(new Event('focus'));};
+window.f07Suspend=()=>{role=null;sessionStorage.setItem('f07-role','denied');window.dispatchEvent(new Event('focus'));};
 export const isSupabaseConfigured=true,showSetupNotice=()=>false,friendlyError=e=>e.message,formatDate=v=>String(v||'—');
 export const requireUser=async()=>user();
 export const getProfile=async id=>({id,role:'student',status:'active',full_name:id==='a'?'Sample Alpha':'Sample Beta',year_level:'2'});
@@ -84,6 +84,12 @@ try{
   await second.evaluate(()=>window.f07Suspend());
   await second.waitForFunction(()=>document.querySelector('#practiceHub').hidden);
   assert.equal(await second.locator('#recentPractice').textContent(),'');
+  assert.equal(await second.locator('#practiceStats').textContent(),'');
+  await second.evaluate(()=>localStorage.removeItem('tyProfile'));
+  await second.reload();
+  await second.waitForFunction(()=>document.querySelector('#practiceGate')?.textContent.includes('Account access could not be confirmed'));
+  assert.equal(await second.locator('#practiceHub').isVisible(),false);
+  assert.equal(await second.evaluate(()=>localStorage.getItem('tyProfile')),null);
   for(const page of [first,second]){
    assert.deepEqual(await page.evaluate(()=>[window.f07CloudReads,window.f07CloudWrites]),[0,0]);
   }
