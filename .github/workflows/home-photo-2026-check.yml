@@ -2,13 +2,8 @@ name: SkillUP people-free photo homepage check
 on:
   push:
     branches: [skillup-home-photographic-2026, skillup-home-fullwidth-hero-fix]
-  pull_request:
-    branches: [main]
-    paths:
-      - 'index.html'
-      - 'css/home-photo-2026.css'
-      - 'scripts/browser-home-photo-2026.mjs'
-      - '.github/workflows/home-photo-2026-check.yml'
+  # Historical photographic design; current main uses home-bundle.css.
+  # Keep this check on its original design branches only.
 jobs:
   homepage:
     runs-on: ubuntu-latest
