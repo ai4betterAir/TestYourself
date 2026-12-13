@@ -13,11 +13,22 @@ for(const year of ['K','1','2','3','4','5','6']){
 }
 vm.runInContext(read('js/english-data.js'),c);vm.runInContext('window.__english=DATA',c);
 let readingCount=0;
+const englishInventory=[];
 for(const year of ['1','2','3','4','5','6']){
  const rows=c.window.__english.reading[year];assert.ok(rows.length>=1);
+ const data=c.window.__english;
+ const grammar=data.grammar[year], spelling=data.spelling[year], writing=data.writing[year];
+ for(const lesson of grammar)for(const [prompt,choices,answer,tip] of lesson.qs){
+   assert.ok(prompt?.trim()&&tip?.trim(),year+' grammar explanation');
+   assert.equal(choices.length,4,prompt);
+   assert.equal(new Set(choices.map(x=>x.trim().normalize('NFKC'))).size,4,prompt);
+   assert.ok(Number.isInteger(answer)&&answer>=0&&answer<4,prompt);
+ }
+ englishInventory.push({year,reading:rows.reduce((n,l)=>n+l.qs.length,0),grammar:grammar.reduce((n,l)=>n+l.qs.length,0),spelling:spelling.reduce((n,l)=>n+l.words.length,0),writing:writing.length});
  for(const lesson of rows){assert.ok(lesson.t&&lesson.p&&lesson.learn);for(const [prompt,choices,answer,tip] of lesson.qs){assert.ok(prompt&&tip,lesson.t);assert.equal(choices.length,4,prompt);assert.equal(new Set(choices).size,4,prompt);assert.ok(Number.isInteger(answer)&&answer>=0&&answer<choices.length,prompt);readingCount++;}}
 }
 assert.ok(scienceCount>=231,'H03 science inventory minimum');
+console.log('English core inventory: '+JSON.stringify(englishInventory));
 console.log('Science inventory: '+JSON.stringify(scienceInventory));
 const sample=['A','B','C','D'];c.sample=sample;
 const permutations=new Set();for(let i=0;i<120;i++){const v=vm.runInContext('asShuffleChoices(sample)',c);assert.equal([...v].sort().join(''),sample.join(''));permutations.add(v.join(''));}
