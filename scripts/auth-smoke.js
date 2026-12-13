@@ -50,7 +50,7 @@ export const supabase = {rpc:async()=>({data:'admin',error:null}),auth:{
   },
   signInWithPassword: async input => {calls.push(['login',input.email]);return window.authScenario==='invalid' ? failure() : window.authScenario==='rate-limited' ? {error:{status:429,code:'over_request_rate_limit'}} : {data:{user,session},error:null};},
   signUp: async input => {calls.push(['signup',input.options.data.requested_role]);return {data:{user:{identities:window.authScenario==='duplicate'?[]:[{}]},session:null},error:null};},
-  resetPasswordForEmail: async (email,options) => {calls.push(['forgot',options.redirectTo]);if(window.authScenario==='network')throw new Error('Failed to fetch');return {error:null};},
+  resetPasswordForEmail: async (email,options) => {calls.push(['forgot',options.redirectTo]);if(window.authScenario==='network')throw new Error('Failed to fetch');if(window.authScenario==='recovery-rate-limited')return {error:{status:429}};return {error:null};},
   onAuthStateChange: callback => {listener=callback;queueMicrotask(()=>callback('INITIAL_SESSION',session));return {data:{subscription:{unsubscribe(){}}}};},
   getUser: async () => ({data:{user:currentUser},error:null}),
   updateUser: async () => {calls.push(['update']);return {error:null};},
@@ -130,6 +130,12 @@ try {
   {
     const {page,context}=await fixture('forgot-password.html','network');
     await page.locator('#email').fill('synthetic@example.invalid');await submit(page);await waitText(page,'#formMessage','couldn’t connect');assert.equal(await page.locator('#sendResetButton').isEnabled(),true);await context.close();
+  }
+  {
+    const {page,context}=await fixture('forgot-password.html','recovery-rate-limited');
+    await page.locator('#email').fill('synthetic@example.invalid');await submit(page);
+    await waitText(page,'#formMessage','Please wait');await submit(page);
+    assert.equal((await page.evaluate(()=>window.authCalls)).length,1);await context.close();
   }
   {
     const {page,context}=await fixture('forgot-password.html');await page.locator('#email').fill('synthetic@example.invalid');await submit(page);
