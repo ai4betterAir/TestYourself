@@ -49,7 +49,7 @@ export const supabase = {rpc:async()=>({data:'admin',error:null}),auth:{
     verify:async ({code})=>{if(code!=='123456')return {error:{message:'invalid'}};factorVerified=true;aal='aal2';calls.push(['mfa-verified']);return {data:{},error:null};}
   },
   signInWithPassword: async input => {calls.push(['login',input.email]);return window.authScenario==='invalid' ? failure() : window.authScenario==='rate-limited' ? {error:{status:429,code:'over_request_rate_limit'}} : {data:{user,session},error:null};},
-  signUp: async input => {calls.push(['signup',input.options.data.requested_role]);return {data:{user:{identities:window.authScenario==='duplicate'?[]:[{}]},session:null},error:null};},
+  signUp: async input => {calls.push(['signup',input.options.data.requested_role,input.options.data.education_country,input.options.data.education_state]);return {data:{user:{identities:window.authScenario==='duplicate'?[]:[{}]},session:null},error:null};},
   resetPasswordForEmail: async (email,options) => {calls.push(['forgot',options.redirectTo]);if(window.authScenario==='network')throw new Error('Failed to fetch');return {error:null};},
   onAuthStateChange: callback => {listener=callback;queueMicrotask(()=>callback('INITIAL_SESSION',session));return {data:{subscription:{unsubscribe(){}}}};},
   getUser: async () => ({data:{user:currentUser},error:null}),
@@ -125,7 +125,13 @@ try {
     await page.locator('input[name=role][value=parent]').check();
     await page.locator('#fullName').fill('Synthetic Parent');await fillLogin(page);
     await page.locator('#confirmPassword').fill('Synthetic-Password-123');await page.locator('#terms').check();
-    await submit(page);await waitText(page,'#formMessage','If registration can proceed');assert.deepEqual(await page.evaluate(()=>window.authCalls),[['signup','parent']]);await context.close();
+    await page.evaluate(()=>document.querySelector('#signUpForm').dispatchEvent(new Event('submit',{cancelable:true,bubbles:true})));
+    await waitText(page,'#formMessage','Choose your country');assert.deepEqual(await page.evaluate(()=>window.authCalls),[]);
+    const country=scenario==='success'?'AU':'BD';
+    await page.locator('#educationCountry').selectOption(country);
+    if(country==='AU')await page.locator('#educationCountryState').selectOption('New South Wales');
+    else {await page.locator('#educationCountryState').fill('Dhaka');await page.locator('#educationCountry').selectOption('US');await page.locator('#educationCountry').selectOption('BD');assert.equal(await page.locator('#educationCountryState').inputValue(),'');}
+    await submit(page);await waitText(page,'#formMessage','If registration can proceed');assert.deepEqual(await page.evaluate(()=>window.authCalls),[['signup','parent',country,country==='AU'?'New South Wales':'']]);await context.close();
   }
   {
     const {page,context}=await fixture('forgot-password.html','network');
