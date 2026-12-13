@@ -61,15 +61,15 @@ jobs:
           from pg_class c join pg_namespace n on n.oid=c.relnamespace
           where n.nspname in ('public','auth','pilot_private') and c.relkind='r'
           order by n.nspname,c.relname \gexec
-          select n.nspname,c.relname,c.relrowsecurity,c.relforcerowsecurity,coalesce(c.relacl::text,''),pg_get_userbyid(c.relowner)
+          select n.nspname,c.relname,c.relrowsecurity,c.relforcerowsecurity,(select coalesce(string_agg(format('%s:%s:%s:%s',x.grantor,x.grantee,x.privilege_type,x.is_grantable),',' order by x.grantor,x.grantee,x.privilege_type,x.is_grantable),'') from aclexplode(coalesce(c.relacl,acldefault('r',c.relowner))) x),pg_get_userbyid(c.relowner)
           from pg_class c join pg_namespace n on n.oid=c.relnamespace
           where n.nspname in ('public','auth','pilot_private') and c.relkind='r' order by 1,2;
           select schemaname,tablename,policyname,permissive,roles::text,cmd,coalesce(qual,''),coalesce(with_check,'')
           from pg_policies where schemaname in ('public','auth','pilot_private') order by 1,2,3;
-          select n.nspname,p.proname,pg_get_function_identity_arguments(p.oid),md5(pg_get_functiondef(p.oid)),p.prosecdef,coalesce(p.proacl::text,''),pg_get_userbyid(p.proowner)
+          select n.nspname,p.proname,pg_get_function_identity_arguments(p.oid),md5(pg_get_functiondef(p.oid)),p.prosecdef,(select coalesce(string_agg(format('%s:%s:%s:%s',x.grantor,x.grantee,x.privilege_type,x.is_grantable),',' order by x.grantor,x.grantee,x.privilege_type,x.is_grantable),'') from aclexplode(coalesce(p.proacl,acldefault('f',p.proowner))) x),pg_get_userbyid(p.proowner)
           from pg_proc p join pg_namespace n on n.oid=p.pronamespace
           where n.nspname in ('public','auth','pilot_private') and p.prokind in ('f','p') order by 1,2,3;
-          select nspname,coalesce(nspacl::text,'') from pg_namespace where nspname in ('public','auth','pilot_private') order by 1;
+          select nspname,(select coalesce(string_agg(format('%s:%s:%s:%s',x.grantor,x.grantee,x.privilege_type,x.is_grantable),',' order by x.grantor,x.grantee,x.privilege_type,x.is_grantable),'') from aclexplode(coalesce(nspacl,acldefault('n',nspowner))) x) from pg_namespace where nspname in ('public','auth','pilot_private') order by 1;
           SQL
           for db in postgres f05_restore_check; do
             docker exec -i "$PG_CONTAINER" psql -X -qAt -U postgres -d "$db" -v ON_ERROR_STOP=1 < "$work/snapshot.sql" > "$work/$db.txt"
