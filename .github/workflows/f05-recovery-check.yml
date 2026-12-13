@@ -1,0 +1,118 @@
+name: F05 synthetic database recovery drill
+on:
+  push:
+    branches: [main]
+    paths: ['scripts/pilot-release/**', 'scripts/pilot-consent/**', '.github/workflows/f05-recovery-check.yml']
+  pull_request:
+    paths: ['scripts/pilot-release/**', 'scripts/pilot-consent/**', '.github/workflows/f05-recovery-check.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  recovery:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [pilot-release, pilot-consent]
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: disposable-ci-only
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build isolated synthetic database
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+          SUITE: ${{ matrix.suite }}
+        run: |
+          set -euo pipefail
+          case "$SUITE" in
+            pilot-release) files="fixture.sql atomic.sql cloud.sql assertions.sql lifecycle.sql lifecycle-assertions.sql";;
+            pilot-consent) files="fixture.sql candidate.sql assertions.sql";;
+            *) exit 1;;
+          esac
+          for file in $files; do
+            docker exec -i "$PG_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < "scripts/$SUITE/$file"
+          done
+      - name: Dump, checksum, restore and compare synthetic state
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+          SUITE: ${{ matrix.suite }}
+        run: |
+          set -euo pipefail
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          start="$(date +%s)"
+          docker exec "$PG_CONTAINER" pg_dump -U postgres -Fc -d postgres > "$work/synthetic.dump"
+          test -s "$work/synthetic.dump"
+          sha256sum "$work/synthetic.dump" > "$work/checksum"
+          sha256sum -c "$work/checksum"
+          docker exec "$PG_CONTAINER" createdb -U postgres f05_restore_check
+          docker exec -i "$PG_CONTAINER" pg_restore -U postgres -d f05_restore_check --exit-on-error < "$work/synthetic.dump"
+          cat > "$work/snapshot.sql" <<'SQL'
+          select format('select %L, count(*), md5(coalesce(string_agg(to_jsonb(t)::text, ''|'' order by to_jsonb(t)::text), '''')) from %I.%I t;',n.nspname||'.'||c.relname,n.nspname,c.relname)
+          from pg_class c join pg_namespace n on n.oid=c.relnamespace
+          where n.nspname in ('public','auth','pilot_private') and c.relkind='r'
+          order by n.nspname,c.relname \gexec
+          select n.nspname,c.relname,c.relrowsecurity,c.relforcerowsecurity,coalesce(c.relacl::text,''),pg_get_userbyid(c.relowner)
+          from pg_class c join pg_namespace n on n.oid=c.relnamespace
+          where n.nspname in ('public','auth','pilot_private') and c.relkind='r' order by 1,2;
+          select schemaname,tablename,policyname,permissive,roles::text,cmd,coalesce(qual,''),coalesce(with_check,'')
+          from pg_policies where schemaname in ('public','auth','pilot_private') order by 1,2,3;
+          select n.nspname,p.proname,pg_get_function_identity_arguments(p.oid),md5(pg_get_functiondef(p.oid)),p.prosecdef,coalesce(p.proacl::text,''),pg_get_userbyid(p.proowner)
+          from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+          where n.nspname in ('public','auth','pilot_private') and p.prokind in ('f','p') order by 1,2,3;
+          select nspname,coalesce(nspacl::text,'') from pg_namespace where nspname in ('public','auth','pilot_private') order by 1;
+          SQL
+          for db in postgres f05_restore_check; do
+            docker exec -i "$PG_CONTAINER" psql -X -qAt -U postgres -d "$db" -v ON_ERROR_STOP=1 < "$work/snapshot.sql" > "$work/$db.txt"
+          done
+          test -s "$work/postgres.txt"
+          diff -u "$work/postgres.txt" "$work/f05_restore_check.txt"
+          if [ "$SUITE" = pilot-release ]; then
+            docker exec -i "$PG_CONTAINER" psql -X -U postgres -d f05_restore_check -v ON_ERROR_STOP=1 <<'SQL'
+          do $$begin
+           if (select count(*) from public.assignments)<>3 or (select count(*) from public.submissions where submitted_at is not null)<>1 then raise exception 'Restored assignment or submission mismatch';end if;
+           if not exists(select 1 from public.assignments where id='10000000-0000-0000-0000-000000000010' and status='closed' and teacher_closed_at is not null) then raise exception 'Closed assignment lost';end if;
+           if has_table_privilege('authenticated','public.assignments','INSERT,UPDATE,DELETE') or has_table_privilege('authenticated','public.assignment_targets','INSERT,UPDATE,DELETE') or has_function_privilege('anon','public.close_activity_assignment(uuid)','EXECUTE') then raise exception 'Restored grants unsafe';end if;
+          end$$;
+          set role authenticated;
+          select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false);
+          do $$begin
+           if public.practice_cloud_allowed() is distinct from false or exists(select 1 from public.student_practice_sessions) then raise exception 'Withdrawn cloud access restored incorrectly';end if;
+           if public.assignment_is_for_student('10000000-0000-0000-0000-000000000001') then raise exception 'Empty selected audience widened after restore';end if;
+           if public.record_assignment_submission('10000000-0000-0000-0000-000000000010') is null then raise exception 'Existing completion lost';end if;
+          end$$;
+          select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',false);
+          do $$begin
+           begin perform public.record_assignment_submission('10000000-0000-0000-0000-000000000010');raise exception 'New completion accepted after closure';exception when raise_exception then if sqlerrm<>'Assignment is not open' then raise;end if;end;
+          end$$;
+          reset role;
+          SQL
+          else
+            docker exec -i "$PG_CONTAINER" psql -X -U postgres -d f05_restore_check -v ON_ERROR_STOP=1 <<'SQL'
+          do $$declare s record;begin
+           select * into s from pilot_private.retention_review_summary();
+           if s.total_authorisations<>2 or s.withdrawn<>1 or s.expired<>1 or s.review_due<>1 then raise exception 'Restored retention state mismatch';end if;
+           if has_schema_privilege('authenticated','pilot_private','USAGE') or has_function_privilege('authenticated','pilot_private.retention_review_summary()','EXECUTE') then raise exception 'Restored private ledger exposed';end if;
+          end$$;
+          set role authenticated;
+          select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false);
+          do $$begin
+           if public.current_role() is not null then raise exception 'Withdrawn learner access restored';end if;
+           perform set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000005',false);
+           if public.current_role() is not null then raise exception 'Expired learner access restored';end if;
+           perform set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000004',false);
+           if public.current_role() is distinct from 'student'::public.user_role then raise exception 'Existing learner denied after restore';end if;
+          end$$;
+          reset role;
+          SQL
+          fi
+          echo "Synthetic $SUITE recovery verified in $(( $(date +%s) - start )) seconds. No production connections or data."
