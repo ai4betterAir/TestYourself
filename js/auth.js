@@ -7,6 +7,11 @@ const setup = document.getElementById('setupNotice');
 const PUBLIC_SITE_URL = 'https://acornandshine.com/';
 const publicAuthUrl = (path) => new URL(path, PUBLIC_SITE_URL).href;
 const REMEMBERED_EMAIL = 'skillupRememberedEmail';
+const MIN_NEW_PASSWORD = 15;
+const newPasswordError = password => Array.from(password).length < MIN_NEW_PASSWORD
+  ? 'Use a password with at least 15 characters. A unique passphrase is a good choice.' : '';
+const rateLimited = error => error?.status === 429 || ['over_request_rate_limit','over_email_send_rate_limit'].includes(error?.code);
+let signInRetryAfter = 0;
 if (!isSupabaseConfigured || !supabase) {
   showSetupNotice(setup);
   if (setup) setup.textContent = 'Account service is unavailable. Please try again later or use the public learning resources without signing in.';
@@ -53,10 +58,15 @@ if (signInForm) {
   const remember = Boolean(document.getElementById('rememberMe')?.checked);
 
   if (!supabase) return message('Account service is unavailable. Please try again later.');
+  if (Date.now() < signInRetryAfter) return message('Too many attempts. Please wait before trying again.');
 
   setBusy(signInForm, true); message('');
   try {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (rateLimited(error)) {
+      signInRetryAfter = Date.now() + 60000;
+      return message('Too many attempts. Please wait at least one minute before trying again.');
+    }
     if (error || !data?.session || !data?.user) return message('Unable to sign in. Check your credentials and email verification.');
     rememberEmail(email, remember);
     location.replace(nextUrl());
@@ -117,7 +127,7 @@ if (signUpForm) {
     const yearLevel = role === 'student' ? document.getElementById('yearLevel').value : null;
 
     if (password !== confirm) return message('The passwords do not match.');
-    if (password.length < 10) return message('Use a password with at least 10 characters.');
+    if (newPasswordError(password)) return message(newPasswordError(password));
 
     if (!fullName) return message(role === 'student' ? 'Enter your preferred learning name.' : 'Enter your full name.');
     if (!['student', 'parent', 'teacher'].includes(role)) return message('Choose an account type.');
@@ -197,7 +207,7 @@ if (resetForm) {
     if (!supabase || !recoveryUser || updating) return;
     const password = document.getElementById('password').value;
     if (password !== document.getElementById('confirmPassword').value) return message('The passwords do not match.');
-    if (password.length < 10) return message('Use a password with at least 10 characters.');
+    if (newPasswordError(password)) return message(newPasswordError(password));
     updating = true;
     setBusy(resetForm, true); message('');
     try {
@@ -209,9 +219,12 @@ if (resetForm) {
       const { error } = await supabase.auth.updateUser({ password });
       if (error) throw error;
       recoveryUser = null;
-      const { error: signOutError } = await supabase.auth.signOut({scope: 'local'});
-      if (signOutError) return message('Password updated, but sign-out could not be confirmed. Sign out before using a shared device.');
-      message('Password updated. Please sign in with your new password.', true);
+      document.getElementById('password').value = '';
+      document.getElementById('confirmPassword').value = '';
+      // Recovery may follow a stolen password: revoke refresh sessions across devices.
+      const { error: signOutError } = await supabase.auth.signOut({scope: 'global'});
+      if (signOutError) return message('Password updated, but sign-out across devices could not be confirmed. Sign in again and contact Support if you suspect unauthorised access.');
+      message('Password updated. Sign in with your new password. Other refresh sessions have been signed out.', true);
       setTimeout(() => location.replace('sign-in.html'), 900);
     } catch (error) {
       message(friendlyError(error));
