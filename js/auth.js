@@ -1,3 +1,4 @@
+import {mountRegion,regionValues} from './education-region.js';
 import { supabase, isSupabaseConfigured, showSetupNotice, friendlyError } from './supabase-client.js?v=profile-setup-fix';
 
 import { safeNext, recoveryState, genericSignupMessage } from './auth-guards.js';
@@ -83,6 +84,8 @@ if (signInForm) {
 
 const signUpForm = document.getElementById('signUpForm');
 if (signUpForm) {
+  const regionField = document.getElementById('educationRegion');
+  if(regionField) mountRegion(regionField);
   const yearField = document.getElementById('yearField');
   const updateRoleFields = () => {
     const role = new FormData(signUpForm).get('role');
@@ -126,6 +129,8 @@ if (signUpForm) {
     const confirm = document.getElementById('confirmPassword').value;
     const yearLevel = role === 'student' ? document.getElementById('yearLevel').value : null;
 
+    const region=regionField?regionValues(regionField):{education_country:'',education_state:''};
+    if(!region.education_country)return message('Choose your country.');
     if (password !== confirm) return message('The passwords do not match.');
     if (newPasswordError(password)) return message(newPasswordError(password));
 
@@ -146,7 +151,7 @@ if (signUpForm) {
         email, password,
         options: {
           emailRedirectTo: publicAuthUrl('dashboard.html'),
-          data: { full_name: fullName, requested_role: role, year_level: yearLevel }
+          data: { full_name: fullName, requested_role: role, year_level: yearLevel, ...region }
         }
       });
       if (error) {
