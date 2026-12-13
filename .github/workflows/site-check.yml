@@ -38,3 +38,4 @@ jobs:
             sleep 1
           done
           node scripts/browser-smoke.js
+          node scripts/g01-performance-smoke.js
