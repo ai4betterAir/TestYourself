@@ -1,0 +1,18 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const accounts=read('accounts.html'), terms=read('terms.html');
+const section=accounts.match(/<section[^>]*\bid="membership"[^>]*>[\s\S]*?<\/section>/)?.[0];
+assert.ok(section,'Membership section missing');
+for(const name of ['Acorn Free','Shine Plus','Shine Educator'])assert.ok(section.includes(name),name);
+assert.equal((section.match(/PROPOSED · NOT AVAILABLE/g)||[]).length,2);
+assert.match(section,/No paid subscription, checkout or trial is currently offered/);
+assert.match(section,/authorised adult/);
+assert.match(section,/do not send card numbers/);
+assert.doesNotMatch(section,/<(?:form|input|iframe|button)\b/i);
+const links=[...section.matchAll(/\bhref="([^"]+)"/g)].map(m=>m[1]);
+assert.ok(links.includes('learning.html')&&links.includes('terms.html')&&links.includes('support.html'));
+assert.ok(links.every(h=>['learning.html','terms.html','support.html'].includes(h)),'Unreviewed membership link');
+assert.match(terms,/do not authorise any payment or recurring subscription/);
+assert.match(terms,/non-excludable rights or remedies/);
+console.log('I09: membership preview, free access and payment-disabled disclosures passed.');
