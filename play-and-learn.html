@@ -7,7 +7,8 @@
 <meta name="description" content="Short maths, English, science and thinking games for Kindergarten and Year 1. Count, spell, match, grow plants and guide a robot.">
 <link rel="icon" href="assets/acorn-and-shine-icon-192.png">
 <link rel="stylesheet" href="css/acorn-games.css?v=28">
-<script defer src="js/acorn-games.js?v=28"></script>
+<script defer src="js/acorn-games.js?v=tree1"></script>
+<link rel="stylesheet" href="css/acorn-tree.css?v=1">
 </head>
 <body>
 <header><a id="home" href="learning.html">← Acorn &amp; Shine</a>
@@ -30,6 +31,12 @@
 <div id="hint" role="status"></div>
 <div id="actions"></div>
 </div></section>
+<aside id="acornGarden" aria-label="My Acorn Tree">
+  <div id="acTree"></div>
+  <div id="acStatus" role="status">Checking game progress…</div>
+</aside>
+<script src="js/supabase-config.js"></script>
+<script src="js/acorn-save.js?v=1"></script>
 </main>
 <footer>Acorn &amp; Shine · Learn · Grow · Shine</footer>
 </body></html>

@@ -249,6 +249,17 @@ async function init() {
     try{const probe=await supabase.from('assignments').select('audience',{head:true,count:'exact'}).limit(1);atomicPublicationReady=!probe.error; if(atomicPublicationReady){const closeProbe=await supabase.from('assignments').select('teacher_closed_at',{head:true,count:'exact'}).limit(1);activityCloseReady=!closeProbe.error;}}catch{atomicPublicationReady=false;}
   }
   configureRole(); render(); bindEvents();setupDashboardNavigation();renderReminders();
+  if (!demoRole && ['student','parent'].includes(profile.role) && $('gameTrees')) {
+    import('./acorn-tree.js?v=1').then(({mountReports})=>{
+      if(dashboardLocked || parentAccessLocked)return;
+      const self=profile.role==='student';
+      mountReports(supabase,$('gameTrees'),()=>self?[{id:user.id,year_level:profile.year_level}]:scopedChildren(),verifyDashboardAccount,self);
+    }).catch(()=>{
+      if(dashboardLocked || parentAccessLocked)return;
+      $('gameTrees').hidden=false;
+      $('gameTrees').textContent='Game progress is unavailable. Reload to try again.';
+    });
+  }
   if(profile.role==='teacher'&&activityCloseReady){$('refreshActivityManagement').onclick=refreshActivityManagement;await refreshActivityManagement();}
   await refreshConnectionReminders();
   supabase.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||(session?.user?.id&&session.user.id!==user.id))lockDashboard('Your account session ended. Sign in again.');});

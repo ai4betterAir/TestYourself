@@ -1,0 +1,25 @@
+#acornGarden{max-width:780px;margin:14px auto;text-align:left;padding:10px 14px;border-radius:20px;background:#fff;border:1px solid #c9dfd1;color:#164a40;font:600 15px/1.45 system-ui,sans-serif}
+body:has(#squirrel) #acornGarden,body:has(#pip) #acornGarden{width:min(760px,96%)}
+.ac-tree{font:600 15px/1.45 system-ui,sans-serif;color:#164a40;margin:8px 0;text-align:left;overflow-wrap:anywhere}
+.ac-tree h3{font-size:17px;margin:14px 0 6px}
+.ac-top{display:flex;align-items:center;gap:14px;background:linear-gradient(108deg,#e2f4e8,#f7faed);border-radius:18px;overflow:hidden;padding:10px}
+.ac-art{width:108px;flex:none;height:96px;position:relative;display:grid;place-items:end center;background:radial-gradient(circle at 78% 22%,#ffdc70 0 10px,transparent 11px),radial-gradient(ellipse 95% 38% at 40% 106%,#86c579 99%,transparent),linear-gradient(#bde8fa,#eeffef);border-radius:16px;isolation:isolate}
+.ac-art span{font-size:54px;line-height:1.35;margin-bottom:4px;white-space:nowrap}
+.ac-art.stage-0 span{font-size:31px}.ac-art.stage-1 span{font-size:38px}.ac-art.stage-6 span{font-size:34px;letter-spacing:-9px;padding-right:8px}
+.ac-art b,.ac-art i{position:absolute;right:4px;bottom:3px;font-size:22px;font-style:normal}
+.ac-art i{top:32%;left:35%;font-size:17px}
+.ac-copy{min-width:0;flex:1}
+.ac-copy strong{font-size:17px}
+.ac-tree progress{display:block;width:100%;height:13px;accent-color:#087560;margin:4px 0}
+.ac-tree small,#acStatus{display:block;font-size:13px;margin:4px 0;color:#34574e}
+.ac-tree summary{cursor:pointer;min-height:44px;padding:12px 0 7px}
+.ac-shelf{display:flex;gap:6px;flex-wrap:wrap}
+.ac-shelf span{padding:8px;background:#fff2cd;color:#654217;border-radius:12px;font-size:14px}
+.ac-shelf .ac-locked{background:#edf2f3;color:#45565d}
+.ac-row{display:flex;justify-content:space-between;gap:6px;padding:8px 0;border-bottom:1px solid #dae7db}
+.ac-row strong{white-space:nowrap}
+.ac-link,.ac-refresh,#acStatus a,#acStatus button{display:inline-block;font:700 14px system-ui;padding:12px 10px;color:#07564b;text-decoration:underline;background:none;border:none;cursor:pointer}
+.card .ac-mark{color:#006150}
+#gameTrees{min-width:0;margin:16px 0}
+#gameTrees[hidden]{display:none!important}
+@media(max-width:480px){.ac-art{width:78px;height:82px}.ac-art.stage-6 span{font-size:26px}.ac-top{gap:9px}.ac-copy strong{font-size:15px}}

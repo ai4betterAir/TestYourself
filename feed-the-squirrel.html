@@ -53,6 +53,7 @@ main{margin-top:5px}.meadow{height:114px}
 @keyframes jump{50%{transform:translateY(-12px) rotate(-5deg)}}
 }
 </style>
+<link rel="stylesheet" href="css/acorn-tree.css?v=1">
 </head>
 <body>
 <header>
@@ -108,6 +109,12 @@ main{margin-top:5px}.meadow{height:114px}
 <div id="prize" hidden>🏆 Fantastic work!<br>You earned five stars.</div>
 <div class="actions"><button id="reset">↺ Clear</button><button id="check">Check ✓</button></div>
 </main>
+<aside id="acornGarden" aria-label="My Acorn Tree">
+  <div id="acTree"></div>
+  <div id="acStatus" role="status">Checking game progress…</div>
+</aside>
+<script src="js/supabase-config.js"></script>
+<script src="js/acorn-save.js?v=1"></script>
 <script>
 'use strict';
 const el = id => document.getElementById(id);
@@ -216,6 +223,7 @@ el('check').onclick = () => {
   solved = true;
   render();
   stars(round+1);
+  window.dispatchEvent(new CustomEvent('acorn-round',{detail:{game_key:'squirrel',year_code:year,round_no:round+1}}));
   el('feedback').textContent = 'Well done! You gave me '+picked.size+' more.';
   el('reset').hidden = true;
   el('pip').classList.add('happy');

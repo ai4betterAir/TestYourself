@@ -77,6 +77,8 @@
       make(make(card,'span',title),'small',older?y:k);
     });
     filter('All');
+    const garden=$('acornGarden');
+    if(garden) $('filters').before(garden);
     return;
   }
   $('library').hidden = true;
@@ -139,6 +141,7 @@
     $('hint').className = 'good';
     hint(text);
     stars(round+1);
+    window.dispatchEvent(new CustomEvent('acorn-round',{detail:{game_key:game[0],year_code:year,round_no:round+1}}));
     tone([523,659,784]);
     actions.replaceChildren();
     button(actions,round===4?'See my trophy':'Next round →',()=>{round++;start();},'primary').focus({preventScroll:true});
