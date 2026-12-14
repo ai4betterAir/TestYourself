@@ -16,7 +16,23 @@
     ['fishing','🎣','Fishing Adventure','Count the bubbles','Make 10 or 20',fishing],
     ['patterns','🔍','Pattern Detective','Find the repeating pattern','Complete longer patterns',patterns],
     ['robot','🤖','Robot Coding','Plan a path','Navigate around rocks',robot],
-    ['garden','🌱','Grow a Garden','Help a seed grow','Explore what plants need',garden]
+    ['garden','🌱','Grow a Garden','Help a seed grow','Explore what plants need',garden],
+    ['pizza','🍕','Pizza Maker','Add the toppings','Make halves and quarters',pizza],
+    ['market','🛒','Little Supermarket','Fill a shopping basket','Pay with Australian coins',market],
+    ['clock','🕒','Tick Tock Clock','Morning, afternoon and night','Read hours and half hours',clock],
+    ['bee','🐝','Spelling Bee','Find the first letter','Fill the spelling gap',bee],
+    ['rhyme','🐸','Rhyming Frog','Find a rhyming picture','Listen for matching endings',rhyme],
+    ['treasure','🏴‍☠️','Treasure Hunt','Match words to pictures','Find sight words in sentences',treasure],
+    ['sentence','🚃','Sentence Train','Put three words in order','Build a complete sentence',sentence],
+    ['story','📖','Story Detective','Put pictures in order','Find clues in short stories',story],
+    ['maze','🌀','Maze Adventure','Guide a rabbit home','Find the key and reach home',maze],
+    ['spot','🦋','Spot the Difference','Find the changed picture','Spot two changes',spot],
+    ['bridge','🌉','Build a Bridge','Fill a gap with blocks','Combine lengths to cross',bridge],
+    ['animals','🐘','Animal Kingdom','Find each animal’s home','Match animals to habitats',animals],
+    ['weather','🌦️','Weather Station','Dress for the weather','Explore Australian seasons',weather],
+    ['recycle','♻️','Recycling Hero','Sort common materials','Reuse, compost and recycle',recycle],
+    ['space','🪐','Space Explorer','Explore the sky','Discover the solar system',space],
+    ['butterfly','🐛','Butterfly Adventure','Follow a butterfly’s life','Explore the life cycle',butterfly]
   ];
   const tints = ['#dcf4dc','#ffebd3','#ffdfdc','#e6e5ff','#d5efff','#fce4ef'];
   const game = games.find(g => g[0]===params.get('game') && g[5]);
@@ -39,14 +55,28 @@
     return b;
   }
   if (!game) {
-    $('intro').textContent = (older?'Year 1':'Kindergarten')+' · Choose one of 12 adventures.';
+    const groups = {
+      Maths: 'squirrel balloons train shapes fishing pizza market clock',
+      English: 'alphabet phonics words bee rhyme treasure sentence story',
+      Thinking: 'memory patterns robot maze spot bridge',
+      Science: 'garden animals weather recycle space butterfly'
+    };
+    function filter(name) {
+      const keys = groups[name]?.split(' ');
+      for (const card of $('cards').children) card.hidden = !!keys && !keys.includes(card.dataset.key);
+      for (const b of $('filters').children) b.setAttribute('aria-pressed',b.textContent===name);
+      $('intro').textContent = (older?'Year 1':'Kindergarten')+' · '+(keys?.length || games.length)+' games to explore';
+    }
+    for (const name of ['All',...Object.keys(groups)]) button($('filters'),name,()=>filter(name));
     games.forEach(([key,icon,title,k,y],i) => {
       const card = make($('cards'),'a','','card');
+      card.dataset.key = key;
       card.href = url(year,key);
       card.style.setProperty('--tint',tints[i%6]);
       make(card,'span',icon,'icon').setAttribute('aria-hidden','true');
       make(make(card,'span',title),'small',older?y:k);
     });
+    filter('All');
     return;
   }
   $('library').hidden = true;
@@ -400,6 +430,366 @@
       }
       if (x===answer) btn.addEventListener('click',()=>plant.textContent=stages[round+1]?.[0]||'🌻🌷🌻');
     });
+  }
+  // Pick one of five distinct challenges per play-through.
+  function drawRound(items) {
+    if (!round) deck=mix(items);
+    return deck[round];
+  }
+  function check(label,run) {
+    button(actions,label,run,'primary');
+  }
+  function pizza() {
+    const parts=older ? [2,4,4,4,4][round] : 8;
+    const needed=older ? [1,1,2,3,4][round] : 2+round;
+    const fraction=['one half','one quarter','one half','three quarters','one whole pizza'][round];
+    const food=['🍄','🍅','🫒','🫑','🍄'][round];
+    ask(older?'Put toppings on '+fraction+'.':'Add '+needed+' toppings. Tap a slice to change it.');
+    const pie=make(board,'div','','pie');
+    for (let i=0;i<parts/2;i++) {
+      const cut=make(pie,'i');
+      cut.style.transform='rotate('+(i*360/parts)+'deg)';
+    }
+    const total=make(board,'div','0 of '+parts+' slices');
+    total.setAttribute('role','status');
+    let count=0;
+    for(let i=0;i<parts;i++) {
+      const angle=(i+.5)*Math.PI*2/parts;
+      const b=button(pie,'+',()=>{
+        const add=b.getAttribute('aria-pressed')!=='true';
+        b.setAttribute('aria-pressed',add);
+        b.textContent=add?food:'+';
+        count+=add?1:-1;
+        total.textContent=count+' of '+parts+' slices';
+        hint('');
+      });
+      b.style.left=(50+33*Math.sin(angle))+'%';
+      b.style.top=(50-33*Math.cos(angle))+'%';
+      b.setAttribute('aria-label','Slice '+(i+1));
+      b.setAttribute('aria-pressed','false');
+    }
+    check('Serve pizza',()=>{
+      if(count===needed) win(older?needed+' out of '+parts+' makes '+fraction+'!':'Exactly '+needed+' toppings!');
+      else hint((count<needed?'Add ':'Remove ')+Math.abs(needed-count)+' more.');
+    });
+  }
+  function market() {
+    const [pic,name]=drawRound([['🍎','apples'],['🍐','pears'],['🍌','bananas'],['🥕','carrots'],['🍋','lemons']]);
+    const price=older?[15,25,35,60,85][round]:2+round;
+    const unit=older?'c':'';
+    ask(older?'Pay exactly '+price+' cents. Tap a coin to spend it.':'Put '+price+' '+name+' in your basket.');
+    make(board,'div',pic+(older?' '+price+'c':''),'goods');
+    const till=make(board,'div','','receipt');
+    const shelf=line('choices');
+    const cart=[];
+    function update() {
+      const sum=cart.reduce((a,b)=>a+b,0);
+      till.textContent='🧺 '+(older?cart.map(n=>n+'c').join(' + '):pic.repeat(sum))+(sum?' = ':'')+sum+unit;
+      hint('');
+    }
+    for(const value of older?[5,10,20,50]:[1]) {
+      button(shelf,older?value+'c':'+ '+pic,()=>{
+        if(cart.length>=18) return hint('Undo a few items first.');
+        cart.push(value);
+        update();
+      },older?'coin':'');
+    }
+    update();
+    button(actions,'Undo',()=>{cart.pop();update();});
+    check('Check out',()=>{
+      const diff=price-cart.reduce((a,b)=>a+b,0);
+      if (!diff) win('Exactly right! Your shopping is ready.');
+      else hint(diff>0?'Add '+diff+unit+' more.':'You have '+(-diff)+unit+' too much. Try Undo.');
+    });
+  }
+  function clock() {
+    if (!older) {
+      const [pic,q,a]=drawRound([
+        ['🌅','The sun is rising. What time of day is it?','Morning'],
+        ['🌃','The sky is dark and stars are out. What time is it?','Night'],
+        ['🏫','School ends at 3 pm. When is that?','Afternoon'],
+        ['🥣','Pip eats breakfast at 7 am. When is that?','Morning'],
+        ['🛝','We play at 2 pm after lunch. When is that?','Afternoon']
+      ]);
+      ask(q);big(pic);
+      choose(a,['Morning','Afternoon','Night'],'Morning comes before noon. Afternoon follows noon.',a+' is right!','labels');
+      return;
+    }
+    const h=drawRound(range(1,12)), half=round%2===1 || round===4;
+    const time=(hour,minutes)=>hour+(minutes?':30':':00');
+    const face=make(board,'div','','clock');
+    face.setAttribute('aria-label','Long hand on '+(half?6:12)+', short hand '+(half?'halfway past ':'on ')+h);
+    ask('What time does the clock show?');
+    for(let i=1;i<=12;i++){
+      const digit=make(face,'span',i);
+      digit.style.left=(50+41*Math.sin(i*Math.PI/6))+'%';
+      digit.style.top=(50-41*Math.cos(i*Math.PI/6))+'%';
+    }
+    make(face,'i','','short').style.transform='rotate('+(30*h+(half?15:0))+'deg)';
+    make(face,'i','','long').style.transform='rotate('+(half?180:0)+'deg)';
+    const answer=time(h,half);
+    choose(answer,[time(h,!half),time(h%12+1,half)],'The long hand on 6 means half past. On 12 it means o’clock.',answer+' is correct.','labels');
+  }
+  function bee() {
+    const [pic,word,index]=drawRound(older?[
+      ['🐝','bee',1],['🌧️','rain',1],['🐑','sheep',1],['🦆','duck',2],['🐸','frog',1]
+    ]:[['⚽','ball',0],['🐈','cat',0],['🐕','dog',0],['🐟','fish',0],['🌞','sun',0]]);
+    const letter=word[index];
+    ask(older?'Which letter is missing?':'Which letter starts the word?', 'The word is '+word+'. Which letter is missing?');
+    big(pic);
+    const label=make(board,'div',word.slice(0,index)+'_'+word.slice(index+1),'letters');
+    button(actions,'Show word',()=>hint(word));
+    choose(letter,[...'bcdfrshkpa'],'Say “'+word+'” slowly.','🐝 You spelled '+word+'!', '',3,(b,x)=>{
+      if(x===letter)b.addEventListener('click',()=>label.textContent=word);
+    });
+  }
+  function rhyme() {
+    const [word,match,x,y]=drawRound(older?[
+      ['light','kite','lake','cat'],['blue','shoe','black','boat'],['tree','key','toy','car'],['cake','snake','sock','cup'],['play','day','dog','pen']
+    ]:[['cat','hat','sun','dog'],['bee','tree','fish','star'],['car','star','hat','sun'],['log','dog','fish','bee'],['dish','fish','dog','hat']]);
+    const pics={hat:'🎩',sun:'☀️',dog:'🐕',tree:'🌳',fish:'🐟',star:'⭐',bee:'🐝'};
+    ask('Which word rhymes with “'+word+'”?','Which word rhymes with '+word+'? '+[match,x,y].sort().join(', '));
+    big('🐸');
+    choose(match,[x,y],'Listen for the same ending sound as “'+word+'”.',word+' and '+match+' rhyme!','labels',3,(b,v)=>{
+      if(!older)b.textContent=pics[v]+' '+v;
+    });
+  }
+  function treasure() {
+    const [clue,a,b,c]=drawRound(older?[
+      ['I ___ a red kite.','see','run','blue'],['We went ___ the park.','to','is','big'],
+      ['The dog ___ asleep.','is','go','my'],['She ___ a pet duck.','has','are','the'],['They ___ at school.','are','my','a']
+    ]:[['🔑','key','sun','dog'],['🗺️','map','cap','fox'],['⛵','boat','cat','hat'],['🐚','shell','ball','fish'],['🌴','tree','cup','hen']]);
+    ask(older?'Find the word that completes the message.':'Find the word that matches the picture.',
+      older?'Which word fits? '+clue.replace('___','blank'):'Which word means '+a+'?');
+    const treasure=make(board,'div',clue,older?'goods':'big');
+    choose(a,[b,c],older?'Read the sentence with each word.':'Listen for a word starting with '+a[0]+'.','You found the treasure! 💎','labels',3,(btn,v)=>{
+      if(v===a)btn.addEventListener('click',()=>treasure.textContent=older?clue.replace('___',a):'💎');
+    });
+  }
+  function orderTiles(items,labels,success) {
+    const answer=line('assembly');
+    const tray=line('choices labels');
+    let pos=0;
+    const shuffled=mix(items);
+    if(shuffled.join()===items.join())shuffled.reverse();
+    shuffled.forEach(item=>{
+      const b=button(tray,item,()=>{
+        if(item!==items[pos]) return hint('Try “'+(labels?.[pos]||items[pos])+'” next.');
+        b.disabled=true;
+        b.style.opacity='.35';
+        make(answer,'span',item);
+        tone([380+pos*70]);
+        hint('');
+        if(++pos===items.length)win(success);
+      });
+      if(labels)b.setAttribute('aria-label',labels[items.indexOf(item)]);
+    });
+  }
+  function sentence() {
+    const [pic,text]=drawRound(older?[
+      ['🐇','The little rabbit eats carrots.'],['🦜','A green parrot can fly.'],['🚲','I ride my red bike.'],['🐳','The big whale swims fast.'],['☔','We need an umbrella today.']
+    ]:[['🐈','The cat sleeps.'],['🐦','A bird sings.'],['🚂','Trains go fast.'],['🐠','Fish can swim.'],['🌙','The moon shines.']]);
+    ask('Tap the words in order to build the sentence.','Build this sentence. '+text);
+    make(board,'div',pic,'goods');
+    orderTiles(text.split(' '),null,'🚂 '+text);
+  }
+  function story() {
+    if(!older){
+      const [pics,labels]=drawRound([
+        [['🥚','🐣','🐔'],['Egg','Hatching chick','Grown hen']],
+        [['🌱','🌳','🍎'],['Seedling','Tree','Apple']],
+        [['🌱','🌷','💐'],['Sprout','Flower','Bouquet']],
+        [['☀️','🌇','🌙'],['Day','Sunset','Night']],
+        [['🌧️','🌈','☀️'],['Rain','Rainbow','Sunshine']]
+      ]);
+      const tale='First '+labels[0].toLowerCase()+', then '+labels[1].toLowerCase()+', finally '+labels[2].toLowerCase()+'.';
+      ask('Retell the story by tapping the pictures.',tale);
+      make(board,'div',tale,'story');
+      orderTiles(pics,labels,'You put the story in order!');
+      return;
+    }
+    const [text,q,a,b,c,clue]=drawRound([
+      ['Mia took her umbrella. On the way home she jumped in puddles.','What was the weather like?','Rainy','Snowy','Dry','Look for puddles.'],
+      ['Sam put a bowl of milk on the floor. A kitten lapped it up.','Who drank the milk?','The kitten','Sam','A puppy','Find who lapped it up.'],
+      ['Ava made a sandwich. She packed it in her bag and walked to school.','What did Ava do first?','Made lunch','Packed her bag','Walked','Read the first sentence.'],
+      ['Noah yawned and rubbed his eyes. He curled up under a blanket.','How did Noah feel?','Tired','Hungry','Excited','Think about why we yawn.'],
+      ['Pip buried a nut beside the gate. Later he dug it up.','Where did Pip dig?','By the gate','In a pond','On a hill','Find where he buried the nut.']
+    ]);
+    ask(q,text+' '+q);
+    make(board,'div',text,'story');
+    choose(a,[b,c],clue,'You found the clue!','labels');
+  }
+  function maze() {
+    const map=drawRound(older?[
+      ['S.#.H','#.#.#','..K..','.###.','.....'],
+      ['H...#','###..','K.#.#','..#..','#...S'],
+      ['..K..','.#.#.','S#.#H','.#.#.','.....'],
+      ['S...#','##.#H','...#.','.###.','K....'],
+      ['K#..S','.#.##','...#.','.#...','...#H']
+    ]:[
+      ['S..','#..','.#H'],['H#.','...','.#S'],['..H','.#.','S..'],['.S#','#..','H..'],['..S','.#.','H#.']
+    ]);
+    const size=map.length, tiles=map.join('');
+    const grid=line('grid maze');
+    grid.style.setProperty('--cols',size);
+    const cells=[...tiles].map(t=>make(grid,'span',t==='#'?'🌳':t==='H'?'🏡':t==='K'?'🔑':''));
+    let pos=tiles.indexOf('S'), key=!older;
+    cells[pos].textContent='🐇';
+    ask(older?'Collect the key, then hop home.':'Help the rabbit hop home. Avoid the trees.');
+    const pad=line('choices');
+    ['↑','→','↓','←'].forEach((arrow,i)=>{
+      button(pad,arrow,()=>{
+        const next=pos+[-size,1,size,-1][i];
+        if(!tiles[next] || Math.abs(next%size-pos%size)>1 || tiles[next]==='#') return hint('That way is blocked. Try another arrow.');
+        if(tiles[next]==='H' && !key)return hint('Find the key first.');
+        cells[pos].textContent='';
+        pos=next;
+        cells[pos].textContent='🐇';
+        if(tiles[pos]==='H')return win('Home at last!');
+        if(tiles[pos]==='K')key=true;
+        hint(older && key?'🔑 You have the key!':'');
+        tone([450]);
+      }).setAttribute('aria-label',['Up','Right','Down','Left'][i]);
+    });
+  }
+  function spot() {
+    const size=older?4:3, count=size*2;
+    const pics=mix(['🍎','🍐','🍋','🍇','🍓','🍉','🍒','🥝','🍍','🍊']);
+    const changes=mix(range(0,count-1)).slice(0,older?2:1);
+    const top=line('grid compare'), bottom=line('grid compare');
+    top.style.setProperty('--cols',size);
+    bottom.style.setProperty('--cols',size);
+    ask('Tap '+(older?'both changed fruits':'the changed fruit')+' in the bottom box.');
+    let left=changes.length;
+    for(let i=0;i<count;i++){
+      make(top,'span',pics[i]);
+      const j=changes.indexOf(i);
+      button(bottom,j<0?pics[i]:pics[count+j],b=>{
+        if(j<0)return hint('That fruit is the same. Look at the next pair.');
+        b.className='hit';
+        b.disabled=true;
+        if(--left===0)win('You spotted every change!');
+        else hint('One more to find!');
+      });
+    }
+  }
+  function bridge() {
+    const goal=older?[5,7,8,9,10][round]:3+round;
+    const pieces=older?[[2,3,4],[2,3,4],[2,3,5],[3,4,5],[2,3,5]][round]:Array(goal).fill(1);
+    ask(older?'Build a bridge exactly '+goal+' blocks long. Use each piece once.':'Fill all '+goal+' spaces so the car can cross.');
+    const river=line('river');
+    const car=make(river,'span','🚗');
+    const slots=range(1,goal).map(()=>make(river,'span',''));
+    make(river,'span','🏁');
+    const controls=line('choices');
+    let used=0;
+    const history=[];
+    function paint(){
+      slots.forEach((s,i)=>s.className=i<used?'built':'');
+      hint(used+' of '+goal+' blocks');
+    }
+    mix(pieces).forEach(n=>button(controls,older?'+'+n:'🧱',b=>{
+      if(n+used>goal)return hint('Too long! Undo a piece and try a different length.');
+      b.disabled=true;
+      b.style.opacity='.35';
+      history.push([n,b]);
+      used+=n;
+      paint();
+      if (used===goal) {
+        car.textContent='🏁';
+        river.lastChild.textContent='🚗';
+        win('Across safely! '+history.map(p=>p[0]).join(' + ')+' = '+goal);
+      } else tone([400+30*used]);
+    }));
+    button(actions,'Undo',()=>{
+      if(!history.length)return;
+      const [n,b]=history.pop();
+      b.disabled=false;b.style.opacity='1';
+      used-=n;paint();
+    });
+    paint();
+  }
+  // Each fact card includes an explanation for successful and unsuccessful attempts.
+  function explore(cards, ordered=false) {
+    const [pic,q,a,b,c,fact]=ordered?cards[round]:drawRound(cards);
+    ask(q,q+' '+[a,b,c].sort().join('. ')+'.');
+    big(pic);
+    choose(a,[b,c],fact,fact,'labels');
+  }
+  function animals() {
+    explore(older?[
+      ['🐨','Where would a koala find its favourite leaves?','Eucalypt forest','Open ocean','Ice shelf','Koalas eat leaves from certain eucalypt trees.'],
+      ['🐪','Which habitat suits a camel that can go days without drinking?','Dry desert','Coral reef','Icy sea','Water can be scarce in a desert.'],
+      ['🐸','Where could a frog lay eggs that hatch into swimming tadpoles?','Freshwater pond','Dry sand','Hot pavement','Tadpoles need water to swim in.'],
+      ['🐠','Where could a clownfish shelter among sea anemones?','Coral reef','Grassland','Snowfield','Clownfish live with sea anemones on reefs.'],
+      ['🐻‍❄️','Where can a polar bear hunt seals on sea ice?','Arctic','Rainforest','Desert','Polar bears live in the far north.']
+    ]:[
+      ['🐝','Where does a honey bee live with other bees?','Hive','Kennel','Burrow','Honey bees live together in a hive.'],
+      ['🐟','Where can a fish swim?','Water','Tree','Sand','Fish use their fins to swim in water.'],
+      ['🐦','Where might a bird keep its eggs?','Nest','Web','Hive','Many birds build nests for their eggs.'],
+      ['🐇','Where can a rabbit hide underground?','Burrow','Pond','Tree','A burrow is a tunnel in the ground.'],
+      ['🕷️','What does a spider spin to catch flies?','Web','Nest','Shell','Many spiders spin sticky webs.']
+    ]);
+  }
+  function weather() {
+    explore(older?[
+      ['🏖️','Which season is January in Sydney?','Summer','Winter','Spring','December, January and February are summer in Sydney.'],
+      ['🍂','Which season follows summer in Sydney?','Autumn','Spring','Winter','Autumn runs from March to May.'],
+      ['🧣','It is July in Sydney. Which season is it?','Winter','Summer','Autumn','June, July and August are winter months.'],
+      ['🌷','Which season begins in September in Sydney?','Spring','Autumn','Summer','Spring comes after winter.'],
+      ['📅','Which season comes between spring and autumn in Sydney?','Summer','Winter','Spring','Summer follows spring and comes before autumn.']
+    ]:[
+      ['🌧️','What will keep you dry in the rain?','Raincoat','Socks','Sandals','A raincoat keeps rain off your clothes.'],
+      ['❄️','What keeps your hands warm in snow?','Gloves','Boots','Hat','Gloves cover your hands.'],
+      ['☀️','What shades your face on a sunny day?','Wide hat','Mittens','Scarf','A wide brim gives your face shade.'],
+      ['💨','What can make a kite fly?','Wind','Fog','Snow','Moving air helps lift a kite.'],
+      ['🌧️','What keeps your feet dry in puddles?','Gumboots','Shorts','Cap','Gumboots keep out water.']
+    ]);
+  }
+  function recycle() {
+    explore(older?[
+      ['🍌','What can a banana peel become in a compost heap?','Compost','Glass','Metal','Food scraps can break down into compost.'],
+      ['🛍️','How can you reuse a strong shopping bag?','Take it shopping','Throw it out','Cut it up','Use the bag again on your next trip.'],
+      ['📄','What saves paper when only one side is used?','Draw on the back','Bin it','Tear it up','Use both sides before recycling paper.'],
+      ['🥫','What material can be recovered from a steel food can?','Metal','Paper','Glass','Steel is a metal that can be recycled.'],
+      ['🧸','How can a clean toy you have outgrown be reused?','Pass it on','Bury it','Break it','Another child can play with it.']
+    ]:[
+      ['📰','What is a newspaper made of?','Paper','Metal','Glass','Newspapers are printed on paper.'],
+      ['🥫','What is a steel can made of?','Metal','Paper','Fruit','Steel is a metal.'],
+      ['🍎','Which group does an apple core belong to?','Food scraps','Glass','Metal','An apple core is leftover food.'],
+      ['📦','What is a cardboard box made of?','Paper fibres','Glass','Metal','Cardboard is made from paper fibres.'],
+      ['🍂','Where does a fallen leaf belong?','Garden scraps','Glass','Plastic','Leaves can become compost.']
+    ]);
+  }
+  function space() {
+    explore(older?[
+      ['🪐','Which planet is famous for its bright rings?','Saturn','Mars','Earth','Saturn has wide rings made mostly of ice.'],
+      ['🔴','Which planet is called the Red Planet?','Mars','Venus','Neptune','Rust in the dust gives Mars its red colour.'],
+      ['🌍','What does Earth orbit?','Sun','Moon','Mars','Earth travels around the Sun once a year.'],
+      ['🌙','Why can we see the Moon shine?','It reflects sunlight','It is a star','It burns wood','Sunlight bounces off the Moon.'],
+      ['🌀','Which is the largest planet in our solar system?','Jupiter','Earth','Mars','Jupiter is the biggest of the eight planets.']
+    ]:[
+      ['🌍','Which planet do we live on?','Earth','Mars','Saturn','Earth is our home planet.'],
+      ['☀️','What gives us daylight?','Sun','Moon','Cloud','The Sun gives Earth light and warmth.'],
+      ['🌙','What goes around Earth and can look like a crescent?','Moon','Cloud','Star','The Moon travels around Earth.'],
+      ['🚀','Which vehicle can fly into space?','Rocket','Car','Boat','A rocket can travel into space.'],
+      ['🔭','What helps us see faraway planets?','Telescope','Clock','Radio','A telescope makes faraway objects look closer.']
+    ]);
+  }
+  function butterfly() {
+    explore(older?[
+      ['🍃','Why do many butterflies lay eggs on particular plants?','Food for young','To grow roots','To make rain','Hatching caterpillars can eat the leaves.'],
+      ['🐛','What is the name for a young butterfly in its feeding stage?','Larva','Adult','Egg','A caterpillar is a butterfly larva.'],
+      ['🌿','What is a butterfly’s pupa called?','Chrysalis','Nest','Hive','Inside a chrysalis the caterpillar changes.'],
+      ['🦋','Which stage has wings?','Adult','Larva','Egg','Adult butterflies use wings to fly.'],
+      ['🔄','Which order is correct after the egg hatches?','Larva → pupa → adult','Adult → larva → pupa','Pupa → larva → adult','A caterpillar becomes a pupa before it becomes an adult.']
+    ]:[
+      ['🍃','A butterfly lays something tiny on a leaf. What is it?','Egg','Stone','Seed','A butterfly starts life as an egg.'],
+      ['🐛','What hatches from the egg?','Caterpillar','Bird','Fish','A tiny caterpillar crawls out.'],
+      ['🌿','What do many caterpillars eat as they grow?','Leaves','Stones','Sand','Many caterpillars munch on leaves.'],
+      ['🐛','What does a caterpillar become before it grows into a butterfly?','Chrysalis','Egg','Flower','It changes inside a chrysalis.'],
+      ['🦋','What comes out of the chrysalis?','Butterfly','Seed','Tadpole','An adult butterfly emerges and spreads its wings.']
+    ],true);
   }
   start();
 })();

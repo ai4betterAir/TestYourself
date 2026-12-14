@@ -83,3 +83,29 @@ nav a,button,.toolbar a{padding:9px 11px}
 .route{max-width:min(300px,36vh)}
 @media(max-width:600px){.route{max-width: min(265px,32vh)}}
 @media(max-height:750px){#board:has(.route){gap:8px;margin:8px auto}#panel:has(.route) #hint:empty{min-height:0;margin:8px}}
+#filters{display:flex;gap:7px;flex-wrap:wrap;margin:18px 0 0}
+#filters button[aria-pressed=true]{background:#00625a;color:white}
+#board .labels button,#board .coin{font-size:clamp(16px,3vw,21px);padding:10px 14px;min-width:48px}
+#board .coin{border-radius:50%;aspect-ratio:1;background:linear-gradient(130deg,#fff,#d8dee4);border:3px double #68808d}
+.pie,.clock{width:min(245px,75vw);aspect-ratio:1;border-radius:50%;position:relative}
+.pie{border:9px solid #b9652a;background:#ffdb79;box-shadow:inset 0 0 0 5px #df873e,0 6px #793f17}
+.pie button,.clock span{position:absolute;translate:-50% -50%}
+.pie button{background:#fff5;min-width:44px;font-size:24px;border-radius:50%;padding:0}
+.pie button[aria-pressed=true]{background:#fff9}
+.clock{background:white;border:7px solid #116b60;box-shadow:0 5px #073e38;font-size:21px}
+.clock i{position:absolute;bottom:50%;left:calc(50% - 3px);width:6px;border-radius:6px;transform-origin:bottom;background:#16445a;height:24%}
+.clock i.long{width:4px;left:calc(50% - 2px);height:34%;background:#ba4729}
+.goods,.letters{font-size:clamp(25px,5vw,38px)}
+.letters{letter-spacing:6px}
+.story,.receipt,.assembly{background:#ffffffd9;border-radius:16px;border:2px dashed #6ea59b;max-width:520px;padding:14px;line-height:1.55;overflow-wrap:anywhere}
+.assembly{min-height:58px;min-width:60%}
+#board .compare{background:#d6eae1;padding:7px;max-width:315px}
+#board .compare>*{background:white}
+#board .compare button.hit{background:#96e8ad}
+#board .maze{max-width:310px;gap:4px}
+.river{width:100%;background:#a7e6f2;gap:2px;border-radius:20px;padding:14px 3px}
+.river span{flex:1;border:1px dashed #236376;height:36px;display:grid;place-items:center;font-size:clamp(16px,4vw,26px)}
+.river span:first-child,.river span:last-child{background:#bcdf8c;border:none}
+.river .built{background:#d79449;border:2px solid #81512c}
+@media(max-width:480px){#filters button{font-size:14px;padding:6px 10px}.hero p{max-width:70%}#board .maze{max-width:260px}}
+.pie i{position:absolute;top:0;bottom:0;left:calc(50% - 1px);width:2px;background:#a15321;pointer-events:none}
