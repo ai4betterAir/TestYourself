@@ -113,6 +113,7 @@ main{margin-top:5px}.meadow{height:114px}
 <div id="prize" hidden>🏆 Fantastic work!<br>You earned five stars.</div>
 <div class="actions"><button id="reset">↺ Clear</button><button id="check">Check ✓</button></div>
 </main>
+<script src="js/acorn-listen.js?v=1"></script>
 <aside id="acornGarden" aria-label="My Acorn Tree">
   <div id="acTree"></div>
   <div id="acStatus" role="status">Checking game progress…</div>
@@ -156,7 +157,7 @@ function stars(n) {
   el('stars').setAttribute('aria-label', n + ' of 5 stars');
 }
 function nextRound() {
-  window.speechSynthesis?.cancel();
+  stopListening();
   solved = false;
   picked.clear();
   const older = year === '1';
@@ -207,6 +208,7 @@ function render() {
 }
 el('reset').onclick = () => { picked.clear(); render(); };
 el('check').onclick = () => {
+  stopListening();
   if (round === 5) return begin(year);
   if (solved) {
     if (++round < 5) return nextRound();
@@ -234,17 +236,7 @@ el('check').onclick = () => {
   el('check').textContent = round===4 ? 'See my trophy' : 'Next round →';
   chime([523,659,784]);
 };
-el('listen').hidden = !window.speechSynthesis || !window.SpeechSynthesisUtterance;
-el('listen').onclick = () => {
-  speechSynthesis.cancel();
-  const message = new SpeechSynthesisUtterance(el('prompt').innerText);
-  message.lang = 'en-AU';
-  message.rate = .83;
-  message.onerror = e => {
-    if (!['interrupted','canceled'].includes(e.error)) el('listen').textContent = 'Voice unavailable';
-  };
-  speechSynthesis.speak(message);
-};
+const stopListening=window.acornListen(el('listen'),()=>el('prompt').innerText);
 function switchTo(level) {
   if (level === year) return;
   history.replaceState(null,'','?year='+level);

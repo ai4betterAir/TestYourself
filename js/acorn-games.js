@@ -128,17 +128,7 @@
       });
     } catch { /* The games also work without audio. */ }
   }
-  $('listen').hidden = !window.speechSynthesis || !window.SpeechSynthesisUtterance;
-  $('listen').onclick = () => {
-    speechSynthesis.cancel();
-    const msg = new SpeechSynthesisUtterance(speech);
-    msg.lang = 'en-AU';
-    msg.rate = .82;
-    msg.onerror = e => {
-      if (!['interrupted','canceled'].includes(e.error)) $('listen').textContent = 'Voice unavailable';
-    };
-    speechSynthesis.speak(msg);
-  };
+  const stopListening=window.acornListen($('listen'),()=>speech);
   function ask(text, spoken=text) {
     $('question').textContent = text;
     speech = spoken;
@@ -150,6 +140,7 @@
   }
   function win(text) {
     if (won) return;
+    stopListening();
     won = true;
     board.querySelectorAll('button').forEach(b=>b.disabled=true);
     $('hint').className = 'good';
@@ -161,7 +152,7 @@
     button(actions,round===4?'See my trophy':'Next round →',()=>{round++;start();},'primary').focus({preventScroll:true});
   }
   function start() {
-    window.speechSynthesis?.cancel();
+    stopListening();
     board.replaceChildren();
     actions.replaceChildren();
     $('hint').className = '';
