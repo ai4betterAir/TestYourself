@@ -16,7 +16,7 @@ window.acornListen=(button,question)=>{
   alternate.style.fontSize='14px';
   alternate.hidden=true;
   panel.append(alternate);
-  let active=false,sequence=0,utterance,worker,context,source,timeout,backupPreferred=false;
+  let active=false,sequence=0,utterance,worker,context,source,timeout,pending,cached;
   function voices(){
     try{return engine?.getVoices().filter(v=>/^en([-_]|$)/i.test(v.lang))||[];}
     catch{return [];}
@@ -25,6 +25,8 @@ window.acornListen=(button,question)=>{
   function stop(){
     sequence++;
     active=false;
+    pending?.abort();
+    pending=null;
     clearTimeout(timeout);
     if(utterance){
       utterance.onstart=utterance.onend=utterance.onerror=null;
@@ -60,7 +62,7 @@ window.acornListen=(button,question)=>{
     stop();
     const id=sequence;
     active=true;
-    backupPreferred=true;
+
     button.textContent='■ Stop';
     status.textContent='Preparing voice…';
     timeout=setTimeout(()=>fail(id),30000);
@@ -88,20 +90,61 @@ window.acornListen=(button,question)=>{
     }catch{fail(id);}
   }
   function spoken(){
-    return String(question()||'').replace(/[“”]/g,'')
+    return promptText().replace(/[“”]/g,'')
       .replace(/(\d+)\s*\/\s*(\d+)/g,'$1 over $2')
       .replace(/cm²/g,'square centimetres').replace(/cm³/g,'cubic centimetres')
       .replace(/×/g,' times ').replace(/÷/g,' divided by ').replace(/−/g,' minus ')
       .replace(/\+/g,' plus ').replace(/=/g,' equals ').replace(/%/g,' percent ')
       .replace(/\s+/g,' ').trim();
   }
+  function promptText(){
+    return String(question()||'').replace(/\s+/g,' ').trim();
+  }
+  async function recording([file,start,duration]){
+    const id=++sequence;
+    active=true;
+    button.textContent='■ Stop';
+    status.textContent='Preparing voice…';
+    const fallback=()=>{
+      if(id!==sequence)return;
+      stop();
+      deviceVoice();
+    };
+    timeout=setTimeout(fallback,10000);
+    try{
+      if(cached?.file!==file){
+        pending=new AbortController();
+        const response=await fetch('assets/game-voice/clear-'+file+'.mp3',{signal:pending.signal});
+        if(!response.ok)throw new Error('Recording unavailable');
+        const buffer=await context.decodeAudioData(await response.arrayBuffer());
+        if(id!==sequence)return;
+        cached={file,buffer};
+        pending=null;
+      }
+      if(context.state!=='running')await context.resume();
+      if(id!==sequence)return;
+      if(context.state!=='running' || cached.buffer.duration*1000+80<start+duration)return fallback();
+      clearTimeout(timeout);
+      status.textContent='';
+      source=context.createBufferSource();
+      source.buffer=cached.buffer;
+      source.connect(context.destination);
+      source.onended=()=>{if(id===sequence)stop();};
+      source.start(0,start/1000,duration/1000);
+    }catch{fallback();}
+  }
   function play(){
     if(active)return stop();
     unlock();
+    const clip=window.acornNarration?.[promptText()];
+    if(context && Array.isArray(clip))return recording(clip);
+    deviceVoice();
+  }
+  function deviceVoice(){
     const text=spoken();
     if(!text)return;
     const list=voices();
-    if(backupPreferred || !engine || !window.SpeechSynthesisUtterance)return backup(text);
+    if(!engine || !window.SpeechSynthesisUtterance)return backup(text);
     const id=++sequence;
     active=true;
     button.textContent='■ Stop';
@@ -109,10 +152,11 @@ window.acornListen=(button,question)=>{
     const fallback=()=>{if(sequence===id)backup(text);};
     try{
       const msg=utterance=new SpeechSynthesisUtterance(text);
-      const choice=list.find(v=>/^en[-_]AU$/i.test(v.lang))||list.find(v=>v.localService)||list[0];
+      const choice=list.find(v=>/natural|premium|enhanced|neural/i.test(v.name))||
+        list.find(v=>/^en[-_]US$/i.test(v.lang))||list.find(v=>v.localService)||list[0];
       if(choice)msg.voice=choice;
-      msg.lang=choice?.lang||'en-AU';
-      msg.rate=.85;
+      msg.lang=choice?.lang||'en-US';
+      msg.rate=.9;
       msg.volume=1;
       let started=0;
       msg.onstart=()=>{
