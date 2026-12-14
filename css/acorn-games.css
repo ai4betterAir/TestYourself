@@ -1,0 +1,85 @@
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#f6f8ef;color:#153f39;font:650 17px 'Trebuchet MS',system-ui,sans-serif}
+header,main{width:min(1050px,94%);margin:auto}
+header,nav,.toolbar,.progress,#actions,.choices,.line{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header{padding:18px 0}nav{gap:4px}
+a,button{color:inherit;font:inherit;text-decoration:none;touch-action:manipulation}
+button,nav a,.toolbar a,header>a{cursor:pointer;display:inline-grid;place-items:center;min-height:46px;padding:10px 15px;border:none;border-radius:16px;background:#e3f0e5}
+header>a{background:none;padding-inline:0;font-weight:900}
+button:enabled:hover,.card:hover{transform:translateY(-2px)}
+button:enabled:active{transform:translateY(2px)}
+nav a[aria-current],.primary{background:#00625a;color:white}
+:focus-visible{outline:4px solid #154ab3;outline-offset:3px}
+.hero,#panel,.card{border-radius:26px;box-shadow:0 5px 16px #204c4110}
+.hero{position:relative;isolation:isolate;overflow:hidden;padding:30px 5%;background:radial-gradient(circle at 70% 25%,#fff4b8 0 29px,transparent 30px),radial-gradient(ellipse 55% 80% at 92% 135%,#96cd83 99%,transparent),linear-gradient(115deg,#d0f3e4,#c9ecff)}
+.hero span{position:absolute;bottom:0;right:5%;font-size:128px;z-index:-1}
+.hero small{letter-spacing:2px}
+h1,h2,p{margin:0}
+.hero h1{font-size:clamp(32px,5vw,52px);letter-spacing:-1.5px}
+.hero p{margin-top:6px;max-width:65%}
+#cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:20px}
+.card{display:flex;align-items:center;background:white;gap:12px;padding:14px;border:1px solid #e0eadf}
+.icon{width:72px;flex:none;text-align:center;padding:14px 0;border-radius:18px;font-size:37px;background:var(--tint)}
+.card small{display:block;color:#49645f;font-size:13px;margin-top:5px;font-weight:600}
+footer{text-align:center;padding:24px;color:#517068;font-size:14px}
+#game{max-width:780px;margin:auto;text-align:center}
+.toolbar{margin-bottom:10px}
+#panel{background:linear-gradient(var(--tint),white 65%);padding:18px;border:1px solid #dbe5dc}
+.progress{font-size:15px}
+#stars{color:#955009;font-size:24px;letter-spacing:2px}
+#title{font-size:clamp(23px,4vw,33px);margin:6px 0}
+#question{font-size:clamp(18px,3vw,22px);font-weight:650;outline:none}
+#board{margin:18px auto;display:grid;justify-items:center;gap:18px}
+.choices,.line,#actions{justify-content:center}
+.choices button,.tile{font-size:clamp(22px,4vw,30px);min-width:56px;min-height:56px;background:white;border:2px solid #b9d5d2;box-shadow:0 4px #b9d5d2}
+button:disabled{cursor:default}
+#hint{color:#824119;min-height:30px;margin:12px auto 6px}
+#hint.good{color:#136344}
+.big{font-size:clamp(55px,11vw,84px);line-height:1.2}
+#board .sky,#board .pond{width:100%;padding:32px 8px 50px;border-radius:24px;gap:4%;background:radial-gradient(ellipse 20% 9% at 12% 95%,#fff 99%,transparent),radial-gradient(ellipse 28% 10% at 80% 100%,#fff 99%,transparent),linear-gradient(#bfe7ff,#ecfaff)}
+#board .sky button{border:0;box-shadow:inset -7px -7px #0001,inset 6px 6px #fff5;position:relative;width:21%;max-width:98px;min-width:0;aspect-ratio:4/5;border-radius:52% 52% 50% 50% / 45% 45% 60% 60%;background:var(--paint);padding:0;color:#182f41}
+.sky button:after{content:'';position:absolute;bottom:-27px;height:27px;border-left:2px solid #477a89}
+#board .pond{background:linear-gradient(#a4e7ec,#60bace);padding:24px 5px;gap:12px}
+#board .pond button{background:#fff6ce;border-radius:50%;min-width:80px;padding:6px 12px}
+#board button.hit{background:#b3f1c1;border-color:#328155;box-shadow:none}
+#board button.miss{outline:3px dashed #a45317;outline-offset:1px}
+@media(prefers-reduced-motion:no-preference){
+.sky button,.pond button{animation:float 3.5s ease-in-out infinite alternate}
+.sky button:nth-child(even),.pond button:nth-child(even){animation-delay:-2.5s}
+#board .sky button.hit{animation:pop .38s ease-out forwards}
+.sky button:focus,.pond button:focus{animation-play-state:paused}
+@keyframes float{to{translate:0 -9px}}
+@keyframes pop{45%{scale:1.18}100%{scale:.8;rotate:8deg}}
+}
+.grid{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:7px;width:min(100%,380px)}
+.grid>*{aspect-ratio:1;display:grid;place-items:center;padding:0;min-width:0;border-radius:14px;background:#e1f1e2;font-size:clamp(22px,5vw,35px)}
+#board .memory{background:#15605a;color:white}
+#board .face{background:#fff;border:2px solid #87c7b2;color:#153f39}
+.train span,.slot{background:#fff;border:2px solid #7eb5af;border-radius:12px;min-width:38px;padding:8px 5px;font-size:23px}
+.train span{border-bottom:8px double #245571}
+.train,.pattern{gap:5px;font-size:clamp(20px,5vw,32px)}
+.slot{min-height:52px;min-width:46px}
+#board .shape{padding:9px}
+.shape svg{width:clamp(50px,14vw,88px)}
+#board .garden button{font-size:17px;min-width:78px;padding:10px}
+.garden span{font-size:34px}
+@media(max-width:900px){#cards{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){
+header{justify-content:center;font-size:14px;padding:8px 0;gap:4px}
+nav a,button,.toolbar a{padding:9px 11px}
+.hero{padding:20px}.hero span{font-size:66px;right:3%}.hero p{font-size:15px;max-width:73%}
+#cards{grid-template-columns:1fr;gap:10px;margin-top:12px}
+.card{padding:10px;border-radius:18px}.icon{padding:8px 0;width:60px;font-size:31px}
+#panel{padding:12px 8px}.choices{gap:8px}.choices button{min-width:47px;padding:6px}
+#board .pond button{min-width:57px;padding:6px;font-size:19px}
+.grid{max-width:300px}#stars{font-size:20px}
+}
+.bubbles{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.bubbles span{width:34px;height:34px;border:2px solid #2894b6;border-radius:50%;background:radial-gradient(circle at 30% 25%,white 12%,#c4f5ff 15%,#79cdeb)}
+.steps{min-height:32px;font-size:20px;letter-spacing:1px;overflow-wrap:anywhere}
+#board .grid .face,#board .grid .hit{font-size:clamp(17px,4vw,25px)}
+@media(max-width:380px){.pattern{gap:2px;font-size:18px}.train span{min-width:32px;font-size:20px}}
+.route{max-width:min(300px,36vh)}
+@media(max-width:600px){.route{max-width: min(265px,32vh)}}
+@media(max-height:750px){#board:has(.route){gap:8px;margin:8px auto}#panel:has(.route) #hint:empty{min-height:0;margin:8px}}
