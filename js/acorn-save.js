@@ -9,7 +9,7 @@
   function load(store,key) {
     try {
       const list=JSON.parse(window[store].getItem(key)||'[]');
-      return Array.isArray(list)?list.filter(r=>r && typeof r.game_key==='string' && ['K','1'].includes(r.year_code) && Number.isInteger(r.round_no) && r.round_no>=1 && r.round_no<=5):[];
+      return Array.isArray(list)?list.filter(r=>r && typeof r.game_key==='string' && /^[K1-6]$/.test(r.year_code) && Number.isInteger(r.round_no) && r.round_no>=1 && r.round_no<=5):[];
     } catch {return [];}
   }
   function save(store,key,list){
@@ -34,7 +34,7 @@
     }
   }
   function render(){
-    const year=new URLSearchParams(location.search).get('year')==='1'?'1':'K';
+    const year=new URLSearchParams(location.search).get('year')||'K';
     model.renderTree(host,rows,{compact:!library || library.hidden,year});
   }
   function stop(){
@@ -94,7 +94,7 @@
   async function connect(){
     show('Checking game progress…');
     try{
-      model=await import('./acorn-tree.js?v=1');
+      model=await import('./acorn-tree.js?v=k6');
       const service=await import('./supabase-client.js?v=20260921');
       client=service.supabase;
       const {data,error}=await client.auth.getSession();

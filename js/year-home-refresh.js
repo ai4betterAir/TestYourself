@@ -37,5 +37,5 @@
     `<a href="${exam.href}" class="year-pathway ${exam.image}"><div><h3>${exam.name}</h3><p>${exam.description}</p><span>Explore practice &nbsp; →</span></div><img src="assets/homepage/${exam.image}.webp" alt="" loading="lazy"></a>`
   ).join('')}</div>`;
   subjects.querySelector('.section-head').innerHTML = '<h2>Choose your subject</h2><a href="learning.html">Change year →</a>';
-  hub.replaceChildren(hero, subjects, pathways);
+  hub.replaceChildren(hero, document.getElementById('squirrel-entry'), subjects, pathways);
 })();

@@ -3,7 +3,8 @@
   const $ = id => document.getElementById(id);
   const params = new URLSearchParams(location.search);
   const older = params.get('year') === '1';
-  const year = older ? '1' : 'K';
+  const year = /^[1-6]$/.test(params.get('year')) ? params.get('year') : 'K';
+  const upper=Number(year)>=2;
   const games = [
     ['squirrel','🐿️','Feed the Squirrel','Count acorns','Find the missing number',null],
     ['balloons','🎈','Balloon Pop Maths','Find numbers to 10','Add and subtract to 20',balloons],
@@ -34,14 +35,27 @@
     ['space','🪐','Space Explorer','Explore the sky','Discover the solar system',space],
     ['butterfly','🐛','Butterfly Adventure','Follow a butterfly’s life','Explore the life cycle',butterfly]
   ];
+  if(upper) {
+    for(const item of games){
+      const key=item[0];
+      item[5]=()=>window.AcornUpper.play(key,Number(year),round,{
+        board,actions,ask,win,hint,choose,range,mix,make,line,button,big,tone,random,orderTiles,check
+      });
+    }
+  }
   const tints = ['#dcf4dc','#ffebd3','#ffdfdc','#e6e5ff','#d5efff','#fce4ef'];
   const game = games.find(g => g[0]===params.get('game') && g[5]);
-  const url = (level, key) => key === 'squirrel' ? 'feed-the-squirrel.html?year='+level :
+  const url = (level, key) => key === 'squirrel' && ['K','1'].includes(level) ? 'feed-the-squirrel.html?year='+level :
     'play-and-learn.html?year='+level+(key ? '&game='+key : '');
   $('home').href = 'learning.html?year='+year;
   $('K').href = url('K',game?.[0]);
   $('Y1').href = url('1',game?.[0]);
-  $(older?'Y1':'K').setAttribute('aria-current','page');
+  for(let y=2;y<=6;y++){
+    const a=make($('K').parentElement,'a','Year '+y);
+    a.id='Y'+y;
+    a.href=url(String(y),game?.[0]);
+  }
+  $(year==='K'?'K':'Y'+year).setAttribute('aria-current','page');
   function make(parent, tag, value='', style='') {
     const item = document.createElement(tag);
     item.className = style;
@@ -65,7 +79,7 @@
       const keys = groups[name]?.split(' ');
       for (const card of $('cards').children) card.hidden = !!keys && !keys.includes(card.dataset.key);
       for (const b of $('filters').children) b.setAttribute('aria-pressed',b.textContent===name);
-      $('intro').textContent = (older?'Year 1':'Kindergarten')+' · '+(keys?.length || games.length)+' games to explore';
+      $('intro').textContent = (year==='K'?'Kindergarten':'Year '+year)+' · '+(keys?.length || games.length)+' games to explore';
     }
     for (const name of ['All',...Object.keys(groups)]) button($('filters'),name,()=>filter(name));
     games.forEach(([key,icon,title,k,y],i) => {
@@ -74,7 +88,7 @@
       card.href = url(year,key);
       card.style.setProperty('--tint',tints[i%6]);
       make(card,'span',icon,'icon').setAttribute('aria-hidden','true');
-      make(make(card,'span',title),'small',older?y:k);
+      make(make(card,'span',title),'small',upper?window.AcornUpper.describe(key,Number(year)):older?y:k);
     });
     filter('All');
     const garden=$('acornGarden');

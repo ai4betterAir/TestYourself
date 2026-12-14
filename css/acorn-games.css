@@ -109,3 +109,26 @@ nav a,button,.toolbar a{padding:9px 11px}
 .river .built{background:#d79449;border:2px solid #81512c}
 @media(max-width:480px){#filters button{font-size:14px;padding:6px 10px}.hero p{max-width:70%}#board .maze{max-width:260px}}
 .pie i{position:absolute;top:0;bottom:0;left:calc(50% - 1px);width:2px;background:#a15321;pointer-events:none}
+header nav{justify-content:center}
+header nav a{font-size:15px;padding:10px}
+@media(max-width:860px){header{justify-content:center}header nav{width:100%}}
+@media(max-width:560px){header nav a{padding:7px 8px;font-size:14px}header nav{max-width:345px}}
+#board .tiles{display:grid;width:min(96%,430px);gap:5px;grid-template-columns:repeat(var(--n),1fr)}
+#board .tiles>*{aspect-ratio:1;background:#cfe8db;display:grid;place-items:center;border-radius:10px;font-size:clamp(16px,4vw,24px);min-height:0;min-width:0;padding:0}
+#board .tiles .wall{background:#427666}
+#board .tiles .back{background:#15605a;color:white}
+#board .tiles .open{background:#fff0be}
+#board .tiles .found{background:#9bde9d}
+#board .tiles.mathcards>*{aspect-ratio:1.2;font-size:clamp(14px,3vw,20px)}
+#board .pieces button:disabled{opacity:.4}
+#board .pizza-wheel{width:min(230px,68vw);aspect-ratio:1;position:relative;border-radius:50%;background:#ffd475;border:8px solid #b76025}
+.pizza-wheel i{position:absolute;top:0;height:100%;width:2px;background:#b76025;left:50%;transform-origin:center}
+#board .pizza-wheel button{position:absolute;translate:-50% -50%;min-width:42px;min-height:42px;padding:0;background:#fff9}
+#board .pizza-wheel button[aria-pressed=true]{background:#fff;color:#175335}
+#board .trail{font-size:20px;letter-spacing:2px;min-height:28px;overflow-wrap:anywhere}
+#board .data{border-collapse:collapse;width:min(100%,450px);font-size:16px}
+.data td,.data th{padding:8px 5px;border-bottom:1px solid #92b4aa;background:#fffc}
+.data th{background:#d9f0e5}
+#board .story{max-width:min(100%,560px)}
+#board .sky button{font-size:clamp(17px,4vw,27px)}
+#board .choices.labels button{overflow-wrap:anywhere;max-width:100%}

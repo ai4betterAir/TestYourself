@@ -31,13 +31,18 @@ const titles = {
 };
 const levels = [
   [0,'Little Acorn','🌰'],[25,'First Sprout','🌱'],[75,'Growing Plant','🌿'],
-  [150,'Young Tree','🌳'],[300,'Fruit Tree','🍎'],[500,'Treehouse','🏡'],[1000,'Magical Forest','🌲']
+  [150,'Young Tree','🌳'],[300,'Fruit Tree','🍎'],[500,'Treehouse','🏡'],[1000,'Magical Forest','🌲'],
+  [1750,'Waterfall Grove','🌊'],[2450,'Starlight Woods','✨'],
+  [3150,'Coastal Forest','🏝️'],[3850,'Crystal Grove','💎'],[4550,'Crown Forest','👑']
 ];
 const prizes = [
   [5,'Ladybird','🐞'],[25,'Butterfly','🦋'],[50,'Bluebird','🐦'],[75,'Sunflower','🌻'],
   [100,'Busy bee','🐝'],[150,'Forest rabbit','🐇'],[225,'Rainbow','🌈'],[300,'Apple basket','🧺'],
   [400,'Forest fox','🦊'],[500,'Treehouse key','🔑'],[750,'Koala','🐨'],[1000,'Night owl','🦉'],
-  [1200,'Shooting star','🌠'],[1400,'Forest champion','🏆']
+  [1200,'Shooting star','🌠'],[1400,'Forest champion','🏆'],
+  [1750,'Waterfall','💦'],[2100,'Mountain explorer','⛰️'],[2450,'Star gazer','🔭'],
+  [2800,'Island explorer','🏝️'],[3150,'Ocean guardian','🐬'],[3500,'Northern lights','🌌'],
+  [3850,'Gem collector','💎'],[4200,'Comet rider','☄️'],[4550,'Golden crown','👑'],[4900,'Acorn master','🏅']
 ];
 function node(parent,tag,text='',cls='') {
   const el=document.createElement(tag);
@@ -50,7 +55,7 @@ export const starId=r=>[r.year_code,r.game_key,r.round_no].join('/');
 export async function readStars(client,id) {
   const {data,error}=await client.from('acorn_game_stars')
     .select('year_code,game_key,round_no,earned_at').eq('student_id',id)
-    .order('earned_at',{ascending:false}).limit(280);
+    .order('earned_at',{ascending:false}).limit(980);
   if(error || !Array.isArray(data)) throw error || Error('No result');
   return data;
 }
@@ -76,8 +81,9 @@ export function renderTree(host,rows,{name='',report=false,year='',compact=false
   const top=node(box,'div','','ac-top');
   const art=node(top,'div','','ac-art stage-'+stage);
   art.setAttribute('aria-hidden','true');
-  node(art,'span',stage===6?'🌲🌳🌲':stage===4?'🌳':icon);
-  if(stage===4)node(art,'i','🍎');
+  node(art,'span',stage>=6?'🌲🌳🌲':stage===4?'🌳':icon);
+  if(stage===4 || stage>6)node(art,'i',icon);
+  if(stage>6)art.classList.add('stage-6');
   if(collected.length) node(art,'b',collected.at(-1)[2]);
   const copy=node(top,'div','','ac-copy');
   node(copy,'strong',title+' · '+points+' acorns');
@@ -85,8 +91,8 @@ export function renderTree(host,rows,{name='',report=false,year='',compact=false
   meter.max=next?next[0]-base:1;
   meter.value=next?points-base:1;
   meter.setAttribute('aria-label','Growth towards next tree stage');
-  node(copy,'small',next?(next[0]-points)+' more to reach '+next[1]:'Your Magical Forest is fully grown!');
-  node(copy,'small',rows.length+(rows.length===1?' star · ':' stars · ')+complete+' of 56 game levels finished');
+  node(copy,'small',next?(next[0]-points)+' more to reach '+next[1]:'Your Crown Forest is fully grown!');
+  node(copy,'small',rows.length+(rows.length===1?' star · ':' stars · ')+complete+' of 196 game levels finished');
   if(compact) return;
   const rewards=node(box,'details');
   const nextReward=prizes[collected.length];
@@ -96,17 +102,17 @@ export function renderTree(host,rows,{name='',report=false,year='',compact=false
     const locked=points<cost;
     node(shelf,'span',(locked?'🔒':symbol)+' '+label+(locked?' · '+cost:''),locked?'ac-locked':'');
   });
-  node(box,'small','Each new round star earns 5 acorns. Replays are for practice. Both years share one tree.');
+  node(box,'small','Each new round star earns 5 acorns. Replays are for practice. All seven years share one tree.');
   if(report){
     const latest=rows[0]?.earned_at;
     node(box,'small',latest?'Last new star on '+new Date(latest).toLocaleDateString('en-AU',{dateStyle:'medium'}):'No game stars recorded yet.');
     if(scores.size){
       const detail=node(box,'details');
       node(detail,'summary','Game results by year');
-      for(const [key,value] of scores){
+      for(const [key,value] of [...scores].sort(([a],[b])=>a.replace(/^K/,'0').localeCompare(b.replace(/^K/,'0')))){
         const [y,id]=key.split('/');
         const row=node(detail,'div','','ac-row');
-        node(row,'span',(y==='K'?'Kindergarten':'Year 1')+' · '+(titles[id]||id));
+        node(row,'span',(y==='K'?'Kindergarten':'Year '+y)+' · '+(titles[id]||id));
         node(row,'strong',value+'/5 ★');
       }
     }
@@ -143,7 +149,7 @@ export function mountReports(client,host,scope,verify,student) {
       });
       if(student){
         const a=node(part,'a','Play & Learn →','ac-link');
-        a.href='play-and-learn.html?year='+(String(learners[0].year_level)==='1'?'1':'K');
+        a.href='play-and-learn.html?year='+(/^[1-6]$/.test(learners[0].year_level)?learners[0].year_level:'K');
       }
       host.replaceChildren(part);
     }catch{

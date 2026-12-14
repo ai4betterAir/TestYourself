@@ -250,7 +250,7 @@ async function init() {
   }
   configureRole(); render(); bindEvents();setupDashboardNavigation();renderReminders();
   if (!demoRole && ['student','parent'].includes(profile.role) && $('gameTrees')) {
-    import('./acorn-tree.js?v=1').then(({mountReports})=>{
+    import('./acorn-tree.js?v=k6').then(({mountReports})=>{
       if(dashboardLocked || parentAccessLocked)return;
       const self=profile.role==='student';
       mountReports(supabase,$('gameTrees'),()=>self?[{id:user.id,year_level:profile.year_level}]:scopedChildren(),verifyDashboardAccount,self);

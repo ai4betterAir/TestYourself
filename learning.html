@@ -276,9 +276,10 @@ window.addEventListener('load',()=>document.documentElement.classList.remove('pr
  const selector=document.getElementById('year-selector'),hub=document.getElementById('year-hub');
  if(!valid.includes(y)){selector.hidden=false;hub.hidden=true;document.getElementById('library-overview').hidden=false;return}
  document.querySelector('link[rel="canonical"]').href='https://acornandshine.com/learning.html?year='+encodeURIComponent(y);
- if(y==='K'||y==='1'){
+ if(valid.includes(y)){
    const game=document.getElementById('squirrel-entry');
    game.querySelectorAll('a').forEach(link=>link.href+='?year='+y);
+   if(Number(y)>=2)game.querySelector('a:last-child').href='play-and-learn.html?year='+y+'&game=squirrel';
    game.hidden=false;
  }
  selector.hidden=true;hub.hidden=false;document.getElementById('library-overview').hidden=true;try{localStorage.setItem('skillupYear',y);}catch{/* Storage may be disabled; navigation must still work. */}
@@ -421,7 +422,7 @@ window.addEventListener('load',()=>document.documentElement.classList.remove('pr
  document.querySelectorAll('[data-subject]').forEach(a=>a.href='subject.html?year='+encodeURIComponent(y)+'&subject='+encodeURIComponent(a.dataset.subject));
 })();
 </script>
-<script src="js/year-home-refresh.js?v=20261118"></script>
+<script src="js/year-home-refresh.js?v=k6"></script>
 <script src="js/supabase-config.js"></script><script src="js/site-shell.js?v=education-region-20261213"></script>
 <script defer src="js/fraction-display.js?v=20261118"></script>
 <script>
