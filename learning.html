@@ -194,6 +194,13 @@ window.addEventListener('load',()=>document.documentElement.classList.remove('pr
 </div></div></div>
 
 <div class="shell value-strip"><div><span>✓</span><b>Curriculum aligned</b></div><div><span>1·2·3</span><b>Step-by-step practice</b></div><div><span>★</span><b>Fun and engaging</b></div><div><span>↗</span><b>Build confidence</b></div></div>
+<div class="shell" id="squirrel-entry" hidden>
+  <a href="feed-the-squirrel.html" style="display:flex;align-items:center;gap:12px;padding:14px 18px;margin-top:20px;background:#ecf8e9;border:1px solid #b1dabb;border-radius:20px;color:#154939;text-decoration:none;font:800 17px Nunito,system-ui">
+    <span aria-hidden="true" style="font-size:36px">🐿️</span>
+    <span><small style="display:block;color:#226151">Play &amp; Learn · Maths</small>Feed the Squirrel</span>
+    <span style="margin-left:auto;background:#00615d;color:white;border-radius:22px;padding:10px 15px;white-space:nowrap">Play →</span>
+  </a>
+</div>
 <section class="shell hub-section" id="subjects"><div class="section-head"><div><span class="eyebrow">Subjects</span><h2>Choose a subject</h2></div><p>Pick one area and continue at your own pace.</p></div>
 <div class="hub-subject-grid">
 <a class="maths" data-subject="maths" href="#"><span class="subject-status">CORE</span><svg aria-hidden="true" focusable="false"><use href="assets/skillup-icons.svg#maths"/></svg><h3>Maths</h3><p>Number, operations, measurement and problem solving.</p></a>
@@ -268,6 +275,11 @@ window.addEventListener('load',()=>document.documentElement.classList.remove('pr
  const selector=document.getElementById('year-selector'),hub=document.getElementById('year-hub');
  if(!valid.includes(y)){selector.hidden=false;hub.hidden=true;document.getElementById('library-overview').hidden=false;return}
  document.querySelector('link[rel="canonical"]').href='https://acornandshine.com/learning.html?year='+encodeURIComponent(y);
+ if(y==='K'||y==='1'){
+   const game=document.getElementById('squirrel-entry');
+   game.querySelector('a').href='feed-the-squirrel.html?year='+y;
+   game.hidden=false;
+ }
  selector.hidden=true;hub.hidden=false;document.getElementById('library-overview').hidden=true;try{localStorage.setItem('skillupYear',y);}catch{/* Storage may be disabled; navigation must still work. */}
  const label=y==='K'?'Kindy':'Year '+y;
  const text={

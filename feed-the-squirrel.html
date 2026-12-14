@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Feed the Squirrel | Acorn &amp; Shine</title>
+<meta name="description" content="Count acorns in Kindergarten or find the missing number in Year 1. Play five short maths rounds with Acorn &amp; Shine.">
+<link rel="icon" href="assets/acorn-and-shine-icon-192.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7ed;color:#133f37;font: bold 17px 'Trebuchet MS',system-ui,sans-serif;text-align:center}
+header,main{width:min(760px,96%);margin:14px auto}
+header,nav,.bar,.actions{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+a{color:#125650;text-decoration:none;padding:10px 0}
+button{cursor:pointer;touch-action:manipulation;border:0;border-radius:16px;padding:12px 16px;background:#e5f0e5;color:inherit;font:inherit;min-height:44px}
+button:active:enabled{transform:translateY(2px)}
+:focus-visible{outline:3px solid #1946bc;outline-offset:2px}
+[aria-pressed=true],#check{background:#006458;color:white}
+main{background:white;border-radius:26px;overflow:hidden;box-shadow:0 8px 32px #17462b16;padding-bottom:20px}
+.bar{padding:8px 16px;font-size:15px}
+#stars{font-size:23px;color:#bf7000;letter-spacing:2px}
+.scene{position:relative;background:radial-gradient(circle at 85% 20%,#ffe99e 0 26px,transparent 27px),linear-gradient(#b2e6fb,#eaf9ee);overflow:hidden;padding-top:10px}
+h1{font-size:clamp(24px,5vw,34px);letter-spacing:-1px;margin:0 0 6px}
+#prompt{background:#fffef6;border-radius:20px;display:inline-block;padding:10px 16px;margin:0 8px;font-size:clamp(17px,3vw,22px);box-shadow:0 4px #43895723}
+#prompt b{color:#aa4711}
+.meadow{height:148px;position:relative;background:radial-gradient(ellipse 85% 45% at 32% 105%,#acd76a 99%,transparent 100%),radial-gradient(ellipse 100% 60% at 100% 112%,#76bb73 99%,transparent 100%)}
+#pip{position:absolute;bottom:4px;right:51%;height:96%;max-width:48%}
+.basket{position:absolute;bottom:14px;left:54%;width:min(40%,196px);border:4px solid #874728;border-top:11px solid #8a4929;border-radius:8px 8px 36px 36px;background:repeating-linear-gradient(#d88c44 0 8px,#c27738 8px 12px);padding:7px}
+.basket div{background:#fff2ca;border-radius:16px;padding:3px;font-size:13px;color:#6a371b}
+output{display:block;font-size:28px}
+#tray{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;width:min(94%,420px);margin:auto}
+#tray button{padding:2px;background:#fff2d6;border:2px solid #eccb88;display:grid;place-items:center;min-height:49px}
+#tray svg{width:36px;height:39px}
+#tray .given{background:#e9f2ff;border-color:#86add7}
+#tray [aria-pressed=true]{background:#d5f3da;color:#006345;border-color:#72b786;font-size:27px}
+#guide,#feedback{margin:10px auto;width:94%;font-size:16px}
+#feedback{min-height:24px;color:#85430e}
+#math{margin-top:10px;font-size:22px}
+.actions{justify-content:center;gap:12px}
+#check{box-shadow:0 4px #003d36;padding-inline:24px}
+#prize{font-size:24px;padding:16px}
+@media(max-width:530px){
+header{justify-content:center;margin:5px auto}header a{font-size:15px}
+button{font-size:15px;padding:10px}
+.bar{padding:6px 10px;font-size:14px}
+#stars{font-size:19px;letter-spacing:0}
+main{margin-top:5px}.meadow{height:114px}
+#tray button{min-height:44px}#tray svg{height:34px}
+#guide,#feedback{font-size:15px;margin:7px auto}
+}
+@media(prefers-reduced-motion:no-preference){
+.happy{animation:jump .42s ease 2}
+@keyframes jump{50%{transform:translateY(-12px) rotate(-5deg)}}
+}
+</style>
+</head>
+<body>
+<header>
+<a id="back" href="learning.html">← Acorn &amp; Shine</a>
+<nav aria-label="Choose difficulty"><button id="kindy">Kindergarten</button><button id="one">Year 1</button></nav>
+</header>
+<main>
+<div class="bar"><span id="round"></span><span id="stars"></span><button id="listen">🔊 Listen</button></div>
+<div class="scene">
+<h1>Feed the Squirrel</h1>
+<div id="prompt" aria-live="polite"></div>
+<div class="meadow">
+<svg id="pip" viewBox="0 0 210 185" role="img" aria-label="Pip the squirrel holding an acorn">
+<defs>
+<symbol id="acorn" viewBox="0 0 50 56">
+<g transform="rotate(15 25 28)">
+<path d="M24 15Q22 6 30 3" fill="none" stroke="#694126" stroke-width="4" stroke-linecap="round"/>
+<path d="M8 22Q7 44 25 52Q43 44 42 22Z" fill="#c97932" stroke="#8c4b24" stroke-width="2"/>
+<path d="M15 29Q15 39 23 44" fill="none" stroke="#f6bc69" stroke-width="5" stroke-linecap="round"/>
+<path d="M5 23Q5 10 25 10Q45 10 45 23Q25 31 5 23Z" fill="#89512d" stroke="#663d23" stroke-width="2"/>
+<path d="M12 19L18 14M22 21L29 14M33 21L38 17" stroke="#bc8650" stroke-width="3"/>
+</g></symbol>
+</defs>
+<ellipse cx="105" cy="172" rx="88" ry="10" fill="#456e3330"/>
+<path d="M100 153C-14 174 -7 32 47 22C92 12 108 63 74 79C52 89 42 58 60 54C29 52 25 113 88 109Z" fill="#c76930" stroke="#a44f26" stroke-width="3"/>
+<path d="M76 145C13 135 9 57 42 43C16 82 51 110 88 118Z" fill="#f5ab58"/>
+<ellipse cx="121" cy="132" rx="47" ry="42" fill="#d87b39"/>
+<ellipse cx="132" cy="136" rx="31" ry="35" fill="#ffe4b6"/>
+<ellipse cx="94" cy="165" rx="23" ry="10" fill="#b9612d"/>
+<ellipse cx="159" cy="165" rx="23" ry="10" fill="#b9612d"/>
+<path d="M85 65Q68 11 101 16Q118 22 115 51M148 46Q157 7 173 18Q190 35 174 68" fill="#d67a38" stroke="#a9572f" stroke-width="3"/>
+<path d="M93 48Q81 19 100 27L108 44M156 44Q164 19 172 29L169 53" fill="#f4b08b"/>
+<ellipse cx="133" cy="74" rx="56" ry="47" fill="#df843e"/>
+<path d="M96 86Q99 57 131 78Q158 54 176 84Q181 111 137 119Q91 116 96 86Z" fill="#ffe4ba"/>
+<ellipse cx="111" cy="67" rx="6" ry="8" fill="#39271d"/><ellipse cx="158" cy="67" rx="6" ry="8" fill="#39271d"/>
+<circle cx="113" cy="64" r="2.3" fill="white"/><circle cx="160" cy="64" r="2.3" fill="white"/>
+<ellipse cx="135" cy="82" rx="8" ry="5" fill="#573524"/>
+<path d="M135 86V91Q124 100 117 91M135 91Q144 100 152 91" fill="none" stroke="#67422d" stroke-width="2.5" stroke-linecap="round"/>
+<ellipse cx="103" cy="86" rx="8" ry="4" fill="#f3a185"/><ellipse cx="167" cy="86" rx="8" ry="4" fill="#f3a185"/>
+<ellipse cx="105" cy="125" rx="12" ry="20" transform="rotate(-38 105 125)" fill="#c66b31"/>
+<ellipse cx="164" cy="125" rx="12" ry="20" transform="rotate(38 164 125)" fill="#c66b31"/>
+<use href="#acorn" x="116" y="105" width="39" height="46"/>
+</svg>
+<div class="basket"><div><output id="count" aria-label="Acorns in basket"></output>IN MY BASKET</div></div>
+</div></div>
+<div id="play">
+<p id="guide"></p>
+<div id="tray"></div>
+<div id="math"></div>
+<div id="feedback" role="status"></div>
+</div>
+<div id="prize" hidden>🏆 Fantastic work!<br>You earned five stars.</div>
+<div class="actions"><button id="reset">↺ Clear</button><button id="check">Check ✓</button></div>
+</main>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+let year, round, start, target, solved, audio;
+const picked = new Set();
+function chime(notes) {
+  if (!window.AudioContext) return;
+  try {
+    audio ??= new AudioContext();
+    notes.forEach((frequency, i) => {
+      const osc = audio.createOscillator(), gain = audio.createGain();
+      const time = audio.currentTime + i * .12;
+      osc.frequency.value = frequency;
+      gain.gain.setValueAtTime(.07, time);
+      gain.gain.exponentialRampToValueAtTime(.001, time + .23);
+      osc.connect(gain).connect(audio.destination);
+      osc.start(time);
+      osc.stop(time + .24);
+    });
+  } catch { /* Sound is optional. */ }
+}
+function begin(level) {
+  year = level;
+  round = 0;
+  el('back').href = 'learning.html?year=' + year;
+  el('kindy').setAttribute('aria-pressed', year === 'K');
+  el('one').setAttribute('aria-pressed', year === '1');
+  el('play').hidden = false;
+  el('prize').hidden = true;
+  nextRound();
+}
+function stars(n) {
+  el('stars').textContent = '★'.repeat(n) + '☆'.repeat(5-n);
+  el('stars').setAttribute('aria-label', n + ' of 5 stars');
+}
+function nextRound() {
+  window.speechSynthesis?.cancel();
+  solved = false;
+  picked.clear();
+  const older = year === '1';
+  target = older ? 6 + round + Math.floor(Math.random()*(5+round))
+                 : 2 + round + Math.floor(Math.random()*(3+Math.min(round,2)));
+  start = older ? 1 + Math.floor(Math.random()*(target-1)) : 0;
+  if (round === 0) {
+    target = older ? 8 : 5;
+    start = older ? 3 : 0;
+  }
+  el('round').textContent = 'Round ' + (round+1) + ' of 5';
+  stars(round);
+  el('prompt').innerHTML = older
+    ? 'I have <b>'+start+'</b>. I need <b>'+target+'</b> altogether.<br>How many more do I need?'
+    : 'Can you give me <b>'+target+'</b> acorns?';
+  el('guide').textContent = older ? 'Blue acorns are already in the basket. Tap more!' : 'Tap an acorn to add it. Tap a tick to take it back.';
+  el('check').textContent = 'Check ✓';
+  el('reset').hidden = false;
+  el('pip').classList.remove('happy');
+  el('tray').replaceChildren();
+  const size = Math.max(10, Math.ceil(target/5)*5);
+  for (let i=0; i<size; i++) {
+    const button = document.createElement('button');
+    if (i < start) button.className = 'given';
+    button.onclick = () => {
+      if (solved || i < start) return;
+      if (picked.has(i)) picked.delete(i);
+      else picked.add(i);
+      chime([360 + picked.size*24]);
+      render();
+    };
+    el('tray').append(button);
+  }
+  render();
+}
+function render() {
+  const total = start + picked.size;
+  el('count').textContent = total;
+  el('math').textContent = start ? start+' + '+picked.size+' = '+total : total+(total===1?' acorn':' acorns');
+  el('feedback').textContent = '';
+  [...el('tray').children].forEach((button,i) => {
+    const selected = picked.has(i);
+    button.disabled = solved || i < start;
+    button.setAttribute('aria-pressed', selected);
+    button.setAttribute('aria-label', i < start ? 'Already in basket' : (selected?'Remove acorn ':'Add acorn ')+(i+1));
+    button.innerHTML = selected ? '✓' : '<svg aria-hidden="true"><use href="#acorn"/></svg>';
+  });
+}
+el('reset').onclick = () => { picked.clear(); render(); };
+el('check').onclick = () => {
+  if (round === 5) return begin(year);
+  if (solved) {
+    if (++round < 5) return nextRound();
+    el('play').hidden = true;
+    el('prize').hidden = false;
+    el('round').textContent = 'All done!';
+    el('prompt').textContent = 'Thank you for helping me!';
+    el('check').textContent = 'Play again';
+    chime([523,659,784,1047]);
+    return;
+  }
+  const diff = target - start - picked.size;
+  if (diff) {
+    el('feedback').textContent = diff > 0 ? 'Add '+diff+' more.' : 'Tap '+(-diff)+' green tick'+(diff===-1?'':'s')+' to take some back.';
+    chime([330,294]);
+    return;
+  }
+  solved = true;
+  render();
+  stars(round+1);
+  el('feedback').textContent = 'Well done! You gave me '+picked.size+' more.';
+  el('reset').hidden = true;
+  el('pip').classList.add('happy');
+  el('check').textContent = round===4 ? 'See my trophy' : 'Next round →';
+  chime([523,659,784]);
+};
+el('listen').hidden = !window.speechSynthesis || !window.SpeechSynthesisUtterance;
+el('listen').onclick = () => {
+  speechSynthesis.cancel();
+  const message = new SpeechSynthesisUtterance(el('prompt').innerText);
+  message.lang = 'en-AU';
+  message.rate = .83;
+  message.onerror = e => {
+    if (!['interrupted','canceled'].includes(e.error)) el('listen').textContent = 'Voice unavailable';
+  };
+  speechSynthesis.speak(message);
+};
+function switchTo(level) {
+  if (level === year) return;
+  history.replaceState(null,'','?year='+level);
+  begin(level);
+}
+el('kindy').onclick = () => switchTo('K');
+el('one').onclick = () => switchTo('1');
+begin(new URLSearchParams(location.search).get('year') === '1' ? '1' : 'K');
+</script>
+</body>
+</html>
