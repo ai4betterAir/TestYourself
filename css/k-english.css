@@ -434,3 +434,128 @@
   box-shadow: 0 0 0 2px var(--pine);
 }
 .ke-pairs .ke-speaking .ke-tile { background: transparent; }
+
+/* Kindergarten English lesson cards */
+.ke {
+  --navy:#091442;
+  --pine:#006c60;
+  --indigo:#3826ba;
+  --ink:var(--indigo);
+  --tint:#eef0ff;
+  --mint:#ddfaf4;
+  --lavender:#eceaff;
+  --lemon:#ffebac;
+  font-weight:800;
+}
+.ke-room {background:#e9efff;color:var(--navy)}
+.ke-room .early-hero {background:white;border-bottom:1px solid #d9def7}
+.ke-room .early-hero img {object-position:center}
+.ke-room .ke-head h1 {margin:6px 0 14px;font-size:clamp(1.55rem,3vw,2.35rem)}
+.ke-room .ke-head nav a,.ke .ke-controls :is(button,a),.ke .ke-speak,.ke-library button {
+  border-radius:999px;min-height:48px;padding:10px 22px;font-weight:900;
+}
+.ke-room .ke-head nav a,.ke .ke-controls button {
+  background:#f6f7ff;color:var(--navy);border:2px solid #9299da;
+}
+.ke-room .ke-head nav a[aria-current],.ke .ke-controls a,.ke .ke-controls .ke-next,
+.ke .ke-speak,.ke-library button,.ke .ke-jump button[aria-current] {
+  background:var(--indigo);color:white;border-color:var(--indigo);
+}
+.ke-room .early-work {display:block;padding:clamp(14px,2vw,32px) 3%;border-radius:0}
+.ke-room .ke-panel .ke-demo {
+  width:min(100%,980px);margin:auto;padding:clamp(14px,2.1vw,28px);
+  background:white;border:1px solid #dce1fa;border-radius:25px;
+  box-shadow:0 7px 24px #2839971c;
+}
+.ke-room .ke-bar {
+  display:grid;grid-template-columns:auto auto minmax(40px,1fr) auto;
+  gap:clamp(12px,2vw,26px);color:var(--navy);
+  font-size:clamp(1rem,2vw,1.5rem);line-height:1.2;font-weight:900;
+  border-bottom:2px solid #d0d3fa;padding-bottom:14px;
+}
+.ke-group {padding-right:clamp(12px,2vw,26px);border-right:2px solid #b0b4da;text-align:left}
+.ke-count {white-space:nowrap}
+.ke-bar progress {appearance:none;display:block;width:100%;height:12px;border:0;border-radius:20px;overflow:hidden;background:#d7d6ff;color:var(--indigo)}
+.ke-bar progress::-webkit-progress-bar {background:#d7d6ff}
+.ke-bar progress::-webkit-progress-value {background:var(--indigo);border-radius:20px}
+.ke-bar progress::-moz-progress-bar {background:var(--indigo);border-radius:20px}
+.ke-room .ke-speak {font-size:clamp(1rem,1.9vw,1.35rem);gap:10px}
+.ke-room .ke-speak svg {width:1.4em;height:1.4em}
+.ke-room .ke-demo h2 {font-size:clamp(1.7rem,3.7vw,3.25rem);letter-spacing:-.035em;margin:14px 0 20px;text-wrap:balance}
+.ke-room .ke-model {padding:0;min-height:0;max-width:100%;margin:0 auto 18px;gap:12px;line-height:1.22;font-size:clamp(1.7rem,4vw,3.35rem)}
+.ke-room .ke-cards {gap:clamp(10px,1.6vw,18px);max-width:810px}
+.ke-room .ke-cards :is(.ke-form,.ke-example) {
+  --face:var(--pine);--surface:var(--mint);--edge:#73d9bf;
+  flex:1 1 0;min-width:min(175px,100%);max-width:440px;
+  position:relative;gap:8px;background:var(--surface);color:var(--face);
+  border:3px solid var(--edge);border-radius:24px;
+  padding:24px 10px 16px;font-size:clamp(1.3rem,2.4vw,2rem);font-weight:900;
+}
+.ke-room .ke-cards :is(.ke-form,.ke-example):nth-child(even) {
+  --face:var(--indigo);--edge:#aaa2f9;--surface:var(--lavender);
+}
+.ke-room .ke-cards .ke-tile {background:transparent;color:inherit;font-size:clamp(5rem,10.5vw,8.5rem);font-weight:800;line-height:1.1}
+.ke-room .ke-cards .ke-icon {
+  display:grid;place-items:center;width:44px;height:44px;border:2px solid currentColor;
+  border-radius:50%;background:white;position:absolute;top:12px;right:12px;
+}
+.ke-room .ke-cards :is(.ke-speaking,.ke-form:hover,.ke-example:hover) {border-color:var(--face);box-shadow:0 0 0 2px var(--face)}
+.ke-room .ke-cards .ke-speaking .ke-icon {background:var(--face);color:white}
+.ke-room .ke-cards .ke-art {font-size:clamp(3rem,7vw,5rem)}
+.ke-room .ke-do {border:0;padding:0;background:transparent}
+.ke-room .ke-demo p {font-size:clamp(1.18rem,2.45vw,1.9rem);color:var(--navy);line-height:1.4;text-wrap:balance;margin:6px auto 0}
+.ke-sounds p strong {
+  display:flex;align-items:center;justify-content:center;gap:14px;
+  font-size:clamp(1.4rem,2.9vw,2.25rem);margin:10px 0 4px;
+}
+.ke-sounds p strong::before,.ke-sounds p strong::after {
+  content:'';width:.72em;height:.15em;background:#ffb414;border-radius:20px;
+  transform:rotate(20deg);box-shadow:0 -.31em #ffb414;
+}
+.ke-sounds p strong::after {transform:scaleX(-1) rotate(20deg)}
+.ke-pairs p b {color:var(--pine);font-weight:900}
+.ke-pairs p b+b {color:var(--indigo)}
+.ke-room .ke-controls {margin-top:20px;gap:12px}
+.ke-room .ke-controls :is(.ke-next,.ke-back) {min-width:145px;font-size:clamp(1.1rem,2vw,1.45rem)}
+.ke-room .ke-jump,.ke-room .ke-help {max-width:980px;margin:22px auto 0}
+.ke-room .ke-jump button:not([aria-current]),.ke-room .ke-audio {background:white;color:var(--indigo);border:1px solid #b7bbec}
+.ke-room .ke-choices {max-width:810px}
+.ke-room .ke-option {background:var(--lavender);border-color:#aea8ed;color:var(--navy);padding:12px}
+.ke-room .ke-option.ke-picked {background:var(--mint);border-color:var(--pine)}
+.ke-room .ke-note:not(:empty),.ke-room .ke-do article {background:#f1f5ff;color:var(--navy);padding:14px;border-radius:16px;border:1px solid #d1d7f5}
+.ke-room .ke-tile {background:var(--mint);border-color:#71cebd}
+.ke-room .ke-lit {background:var(--lemon)}
+.ke-room canvas {border:2px dashed #949ada;background:#fafaff}
+.ke-room .early-next {color:var(--indigo)}
+.ke-room .ke-lyrics {margin:0 auto;padding:0 3% 18px;max-width:1060px}
+.ke-room .ke-lyrics summary,.ke-library summary {background:var(--lavender);color:var(--indigo);border:1px solid #cbc8ff}
+.ke-library .ke-grid a {background:var(--mint);border-color:#9be1d5;box-shadow:none;color:var(--pine)}
+.ke-library .ke-grid a:nth-child(even) {background:var(--lavender);border-color:#c4bcf9;color:var(--indigo)}
+.ke-library .ke-grid a:hover {border-color:currentColor}
+.ke-library .ke-grid small {color:var(--navy)}
+.ke-library button {margin-top:12px}
+.ke :is(a,button):focus-visible {outline:3px solid #1b56bb;outline-offset:4px}
+@media(max-width:760px) {
+  .ke-room .ke-bar {grid-template-columns:minmax(0,1fr) auto auto;gap:10px}
+  .ke-room .ke-bar progress {grid-row:2;grid-column:1/-1;height:8px}
+  .ke-room .ke-bar .ke-speak {padding:8px 14px;gap:5px}
+  .ke-room .ke-bar .ke-group {padding-right:8px}
+  .ke-room .ke-cards :is(.ke-form,.ke-example) {border-radius:17px;padding:32px 5px 12px;min-width:0;flex-basis:40%;border-width:2px}
+  .ke-room .ke-cards .ke-icon {width:30px;height:30px;top:6px;right:6px}
+  .ke-room .ke-icon svg {width:18px;height:18px}
+  .ke-room .ke-cards .ke-tile {font-size:clamp(3.9rem,17vw,6.2rem)}
+  .ke-room .ke-cards .ke-art {font-size:2.4rem}
+  .ke-room .ke-cards .ke-example,.ke-room .ke-cards .ke-form:has(.ke-art) {font-size:clamp(1rem,4.5vw,1.3rem)}
+  .ke-room .ke-controls :is(.ke-back,.ke-next) {min-width:105px}
+  .ke-room .ke-controls :is(button,a),.ke-room .ke-head nav a {padding:8px 12px}
+  .ke-room .ke-controls {margin-top:14px;gap:8px}
+  .ke-room .ke-model {gap:9px}
+  .ke-room .ke-choices {gap:8px}
+  .ke-room .ke-option {min-height:56px}
+}
+@media(max-width:380px) {
+  .ke-room .ke-bar {font-size:.89rem;gap:7px}
+  .ke-room .ke-bar .ke-speak {font-size:.92rem;padding:8px}
+  .ke-room .ke-bar svg {width:18px}
+  .ke-room .ke-controls :is(button,a) {padding:8px 9px}
+}

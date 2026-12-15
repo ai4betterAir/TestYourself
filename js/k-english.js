@@ -664,7 +664,8 @@
     speech.speak(msg);
   }
   window.addEventListener('pagehide', stopVoice);
-  const listen = '<button type="button" class="ke-speak">🔊 Listen</button>';
+  const speaker = '<svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/></svg>';
+  const listen = '<button type="button" class="ke-speak">' + speaker + 'Listen</button>';
   const notice = '<div class="ke-notice" role="status"></div>';
   const key = 'acorn.kindergarten.english.v3';
   // Session-only, anonymous results. No learner names or account records.
@@ -818,13 +819,13 @@
   const card = (n, total, label, model, body, voice) => {
     stopVoice();
     panel.innerHTML =
-      '<article class="ke-demo"><div class="ke-bar"><span>' +
+      '<article class="ke-demo"><div class="ke-bar"><span class="ke-group">' +
       unit.group +
-      ' · ' +
+      '</span><span class="ke-count">' +
       (n + 1) +
       ' of ' +
       total +
-      '</span>' +
+      '</span><progress aria-label="Lesson progress" max="' + total + '" value="' + (n + 1) + '"></progress>' +
       listen +
       '</div>' +
       notice +
@@ -832,7 +833,12 @@
       label +
       '</h2><div class="ke-model">' +
       (model.includes('<mark>') && !model.includes('ke-art') ? '<span>' + model + '</span>' : model) +
-      '</div></article><div class="ke-do">' + body + '</div>';
+      '</div><div class="ke-do">' + body + '</div></article>';
+    const tiles = panel.querySelectorAll('.ke-model .ke-form, .ke-model .ke-example');
+    if (tiles.length) {
+      find('.ke-model').classList.add('ke-cards');
+      tiles.forEach(tile => tile.insertAdjacentHTML('beforeend', '<span class="ke-icon" aria-hidden="true">' + speaker + '</span>'));
+    }
     find('.ke-speak').onclick = () => speak(voice);
     panel.querySelectorAll('[data-say]').forEach(b => b.onclick = () => speak(b.dataset.say));
     if (n > 0 && (mode === 'learn' || find('.ke-choices'))) speak(voice);
@@ -893,7 +899,7 @@
           ? button('→ Join the letters', 'ke-join') + '<div role="status" class="ke-whole"></div>'
           : '') +
         '<div class="ke-controls">' +
-        (i ? button('Back', 'ke-back') : '') +
+        (i ? button('← Back', 'ke-back') : '') +
         (i === unit.steps.length - 1
           ? link(unit, 'practice', 'Try practice →')
           : button('Next →', 'ke-next')) +
@@ -905,7 +911,7 @@
     if (unit.id === 'sounds' || (unit.id.length === 1 && i === 1)) {
       const controls = document.createElement('div');
       controls.className = 'ke-controls';
-      controls.innerHTML = button('🔊 Name', 'ke-name') + button('🔊 Sound', 'ke-sound');
+      controls.innerHTML = button(speaker + 'Name', 'ke-name') + button(speaker + 'Sound', 'ke-sound');
       const prompt = find('.ke-do p');
       prompt.before(controls);
       find('.ke-name').onclick = () => speak(sayName(letter));
@@ -918,7 +924,13 @@
       cue.textContent = 'You try!';
       actions.querySelector('p').prepend(cue);
       demo.classList.add('ke-sounds');
-      if (unit.id === 'pairs') demo.classList.add('ke-pairs');
+      if (unit.id === 'pairs') {
+        demo.classList.add('ke-pairs');
+        const p = actions.querySelector('p');
+        p.replaceChildren(cue);
+        p.insertAdjacentHTML('beforeend', 'This is capital <b>' + letter.toUpperCase() +
+          '</b>. This is small <b>' + letter + '</b>.');
+      }
       demo.append(...actions.children);
       actions.remove();
     }
@@ -965,7 +977,7 @@
         const label = unit.id === 'pairs' ? 'Find small ' + cap : unit.id === 'sounds' ?
           'Find ' + letters[target][0] : 'Find ' + cap;
         const prompt = unit.id === 'sounds' ? label : 'Find ' + (unit.id === 'pairs' ? 'small ' : '') + sayName(target);
-        quiz.innerHTML = button('🔊 ' + label,'ke-ask') + '<div></div><div role="status"></div>';
+        quiz.innerHTML = button(speaker + label,'ke-ask') + '<div></div><div role="status"></div>';
         quiz.firstChild.onclick = () => speak(prompt);
         for (const c of shuffle([...alphabet.slice(i-2,i+1)])) {
           const b = document.createElement('button');
@@ -1188,7 +1200,7 @@
             (a, j) =>
               '<div>' +
               button(a, 'ke-option') +
-              (a.includes('ke-picture') ? button('🔊', 'ke-audio') : '') +
+              (a.includes('ke-picture') ? button(speaker, 'ke-audio') : '') +
               '</div>',
           )
           .join('') +
@@ -1212,7 +1224,7 @@
         const help = document.createElement('button');
         help.type = 'button';
         help.className = 'ke-audio';
-        help.textContent = '🔊';
+        help.innerHTML = speaker;
         b.after(help);
       }
       if (b.nextElementSibling) {
@@ -1282,7 +1294,7 @@
                   '</b><p>' +
                   q.why +
                   '</p>' +
-                  button('🔊 Hear why', 'ke-why') +
+                  button(speaker + 'Hear why', 'ke-why') +
                   '</article>',
               )
               .join('')
@@ -1302,4 +1314,5 @@
   if (mode === 'learn') learn(0);
   else question(0);
 })();
+
 
