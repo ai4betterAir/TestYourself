@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Meet Number 1 · Kindergarten Maths | Acorn &amp; Shine</title>
+    <link rel="icon" href="assets/acorn-and-shine-icon.png" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap"
+    />
+    <link rel="stylesheet" href="css/k-number-one.css" />
+    <script defer src="js/k-number-one.js"></script>
+  </head>
+  <body>
+    <header>
+      <a href="index.html"
+        ><img
+          src="assets/acorn-and-shine-logo-transparent.png?v=20261116-logo"
+          alt="Acorn &amp; Shine" /></a
+      ><a href="subject.html?year=K&amp;subject=maths">← Kindergarten Maths</a>
+    </header>
+    <main>
+      <div class="heading">
+        <h1>Meet Number 1</h1>
+        <nav aria-label="Lesson activities">
+          <a href="?mode=learn">Learn</a><a href="?mode=practice">Practice</a><a href="?mode=test">Test</a>
+        </nav>
+      </div>
+      <article>
+        <div class="bar">
+          <span id="section">First steps</span><span id="step"></span
+          ><progress aria-label="Lesson progress"></progress
+          ><button id="listen" class="primary">
+            <svg
+              aria-hidden="true"
+              width="25"
+              height="25"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            >
+              <path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14" /></svg
+            >Listen
+          </button>
+        </div>
+        <div id="audioNotice" role="status"></div>
+        <h2 tabindex="-1"></h2>
+        <div id="work"></div>
+        <div id="cue"></div>
+        <div id="status" role="status"></div>
+        <div id="actions"></div>
+        <noscript>Turn on JavaScript to use this lesson.</noscript>
+      </article>
+      <footer>
+        <a href="subject.html?year=K&amp;subject=maths#topics">All maths topics</a
+        ><a href="early-topic.html?year=K&amp;subject=maths&amp;lesson=0">Counting →</a>
+      </footer>
+    </main>
+  </body>
+</html>

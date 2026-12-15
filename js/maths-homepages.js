@@ -116,7 +116,8 @@ function renderSubjectHomepage({year, topics, hrefFor, subject}) {
         <h1>${label}${subject === 'general-knowledge' ? '<br>' : ' '}${subjectLabel}</h1>
         <p>${copy[year]}</p>
         <div class="maths-actions">
-          <a class="maths-button maths-primary" href="#topics">Choose a topic</a>
+          ${year === 'K' && subject === 'maths' ? '<a class="maths-button maths-primary" href="kindergarten-number-one.html">Start with number 1</a>' : ''}
+          <a class="maths-button ${year === 'K' && subject === 'maths' ? 'maths-secondary' : 'maths-primary'}" href="#topics">Choose a topic</a>
           <a class="maths-button maths-secondary" href="learning.html?year=${year}">Back to year home</a>
         </div>
       </div>
