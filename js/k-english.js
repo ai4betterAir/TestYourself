@@ -24,72 +24,32 @@
   const picture = (w) => '<span class="ke-picture" aria-hidden="true">' + (icons[w] || '') + '</span>' + w;
   const art = (w) => '<span class="ke-art" aria-hidden="true">' + icons[w] + '</span>';
   const letters = {
-    a: ['🍎apple', '🐜ant', '🪓axe', 'Open your mouth for the short sound in apple.'],
-    b: ['⚽ball', '🐻bear', '🚌bus', 'Press your lips together. Let them pop open with your voice on.'],
-    c: [
-      '🐱cat',
-      '🚗car',
-      '☕cup',
-      'Listen to the quick sound at the back of your mouth in cat. It is the same first sound as kite.',
-    ],
-    d: ['🐶dog', '🦆duck', '🚪door', 'Tap your tongue just behind your top teeth. Use your voice.'],
-    e: [
-      '🥚egg',
-      '🐘elephant',
-      '✉️envelope',
-      'Listen for the short sound in egg. Let your jaw drop a little.',
-    ],
-    f: ['🐟fish', '🐸frog', '🪶feather', 'Rest your top teeth on your lower lip. Let air flow out.'],
-    g: ['🐐goat', '🍇grapes', '🎁gift', 'Start goat at the back of your mouth. Feel your voice switch on.'],
-    h: ['🎩hat', '🏠house', '🐴horse', 'Breathe out gently as if you were warming your hands.'],
-    i: ['🐛insect', '📥inbox', '🖋️ink', 'Listen for the short sound at the start of insect and ink.'],
-    j: ['🫙jar', '🧃juice', '🪼jellyfish', 'Listen to the quick buzzing sound at the start of jar.'],
-    k: [
-      '🔑key',
-      '🪁kite',
-      '🐨koala',
-      'A quick puff at the back of your mouth starts key. Cat starts that way too.',
-    ],
-    l: ['🍃leaf', '🦁lion', '🍋lemon', 'Lift the tip of your tongue just behind your top teeth.'],
-    m: ['🌙moon', '🥛milk', '🐒monkey', 'Close your lips and hum. Feel the gentle buzz.'],
-    n: ['👃nose', '🪺nest', '🌃night', 'Touch your tongue behind your top teeth and hum through your nose.'],
-    o: [
-      '🐙octopus',
-      '🦦otter',
-      '🍊orange',
-      'Round your lips a little for the short sound at the start of octopus.',
-    ],
-    p: ['🐷pig', '🖊️pen', '🍐pear', 'Close your lips. Open them with a little puff of air.'],
-    r: ['🐇rabbit', '🌈rainbow', '🚀rocket', 'Pull your tongue back a little as you begin rabbit.'],
-    s: ['☀️sun', '🧦sock', '🐍snake', 'Let air hiss gently like a snake.'],
-    t: [
-      '🐯tiger',
-      '🐢turtle',
-      '🍅tomato',
-      'Touch behind your top teeth with your tongue. Release a quick puff.',
-    ],
-    u: ['☂️umbrella', '⬆️up', '🔓unlock', 'Relax your mouth for the short sound at the start of up.'],
-    v: [
-      '🎻violin',
-      '🚐van',
-      '🌋volcano',
-      'Touch your bottom lip with your top teeth. Feel a buzz as air moves out.',
-    ],
-    w: ['🐳whale', '🌊wave', '🍉watermelon', 'Round your lips. Open them as you start wave.'],
-    x: [
-      '📦box',
-      '🦊fox',
-      '6️⃣six',
-      'Listen at the end this time. You hear two quick sounds together, as in the end of box.',
-    ],
-    y: ['🧶yarn', '🟡yellow', '🪀yo-yo', 'Start with a small smile and glide into the rest of yellow.'],
-    z: ['🦓zebra', '🤐zip', '0️⃣zero', 'Make a gentle buzzing sound like a bee.'],
-    q: [
-      '👑queen',
-      '❓question',
-      '🛏️quilt',
-      'Look for q with u. In queen they work together. Start like key and move straight into the start of wave.',
-    ],
+    a: ['🍎apple', '🐜ant', '🪓axe'],
+    b: ['⚽ball', '🐻bear', '🚌bus'],
+    c: ['🐱cat', '🚗car', '☕cup'],
+    d: ['🐶dog', '🦆duck', '🚪door'],
+    e: ['🥚egg', '🐘elephant', '✉️envelope'],
+    f: ['🐟fish', '🐸frog', '🪶feather'],
+    g: ['🐐goat', '🍇grapes', '🎁gift'],
+    h: ['🎩hat', '🏠house', '🐴horse'],
+    i: ['🐛insect', '📥inbox', '🖋️ink'],
+    j: ['🫙jar', '🧃juice', '🪼jellyfish'],
+    k: ['🔑key', '🪁kite', '🐨koala'],
+    l: ['🍃leaf', '🦁lion', '🍋lemon'],
+    m: ['🌙moon', '🥛milk', '🐒monkey'],
+    n: ['👃nose', '🪺nest', '🌃night'],
+    o: ['🐙octopus', '🦦otter', '🍊orange'],
+    p: ['🐷pig', '🖊️pen', '🍐pear'],
+    r: ['🐇rabbit', '🌈rainbow', '🚀rocket'],
+    s: ['☀️sun', '🐍snake', '⭐star', '🧦socks'],
+    t: ['🐯tiger', '🐢turtle', '🍅tomato'],
+    u: ['☂️umbrella', '⬆️up', '🔓unlock'],
+    v: ['🎻violin', '🚐van', '🌋volcano'],
+    w: ['🐳whale', '🌊wave', '🍉watermelon'],
+    x: ['📦box', '🦊fox', '6️⃣six'],
+    y: ['🧶yarn', '🟡yellow', '🪀yo-yo'],
+    z: ['🦓zebra', '🤐zip', '0️⃣zero'],
+    q: ['👑queen', '❓question', '🛏️quilt'],
   };
   const groups = ['satp', 'inmd', 'gock', 'eurh', 'bflj', 'vwxzyq'];
   const blends = [
@@ -143,7 +103,7 @@
     );
   const sayName = (c) => letterNames[c.charCodeAt(0) - 97];
   for (const [c, data] of Object.entries(letters)) {
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < data.length; i++) {
       const word = data[i].match(/[a-z-]+$/)[0];
       icons[word] = data[i].slice(0, -word.length);
       data[i] = word;
@@ -159,7 +119,7 @@
   for (const [index, chars] of groups.entries()) {
     const group = 'Set ' + (index + 1);
     for (const c of chars) {
-      const [a, b, d, hint] = letters[c],
+      const [a, b, d] = letters[c],
         cap = c.toUpperCase(),
         pair = cap + ' ' + c;
       const others = shuffle(
@@ -167,14 +127,20 @@
       ).slice(0, 2);
       const pos = c === 'x' ? 'ends' : 'starts';
       const sound = c === 'q' ? 'qu' : c;
-      const repeat = 'Say ' + a + ', ' + b + ', ' + d + '. ' + hint;
+      const hint = c === 'x' ? 'Box ends with x.' : c === 'q' ? 'Queen starts with qu.' : cap + ' is for ' + a + '.';
+      const example = (w) =>
+        '<button class="ke-example" type="button" data-say="' + w + '" aria-label="Hear ' + w + '">' +
+        art(w) + '<span>' + mark(w, c) + '</span></button>';
+      const form = (glyph, size) =>
+        '<button class="ke-form" type="button" data-say="' + size + ' ' + sayName(c) + '">' +
+        tile(glyph) + '<span>' + size + '</span></button>';
       const pick = (target, i, j) => {
         const words = [target, ...others.map((x, k) => letters[x][k ? i : j])];
         return task(
           'Which word ' + pos + ' like ' + a + '?',
           art(a) + a,
           words.map(picture),
-          [a, target].join(' and ') + ' share the ' + (c === 'x' ? 'ending' : 'beginning') + '. ' + hint,
+          a + '. ' + target + '. ' + (c === 'x' ? 'Same last sound!' : 'Same first sound!'),
           'Which word ' + pos + ' like ' + a + '?',
         );
       };
@@ -185,46 +151,44 @@
         group,
         [
           step(
-            'Meet the letter',
-            tile(cap) + tile(c),
-            'Capital ' + cap + ' and small ' + c + '. Point to each one.',
-            'This letter is called ' +
-              sayName(c) +
-              '. The capital is on the left. Find its little partner on the right.',
+            'Tap a letter.',
+            form(cap, 'Capital') + form(c, 'Small'),
+            'Capital ' + cap + '. Small ' + c + '.',
+            'Capital ' + sayName(c) + '. Small ' + sayName(c) + '. Tap a letter.',
           ),
           step(
-            'Listen closely',
-            art(a) + '<span>' + mark(a, c) + '</span>',
-            hint,
-            'The letter is called ' + sayName(c) + '. Say ' + a + '. ' + hint + ' Try it with me. ' + a + '.',
+            'Say ' + a + '.',
+            example(a),
+            c === 's' ? 'S says ssss.' : hint,
+            'Listen. ' + a + '. Now you say it. ' + a + '.',
           ),
           step(
-            'Say them with me',
-            [a, b, d].map((w) => '<span>' + art(w) + mark(w, c) + '</span>').join(''),
-            c === 'x' ? 'Listen to the end of each word.' : 'Listen to the beginning of each word.',
-            repeat,
+            'Tap a picture.',
+            letters[c].map(example).join(''),
+            'Say it with me.',
+            'Tap a picture. Say it with me. ' + letters[c].join('. ') + '.',
           ),
           step(
-            'Trace both shapes',
+            'Trace ' + pair + '.',
             pair,
-            'Follow each shape with your finger. Then try it on paper.',
-            'Trace the capital first. Try the small letter next. You can draw in the air too.',
+            'Use your finger.',
+            'Use your finger. Trace big ' + sayName(c) + '. Now trace small ' + sayName(c) + '.',
           ),
         ],
         [
           task(
-            'Find the small partner.',
+            'Find the small letter.',
             cap,
             [c, ...others],
-            'Look at the small partner in this pair. ' + pair + '.',
-            'Find the little partner of capital ' + sayName(c) + '.',
+            'Small ' + sayName(c) + ' goes with big ' + sayName(c) + '.',
+            'Tap small ' + sayName(c) + '.',
           ),
           task(
             'Find the capital.',
             c,
             [cap, ...forms],
-            'The capital and the small letter have the same name.',
-            'Find the capital for ' + sayName(c) + '.',
+            'Big ' + sayName(c) + '. Small ' + sayName(c) + '.',
+            'Tap capital ' + sayName(c) + '.',
           ),
           pick(b, 0, 1),
           pick(d, 2, 0),
@@ -272,8 +236,8 @@
         step(
           'Slide and read',
           line(w),
-          'Point to each letter. Say its sound, then slide across the word.',
-          'Say the sounds from left to right. Now join them. ' + w + '. Your turn.',
+          'Tap the arrow. Say the word.',
+          'Tap the arrow. Say ' + w + '. Your turn.',
         ),
       ),
       questions,
@@ -299,25 +263,25 @@
     'Sentences',
     '💬',
     [
-      ['Who?', 'The dog', 'Point to the dog. What could it do?'],
+      ['Who?', '🐶 The dog', 'Say dog.'],
       [
         'What happens?',
         'The dog <mark>runs.</mark>',
-        'Runs tells us what happens. Now we have a whole idea.',
+        'Run like a dog!',
       ],
       [
         'Tap the words',
         '<mark>Sam</mark> <mark>can</mark> <mark>sit.</mark>',
-        'Tap once for each word. Listen for three taps.',
+        'Tap each word.',
       ],
-      ['Your turn', 'The cat …', 'Finish this idea aloud. You could say, The cat sleeps.'],
+      ['Your turn', 'The cat …', 'Say it. The cat sleeps.'],
     ],
     [
       ['Who hops?', 'The frog hops.', 'The frog', 'The cat', 'The dog', 'Look before the action word hops.'],
       ['What does Sam do?', 'Sam runs.', 'runs', 'hops', 'sits', 'Runs tells us the action.'],
       ['How many words?', 'Pip can sit.', '3', '2', '4', 'Tap once for Pip, once for can and once for sit.'],
       [
-        'Which is a whole idea?',
+        'Find the sentence.',
         '🐱',
         'The cat sleeps.',
         'The cat',
@@ -343,9 +307,9 @@
       [
         'Start a sentence',
         '<mark>T</mark>he cat sits.',
-        'The first word gets a capital, even when it is not a name.',
+        'Start with a big T.',
       ],
-      ['Keep the capital', '<mark>W</mark>e see <mark>P</mark>ip.', 'Pip is still a name at the end.'],
+      ['Keep the capital', '<mark>W</mark>e see <mark>P</mark>ip.', 'Pip starts with a big P.'],
       ['A word for me', 'Sam and <mark>I</mark> sit.', 'Always write the word I as a capital.'],
     ],
     [
@@ -378,10 +342,10 @@
       [
         'Find the dot',
         'Pip sits<mark>.</mark>',
-        'A telling sentence ends with a full stop. Let your voice rest.',
+        'See the dot? That’s a full stop.',
       ],
       [
-        'Wait for the whole idea',
+        'Find the full stop',
         'The pig runs<mark>.</mark>',
         'Read to the last word. Put one dot after runs.',
       ],
@@ -428,12 +392,12 @@
       [
         'Read it back',
         'I like you.',
-        'Try writing these three words. Leave a finger space after each word. Sign your name below.',
+        'Copy the words. Leave a gap.',
       ],
     ],
     [
       ['Choose a label.', '☀️', 'sun', 'pig', 'hat', 'The picture shows the sun.'],
-      ['What starts sun?', '_un', 's', 'm', 't', 'Listen for the hiss in sun.'],
+      ['What starts sun?', '_un', 's', 'm', 't', 'Sun starts with s.'],
       ['Which label fits?', '🚗 🚗', 'Cars', 'Hats', 'Cups', 'Cars tells a friend what is inside the box.'],
       ['Start a note to Sam.', '✉️', 'To Sam', 'To sam', 'ToSam', 'Leave a space and give Sam a capital.'],
       [
@@ -498,10 +462,28 @@
       (next === units[0] ? 'Start here' : 'Continue') +
       ' · ' +
       next.title +
-      '</a><a class="maths-button maths-secondary" href="#topics">All lessons</a>';
-    library.className = 'ke ke-library';
-    library.innerHTML =
-      '<h2>My English path</h2><p>Learn each pair. Try the sounds. Build a word.</p>' +
+      '</a><a class="maths-button maths-secondary" href="#lessons">All lessons</a>';
+    // Keep the original subject cards, artwork and practice strip.
+    const topics = library.querySelector('.maths-topics');
+    const strip = library.querySelector('.maths-practice');
+    const cards = [...topics.querySelectorAll('a:not(#english-reading)')];
+    cards.forEach((card, i) => {
+      const first = units.find(u => u.id === entry[i]);
+      if (first) card.href = url(first);
+    });
+    strip.querySelector('h2').textContent = next.title;
+    strip.querySelector('.maths-actions').innerHTML =
+      ['practice', 'test'].map(m => '<a class="maths-button" href="' + url(next, m) + '">' +
+        (m === 'test' ? 'Test' : 'Practice') + '</a>').join('');
+    const path = document.createElement('details');
+    path.className = 'ke ke-library';
+    path.id = 'lessons';
+    path.open = location.hash === '#lessons';
+    window.addEventListener('hashchange', () => { if (location.hash === '#lessons') path.open = true; });
+
+    topics.after(path);
+    path.innerHTML =
+      '<summary>All letters and words</summary>' +
       listen +
       notice +
       [...new Set(units.map((u) => u.group))]
@@ -533,16 +515,10 @@
               .join('') +
             '</div></section>',
         )
-        .join('') +
-      '<div class="ke-links">' +
-      link(next, 'practice', 'Practice · ' + next.title) +
-      link(next, 'test', 'Test · ' + next.title) +
-      '<a id="english-reading" href="' +
-      book +
-      '">Reading together →</a></div>';
-    library.querySelector('button').onclick = () =>
+        .join('');
+    path.querySelector('button').onclick = () =>
       speak(
-        'Start with the first letter. Choose a picture to learn its letter. After each set, try building words.',
+        'Tap a letter. Then try a word.',
       );
     return;
   }
@@ -559,7 +535,7 @@
   const practice = document.querySelector('header a[href="practice.html"]');
   if (practice) practice.href = url(unit, 'practice');
   main.innerHTML =
-    '<nav class="ke-crumb" aria-label="Breadcrumb"><a href="learning.html?year=K">Kindergarten</a> / <a href="' +
+    '<section class="early-hero"><div><nav class="crumb ke-crumb" aria-label="Breadcrumb"><a href="learning.html?year=K">Kindergarten</a> / <a href="' +
     home +
     '#topics">English</a>' +
     (reading ? ' / <a href="' + book + '">Reading</a>' : '') +
@@ -579,11 +555,14 @@
           '</a>',
       )
       .join('') +
-    '</nav></div><section class="ke-panel"></section><nav class="ke-links" aria-label="Move between lessons">' +
+    '</nav></div></div><img src="assets/english-homepages/K-' +
+    (unit.id.length === 1 ? 0 : unit.id.startsWith('blend') ? 1 : entry.indexOf(unit.id)) +
+    '.webp" alt=""></section><section class="ke-panel early-work" id="activity"></section>' +
+    '<nav class="early-next" aria-label="Move between lessons">' +
     (idx ? link(units[idx - 1], 'learn', '← ' + units[idx - 1].title) : '') +
     '<a href="' +
     home +
-    '#topics">All lessons</a>' +
+    '#lessons">All lessons</a>' +
     (units[idx + 1]
       ? link(units[idx + 1], 'learn', 'Next · ' + units[idx + 1].title + ' →')
       : '<a href="' + book + '">Reading together →</a>') +
@@ -594,7 +573,7 @@
   const card = (n, total, label, model, body, voice) => {
     speech?.cancel();
     panel.innerHTML =
-      '<div class="ke-bar"><span>' +
+      '<article class="ke-demo"><div class="ke-bar"><span>' +
       unit.group +
       ' · ' +
       (n + 1) +
@@ -608,9 +587,10 @@
       label +
       '</h2><div class="ke-model">' +
       (model.includes('<mark>') && !model.includes('ke-art') ? '<span>' + model + '</span>' : model) +
-      '</div>' +
-      body;
+      '</div></article><div class="ke-do">' + body + '</div>';
     find('.ke-speak').onclick = () => speak(voice);
+    panel.querySelectorAll('[data-say]').forEach(b => b.onclick = () => speak(b.dataset.say));
+    if (n > 0 && (mode === 'learn' || find('.ke-choices'))) speak(voice);
     if (n > 0) {
       find('h2').focus({ preventScroll: true });
       panel.scrollIntoView({ block: 'nearest' });
@@ -665,7 +645,7 @@
         '</p>' +
         (tracing ? button('Clear tracing', 'ke-clear') : '') +
         (unit.id.startsWith('blend')
-          ? button('Join the letters', 'ke-join') + '<div role="status" class="ke-whole"></div>'
+          ? button('→ Join the letters', 'ke-join') + '<div role="status" class="ke-whole"></div>'
           : '') +
         '<div class="ke-controls">' +
         (i ? button('Back', 'ke-back') : '') +
@@ -675,6 +655,15 @@
         '</div>',
       s.voice,
     );
+    if (unit.id === 'ideas' && i === 2) {
+      panel.querySelectorAll('mark').forEach(word => {
+        const tap = document.createElement('button');
+        tap.type = 'button';
+        tap.textContent = word.textContent;
+        tap.onclick = () => speak(tap.textContent);
+        word.replaceWith(tap);
+      });
+    }
     if (tracing) trace();
     if (find('.ke-join')) {
       const w = blends[Number(unit.id.slice(-1))][0][i];
@@ -707,9 +696,9 @@
       ['Who runs?', 'The dog runs.', 'The dog', 'The sun', 'The frog', 'The dog is doing the running.'],
       ['What does Pip do?', 'Pip hops.', 'hops', 'sits', 'runs', 'Hops tells us the action.'],
       ['How many words?', 'I see a cat.', '4', '3', '2', 'Tap once each for I, see, a and cat.'],
-      ['Find the whole idea.', '🐶', 'A dog sits.', 'A dog', 'A small', 'Sits completes the idea.'],
+      ['Find the sentence.', '🐶', 'A dog sits.', 'A dog', 'A small', 'Sits completes the idea.'],
       [
-        'Where are the spaces right?',
+        'Find the words with spaces.',
         '🐷',
         'A pig runs.',
         'Apig runs.',
@@ -733,7 +722,7 @@
     ],
     dots: [
       [
-        'Choose the ending for a telling sentence.',
+        'Tap the full stop.',
         'I can hop',
         '.',
         ',',
@@ -751,7 +740,7 @@
         'A telling sentence ends in a full stop.',
       ],
       [
-        'Where is the dot right?',
+        'Find the dot at the end.',
         '🐶',
         'We see a dog.',
         'We. see a dog',
@@ -761,7 +750,7 @@
     ],
     write: [
       ['Choose a label.', '🐷', 'pig', 'cup', 'hat', 'Pig names the animal.'],
-      ['Which letter starts pig?', '_ig', 'p', 's', 'm', 'Press your lips together to start pig.'],
+      ['Which letter starts pig?', '_ig', 'p', 's', 'm', 'Pig starts with p.'],
       ['Choose a label for the box.', '🎩 🎩', 'Hats', 'Cups', 'Cars', 'Hats tells us what is inside.'],
       ['Write to Pip.', '✉️', 'To Pip', 'ToPip', 'To pip', 'A space goes before the name Pip.'],
       [
@@ -806,7 +795,7 @@
     }
     const c = u.id,
       cap = c.toUpperCase(),
-      [a, b, d, hint] = letters[c];
+      [a, b, d] = letters[c];
     const wrong = shuffle(
       [...groups.find((g) => g.includes(c))].filter(
         (x) => x !== c && !('ck'.includes(c) && 'ck'.includes(x)),
@@ -815,11 +804,11 @@
     const sound = c === 'q' ? 'qu' : c;
     return [
       task(
-        'Choose the matching pair.',
+        'Match the letters.',
         cap,
         [cap + ' ' + c, ...wrong.map((x) => cap + ' ' + x)],
-        'Look for the partner of ' + cap + '. ' + cap + ' ' + c + '.',
-        'Find both forms of the letter ' + sayName(c) + '.',
+        'Match big ' + sayName(c) + ' with small ' + sayName(c) + '.',
+        'Find big and small ' + sayName(c) + '.',
       ),
       task(
         'Which is the capital?',
@@ -833,14 +822,14 @@
           'Which word ' + (c === 'x' ? 'ends' : 'starts') + ' like ' + d + '?',
           art(d) + d,
           [w, ...wrong.map((x) => letters[x][i])].map(picture),
-          w + ' and ' + d + ' go together. ' + hint,
+          w + '. ' + d + '. ' + (c === 'x' ? 'Same last sound!' : 'Same first sound!'),
         ),
       ),
       task(
-        'Which part is missing?',
+        'What goes here?',
         art(b) + (c === 'x' ? b.slice(0, -1) + '_' : '_' + b.slice(sound.length)),
         [sound, ...wrong.map((x) => (x === 'q' ? 'qu' : x))],
-        'Read ' + b + ' together. ' + hint,
+        b + (c === 'x' ? ' ends with x.' : ' starts with ' + sound + '.'),
         'Find the missing part in ' + b + '.',
       ),
     ];
@@ -884,7 +873,7 @@
     }
     const options = [...panel.querySelectorAll('.ke-option')];
     options.forEach((b, j) => {
-      if (unit.id.length > 1 && !unit.id.startsWith('blend')) {
+      if (!b.nextElementSibling) {
         const help = document.createElement('button');
         help.type = 'button';
         help.className = 'ke-audio';
@@ -893,7 +882,9 @@
       }
       if (b.nextElementSibling) {
         const text = b.lastChild.textContent;
-        const spoken = { '.': 'full stop', ',': 'comma', '?': 'question mark' }[text] || text;
+        const spoken = /^[a-zA-Z]$/.test(text) && unit.id.length === 1
+          ? (text === text.toUpperCase() ? 'Capital ' : 'Small ') + sayName(text.toLowerCase())
+          : { '.': 'full stop', ',': 'comma', '?': 'question mark' }[text] || text;
         b.nextElementSibling.setAttribute('aria-label', 'Hear ' + spoken);
         b.nextElementSibling.onclick = () => speak(spoken);
       }
@@ -914,7 +905,7 @@
         b.classList.add('ke-picked');
         note.textContent = test ? 'Answer saved.' : 'Well done! ' + q.why;
         if (!test) speak(note.textContent);
-        else speech?.cancel();
+        else speak(i === list.length - 1 ? 'Tap to see your score.' : 'Tap next.');
         find('.ke-controls').innerHTML = button(i === list.length - 1 ? 'See results' : 'Next →', 'ke-next');
         find('.ke-next').onclick = () => question(i + 1);
         find('.ke-next').focus({ preventScroll: true });
