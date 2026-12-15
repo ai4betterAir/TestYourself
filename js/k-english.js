@@ -488,7 +488,6 @@
   const recordings = new Map([
     ['ay', 'name'], ['apple', 'apple'], ['ant', 'ant'],
     ['This is ay. Can you say ay?', 'intro'],
-    ['ay for apple. apple. ant. Your turn!', 'examples'],
     ['Listen. apple. Now you say it. apple.', 'examples'],
     ['Short a', 'short'],
   ]);
@@ -513,19 +512,60 @@
     clips.set(two, [c, 'two']);
     clips.set('Sound ' + c, [c, 'sound']);
     clips.set(units[0].steps[alphabet.indexOf(c)].voice, [c, 'intro']);
-    clips.set(units[1].steps[alphabet.indexOf(c)].voice, [c, 'examples']);
     clips.set(units.find(u => u.id === c).steps[1].voice, [c, 'examples']);
   }
+  // Guided speech edited from Kyutai Pocket TTS (https://huggingface.co/kyutai/pocket-tts)
+  // via https://huggingface.co/csukuangfj2/sherpa-onnx-pocket-tts-int8-2026-01-26
+  // https://creativecommons.org/licenses/by/4.0/
+  // Each track includes both readings and a six-second gap for the child.
+  // The cue follows the audio clock so it also pauses when playback stalls.
+  const repeatAt = {"a": 11.711, "b": 10.608, "c": 10.372, "d": 10.631, "e": 10.96, "f": 10.42, "g": 10.651, "h": 11.44, "i": 10.428, "j": 10.711, "k": 10.83, "l": 10.386, "m": 10.462, "n": 11.407, "o": 10.646, "p": 10.452, "q": 11.625, "r": 10.743, "s": 11.506, "t": 10.551, "u": 10.356, "v": 10.685, "w": 10.824, "x": 10.97, "y": 10.726, "z": 10.675};
+  const guided = new Map(units[1].steps.map((step, i) => [step.voice, alphabet[i]]));
   let activeClip, playId = 0;
+  function playGuided(letter, id) {
+    const cue = main.querySelector('.ke-sounds p strong');
+    const reset = () => { if (cue) cue.textContent = 'You try!'; };
+    const unavailable = () => {
+      if (playId !== id) return;
+      reset();
+      const note = main.querySelector('.ke-notice');
+      if (note) note.textContent = 'Tap Listen to try again.';
+    };
+    if (!window.Audio) return unavailable();
+    const clip = new Audio('assets/k-english/repeat/' + letter + '.mp3');
+    activeClip = clip;
+    const update = () => {
+      if (playId !== id || !cue) return;
+      const seconds = repeatAt[letter] - clip.currentTime;
+      const label = seconds > 6 ? 'Listen' : seconds > 0
+        ? 'Now you try! · ' + Math.ceil(seconds)
+        : 'Let’s try again!';
+      if (cue.textContent !== label) cue.textContent = label;
+    };
+    clip.ontimeupdate = update;
+    clip.onplaying = update;
+    clip.onended = () => { if (playId === id) reset(); };
+    clip.onerror = unavailable;
+    clip.play().catch(unavailable);
+  }
   function stopVoice() {
     ++playId;
-    if (activeClip) activeClip.pause();
+    if (activeClip) {
+      activeClip.pause();
+      const cue = main.querySelector('.ke-sounds p strong');
+      if (cue) cue.textContent = 'You try!';
+    }
     activeClip = null;
     speech?.cancel();
   }
   function speak(t) {
     stopVoice();
     const id = playId;
+    if (guided.has(t)) {
+      const note = main.querySelector('.ke-notice');
+      if (note) note.textContent = '';
+      return playGuided(guided.get(t), id);
+    }
     const file = recordings.get(t);
     const entry = clips.get(t);
     const fallback = () => {
@@ -1201,3 +1241,4 @@
   if (mode === 'learn') learn(0);
   else question(0);
 })();
+
