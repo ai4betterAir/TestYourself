@@ -65,10 +65,10 @@ if (lesson) {
   if (q.get('year') !== 'K' || !(english || firstReading)) return;
   const style = document.createElement('link');
   style.rel = 'stylesheet';
-  style.href = 'css/k-english.css?v=2';
+  style.href = 'css/k-english.css?v=3';
   document.head.append(style);
   const course = document.createElement('script');
-  course.src = 'js/k-english.js?v=2';
+  course.src = 'js/k-english.js?v=3';
   window.topicLayoutReady = new Promise(resolve => {
     course.onload = course.onerror = resolve;
     document.body.append(course);

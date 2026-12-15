@@ -51,33 +51,28 @@
     z: ['🦓zebra', '🤐zip', '0️⃣zero'],
     q: ['👑queen', '❓question', '🛏️quilt'],
   };
-  const groups = ['satp', 'inmd', 'gock', 'eurh', 'bflj', 'vwxzyq'];
-  const blends = [
-    [
-      ['at', 'sat', 'tap', 'pat'],
-      ['pat', 'tap', 'sat', 'at', 'pat'],
-    ],
-    [
-      ['mat', 'pin', 'sit', 'pan'],
-      ['sit', 'mat', 'pin', 'pan', 'sit'],
-    ],
-    [
-      ['cat', 'dog', 'cot', 'pig'],
-      ['dog', 'cot', 'pig', 'cat', 'dog'],
-    ],
-    [
-      ['hen', 'run', 'red', 'cup'],
-      ['cup', 'red', 'hen', 'run', 'cup'],
-    ],
-    [
-      ['bat', 'fan', 'leg', 'jam'],
-      ['fan', 'jam', 'leg', 'bat', 'fan'],
-    ],
-    [
-      ['van', 'wet', 'box', 'zip'],
-      ['box', 'van', 'zip', 'wet', 'box'],
-    ],
+  const groups = ['abcde', 'fghij', 'klmn', 'opqr', 'stuv', 'wxyz'];
+  const families = [
+    ['Two-letter words', 'at it in on'],
+    ['The -at family', 'cat bat mat hat'],
+    ['The -an family', 'fan man pan can'],
+    ['The -og family', 'dog log fog jog'],
+    ['The -ig family', 'pig big dig wig'],
+    ['The -en family', 'hen pen ten men'],
+    ['The -un family', 'sun fun run bun'],
+    ['Mixed words', 'cat dog cot pig'],
+    ['More mixed words', 'cup pin red jam'],
   ];
+  // Keep the existing cat/dog lesson's bookmark when ordering the new families.
+  const blendIds = ['blend0','blend1','blend7','blend3','blend4','blend5','blend6','blend2','blend8'];
+  const blends = families.map(([, words]) => {
+    const ws = words.split(' ');
+    return [ws, [...ws, ws[0]]];
+  });
+  const fourth = '🐊alligator 🛶boat 🐄cow 🥁drum 🧝elf 🔥fire 🦍gorilla ❤️heart 🩹injury 🐆jaguar 🦘kangaroo 💡lamp 🐭mouse 🥜nut 🐂ox 🦜parrot 🪶quill 🌹rose ⭐star 🚂train 🆙uphill 🏺vase 🕸️web 🥣mix 🥱yawn 🏁zigzag'.split(' ');
+  for (const [i, c] of [...groups.join('')].entries()) {
+    if (letters[c].length < 4) letters[c].push(fourth[i]);
+  }
   Object.assign(icons, {
     mat: '🟫',
     pin: '📌',
@@ -116,8 +111,51 @@
       ? w.slice(0, -1) + '<mark>x</mark>'
       : '<mark>' + w.slice(0, c === 'q' ? 2 : 1) + '</mark>' + w.slice(c === 'q' ? 2 : 1);
   const alphabet = groups.join('');
+  const intro = ['abc', 'sounds', 'pairs'];
+  const sayButton = (label, words) =>
+    '<button type="button" class="ke-form" data-say="' + words + '">' + label + '</button>';
+  function firstQuestions(id, test) {
+    const sample = test ? shuffle([...alphabet]).slice(0, 5) :
+      (id === 'abc' ? [...'abcde'] : id === 'sounds' ? [...'abcms'] : [...'abgqt']);
+    return sample.map((c, i) => {
+      const cap = c.toUpperCase();
+      const other = shuffle([...alphabet].filter(x => x !== c && !('ck'.includes(c) && 'ck'.includes(x)))).slice(0, 2);
+      const options = [c, ...other];
+      if (id === 'abc') return task('Find ' + cap + '.', tile(cap), options.map(x => x.toUpperCase()),
+        'This is ' + sayName(c) + '.', 'Tap ' + sayName(c) + '.');
+      if (id === 'pairs') {
+        const small = i % 2 === 0;
+        const size = small ? 'small' : 'capital';
+        return task('Find the ' + size + ' letter.', tile(small ? cap : c),
+          small ? options : options.map(x => x.toUpperCase()), 'Both are ' + sayName(c) + '.',
+          'Tap ' + size + ' ' + sayName(c) + '.');
+      }
+      const anchor = letters[c][0], target = test ? 2 : 1;
+      const pos = c === 'x' ? 'ends' : 'starts';
+      return task('Which word ' + pos + ' like ' + anchor + '?', art(anchor) + anchor,
+        options.map(x => picture(letters[x][target])),
+        anchor + ' and ' + letters[c][target] + ' have the same ' + (c === 'x' ? 'last' : 'first') + ' sound.');
+    });
+  }
+  for (const [i, id] of intro.entries()) {
+    const steps = [...alphabet].map(c => {
+      const cap = c.toUpperCase(), name = sayName(c);
+      if (id === 'abc') return step('This is ' + cap + '.', sayButton(tile(cap), name),
+        'Say ' + cap + '.', 'This is ' + name + '. Can you say ' + name + '?');
+      if (id === 'pairs') return step('Big and small', sayButton(tile(cap) + 'Capital', 'Capital ' + name) +
+        sayButton(tile(c) + 'Small', 'Small ' + name), 'Capital ' + cap + '. Small ' + c + '.',
+        'Capital ' + name + '. Small ' + name + '. Tap each one.');
+      const [a,b] = letters[c];
+      const label = c === 'q' ? 'Q and U' : cap;
+      return step(label, [a,b].map(w => sayButton(art(w) + '<span>' + mark(w,c) + '</span>',w)).join(''),
+        c === 'x' ? 'Box and fox. Listen at the end.' : label + ' for ' + a + '. ' + label + ' for ' + b + '.', (c === 'x' ? 'Hear X at the end of box. Box. Fox.' :
+          (c === 'q' ? 'Q and U' : name) + ' for ' + a + '. ' + a + '. ' + b + '. ') + 'Your turn!');
+    });
+    add(id, ['My ABC', 'My first letter sounds', 'Capital and small letters'][i],
+      'First steps', steps, firstQuestions(id,false), ['🔤','🔊','Aa'][i]);
+  }
   for (const [index, chars] of groups.entries()) {
-    const group = 'Set ' + (index + 1);
+    const group = 'Letters ' + chars[0].toUpperCase() + ' to ' + chars.at(-1).toUpperCase();
     for (const c of chars) {
       const [a, b, d] = letters[c],
         cap = c.toUpperCase(),
@@ -203,13 +241,14 @@
         art(a),
       );
     }
-    const [ws, checks] = blends[index];
+  }
+  for (const [index,[ws,checks]] of blends.entries()) {
     const questions = checks.map((w, i) => {
       const choices = ws.filter((v) => v !== w);
       if (i === 1 || i === 3) {
         const at = i === 1 ? 0 : w.length - 1;
         const l = w[at],
-          foils = [...new Set(alphabet.slice(0, alphabet.indexOf(chars.at(-1)) + 1))]
+          foils = shuffle([...alphabet])
             .filter((x) => x !== l && !('ck'.includes(l) && 'ck'.includes(x)))
             .slice(0, 2);
         return task(
@@ -229,14 +268,14 @@
       );
     });
     add(
-      'blend' + index,
+      blendIds[index],
+      families[index][0],
       'Build words',
-      group,
       ws.map((w) =>
         step(
-          'Slide and read',
+          index > 0 && index < 7 ? w[0] + ' + ' + w.slice(1) : 'Slide and read',
           line(w),
-          'Tap the arrow. Say the word.',
+          index > 0 && index < 7 ? 'Say ' + w + '. Hear the ending.' : 'Tap the arrow. Say the word.',
           'Tap the arrow. Say ' + w + '. Your turn.',
         ),
       ),
@@ -410,13 +449,37 @@
       ],
     ],
   );
-  const entry = ['s', 'blend0', 'ideas', 'names', 'dots', 'write'];
+  // Read familiar words together, then pick the words for a picture.
+  const readingSets = [
+    ['pictures','Picture words','🐱',[
+      ['🐱','cat'],['🐶','dog'],['🐷','pig'],['☀️','sun'],['🐔','hen'],['🖊️','pen']]],
+    ['phrases','Little phrases','🍎',[
+      ['🍎🍎','two apples'],['🐱🐱','two cats'],['🐶','one dog'],['🐶🐶','two dogs'],['🍎','one apple'],['🐱','one cat']]],
+    ['read','I can read','📖',[
+      ['🐱','I see a cat.'],['🐶','I see a dog.'],['🐷','I see a pig.'],['🐔','I see a hen.'],['🐐','I see a goat.'],['🐭','I see a mouse.']]],
+  ];
+  for (const [id,title,tag,examples] of readingSets) {
+    const questions = offset => Array.from({length:5},(_,i) => {
+      const [icon,word] = examples[i+offset];
+      const other = shuffle(examples.filter(row => row[1] !== word)).slice(0,2);
+      return task('Which one matches?',icon,[word,...other.map(row => row[1])],word,
+        'Look at the picture. Listen to each choice. Tap the one that matches.');
+    });
+    add(id,title,'Reading together',examples.map(([icon,word]) =>
+      step('Read with me.', '<span>' + icon + '</span>' + sayButton(word,word), 'Tap the words.', word + ' Your turn.')),
+      questions(0),tag);
+    units.at(-1).quickTest = questions(1);
+  }
+  const readingUnits = units.splice(-readingSets.length);
+  units.splice(units.findIndex(u => u.id === 'ideas'), 0, ...readingUnits);
+  const entry = ['abc', 'blend0', 'ideas', 'names', 'dots', 'write'];
+  const topicFor = u => intro.includes(u.id) || u.id.length === 1 ? 0 :
+    u.id.startsWith('blend') || u.id === 'pictures' ? 1 : Math.max(2,entry.indexOf(u.id));
   const unit =
     units.find((u) => u.id === query.get('unit')) || units.find((u) => u.id === entry[topic]) || units[0];
   const idx = units.indexOf(unit);
   function url(u, mode = 'learn') {
-    const lesson =
-      alphabet.includes(u.id) && u.id.length === 1 ? 0 : u.id.startsWith('blend') ? 1 : entry.indexOf(u.id);
+    const lesson = topicFor(u);
     return 'early-topic.html?year=K&subject=english&lesson=' + lesson + '&unit=' + u.id + '&mode=' + mode;
   }
   const link = (u, m, label) => '<a href="' + url(u, m) + '">' + label + '</a>';
@@ -439,7 +502,7 @@
   window.addEventListener('pagehide', () => speech?.cancel());
   const listen = '<button type="button" class="ke-speak">🔊 Listen</button>';
   const notice = '<div class="ke-notice" role="status"></div>';
-  const key = 'acorn.kindergarten.english.v1';
+  const key = 'acorn.kindergarten.english.v3';
   // Session-only, anonymous results. No learner names or account records.
   let saved = {};
   try {
@@ -470,7 +533,12 @@
     cards.forEach((card, i) => {
       const first = units.find(u => u.id === entry[i]);
       if (first) card.href = url(first);
+      if (i === 0) {
+        card.querySelector('h3').textContent = 'My ABC';
+        card.setAttribute('aria-label','My ABC. Meet letters A to Z.');
+      }
     });
+    topics.append(topics.querySelector('#english-reading'));
     strip.querySelector('h2').textContent = next.title;
     strip.querySelector('.maths-actions').innerHTML =
       ['practice', 'test'].map(m => '<a class="maths-button" href="' + url(next, m) + '">' +
@@ -478,12 +546,12 @@
     const path = document.createElement('details');
     path.className = 'ke ke-library';
     path.id = 'lessons';
-    path.open = location.hash === '#lessons';
+    path.open = true;
     window.addEventListener('hashchange', () => { if (location.hash === '#lessons') path.open = true; });
 
     topics.after(path);
     path.innerHTML =
-      '<summary>All letters and words</summary>' +
+      '<summary>All ' + units.length + ' lessons</summary>' +
       listen +
       notice +
       [...new Set(units.map((u) => u.group))]
@@ -498,7 +566,7 @@
                 (u) =>
                   '<a href="' +
                   url(u) +
-                  '"><span>' +
+                  '"><small>Lesson ' + (units.indexOf(u)+1) + '</small><span>' +
                   u.tag +
                   '</span><strong>' +
                   u.title +
@@ -506,7 +574,7 @@
                   (saved[u.id] != null
                     ? 'Best this visit · ' + saved[u.id] + ' of 5'
                     : u.id.startsWith('blend')
-                      ? blends[i][0].join(' · ')
+                      ? blends[blendIds.indexOf(u.id)][0].join(' · ')
                       : u.id.length === 1
                         ? letters[u.id][0]
                         : 'Learn together') +
@@ -527,9 +595,7 @@
   const title =
     unit.id.length === 1
       ? 'Letter ' + unit.title
-      : unit.id.startsWith('blend')
-        ? 'Build words · ' + unit.group
-        : unit.title;
+      : unit.title;
   document.title = title + ' | Kindergarten English | Acorn & Shine';
   main.className = 'ke ke-room';
   const practice = document.querySelector('header a[href="practice.html"]');
@@ -539,7 +605,7 @@
     home +
     '#topics">English</a>' +
     (reading ? ' / <a href="' + book + '">Reading</a>' : '') +
-    '</nav><div class="ke-head"><h1>' +
+    '</nav><div class="ke-head"><small>Lesson ' + (idx+1) + ' of ' + units.length + '</small><h1>' +
     title +
     '</h1><nav aria-label="Lesson activities">' +
     ['learn', 'practice', 'test']
@@ -556,7 +622,7 @@
       )
       .join('') +
     '</nav></div></div><img src="assets/english-homepages/K-' +
-    (unit.id.length === 1 ? 0 : unit.id.startsWith('blend') ? 1 : entry.indexOf(unit.id)) +
+    topicFor(unit) +
     '.webp" alt=""></section><section class="ke-panel early-work" id="activity"></section>' +
     '<nav class="early-next" aria-label="Move between lessons">' +
     (idx ? link(units[idx - 1], 'learn', '← ' + units[idx - 1].title) : '') +
@@ -568,6 +634,21 @@
       : '<a href="' + book + '">Reading together →</a>') +
     '</nav>';
   const panel = main.querySelector('.ke-panel');
+  const songs = [
+    "<h3>Introduction</h3><p>Clap your hands, one, two, three,<br>Come and sing along with me!<br>Letters big and letters small,<br>Let’s have fun and learn them all!</p><h3>Verse 1</h3><p>A for apple, shiny red,<br>B for bear, asleep in bed.<br>C for cat, who says meow,<br>D for dog, who says bow-wow!<br><br>E for elephant, big and tall,<br>F for fish, so very small.<br>G for goat, who loves to play,<br>H for hat, hip hip hooray!</p><h3>Chorus</h3><p>A, B, C, sing with me,<br>Learning letters happily!<br>Clap your hands and touch your toes,<br>Watch how fast your acorn grows!</p><h3>Verse 2</h3><p>I for insect, on a leaf,<br>J for juice, a tasty treat.<br>K for kite, flying high,<br>L for lion, passing by.</p><h3>Verse 2 continued</h3><p>M for monkey, in a tree,<br>N for nest, can you see?<br>O for orange, round and sweet,<br>P for penguin, happy feet!</p><h3>Chorus</h3><p>A, B, C, sing with me,<br>Learning letters happily!<br>Clap your hands and touch your toes,<br>Watch how fast your acorn grows!</p><h3>Verse 3</h3><p>Q for queen, upon her chair,<br>R for rabbit, jumping there.<br>S for sun, shining bright,<br>T for tiger, orange stripes!<br><br>U for umbrella, in the rain,<br>V for van, down the lane.<br>W for whale, big and blue,<br>X in fox, peek-a-boo!<br><br>Y for yellow, like the sun,<br>Z for zebra, what great fun!</p><h3>Final chorus</h3><p>A, B, C, sing with me,<br>Look how clever we can be!<br>From A to Z, we shine so bright,<br>Acorn &amp; Shine, let’s get it right!</p>",
+    "<h3>Introduction</h3><p>Little ears, listen well,<br>Every letter has a sound to tell!<br>Open your mouth and sing with me,<br>Let’s learn sounds from A to Z!</p><h3>Verse 1</h3><p>A says /æ/, /æ/, apple!<br>B says /b/, /b/, ball!<br>C says /k/, /k/, cat!<br>D says /d/, /d/, dog!<br><br>E says /e/, /e/, egg!<br>F says /f/, /f/, fish!<br>G says /ɡ/, /ɡ/, goat!<br>H says /h/, /h/, hat!</p><h3>Chorus</h3><p>Listen, listen, what do you hear?<br>Say the sounds, loud and clear!<br>Once again, now follow me,<br>Learning sounds is fun, you see!</p><h3>Verse 2</h3><p>I says /ɪ/, /ɪ/, insect!<br>J says /dʒ/, /dʒ/, jam!<br>K says /k/, /k/, kite!<br>L says /l/, /l/, lion!</p><h3>Verse 2 continued</h3><p>M says /m/, /m/, moon!<br>N says /n/, /n/, nest!<br>O says /ɒ/, /ɒ/, octopus!<br>P says /p/, /p/, pig!</p><h3>Chorus</h3><p>Listen, listen, what do you hear?<br>Say the sounds, loud and clear!<br>Once again, now follow me,<br>Learning sounds is fun, you see!</p><h3>Verse 3</h3><p>Q with U says /kw/, /kw/, queen!<br>R says /r/, /r/, rabbit!<br>S says /s/, /s/, sun!<br>T says /t/, /t/, tiger!<br><br>U says /ʌ/, /ʌ/, umbrella!<br>V says /v/, /v/, van!<br>W says /w/, /w/, whale!<br>X says /ks/, /ks/, in fox!<br><br>Y says /j/, /j/, yellow!<br>Z says /z/, /z/, zebra!</p><h3>Final chorus</h3><p>Now we know our letter sounds,<br>We can hear them all around!<br>Little acorns, grow and shine,<br>Let’s read words, one at a time!</p>",
+    "<h3>Introduction</h3><p>Three little sounds sit in a row.<br>Shall we see which way they go?<br>Start on the left and slide with me.<br>What could those three sounds be?</p><h3>Verse 1   The cat</h3><p>/k/   /æ/   /t/   What’s that?<br>Cat, cat, a little cat!<br>/m/   /æ/   /t/   Where’s the cat?<br>On the mat, the mat, the mat!</p><h3>Chorus</h3><p>Tap, tap, tap, then slide!<br>Bring the sounds in side by side.<br>What’s the word? Now let me hear!<br>Say it once, loud and clear!</p><h3>Verse 2   The dog</h3><p>/d/   /ɒ/   /ɡ/   Who’s there?<br>Dog, dog, with curly hair!<br>/l/   /ɒ/   /ɡ/   Jump, little dog!<br>Up and over the big brown log!</p><h3>Chorus</h3><p>Tap, tap, tap, then slide!<br>Bring the sounds in side by side.<br>What’s the word? Now let me hear!<br>Say it once, loud and clear!</p><h3>Verse 3   The pig</h3><p>/p/   /ɪ/   /ɡ/   Who’s in the mud?<br>Pig, pig, with a splish and a thud!<br>/d/   /ɪ/   /ɡ/   What can pigs do?<br>Dig, dig, can you dig too?</p><h3>Your turn</h3><p>/k/   /æ/   /t/<br>Cat!<br>/m/   /æ/   /t/<br>Mat!<br>/d/   /ɒ/   /ɡ/<br>Dog!<br>/l/   /ɒ/   /ɡ/<br>Log!</p><h3>Final chorus</h3><p>Tap, tap, tap, then slide!<br>Three little sounds stand side by side.<br>I made a word! Did you hear?<br>I made a word, loud and clear!</p>",
+    "<h3>Introduction</h3><p>Stretch up high, as tall as a tree.<br>Crouch down low, as small as a pea.<br>Big or small, we have a name.<br>Come and play the matching game!</p><h3>Verse 1   A to H</h3><p>Capital A, where are you?<br>Small a, I’m here with you!<br>B and b, C and c,<br>D and d, come dance with me!<br><br>E and e, F and f,<br>G and g, who’s left?<br>H and h, take a bow.<br>We’ve found all eight of you now!</p><h3>Chorus</h3><p>Big one, small one, find your two.<br>Hold them up so I can see you!<br>Do they have the same name?<br>Yes, they do! Let’s play again!</p><h3>Verse 2   I to P</h3><p>I and i, J and j,<br>K and k, come out to play!<br>L and l, M and m,<br>Can we find the two of them?</p><h3>Verse 2 continued</h3><p>N and n, O and o,<br>Round and round the O’s go!<br>P and p, look what I see,<br>A little p beside my knee!</p><h3>Chorus</h3><p>Big one, small one, find your two.<br>Hold them up so I can see you!<br>Do they have the same name?<br>Yes, they do! Let’s play again!</p><h3>Verse 3   Q to Z</h3><p>Q and q, R and r,<br>S and s, there you are!<br>T and t, U and u,<br>V and v, we see you too!<br><br>W and w, wave hello!<br>X and x, cross arms just so.<br>Y and y, Z and z,<br>Now we’ve matched from A to Z!</p><h3>Final chorus</h3><p>Big one, small one, side by side,<br>Some are tall and some are wide.<br>Same name, two ways to write.<br>Little acorns, shining bright!</p>",
+    "<h3>Introduction</h3><p>Open the book. What can you see?<br>A little cat looking up at me.<br>Start on the left. Here we go!<br>Read with me, nice and slow.</p><h3>Verse 1   On the mat</h3><p>I see a cat.<br>I see a cat.<br>The cat can sit.<br>The cat can sit.<br>Where does she sit? Look at that!<br>The cat sits on the mat.</p><h3>Chorus</h3><p>Point to a word and move along.<br>Read it softly, sing it strong.<br>One more word and what do I see?<br>A little dot! Stop here with me.</p><h3>Verse 2   A visitor</h3><p>I see a dog.<br>I see a dog.<br>The dog can run.<br>The dog can run.<br>He runs to the mat. What will he do?<br>He sits on the mat too.</p><h3>Chorus</h3><p>Point to a word and move along.<br>Read it softly, sing it strong.<br>One more word and what do I see?<br>A little dot! Stop here with me.</p><h3>Verse 3   A little surprise</h3><p>I see a mouse.<br>I see a mouse.<br>The mouse is small.<br>The mouse is small.<br>Is there room for one more friend?<br>Yes! Come sit at the end.</p><h3>Read it together</h3><p>The cat sits.<br>The cat sits.<br>The dog sits.<br>The dog sits.<br>The mouse sits too.<br>Can I sit with you?</p><h3>Final chorus</h3><p>Point to a word and move along.<br>Now I can read our little song!<br>Close the book and smile at me.<br>I can read! Come read with me!</p>"
+];
+  const song = {sounds:0, z:1, blend8:2, pairs:3, read:4}[unit.id];
+  if (mode === 'learn' && song !== undefined) {
+    const lyrics = document.createElement('details');
+    lyrics.className = 'ke-lyrics';
+    const names = ['The ABC Song','The Phonics Song','Let’s Make Words','Big and Small Letters','I Can Read'];
+    lyrics.innerHTML = '<summary>♫ Sing together · ' + names[song] + '</summary>' + songs[song];
+    panel.after(lyrics);
+  }
   const find = (s) => panel.querySelector(s);
   const button = (label, cls) => '<button type="button" class="' + cls + '">' + label + '</button>';
   const card = (n, total, label, model, body, voice) => {
@@ -593,7 +674,7 @@
     if (n > 0 && (mode === 'learn' || find('.ke-choices'))) speak(voice);
     if (n > 0) {
       find('h2').focus({ preventScroll: true });
-      panel.scrollIntoView({ block: 'nearest' });
+      find('.ke-demo').scrollIntoView({ block: 'nearest' });
     }
   };
   function trace() {
@@ -664,9 +745,60 @@
         word.replaceWith(tap);
       });
     }
+    if (intro.includes(unit.id)) {
+      const jump = document.createElement('nav');
+      jump.className = 'ke-jump';
+      jump.setAttribute('aria-label','Pick a letter');
+      [...alphabet].forEach((c,j) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = c.toUpperCase();
+        if (j === i) b.setAttribute('aria-current','step');
+        b.onclick = () => {
+          learn(j);
+          if (!j) speak(unit.steps[j].voice);
+          find('.ke-demo').scrollIntoView({block:'start'});
+        };
+        jump.append(b);
+      });
+      panel.append(jump);
+      if (unit.id === 'sounds') {
+        const c = alphabet[i];
+        const sound = 'æ b k d e f ɡ h ɪ dʒ k l m n ɒ p kw r s t ʌ v w ks j z'.split(' ')[i];
+        const help = document.createElement('details');
+        help.className = 'ke-help';
+        help.innerHTML = '<summary>For grown-ups</summary><p>Say ' + letters[c][0] +
+          '. Repeat the ' + (c === 'x' ? 'last two sounds' : c === 'q' ? 'first two sounds' : 'first sound') +
+          ' /' + sound + '/. Let your child copy you. Keep it short, without adding “uh”.</p>';
+        panel.append(help);
+      }
+      if ([4,9,13,17,21,25].includes(i)) {
+        const target = alphabet[i-1], cap = target.toUpperCase();
+        const quiz = document.createElement('div');
+        quiz.className = 'ke-quick';
+        const label = unit.id === 'pairs' ? 'Find small ' + cap : unit.id === 'sounds' ?
+          'Find ' + letters[target][0] : 'Find ' + cap;
+        const prompt = unit.id === 'sounds' ? label : 'Find ' + (unit.id === 'pairs' ? 'small ' : '') + sayName(target);
+        quiz.innerHTML = button('🔊 ' + label,'ke-ask') + '<div></div><div role="status"></div>';
+        quiz.firstChild.onclick = () => speak(prompt);
+        for (const c of shuffle([...alphabet.slice(i-2,i+1)])) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = unit.id === 'pairs' ? c : unit.id === 'sounds' ? icons[letters[c][0]] : c.toUpperCase();
+          if (unit.id === 'sounds') b.setAttribute('aria-label',letters[c][0]);
+          b.onclick = () => {
+            const message = c === target ? 'Yes! Well done!' : 'Try again.';
+            quiz.lastChild.textContent = message;
+            speak(message);
+          };
+          quiz.children[1].append(b);
+        }
+        find('.ke-controls').before(quiz);
+      }
+    }
     if (tracing) trace();
     if (find('.ke-join')) {
-      const w = blends[Number(unit.id.slice(-1))][0][i];
+      const w = blends[blendIds.indexOf(unit.id)][0][i];
       const tiles = [...panel.querySelectorAll('.ke-tile')];
       find('.ke-join').onclick = () => {
         const target = find('.ke-whole');
@@ -689,6 +821,17 @@
     }
     if (find('.ke-back')) find('.ke-back').onclick = () => learn(i - 1);
     if (find('.ke-next')) find('.ke-next').onclick = () => learn(i + 1);
+    if (i === unit.steps.length - 1 && song !== undefined) {
+      const sing = document.createElement('button');
+      sing.type = 'button';
+      sing.textContent = '♫ Sing together';
+      sing.onclick = () => {
+        const lyrics = main.querySelector('.ke-lyrics');
+        lyrics.open = true;
+        lyrics.scrollIntoView({block:'start'});
+      };
+      find('.ke-controls').append(sing);
+    }
   }
   // The test changes examples and removes teaching hints until the review.
   const checkBank = {
@@ -764,10 +907,12 @@
     ],
   };
   function assessment(u) {
+    if (intro.includes(u.id)) return firstQuestions(u.id,true);
+    if (u.quickTest) return u.quickTest;
     if (checkBank[u.id])
       return checkBank[u.id].map(([p, m, a, b, c, why]) => task(p, m, [a, b, c], why, m + ' . ' + p));
     if (u.id.startsWith('blend')) {
-      const set = Number(u.id.slice(-1));
+      const set = blendIds.indexOf(u.id);
       const ws = blends[set][0];
       return [...ws, ws[0]].map((w, i) => {
         if (i === 4)
@@ -778,10 +923,7 @@
             'Check each letter in order.',
           );
         const k = i === 1 || i === 3 ? w.length - 1 : 0;
-        const rest = groups
-          .slice(0, set + 1)
-          .join('')
-          .split('')
+        const rest = [...alphabet]
           .filter((c) => c !== w[k] && !('ck'.includes(w[k]) && 'ck'.includes(c)));
         const hole = w.slice(0, k) + '_' + w.slice(k + 1);
         return task(
@@ -882,7 +1024,7 @@
       }
       if (b.nextElementSibling) {
         const text = b.lastChild.textContent;
-        const spoken = /^[a-zA-Z]$/.test(text) && unit.id.length === 1
+        const spoken = /^[a-zA-Z]$/.test(text) && (unit.id.length === 1 || intro.includes(unit.id))
           ? (text === text.toUpperCase() ? 'Capital ' : 'Small ') + sayName(text.toLowerCase())
           : { '.': 'full stop', ',': 'comma', '?': 'question mark' }[text] || text;
         b.nextElementSibling.setAttribute('aria-label', 'Hear ' + spoken);
@@ -960,6 +1102,8 @@
       summary + (mistakes.length ? ' Let’s try those again.' : ' Great work!'),
     );
     panel.querySelectorAll('.ke-why').forEach((b, i) => (b.onclick = () => speak(mistakes[i][0].why)));
+    if (units[idx + 1]) find('.ke-controls').insertAdjacentHTML('beforeend',
+      link(units[idx + 1], 'learn', 'Next · ' + units[idx + 1].title + ' →'));
     speak(summary);
   }
   if (mode === 'learn') learn(0);

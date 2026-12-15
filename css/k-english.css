@@ -384,3 +384,32 @@
   .ke-room .ke-controls { margin-top: 10px; }
   .ke-room .ke-demo h2 { margin: 8px 0; }
 }
+
+.ke-jump, .ke-quick > div, .ke-quick, .ke-lyrics {
+  text-align: center;
+}
+.ke-jump {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: 6px;
+  justify-content: center;
+}
+.ke .ke-jump button, .ke .ke-quick div button {
+  min-width: 46px;
+  padding: 6px;
+  font-size: 1.3rem;
+}
+.ke .ke-jump button[aria-current] { background: var(--ink); color: white; }
+.ke-quick { margin: 8px auto; }
+.ke-quick div button { margin: 6px; }
+.ke-lyrics { margin: 0 4% 18px; }
+.ke-lyrics summary { padding: 14px; border-radius: 14px; background: #fff1cb; cursor:pointer; }
+.ke-room .ke-form .ke-art { font-size: 2.4rem; }
+.ke-room .ke-form { max-width: 100%; overflow-wrap: anywhere; }
+.ke-grid strong { font-size: 1.25rem; overflow-wrap: anywhere; }
+.ke-grid a { min-width: 0; }
+.ke-library .ke-grid a:last-child { background: white; border-color: #dce8e2; }
+.ke-room .ke-model .ke-tile { min-width: 1.1em; }
+.ke-room .ke-head h1 { overflow-wrap: anywhere; }
+.ke-help { grid-column: 1 / -1; text-align: left; }
