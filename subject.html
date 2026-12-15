@@ -68,6 +68,24 @@ window.addEventListener('load',()=>document.documentElement.classList.remove('pr
 <script src="js/maths-homepages.js?v=20261115-reading"></script>
 <script src="js/subject-hub.js?v=maths-k12"></script>
 <script src="js/site-shell.js?v=20260927-account"></script>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  const english = q.get('subject') === 'english';
+  const firstReading = q.get('subject') === 'reading' && q.get('lesson') === '0' && document.getElementById('lesson');
+  if (q.get('year') !== 'K' || !(english || firstReading)) return;
+  const style = document.createElement('link');
+  style.rel = 'stylesheet';
+  style.href = 'css/k-english.css?v=1';
+  document.head.append(style);
+  const course = document.createElement('script');
+  course.src = 'js/k-english.js?v=1';
+  window.topicLayoutReady = new Promise(resolve => {
+    course.onload = course.onerror = resolve;
+    document.body.append(course);
+  });
+})();
+</script>
 <script defer src="js/fraction-display.js?v=20261118"></script>
 <script>
 (function(){

@@ -57,6 +57,24 @@ if (lesson) {
 <script src="js/kindy-bank.js?v=3"></script>
 <script src="js/topic-maths-config.js?v=20261118"></script>
 <script>if(window.TOPIC_MATHS){const css=document.createElement("link");css.rel="stylesheet";css.href="css/topic-addsub.css?v=20261118";document.head.append(css);const js=document.createElement("script");js.src="js/topic-addsub.js?v=20261118";window.topicLayoutReady=new Promise(resolve=>{js.onload=resolve;js.onerror=resolve});document.body.append(js);}</script>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  const english = q.get('subject') === 'english';
+  const firstReading = q.get('subject') === 'reading' && q.get('lesson') === '0' && document.getElementById('lesson');
+  if (q.get('year') !== 'K' || !(english || firstReading)) return;
+  const style = document.createElement('link');
+  style.rel = 'stylesheet';
+  style.href = 'css/k-english.css?v=1';
+  document.head.append(style);
+  const course = document.createElement('script');
+  course.src = 'js/k-english.js?v=1';
+  window.topicLayoutReady = new Promise(resolve => {
+    course.onload = course.onerror = resolve;
+    document.body.append(course);
+  });
+})();
+</script>
 <script defer src="js/fraction-display.js?v=20261118"></script>
 <script>
 (function(){
