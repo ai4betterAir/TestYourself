@@ -484,7 +484,33 @@
   }
   const link = (u, m, label) => '<a href="' + url(u, m) + '">' + label + '</a>';
   const speech = window.speechSynthesis;
+  // Recorded A clips keep the letter name separate from the short vowel.
+  const recordings = new Map([
+    ['ay', 'name'], ['apple', 'apple'], ['ant', 'ant'],
+    ['This is ay. Can you say ay?', 'intro'],
+    ['ay for apple. apple. ant. Your turn!', 'examples'],
+    ['Listen. apple. Now you say it. apple.', 'examples'],
+    ['Short a', 'short'],
+  ]);
+  let activeClip;
+  function stopVoice() {
+    if (activeClip) activeClip.pause();
+    activeClip = null;
+    speech?.cancel();
+  }
   function speak(t) {
+    stopVoice();
+    const file = recordings.get(t);
+    if (!file || !window.Audio) return deviceVoice(t);
+    const notice = main.querySelector('.ke-notice');
+    if (notice) notice.textContent = '';
+    const clip = new Audio('assets/k-english/a/' + file + '.mp3');
+    activeClip = clip;
+    clip.play().catch(() => {
+      if (activeClip === clip) deviceVoice(file === 'short' ? 'Listen to the start of apple. Apple.' : t);
+    });
+  }
+  function deviceVoice(t) {
     const note = main.querySelector('.ke-notice');
     const unavailable = () => {
       if (note) note.textContent = 'Sound is unavailable here. Ask a grown-up to read with you.';
@@ -499,7 +525,7 @@
     };
     speech.speak(msg);
   }
-  window.addEventListener('pagehide', () => speech?.cancel());
+  window.addEventListener('pagehide', stopVoice);
   const listen = '<button type="button" class="ke-speak">🔊 Listen</button>';
   const notice = '<div class="ke-notice" role="status"></div>';
   const key = 'acorn.kindergarten.english.v3';
@@ -652,7 +678,7 @@
   const find = (s) => panel.querySelector(s);
   const button = (label, cls) => '<button type="button" class="' + cls + '">' + label + '</button>';
   const card = (n, total, label, model, body, voice) => {
-    speech?.cancel();
+    stopVoice();
     panel.innerHTML =
       '<article class="ke-demo"><div class="ke-bar"><span>' +
       unit.group +
@@ -736,6 +762,14 @@
         '</div>',
       s.voice,
     );
+    if ((unit.id === 'sounds' && i === 0) || (unit.id === 'a' && i === 1)) {
+      const controls = document.createElement('div');
+      controls.className = 'ke-controls';
+      controls.innerHTML = button('🔊 Name', 'ke-name') + button('🔊 Sound', 'ke-sound');
+      find('.ke-do p').before(controls);
+      find('.ke-name').onclick = () => speak('ay');
+      find('.ke-sound').onclick = () => speak('Short a');
+    }
     if (unit.id === 'ideas' && i === 2) {
       panel.querySelectorAll('mark').forEach(word => {
         const tap = document.createElement('button');
@@ -795,6 +829,9 @@
         }
         find('.ke-controls').before(quiz);
       }
+    }
+    if ((unit.id === 'a' || unit.id === 'pairs') && i === 0) {
+      panel.querySelectorAll('.ke-form').forEach(b => b.onclick = () => speak('ay'));
     }
     if (tracing) trace();
     if (find('.ke-join')) {
