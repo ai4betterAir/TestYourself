@@ -197,7 +197,7 @@
           step(
             'Say ' + a + '.',
             example(a),
-            c === 's' ? 'S says ssss.' : hint,
+            hint,
             'Listen. ' + a + '. Now you say it. ' + a + '.',
           ),
           step(
@@ -492,22 +492,64 @@
     ['Listen. apple. Now you say it. apple.', 'examples'],
     ['Short a', 'short'],
   ]);
-  let activeClip;
+  // One small audio pack per letter. Fetch only letters the learner visits.
+  const packs = new Map();
+  const packFor = c => {
+    if (!packs.has(c)) {
+      packs.set(c, fetch('assets/k-english/letters/' + c + '.json')
+        .then(response => {
+          if (!response.ok) throw new Error('Audio unavailable');
+          return response.json();
+        }).catch(() => { packs.delete(c); return null; }));
+    }
+    return packs.get(c);
+  };
+  const clips = new Map();
+  for (const c of alphabet.slice(1)) {
+    const [one,two] = letters[c];
+    const name = sayName(c);
+    clips.set(name, [c, 'name']);
+    clips.set(one, [c, 'one']);
+    clips.set(two, [c, 'two']);
+    clips.set('Sound ' + c, [c, 'sound']);
+    clips.set(units[0].steps[alphabet.indexOf(c)].voice, [c, 'intro']);
+    clips.set(units[1].steps[alphabet.indexOf(c)].voice, [c, 'examples']);
+    clips.set(units.find(u => u.id === c).steps[1].voice, [c, 'examples']);
+  }
+  let activeClip, playId = 0;
   function stopVoice() {
+    ++playId;
     if (activeClip) activeClip.pause();
     activeClip = null;
     speech?.cancel();
   }
   function speak(t) {
     stopVoice();
+    const id = playId;
     const file = recordings.get(t);
-    if (!file || !window.Audio) return deviceVoice(t);
-    const notice = main.querySelector('.ke-notice');
-    if (notice) notice.textContent = '';
-    const clip = new Audio('assets/k-english/a/' + file + '.mp3');
-    activeClip = clip;
-    clip.play().catch(() => {
-      if (activeClip === clip) deviceVoice(file === 'short' ? 'Listen to the start of apple. Apple.' : t);
+    const entry = clips.get(t);
+    const fallback = () => {
+      if (playId !== id) return;
+      if (t === 'Short a') return deviceVoice('Listen to the start of apple. Apple.');
+      if (entry && entry[1] === 'sound') {
+        const [a,b] = letters[entry[0]];
+        return deviceVoice((entry[0] === 'x' ? 'Listen at the end. ' : 'Listen at the start. ') + a + '. ' + b + '.');
+      }
+      deviceVoice(t);
+    };
+    if ((!file && !entry) || !window.Audio) return fallback();
+    const note = main.querySelector('.ke-notice');
+    if (note) note.textContent = '';
+    const play = src => {
+      if (playId !== id) return;
+      activeClip = new Audio(src);
+      activeClip.play().catch(fallback);
+    };
+    if (file) return play('assets/k-english/a/' + file + '.mp3');
+    const [letter,key] = entry;
+    packFor(letter).then(pack => {
+      if (!pack?.[key]) return fallback();
+      play('data:audio/mpeg;base64,' + pack[key]);
     });
   }
   function deviceVoice(t) {
@@ -762,13 +804,15 @@
         '</div>',
       s.voice,
     );
-    if ((unit.id === 'sounds' && i === 0) || (unit.id === 'a' && i === 1)) {
+    const letter = intro.includes(unit.id) ? alphabet[i] : unit.id.length === 1 ? unit.id : null;
+    if (letter && letter !== 'a') packFor(letter);
+    if (unit.id === 'sounds' || (unit.id.length === 1 && i === 1)) {
       const controls = document.createElement('div');
       controls.className = 'ke-controls';
       controls.innerHTML = button('🔊 Name', 'ke-name') + button('🔊 Sound', 'ke-sound');
       find('.ke-do p').before(controls);
-      find('.ke-name').onclick = () => speak('ay');
-      find('.ke-sound').onclick = () => speak('Short a');
+      find('.ke-name').onclick = () => speak(sayName(letter));
+      find('.ke-sound').onclick = () => speak(letter === 'a' ? 'Short a' : 'Sound ' + letter);
     }
     if (unit.id === 'ideas' && i === 2) {
       panel.querySelectorAll('mark').forEach(word => {
@@ -830,8 +874,8 @@
         find('.ke-controls').before(quiz);
       }
     }
-    if ((unit.id === 'a' || unit.id === 'pairs') && i === 0) {
-      panel.querySelectorAll('.ke-form').forEach(b => b.onclick = () => speak('ay'));
+    if (unit.id === 'pairs' || (unit.id.length === 1 && i === 0)) {
+      panel.querySelectorAll('.ke-form').forEach(b => b.onclick = () => speak(sayName(letter)));
     }
     if (tracing) trace();
     if (find('.ke-join')) {
