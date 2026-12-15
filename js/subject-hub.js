@@ -31,7 +31,7 @@ document.getElementById('return-link').href='learning.html?year='+encodeURICompo
 document.querySelector('#hero-icon use').setAttribute('href','assets/skillup-icons.svg#'+meta.icon);
 
 const maths={
- K:[['Counting','Count objects and recognise numbers.'],['Number order','Put numbers in the correct order.'],['Simple addition','Join small groups together.'],['Shapes','Recognise common 2D and 3D shapes.'],['Patterns','Copy and continue simple patterns.'],['Measurement','Compare length, size and capacity.']],
+ K:[['Counting · Number 1','Find, count and trace the number 1.'],['Number order','Put numbers in the correct order.'],['Simple addition','Join small groups together.'],['Shapes','Recognise common 2D and 3D shapes.'],['Patterns','Copy and continue simple patterns.'],['Measurement','Compare length, size and capacity.']],
  '1':[['Number & place value','Count, read, write and compare numbers.'],['Addition','Add numbers with confidence.'],['Subtraction','Take away and find differences.'],['Shapes & patterns','Recognise shapes and continue patterns.'],['Measurement','Explore length, mass and capacity.'],['Money','Recognise and use Australian coins.'],['Time','Read clocks and understand days.'],['Data & graphs','Collect, sort and show information.'],['Problem solving','Use maths in everyday situations.']],
  '2':[['Numbers to 1000','Read, order and partition larger numbers.'],['Addition & subtraction','Use efficient written and mental strategies.'],['Multiplication','Build equal groups and arrays.'],['Fractions','Explore halves, quarters and eighths.'],['Measurement','Measure length, mass and capacity.'],['Time & money','Use clocks, calendars and Australian money.'],['Geometry','Explore shapes, position and transformations.'],['Data','Read and create simple displays.']],
  '3':[['Place value','Work confidently with larger whole numbers.'],['Addition & subtraction','Apply written and mental strategies.'],['Multiplication & division','Build facts and solve equal-group problems.'],['Fractions','Represent and compare common fractions.'],['Measurement','Length, area, mass and capacity.'],['Time & money','Solve practical time and money problems.'],['Geometry','Angles, shapes and location.'],['Data & chance','Read graphs and describe simple chance.']],
@@ -115,6 +115,7 @@ if(dashboardTitle) dashboardTitle.textContent='Start your '+meta.label+' journey
 if(dashboardKicker) dashboardKicker.textContent=label.toUpperCase()+' · '+meta.label.toUpperCase()+' FLOW';
 
 function hrefFor(title,index){
+ if(year==='K' && subject==='maths' && index===0)return 'kindergarten-number-one.html';
  const slug=title.toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
  if(['K','1','2','3','4','5','6'].includes(year)){
    if(subject==='english' && title==='Reading')return 'subject.html?year='+year+'&subject=reading';

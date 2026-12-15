@@ -5,6 +5,14 @@ html.preparing-section body{visibility:hidden!important}
 html.preparing-section::before{content:"Loading…";position:fixed;top:1.25rem;left:clamp(1rem,4vw,4rem);color:#355545;font:600 1rem system-ui}
 </style><script>
 document.documentElement.classList.add('preparing-section');
+(() => {
+  const q = new URLSearchParams(location.search);
+  if (q.get('year') !== 'K' || q.get('subject') !== 'maths' || !/^0+$/.test(q.get('lesson'))) return;
+  const target = new URL('kindergarten-number-one.html', location.href);
+  const mode = q.get('mode');
+  if (['learn', 'practice', 'test'].includes(mode)) target.searchParams.set('mode', mode);
+  location.replace(target.href);
+})();
 window.addEventListener('load',()=>document.documentElement.classList.remove('preparing-section'),{once:true});
 </script>
 <meta charset="utf-8">
