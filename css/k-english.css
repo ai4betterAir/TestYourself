@@ -427,3 +427,10 @@
   .ke-room .ke-sounds button { padding-inline: 10px; }
   .ke-room .ke-sounds .ke-controls { gap: 8px; }
 }
+
+.ke-room .ke-pairs .ke-form.ke-speaking {
+  background: #fff3ca;
+  border-color: var(--pine);
+  box-shadow: 0 0 0 2px var(--pine);
+}
+.ke-pairs .ke-speaking .ke-tile { background: transparent; }

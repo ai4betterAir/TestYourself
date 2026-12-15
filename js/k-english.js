@@ -143,8 +143,8 @@
       if (id === 'abc') return step('This is ' + cap + '.', sayButton(tile(cap), name),
         'Say ' + cap + '.', 'This is ' + name + '. Can you say ' + name + '?');
       if (id === 'pairs') return step('Big and small', sayButton(tile(cap) + 'Capital', 'Capital ' + name) +
-        sayButton(tile(c) + 'Small', 'Small ' + name), 'Capital ' + cap + '. Small ' + c + '.',
-        'Capital ' + name + '. Small ' + name + '. Tap each one.');
+        sayButton(tile(c) + 'Small', 'Small ' + name), 'This is capital ' + cap + '. This is small ' + c + '.',
+        'This is capital ' + name + '. This is small ' + name + '.');
       const [a,b] = letters[c];
       const label = c === 'q' ? 'Q and U' : cap;
       return step(label, [a,b].map(w => sayButton(art(w) + '<span>' + mark(w,c) + '</span>',w)).join(''),
@@ -520,11 +520,52 @@
   // Each track includes both readings and a six-second gap for the child.
   // The cue follows the audio clock so it also pauses when playback stalls.
   const repeatAt = {"a": 11.711, "b": 10.608, "c": 10.372, "d": 10.631, "e": 10.96, "f": 10.42, "g": 10.651, "h": 11.44, "i": 10.428, "j": 10.711, "k": 10.83, "l": 10.386, "m": 10.462, "n": 11.407, "o": 10.646, "p": 10.452, "q": 11.625, "r": 10.743, "s": 11.506, "t": 10.551, "u": 10.356, "v": 10.685, "w": 10.824, "x": 10.97, "y": 10.726, "z": 10.675};
-  const guided = new Map(units[1].steps.map((step, i) => [step.voice, alphabet[i]]));
+  // Times in seconds for the end of each form, the retry cue and the second reading.
+  const pairTimes = {
+    a: [1.30208, 3.13908, 10.77729, 12.49592],
+    b: [1.34104, 3.12337, 10.76158, 12.48021],
+    c: [1.66787, 3.71321, 11.35142, 13.07004],
+    d: [1.67583, 3.84746, 11.48567, 13.20429],
+    e: [1.42158, 3.40154, 11.03975, 12.75837],
+    f: [1.67, 3.84658, 11.48479, 13.20342],
+    g: [1.31313, 3.21333, 10.85154, 12.57017],
+    h: [1.42125, 3.3765, 11.01471, 12.73333],
+    i: [1.326, 3.18892, 10.82713, 12.54575],
+    j: [1.31204, 3.25896, 10.89717, 12.61579],
+    k: [1.56283, 3.53975, 11.17796, 12.89658],
+    l: [1.59325, 3.48608, 11.12429, 12.84292],
+    m: [1.51054, 3.45458, 11.09279, 12.81142],
+    n: [1.795, 3.75871, 11.39692, 13.11554],
+    o: [1.58342, 3.56796, 11.20617, 12.92479],
+    p: [1.42133, 3.47508, 11.11329, 12.83192],
+    q: [1.78287, 3.91467, 11.55288, 13.2715],
+    r: [1.45283, 3.48471, 11.12292, 12.84154],
+    s: [1.43396, 3.42942, 11.06762, 12.78625],
+    t: [1.28533, 3.38696, 11.02517, 12.74379],
+    u: [1.3665, 3.69875, 11.33696, 13.05558],
+    v: [1.57783, 3.53021, 11.16842, 12.88704],
+    w: [1.60821, 3.7415, 11.37971, 13.09833],
+    x: [1.32083, 3.40404, 11.04225, 12.76088],
+    y: [1.39863, 3.56642, 11.20463, 12.92325],
+    z: [1.46758, 3.60125, 11.23946, 12.95808],
+  };
+  const guided = new Map();
+  for (const lesson of units.filter(u => u.id === 'pairs' || u.id === 'sounds')) {
+    lesson.steps.forEach((step, i) => guided.set(step.voice, {
+      letter: alphabet[i], pairs: lesson.id === 'pairs'
+    }));
+  }
+  function markForm(index) {
+    main.querySelectorAll('.ke-pairs .ke-form').forEach((form, i) =>
+      form.classList.toggle('ke-speaking', index === i));
+  }
   let activeClip, playId = 0;
-  function playGuided(letter, id) {
+  function playGuided({ letter, pairs, form }, id) {
     const cue = main.querySelector('.ke-sounds p strong');
-    const reset = () => { if (cue) cue.textContent = 'You try!'; };
+    const reset = () => {
+      if (cue) cue.textContent = 'You try!';
+      if (pairs) markForm(-1);
+    };
     const unavailable = () => {
       if (playId !== id) return;
       reset();
@@ -532,11 +573,25 @@
       if (note) note.textContent = 'Tap Listen to try again.';
     };
     if (!window.Audio) return unavailable();
-    const clip = new Audio('assets/k-english/repeat/' + letter + '.mp3');
+    const folder = pairs ? 'pairs' : 'repeat';
+    const suffix = form === 0 ? '-capital' : form === 1 ? '-small' : '';
+    const clip = new Audio('assets/k-english/' + folder + '/' + letter + suffix + '.mp3');
     activeClip = clip;
     const update = () => {
       if (playId !== id || !cue) return;
-      const seconds = repeatAt[letter] - clip.currentTime;
+      if (suffix) {
+        markForm(form);
+        cue.textContent = 'Listen';
+        return;
+      }
+      const time = clip.currentTime;
+      const seconds = (pairs ? pairTimes[letter][2] : repeatAt[letter]) - time;
+      if (pairs) {
+        const [capitalEnd, smallEnd, , replay] = pairTimes[letter];
+        const position = time >= replay ? time - replay : time;
+        markForm(position < capitalEnd ? 0 :
+          position >= capitalEnd + 0.78 && position < smallEnd ? 1 : -1);
+      }
       const label = seconds > 6 ? 'Listen' : seconds > 0
         ? 'Now you try! · ' + Math.ceil(seconds)
         : 'Let’s try again!';
@@ -552,19 +607,20 @@
     ++playId;
     if (activeClip) {
       activeClip.pause();
+      markForm(-1);
       const cue = main.querySelector('.ke-sounds p strong');
       if (cue) cue.textContent = 'You try!';
     }
     activeClip = null;
     speech?.cancel();
   }
-  function speak(t) {
+  function speak(t, track = guided.get(t)) {
     stopVoice();
     const id = playId;
-    if (guided.has(t)) {
+    if (track) {
       const note = main.querySelector('.ke-notice');
       if (note) note.textContent = '';
-      return playGuided(guided.get(t), id);
+      return playGuided(track, id);
     }
     const file = recordings.get(t);
     const entry = clips.get(t);
@@ -845,25 +901,26 @@
       s.voice,
     );
     const letter = intro.includes(unit.id) ? alphabet[i] : unit.id.length === 1 ? unit.id : null;
-    if (letter && letter !== 'a') packFor(letter);
+    if (letter && letter !== 'a' && unit.id !== 'pairs') packFor(letter);
     if (unit.id === 'sounds' || (unit.id.length === 1 && i === 1)) {
       const controls = document.createElement('div');
       controls.className = 'ke-controls';
       controls.innerHTML = button('🔊 Name', 'ke-name') + button('🔊 Sound', 'ke-sound');
       const prompt = find('.ke-do p');
       prompt.before(controls);
-      if (unit.id === 'sounds') {
-        const demo = find('.ke-demo');
-        const actions = find('.ke-do');
-        const cue = document.createElement('strong');
-        cue.textContent = 'You try!';
-        prompt.prepend(cue);
-        demo.classList.add('ke-sounds');
-        demo.append(...actions.children);
-        actions.remove();
-      }
       find('.ke-name').onclick = () => speak(sayName(letter));
       find('.ke-sound').onclick = () => speak(letter === 'a' ? 'Short a' : 'Sound ' + letter);
+    }
+    if (unit.id === 'sounds' || unit.id === 'pairs') {
+      const demo = find('.ke-demo');
+      const actions = find('.ke-do');
+      const cue = document.createElement('strong');
+      cue.textContent = 'You try!';
+      actions.querySelector('p').prepend(cue);
+      demo.classList.add('ke-sounds');
+      if (unit.id === 'pairs') demo.classList.add('ke-pairs');
+      demo.append(...actions.children);
+      actions.remove();
     }
     if (unit.id === 'ideas' && i === 2) {
       panel.querySelectorAll('mark').forEach(word => {
@@ -925,7 +982,11 @@
         find('.ke-controls').before(quiz);
       }
     }
-    if (unit.id === 'pairs' || (unit.id.length === 1 && i === 0)) {
+    if (unit.id === 'pairs') {
+      panel.querySelectorAll('.ke-form').forEach((b, form) => {
+        b.onclick = () => speak(b.dataset.say, { letter, pairs: true, form });
+      });
+    } else if (unit.id.length === 1 && i === 0) {
       panel.querySelectorAll('.ke-form').forEach(b => b.onclick = () => speak(sayName(letter)));
     }
     if (tracing) trace();
