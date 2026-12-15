@@ -413,3 +413,17 @@
 .ke-room .ke-model .ke-tile { min-width: 1.1em; }
 .ke-room .ke-head h1 { overflow-wrap: anywhere; }
 .ke-help { grid-column: 1 / -1; text-align: left; }
+
+.ke-room .ke-sounds {
+  grid-column: 1 / -1;
+  width: min(100%, 840px);
+  justify-self: center;
+  box-sizing: border-box;
+}
+.ke-sounds .ke-controls { margin-top: 12px; justify-content: center; }
+.ke-room .ke-sounds p { margin: 12px 0 0; text-wrap: balance; }
+.ke-sounds p strong { display: block; color: var(--pine); font-weight: 900; }
+@media (max-width: 480px) {
+  .ke-room .ke-sounds button { padding-inline: 10px; }
+  .ke-room .ke-sounds .ke-controls { gap: 8px; }
+}

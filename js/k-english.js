@@ -810,7 +810,18 @@
       const controls = document.createElement('div');
       controls.className = 'ke-controls';
       controls.innerHTML = button('🔊 Name', 'ke-name') + button('🔊 Sound', 'ke-sound');
-      find('.ke-do p').before(controls);
+      const prompt = find('.ke-do p');
+      prompt.before(controls);
+      if (unit.id === 'sounds') {
+        const demo = find('.ke-demo');
+        const actions = find('.ke-do');
+        const cue = document.createElement('strong');
+        cue.textContent = 'You try!';
+        prompt.prepend(cue);
+        demo.classList.add('ke-sounds');
+        demo.append(...actions.children);
+        actions.remove();
+      }
       find('.ke-name').onclick = () => speak(sayName(letter));
       find('.ke-sound').onclick = () => speak(letter === 'a' ? 'Short a' : 'Sound ' + letter);
     }
