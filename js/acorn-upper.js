@@ -40,7 +40,21 @@ window.AcornUpper=(()=>{
         ['Pip and Dot share '+((meals+1)*n)+' acorns in the ratio '+meals+' to 1. How many does Pip get?',meals*n,'Divide into '+(meals+1)+' equal parts. Pip takes '+meals+' parts.']
       ];
       const [q,a,why]=pick(questions);
-      ask(q);big('🐿️');if(y===4)options(a,range(0,Math.max(3,meals-1)),why);else number(a,why);return;
+      ask(q);
+      if(y>=5){
+        const parts=y===6?meals+1:meals;
+        const model=make(board,'div','','shares');
+        make(model,'strong',parts*n+' acorns in total');
+        const bar=make(model,'div','','share-bar');
+        for(let i=0;i<parts;i++)make(bar,'span','?').dataset.value=n;
+        const labels=make(model,'div','','share-labels');
+        make(labels,'span',(y===6?'Pip':'Stored')+' · '+(parts-1)+(parts===2?' part':' parts'));
+        make(labels,'span',(y===6?'Dot':'Left')+' · 1 part');
+        choose(a,mix([-1,1,-2,2,3,5,7].map(v=>a+v).filter(v=>v>0)),why,
+          'Correct! '+parts*n+' ÷ '+parts+' = '+n+' per part. '+(parts-1)+' × '+n+' = '+a+' acorns.','labels',4);
+        return;
+      }
+      big('🐿️');if(y===4)options(a,range(0,Math.max(3,meals-1)),why);else number(a,why);return;
     }
     if(key==='balloons'){
       const a=12+n*2,b=5+m;
@@ -63,7 +77,7 @@ window.AcornUpper=(()=>{
         pick(['Count forward in equal steps.','Compare the first two terms.','Count backwards in equal steps.','Increase the step size by one each time.','Double each term.']);
       ask(pattern?'Which number continues the pattern?':'Fill the missing carriage.');
       const row=line('train');
-      if(!pattern)make(row,'div','🚂');
+      if(!pattern&&y<5)make(row,'div','🚂');
       sequence.forEach((v,i)=>make(row,'span',gap===i?'?':v));
       number(sequence[gap],clue);return;
     }
@@ -105,6 +119,12 @@ window.AcornUpper=(()=>{
       check('Serve pizza',()=>total===target?win('Exactly '+target+' of '+parts+' slices!'):hint('Use '+parts+' equal parts. Try '+(total<target?'more':'fewer')+' toppings.'));
       return;
     }
+    function compare(left,link,right){
+      const strip=line('compare-strip');
+      make(strip,'strong',left);
+      make(strip,'span',link);
+      make(strip,'strong',right);
+    }
     if(key==='market'){
       const cost=25*n,qty=r+2,discount=10*(r+1);
       const [q,a,why]=pick([
@@ -114,7 +134,11 @@ window.AcornUpper=(()=>{
         ['A '+money(200*n)+' bag is '+discount+'% off. What do you pay?',2*n*(100-discount),'Subtract the discount from the original price.'],
         ['Pack A costs '+money(qty*cost)+' for '+qty+'. Pack B costs '+money((cost+10*n)*(qty+1))+' for '+(qty+1)+'. How much cheaper is A per item?',10*n,'Divide each total by its quantity and compare.']
       ]);
-      ask(q);big('🛒');number(a,why,'labels',10,money);return;
+      ask(q);
+      if(y===6) compare(qty+' for '+money(qty*cost),'vs',qty+1+' for '+money((cost+10*n)*(qty+1)));
+      else if(y===5) compare(money(200*n),'→',discount+'% off');
+      else big('🛒');
+      number(a,why,'labels',10,money);return;
     }
     if(key==='clock'){
       const t=pick([480+r*60,570+r*60,527+r*53,795+r*67,1415-r*7]);
@@ -122,7 +146,8 @@ window.AcornUpper=(()=>{
       const time=v=>String(Math.floor(v/60)%24).padStart(2,'0')+':'+String(v%60).padStart(2,'0');
       const elapsed=y===3||y===6;
       ask(elapsed?'From '+time(t)+' to '+time(t+duration)+(y===6?' the next day':'')+', how many minutes pass?':'What time is '+duration+' minutes after '+time(t)+'?');
-      big('⏱️');
+      if(y>=5)compare(time(t),elapsed?'→':'+',elapsed?time(t+duration)+' next day':duration+' min');
+      else big('⏱️');
       number(elapsed?duration:t+duration,'There are 60 minutes in an hour. Count to the next hour first.','labels',5,elapsed?String:time);return;
     }
     if(key==='shapes'){
@@ -138,7 +163,17 @@ window.AcornUpper=(()=>{
         'Find the area in cm² of a rectangle '+n+' cm by '+m+' cm.',
         'A rectangle has area '+n*m+' cm² and length '+n+' cm. Find its width in cm.',
         'A box is '+n+' cm by '+m+' cm by '+(r+2)+' cm. Find its volume in cm³.']));
-      big(y===6?'📦':'▭');number(a,pick(['','Add all four sides.','Multiply length by width.','Divide area by length.','Multiply all three dimensions.']));return;
+      if(y>=5){
+        const figure=make(board,'div','','measure');
+        figure.setAttribute('aria-hidden','true');
+        figure.innerHTML=`<svg viewBox="0 0 310 146" fill="#10385a" text-anchor="middle">
+          <g stroke="#126778" stroke-width="2" stroke-linejoin="round">
+          <rect x="65" y="40" width="148" height="76" fill="#baf2e4"/>
+          ${y===6?'<path d="M65 40l42 -28h148l-42 28Z" fill="#e1faf4"/><path d="M213 40l42 -28v76l-42 28Z" fill="#66cabf"/>':''}</g>
+          <text x="139" y="138">${n} cm</text><text x="32" y="82">${y===6?m:'?'} cm</text>
+          ${y===6?'<text x="275" y="113">'+(r+2)+' cm</text>':'<text x="139" y="83">'+n*m+' cm²</text>'}</svg>`;
+      }else big('▭');
+      number(a,pick(['','Add all four sides.','Multiply length by width.','Divide area by length.','Multiply all three dimensions.']));return;
     }
     if(['words','bee','treasure','alphabet'].includes(key)){
       const bank=pick([
@@ -159,7 +194,7 @@ window.AcornUpper=(()=>{
         options(word,[wrong,word.slice(0,-1)+word.at(-1).repeat(2),word[0]+word.slice(2)],'Say the word slowly. It starts with '+word.slice(0,2)+'.');return;
       }
       if(key==='treasure'){
-        ask('Which word is closest in meaning to “'+word+'”?');big('💎');
+        ask('Which word is closest in meaning to “'+word+'”?');if(y<5)big('💎');
         options(synonym,bank.filter(b=>b[0]!==word).map(b=>b[3]),'Think of a word meaning “'+meaning+'”.');return;
       }
       const roots=pick(['bag cat dog egg frog green hat ice jam kite','barn bank band base ball back bath bare bark bay','plant plane plank place plate plain plan play plaza planet','station statue stable stack stamp staff stage stain stair stall','conserve consider constant construct consult consumer contact content contest context']);
@@ -433,7 +468,7 @@ window.AcornUpper=(()=>{
         ]
       };
       const [prompt,correct,...other]=investigations[key][d+(r===3?1:0)];
-      ask(prompt);big({garden:'🌱',animals:'🐾',weather:'🌦️',recycle:'♻️',space:'🪐',butterfly:'🦋'}[key]);
+      ask(prompt);if(y<5)big({garden:'🌱',animals:'🐾',weather:'🌦️',recycle:'♻️',space:'🪐',butterfly:'🦋'}[key]);
       choose(correct,other,'Think about what you could observe or measure.',correct+' is right.','labels');return;
     }
     const factor=1+random(4)+r;
@@ -441,7 +476,7 @@ window.AcornUpper=(()=>{
     const table=make(board,'table','','data');
     make(table,'caption',title+' · practice data');
     const head=make(table,'tr');make(head,'th','Group');make(head,'th',unit);
-    names.forEach((name,i)=>{const tr=make(table,'tr');make(tr,'td',name);make(tr,'td',values[i]);});
+    names.forEach((name,i)=>{const tr=make(table,'tr');make(tr,'td',name);const value=make(tr,'td',values[i]);if(y>=5)value.style.setProperty('--amount',100*values[i]/Math.max(...values)+'%');});
     const largest=Math.max(...values),smallest=Math.min(...values);
     if(y===2){
       const high=r%2===0;

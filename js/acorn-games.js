@@ -68,6 +68,20 @@
     b.onclick = () => action(b);
     return b;
   }
+  const senior=year==='5'||year==='6';
+  if(senior){
+    document.body.classList.add('senior-games');
+    $('home').replaceChildren();
+    const logo=make($('home'),'img');
+    logo.src='assets/acorn-and-shine-logo-display.webp';
+    logo.alt='Acorn & Shine home';
+    const selector=make($('home').parentElement,'select','','year-select');
+    selector.setAttribute('aria-label','Choose year');
+    for(const link of $('K').parentElement.querySelectorAll('a')){
+      selector.add(new Option(link.textContent,link.href,false,link.hasAttribute('aria-current')));
+    }
+    selector.onchange=()=>location.assign(selector.value);
+  }
   if (!game) {
     const groups = {
       Maths: 'squirrel balloons train shapes fishing pizza market clock',
@@ -75,27 +89,15 @@
       Thinking: 'memory patterns robot maze spot bridge',
       Science: 'garden animals weather recycle space butterfly'
     };
-    const senior=year==='5'||year==='6';
     if(senior) {
-      document.body.classList.add('senior-games');
       const hero=$('library').querySelector('.hero');
       hero.querySelector('span').remove();
       hero.querySelector('small').textContent='YEAR '+year;
       $('intro').setAttribute('aria-live','polite');
-      $('home').replaceChildren();
-      const logo=make($('home'),'img');
-      logo.src='assets/acorn-and-shine-logo-display.webp';
-      logo.alt='Acorn & Shine home';
       const together=$('togetherLink');
       together.removeAttribute('style');
       together.textContent='Play Together →';
       hero.append(together);
-      const selector=make($('home').parentElement,'select','','year-select');
-      selector.setAttribute('aria-label','Choose year');
-      for(const link of $('K').parentElement.querySelectorAll('a')){
-        selector.add(new Option(link.textContent,link.href,false,link.hasAttribute('aria-current')));
-      }
-      selector.onchange=()=>location.assign(selector.value);
     }
     function filter(name) {
       const keys = groups[name]?.split(' ');
@@ -133,6 +135,20 @@
   $('games').href = url(year);
   $('panel').style.setProperty('--tint',tints[games.indexOf(game)%6]);
   $('title').textContent = game[1]+' '+game[2];
+  if(senior){
+    const stage=make($('game'),'div','','play-stage');
+    stage.dataset.key=game[0];
+    const scene=make(stage,'div','','play-scene');
+    const art=make(scene,'img');
+    art.alt='';
+    art.src='assets/upper-games/'+game[0]+'.webp';
+    const info=make(scene,'div','','play-info');
+    make(info,'span','Year '+year,'play-year');
+    $('title').textContent=game[2];
+    info.append($('title'));
+    make(info,'p',window.AcornUpper.describe(game[0],Number(year)));
+    stage.append($('panel'));
+  }
   document.title = game[2]+' | Acorn & Shine';
   const board = $('board'), actions = $('actions');
   let round = 0, won = false, audio, speech, deck;
@@ -181,6 +197,8 @@
     won = true;
     board.querySelectorAll('button').forEach(b=>b.disabled=true);
     $('hint').className = 'good';
+    if(senior) board.querySelectorAll('.share-bar span').forEach(part=>part.textContent=part.dataset.value);
+    if(senior && !/^Correct!/i.test(text)) text='Correct! '+text;
     hint(text);
     stars(round+1);
     window.dispatchEvent(new CustomEvent('acorn-round',{detail:{game_key:game[0],year_code:year,round_no:round+1}}));
@@ -220,11 +238,12 @@
   }
   function choose(answer, pool, clue, praise, style='', count=3, draw=null) {
     const row = line('choices '+style);
+    if(senior) row.classList.add('answers');
     const others = mix([...new Set(pool)].filter(x=>x!==answer)).slice(0,count-1);
     mix([answer,...others]).forEach((x,i)=>{
       const b = button(row,x,()=>{
         if (x===answer) {
-          if (year==='K') {
+          if (senior || year==='K') {
             row.querySelectorAll('.miss').forEach(item=>item.classList.remove('miss'));
             b.classList.add('hit');
             b.setAttribute('aria-label',(b.getAttribute('aria-label')||x)+' — correct');
