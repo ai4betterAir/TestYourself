@@ -4,22 +4,12 @@
 (() => {
   'use strict';
   const $ = (s) => document.querySelector(s);
-  const art = {
-    apple:
-      '<path d="M51 32Q53 17 43 9" fill="none" stroke="#784023" stroke-linecap="round" stroke-width="6"/><path fill="#15935f" d="M52 24Q52 3 79 6Q75 26 52 24"/><path fill="#da3441" d="M50 29C12 8 0 52 22 84Q31 98 49 90Q69 99 78 84C102 50 85 9 50 29"/><path fill="#f7534e" d="M50 29C17 11 2 43 20 75C69 95 94 41 71 24Q60 23 50 29"/><path d="M26 48Q28 39 35 38" stroke="#ffd5bf" stroke-width="6" fill="none" stroke-linecap="round"/>',
-    ball: '<circle cx="50" cy="50" r="44" fill="#ff9945"/><path d="M8 38Q51 57 77 16M29 12Q25 46 76 84M12 72Q23 53 14 28M50 6Q36 42 92 60" stroke="#733f2c" fill="none" stroke-width="4"/><path d="M48 17L43 25" stroke="#ffd096" stroke-width="5" stroke-linecap="round"/>',
-    dog: '<path fill="#a35b32" d="M38 19C10 -4 -7 76 20 66L37 47M62 19C90 -4 107 76 80 66L63 47"/><rect x="17" y="14" width="66" height="73" rx="31" fill="#efb768"/><ellipse cx="50" cy="67" rx="26" ry="21" fill="#fff0cf"/><path fill="#db5360" d="M41 73H59V84C59 100 41 100 41 84Z"/><g fill="#442e2c"><circle cx="34" cy="44" r="5"/><circle cx="66" cy="44" r="5"/><ellipse cx="50" cy="59" rx="9" ry="6"/></g><path d="M50 63V70Q43 80 35 71M50 70Q57 80 65 71" stroke="#442e2c" stroke-width="3" fill="none"/>',
-    star: '<path d="M50 9L64 35L93 39L72 60L77 89L50 75L23 89L28 60L7 39L36 35Z" fill="#ffd24d" stroke="#df8508" stroke-width="6" stroke-linejoin="round"/>',
-    fish: '<path fill="#ff9c39" d="M64 50L94 25V75Z"/><ellipse cx="42" cy="50" rx="36" ry="26" fill="#1789cb"/><path fill="#73dafa" d="M40 48Q64 29 59 63Z"/><circle cx="23" cy="45" r="5" fill="#092454"/>',
-    flower:
-      '<g fill="#eb5084">' +
-      Array.from(
-        { length: 6 },
-        (_, i) => '<ellipse cx="50" cy="26" rx="16" ry="21" transform="rotate(' + i * 60 + ' 50 50)"/>',
-      ).join('') +
-      '</g><circle cx="50" cy="50" r="19" fill="#ffd54b"/>',
-    dot: '<circle cx="50" cy="50" r="33" fill="#3631ae"/>',
-  };
+  const photo = (key, x = 0, y = 0, w = 100, h = w, fit = 'xMidYMid meet') =>
+    `<image href="assets/k-maths/art/${key}.webp" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="${fit}"/>`;
+  const art = Object.fromEntries(
+    ['apple', 'dog', 'ball', 'star', 'fish', 'flower', 'feather'].map((k) => [k, photo(k)]),
+  );
+  art.dot = '<circle cx="50" cy="50" r="33" fill="#3631ae"/>';
   const pic = (key) => '<svg class="pic" aria-hidden="true" viewBox="0 0 100 100">' + art[key] + '</svg>';
   const { titles, url } = window.KMaths,
     params = new URLSearchParams(location.search),
@@ -186,77 +176,69 @@
       triangle: '<path d="M50 6L96 90H4Z"/>',
       rectangle: '<rect x="3" y="23" width="94" height="54"/>',
       pentagon: '<path d="M50 3L97 39L79 94H21L3 39Z"/>',
-      sphere:
-        '<circle cx="50" cy="50" r="43"/><path d="M12 68Q65 95 85 25A43 43 0 0 1 12 68" fill="#14246855"/><ellipse cx="34" cy="27" rx="12" ry="7" fill="#fff9"/>',
-      cube: '<path d="M9 28L42 7H92V68L60 92H9Z"/><path d="M9 28L42 7H92L60 28Z" fill="#fff7"/><path d="M60 28L92 7V68L60 92Z" fill="#09254766"/>',
-      cylinder:
-        '<path d="M18 20V81A32 13 0 0 0 82 81V20Z"/><ellipse cx="50" cy="20" rx="32" ry="13"/><ellipse cx="50" cy="20" rx="32" ry="13" fill="#fff7"/><path d="M69 31V92L82 82V21Z" fill="#09254744"/>',
+      sphere: photo('sphere'),
+      cube: photo('cube'),
+      cylinder: photo('cylinder'),
     };
     return svg('100 100', '<g fill="' + colors[c] + '">' + body[name] + '</g>');
   }
   function position(i) {
+    const ball = part('ball', 35, [0, 107, 29][i], 40);
+    const box = photo('box', 19, 37, 72);
+    // The front wall hides the bottom of the ball when it is inside.
     return svg(
-      '110 145',
-      '<rect x="19" y="43" width="72" height="59" rx="6" fill="#ffda8d" stroke="#a25918" stroke-width="3"/>' +
-        part('ball', 35, [0, 105, 52][i], 40),
+      '110 147',
+      box +
+        ball +
+        (i === 2
+          ? '<svg x="19" y="63" width="72" height="46" viewBox="0 26 72 46" overflow="hidden">' +
+            photo('box', 0, 0, 72) +
+            '</svg>'
+          : ''),
     );
   }
   function glass(i) {
-    return svg(
-      '100 115',
-      '<rect x="15" y="8" width="70" height="98" rx="8" fill="white" stroke="#24557a" stroke-width="4"/><rect x="18" y="' +
-        [12, 58, 103][i] +
-        '" width="64" height="' +
-        [91, 45, 0][i] +
-        '" rx="3" fill="#36b9ed"/>',
-    );
+    return svg('100 115', photo(['full', 'half', 'empty'][i], 0, 0, 100, 115));
   }
   function pencil(n, blocks = false) {
-    const w = n * 28;
+    const w = n * 28,
+      tip = w - 12;
     return svg(
       '240 ' + (blocks ? 65 : 32),
-      '<rect x="5" y="5" width="' +
-        (w - 15) +
-        '" height="21" rx="3" fill="#f3ae27"/><path d="M5 5h14v21H5Z" fill="#de4b62"/><path d="M' +
-        (w - 10) +
-        ' 5l15 10.5 -15 10.5Z" fill="#8d583c"/>' +
-        (blocks
-          ? repeat(
-              n,
-              (i) =>
-                '<rect x="' +
-                (5 + i * 28) +
-                '" y="31" width="28" height="28" fill="#85dfcc" stroke="#106451"/>',
-            )
-          : ''),
+      `<rect x="5" y="5" width="14" height="21" rx="3" fill="#e06c76"/>
+    <path d="M6 9H19" stroke="#ffabb4" stroke-width="4"/>
+    <path d="M6 23H19" stroke="#aa4154" stroke-width="4"/>
+    <path d="M19 5H${tip}V26H19Z" fill="#ec9310"/>
+    <path d="M19 5H${tip}V11H19Z" fill="#ffda58"/>
+    <path d="M19 21H${tip}V26H19Z" fill="#bf6206"/>
+    <path d="M16 5H26V26H16Z" fill="#99a9b3"/>
+    <path d="M16 9H26" stroke="#ebf3f5" stroke-width="4"/>
+    <path d="M16 23H26" stroke="#586172" stroke-width="4"/>
+    <path d="M${tip} 5L${w + 5} 15.5L${tip} 26Q${tip - 4} 21 ${tip} 17Q${tip - 3} 11 ${tip} 5" fill="#dfae78"/>
+    <path d="M${w - 1} 11.8L${w + 5} 15.5L${w - 1} 19.2Z" fill="#302633"/>` +
+        (blocks ? repeat(n, (i) => photo('unit', 5 + i * 28, 31, 28, 28, 'none')) : ''),
     );
   }
   function tower(n) {
     return svg(
       '55 190',
-      repeat(
-        n,
-        (i) =>
-          '<rect x="4" y="' + (165 - i * 23) + '" width="47" height="22" rx="3" fill="' + colors[i % 2] + '"/>',
-      ),
+      repeat(n, (i) => photo(i % 2 ? 'red' : 'blue', 5, 165 - i * 23, 45, 23, 'none')),
     );
   }
   function scale(left, items = ['apple', 'star']) {
     const y = left ? 72 : 24;
     return svg(
       '270 130',
-      '<path fill="#5048a8" d="M109 122L135 45L161 122Z"/><path d="M15 ' +
+      '<path fill="#516485" d="M109 122L135 45L161 122Z"/><path d="M15 ' +
         (y + 25) +
         'H85L185 ' +
         (121 - y) +
-        'H255" fill="none" stroke="#403879" stroke-width="7" stroke-linecap="round"/>' +
+        'H255" fill="none" stroke="#2b3854" stroke-width="7" stroke-linecap="round"/>' +
         part(items[0], 26, y - 24, 47) +
         part(items[1], 196, 72 - y, 47) +
-        '<circle cx="135" cy="73" r="5" fill="white"/>',
+        '<circle cx="135" cy="73" r="6" fill="#f9cc77" stroke="#845817" stroke-width="2"/>',
     );
   }
-  art.feather =
-    '<path d="M9 96Q6 14 92 3Q96 54 56 65L67 48L42 72Z" fill="#17a398"/><path d="M8 97L72 25" stroke="#0c5a50" stroke-width="4"/>';
   const line = (x, y, u, v, c, w) =>
     '<line x1="' +
     x +
@@ -275,7 +257,16 @@
     const a = (n * Math.PI) / 6;
     return svg(
       '220 220',
-      '<circle cx="110" cy="110" r="106" fill="white" stroke="#4a36ba" stroke-width="6"/>' +
+      '<circle cx="110" cy="110" r="106" fill="white" stroke="#43389a" stroke-width="7"/><circle cx="110" cy="110" r="101" fill="none" stroke="#c6c6db" stroke-width="2"/>' +
+        repeat(
+          60,
+          (i) =>
+            '<path d="M110 12v' +
+            (i % 5 ? 3 : 6) +
+            '" stroke="#647191" transform="rotate(' +
+            i * 6 +
+            ' 110 110)"/>',
+        ) +
         repeat(
           12,
           (i) =>

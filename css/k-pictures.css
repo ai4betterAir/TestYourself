@@ -1,0 +1,108 @@
+/* Reserve a separate top area for sound, including at the largest count. */
+.row.intro,
+.row.examples {
+  align-items: stretch;
+}
+.row.intro {
+  max-width: 872px;
+}
+.row.intro .tile,
+.row.examples .tile {
+  padding: 58px 14px 20px;
+  min-height: clamp(260px, 29vw, 356px);
+  gap: 14px;
+}
+.row.intro .objects {
+  width: min(100%, calc(var(--cols) * 64px));
+  gap: 5px 8px;
+  margin: auto;
+  align-items: center;
+}
+.row.intro .objects[style$=':1'] {
+  width: min(100%, 148px);
+}
+.row.intro .objects[style$=':2'] {
+  width: min(100%, 245px);
+}
+.row.intro .objects[style$=':3'] {
+  width: min(100%, 295px);
+}
+.row.intro .objects[style$=':4'] {
+  width: min(100%, 324px);
+}
+.row.intro .digit,
+.row.intro .big {
+  font-size: clamp(5rem, 11vw, 9rem);
+  letter-spacing: -0.05em;
+  line-height: 1.08;
+}
+.pic image,
+.diagram image {
+  pointer-events: none;
+}
+.row.intro .pic,
+.row.examples .pic,
+.objects .pic,
+.answers > .tile > .pic {
+  filter: drop-shadow(0 2px 1px #30205c12);
+}
+.tile[data-sound] .speaker {
+  pointer-events: none;
+}
+.basket::before,
+.dropzone > span::before {
+  content: '';
+  display: inline-block;
+  width: 48px;
+  height: 38px;
+  vertical-align: middle;
+  background: url('../assets/k-maths/art/basket.webp') center/contain no-repeat;
+  margin-right: 6px;
+}
+.basket:has(.pic)::before {
+  display: none;
+}
+.dropzone {
+  background: #fff8e9;
+  border-color: #b27d3a;
+}
+@media (max-width: 700px) {
+  .row.intro .tile,
+  .row.examples .tile {
+    min-height: 185px;
+    padding: 42px 5px 14px;
+    gap: 9px;
+  }
+  .row.intro .big,
+  .row.intro .digit {
+    font-size: clamp(3.8rem, 16vw, 5.6rem);
+  }
+  .row.intro .objects {
+    gap: 3px;
+  }
+  .row.intro .tile {
+    font-size: clamp(1.06rem, 4.6vw, 1.4rem);
+  }
+  .row.intro .objects[style$=':1'] {
+    max-width: 98px;
+  }
+}
+@media (max-width: 460px) {
+  .row.intro:has(.objects > span:nth-child(11)) {
+    flex-direction: column;
+  }
+  .row.intro:has(.objects > span:nth-child(11)) .tile:first-child {
+    flex-direction: row;
+    min-height: 90px;
+    padding: 10px 40px 10px 8px;
+    gap: 12px;
+  }
+  .row.intro:has(.objects > span:nth-child(11)) .tile:last-child {
+    min-height: auto;
+    padding: 39px 12px 12px;
+    gap: 6px;
+  }
+  .row.intro:has(.objects > span:nth-child(11)) .objects {
+    max-width: 240px;
+  }
+}

@@ -10,22 +10,12 @@
     learn = !test && !practice;
   const section = learn ? 'learn' : mode;
   const names = { learn: 'First steps', practice: 'Practice', test: 'Test' };
-  const art = {
-    apple:
-      '<path d="M51 32Q53 17 43 9" fill="none" stroke="#784023" stroke-linecap="round" stroke-width="6"/><path fill="#15935f" d="M52 24Q52 3 79 6Q75 26 52 24"/><path fill="#da3441" d="M50 29C12 8 0 52 22 84Q31 98 49 90Q69 99 78 84C102 50 85 9 50 29"/><path fill="#f7534e" d="M50 29C17 11 2 43 20 75C69 95 94 41 71 24Q60 23 50 29"/><path d="M26 48Q28 39 35 38" stroke="#ffd5bf" stroke-width="6" fill="none" stroke-linecap="round"/>',
-    ball: '<circle cx="50" cy="50" r="44" fill="#ff9945"/><path d="M8 38Q51 57 77 16M29 12Q25 46 76 84M12 72Q23 53 14 28M50 6Q36 42 92 60" stroke="#733f2c" fill="none" stroke-width="4"/><path d="M48 17L43 25" stroke="#ffd096" stroke-width="5" stroke-linecap="round"/>',
-    dog: '<path fill="#a35b32" d="M38 19C10 -4 -7 76 20 66L37 47M62 19C90 -4 107 76 80 66L63 47"/><rect x="17" y="14" width="66" height="73" rx="31" fill="#efb768"/><ellipse cx="50" cy="67" rx="26" ry="21" fill="#fff0cf"/><path fill="#db5360" d="M41 73H59V84C59 100 41 100 41 84Z"/><g fill="#442e2c"><circle cx="34" cy="44" r="5"/><circle cx="66" cy="44" r="5"/><ellipse cx="50" cy="59" rx="9" ry="6"/></g><path d="M50 63V70Q43 80 35 71M50 70Q57 80 65 71" stroke="#442e2c" stroke-width="3" fill="none"/>',
-    star: '<path d="M50 9L64 35L93 39L72 60L77 89L50 75L23 89L28 60L7 39L36 35Z" fill="#ffd24d" stroke="#df8508" stroke-width="6" stroke-linejoin="round"/>',
-    fish: '<path fill="#ff9c39" d="M64 50L94 25V75Z"/><ellipse cx="42" cy="50" rx="36" ry="26" fill="#1789cb"/><path fill="#73dafa" d="M40 48Q64 29 59 63Z"/><circle cx="23" cy="45" r="5" fill="#092454"/>',
-    flower:
-      '<g fill="#eb5084">' +
-      Array.from(
-        { length: 6 },
-        (_, i) => '<ellipse cx="50" cy="26" rx="16" ry="21" transform="rotate(' + i * 60 + ' 50 50)"/>',
-      ).join('') +
-      '</g><circle cx="50" cy="50" r="19" fill="#ffd54b"/>',
-    dot: '<circle cx="50" cy="50" r="33" fill="#3631ae"/>',
-  };
+  const photo = (key, x = 0, y = 0, w = 100, h = w, fit = 'xMidYMid meet') =>
+    `<image href="assets/k-maths/art/${key}.webp" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="${fit}"/>`;
+  const art = Object.fromEntries(
+    ['apple', 'dog', 'ball', 'star', 'fish', 'flower', 'feather'].map((k) => [k, photo(k)]),
+  );
+  art.dot = '<circle cx="50" cy="50" r="33" fill="#3631ae"/>';
   const pic = (key) => '<svg class="pic" aria-hidden="true" viewBox="0 0 100 100">' + art[key] + '</svg>';
   const speaker = $('#listen svg').cloneNode(true);
   speaker.classList.add('speaker');
@@ -234,11 +224,8 @@
     const r = row();
     order.forEach((n) => {
       const group = kind === 'group';
-      const b = button(
-        r,
-        group ? pic(obj).repeat(n) : String(n),
-        'tile ' + (group ? 'group' : 'choice'),
-        () => submit(n, b),
+      const b = button(r, group ? pic(obj).repeat(n) : String(n), 'tile ' + (group ? 'group' : 'choice'), () =>
+        submit(n, b),
       );
       if (group) b.setAttribute('aria-label', n + ' ' + obj + (n > 1 ? 's' : ''));
     });
