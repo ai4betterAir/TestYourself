@@ -60,6 +60,82 @@ main{margin-top:5px}.meadow{height:114px}
 <link rel="stylesheet" href="css/acorn-tree.css?v=1">
 <link rel="stylesheet" href="css/k-games.css?v=1">
 <script defer src="js/k-games.js?v=2"></script>
+<style>
+/* Keep the basket, its contents and the photograph in one coordinate system. */
+.kg .scene.stage {
+  background: #38461e;
+  padding: 12px 0 22px;
+  gap: 0;
+  min-height: 0;
+}
+.kg .stage .ask, .kg .stage .controls {
+  position: relative;
+  z-index: 1;
+  max-width: 96%;
+}
+.kg .stage .meadow {
+  flex: none;
+  aspect-ratio: 1;
+  height: auto;
+  margin: -24% 0 -49%;
+  background: linear-gradient(transparent 72%, #38461e 99%),
+              url(assets/k-games/forest.webp) center/cover;
+}
+.kg .stage .basket {
+  top: 49%;
+  bottom: auto;
+  left: 79%;
+}
+.kg .stage #count { font-size: clamp(17px, 3vw, 28px); }
+#basketFill { display: none; }
+.kg #basketFill {
+  display: block;
+  position: absolute;
+  left: 63.7%;
+  width: 30.6%;
+  bottom: 53.6%;
+  height: 21%;
+  overflow: hidden;
+  border-radius: 0 0 50% 50% / 0 0 17% 17%;
+  pointer-events: none;
+}
+#basketFill span {
+  position: absolute;
+  width: 21%;
+  aspect-ratio: 154 / 150;
+  bottom: 0;
+  filter: drop-shadow(0 2px 2px #401500aa);
+}
+#basketFill span::before {
+  content: "";
+  display: block;
+  height: 100%;
+  background: url(assets/k-games/nut.webp) center/100% 100%;
+  clip-path: polygon(21% 84%,16% 79%,14% 69%,16% 57%,21% 45%,28% 35%,28% 30%,34% 22%,43% 16%,52% 13%,62% 13%,68% 4%,74% 6%,70% 15%,78% 22%,82% 30%,83% 40%,81% 51%,78% 57%,74% 58%,68% 69%,58% 78%,48% 84%,38% 87%,27% 87%,23% 90%);
+  transform: rotate(var(--tilt)) scale(1.36);
+}
+#basketFill span:nth-child(n+6) { bottom: 26%; }
+#basketFill span:nth-child(5n+1) { left: 39.5%; --tilt: -15deg; }
+#basketFill span:nth-child(5n+2) { left: 20%; --tilt: 6deg; }
+#basketFill span:nth-child(5n+3) { left: 59%; --tilt: -33deg; }
+#basketFill span:nth-child(5n+4) { left: 1%; --tilt: -28deg; }
+#basketFill span:nth-child(5n) { left: 78%; --tilt: 8deg; }
+@media (prefers-reduced-motion: no-preference) {
+  #basketFill span { animation: basketDrop .28s ease-out; }
+  @keyframes basketDrop {
+    from { transform: translateY(-95%); opacity: .25; }
+    75% { transform: translateY(5%); }
+  }
+}
+@media (min-width: 761px) and (max-height: 850px) {
+  .kg main { max-width: clamp(790px, 122vh, 1120px); }
+  .kg #tray { max-width: 510px; }
+}
+@media (max-width: 760px) {
+  .kg .stage .meadow { margin: -20% 0 -37%; }
+  .kg .stage .basket div { padding: 2px 9px; }
+}
+</style>
 </head>
 <body>
 <header>
@@ -106,6 +182,7 @@ main{margin-top:5px}.meadow{height:114px}
 <use href="#acorn" x="116" y="105" width="39" height="46"/></g>
 <g id="kindyPip" display="none"><image href="assets/k-art/squirrel.webp" width="196" height="173" x="8" y="5"/><use href="#acorn" x="12" y="115" width="40" height="45"/></g>
 </svg>
+<div id="basketFill" aria-hidden="true"></div>
 <div class="basket"><div><output id="count" aria-label="Acorns in basket"></output>IN MY BASKET</div></div>
 </div></div>
 <div id="play">
@@ -203,6 +280,11 @@ function nextRound() {
 }
 function render() {
   const total = start + picked.size;
+  if (year === 'K') {
+    const fill = el('basketFill');
+    while (fill.childElementCount > total) fill.lastElementChild.remove();
+    while (fill.childElementCount < total) fill.append(document.createElement('span'));
+  }
   el('count').textContent = year==='K' ? total+' / '+target : total;
   el('math').textContent = start ? start+' + '+picked.size+' = '+total : total+(total===1?' acorn':' acorns');
   el('feedback').textContent = '';
