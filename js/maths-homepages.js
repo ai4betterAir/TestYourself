@@ -134,6 +134,7 @@ function renderSubjectHomepage({year, topics, hrefFor, subject}) {
         </div>
       </aside>
     </section>`;
+  if (year === 'K' && subject === 'maths') window.KMaths.directory(main, topics);
   const footer = document.querySelector('footer');
   footer.className = 'maths-footer';
   footer.innerHTML = `<a href="learning.html?year=${year}">All ${label} subjects</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="support.html">Support</a>`;

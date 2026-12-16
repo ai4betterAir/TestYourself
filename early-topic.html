@@ -7,8 +7,9 @@ html.preparing-section::before{content:"Loading…";position:fixed;top:1.25rem;l
 document.documentElement.classList.add('preparing-section');
 (() => {
   const q = new URLSearchParams(location.search);
-  if (q.get('year') !== 'K' || q.get('subject') !== 'maths' || !/^0+$/.test(q.get('lesson'))) return;
-  const target = new URL('kindergarten-number-one.html', location.href);
+  if (q.get('year') !== 'K' || q.get('subject') !== 'maths' || !/^0*[0-5]$/.test(q.get('lesson'))) return;
+  const first = [1, 23, 29, 35, 40, 43][Number(q.get('lesson'))];
+  const target = new URL(first === 1 ? 'kindergarten-number-one.html' : 'kindergarten-maths.html?lesson=' + first, location.href);
   const mode = q.get('mode');
   if (['learn', 'practice', 'test'].includes(mode)) target.searchParams.set('mode', mode);
   location.replace(target.href);

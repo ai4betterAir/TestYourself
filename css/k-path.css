@@ -1,0 +1,74 @@
+#km-directory section {
+  scroll-margin-top: 16px;
+  padding-top: 24px;
+}
+#km-directory h2 {
+  text-align: left;
+  margin: 12px 0;
+  color: #091442;
+}
+.km-item,
+.km-item div,
+.km-item a,
+.km-item b {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.km-item {
+  padding: 12px 16px;
+  justify-content: space-between;
+  background: #fff;
+  border-radius: 18px;
+  border: 1px solid #dce1fa;
+  margin: 8px 0;
+}
+.km-item a {
+  font-size: 1.1rem;
+  font-weight: 900;
+  color: #10164b;
+  text-decoration: none;
+  min-height: 44px;
+}
+.km-item b {
+  justify-content: center;
+  min-width: 40px;
+  height: 40px;
+  color: #006c60;
+  background: #ddfaf4;
+  border-radius: 14px;
+}
+.km-item div a {
+  padding: 8px 16px;
+  border-radius: 24px;
+  background: #eceaff;
+  color: #3826ba;
+  justify-content: center;
+  font-size: 1rem;
+}
+.km-item div a:first-child {
+  background: #3826ba;
+  color: white;
+}
+.km-item div a:last-child {
+  background: #ddfaf4;
+  color: #006c60;
+}
+.km-item a:is(:focus-visible, :hover) {
+  text-decoration: underline;
+}
+@media (max-width: 730px) {
+  .km-item {
+    align-items: stretch;
+    flex-direction: column;
+    padding: 10px;
+  }
+  .km-item div {
+    gap: 5px;
+  }
+  .km-item div a {
+    padding: 7px 5px;
+    flex: 1;
+    font-size: 0.95rem;
+  }
+}
