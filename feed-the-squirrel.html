@@ -58,7 +58,7 @@ main{margin-top:5px}.meadow{height:114px}
 }
 </style>
 <link rel="stylesheet" href="css/acorn-tree.css?v=growth1">
-<link rel="stylesheet" href="css/k-games.css?v=1">
+<link rel="stylesheet" href="css/k-games.css?v=auto1">
 <script defer src="js/k-games.js?v=2"></script>
 <style>
 /* Keep the basket, its contents and the photograph in one coordinate system. */
@@ -195,7 +195,7 @@ main{margin-top:5px}.meadow{height:114px}
 <div class="actions"><button id="reset">↺ Clear</button><button id="check">Check ✓</button></div>
 </main>
 <script src="js/acorn-narration.js?v=1"></script>
-<script src="js/acorn-listen.js?v=2"></script>
+<script src="js/acorn-listen.js?v=auto1"></script>
 <aside id="acornGarden" aria-label="My Acorn Tree">
   <div id="acTree"></div>
   <div id="acStatus" role="status">Checking game progress…</div>
@@ -208,7 +208,7 @@ const el = id => document.getElementById(id);
 let year, round, start, target, solved, audio;
 const picked = new Set();
 function chime(notes) {
-  if (!window.AudioContext) return;
+  if (stopListening.muted() || !window.AudioContext) return;
   try {
     audio ??= new AudioContext();
     notes.forEach((frequency, i) => {
@@ -218,6 +218,7 @@ function chime(notes) {
       gain.gain.setValueAtTime(.07, time);
       gain.gain.exponentialRampToValueAtTime(.001, time + .23);
       osc.connect(gain).connect(audio.destination);
+      stopListening.trackEffect(osc);
       osc.start(time);
       osc.stop(time + .24);
     });
@@ -258,6 +259,7 @@ function nextRound() {
   el('prompt').innerHTML = older
     ? 'I have <b>'+start+'</b>. I need <b>'+target+'</b> altogether.<br>How many more do I need?'
     : 'Can you give me <b>'+target+'</b> acorns?';
+  stopListening.auto();
   el('guide').textContent = older ? 'Blue acorns are already in the basket. Tap more!' : 'Tap an acorn to add it. Tap a tick to take it back.';
   el('check').textContent = 'Check ✓';
   el('reset').hidden = false;
@@ -306,6 +308,7 @@ el('check').onclick = () => {
     el('prize').hidden = false;
     el('round').textContent = 'All done!';
     el('prompt').textContent = 'Thank you for helping me!';
+    stopListening.auto();
     el('check').textContent = 'Play again';
     chime([523,659,784,1047]);
     return;

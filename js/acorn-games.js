@@ -113,7 +113,7 @@
     return copy;
   }
   function tone(notes) {
-    if (!window.AudioContext) return;
+    if (stopListening.muted() || !window.AudioContext) return;
     try {
       audio ??= new AudioContext();
       notes.forEach((frequency,i) => {
@@ -123,6 +123,7 @@
         gain.gain.setValueAtTime(.055,t);
         gain.gain.exponentialRampToValueAtTime(.001,t+.2);
         osc.connect(gain).connect(audio.destination);
+        stopListening.trackEffect(osc);
         osc.start(t);
         osc.stop(t+.21);
       });
@@ -132,6 +133,7 @@
   function ask(text, spoken=text) {
     $('question').textContent = text;
     speech = spoken;
+    stopListening.auto();
   }
   function hint(text) { $('hint').textContent = text; }
   function stars(n) {
@@ -140,11 +142,6 @@
   }
   const correctVoice=game[0]==='patterns' && !upper
     ? new Audio('assets/game-voice/pattern-correct.mp3') : null;
-  const quietPraise=()=>correctVoice?.pause();
-  if(correctVoice) {
-    $('listen').addEventListener('click',quietPraise);
-    window.addEventListener('pagehide',quietPraise);
-  }
   function win(text) {
     if (won) return;
     stopListening();
@@ -155,14 +152,12 @@
     stars(round+1);
     window.dispatchEvent(new CustomEvent('acorn-round',{detail:{game_key:game[0],year_code:year,round_no:round+1}}));
     if(correctVoice) {
-      correctVoice.currentTime=0;
-      correctVoice.play().catch(()=>{if(won) tone([523,659,784]);});
+      stopListening.feedback(correctVoice,()=>tone([523,659,784]));
     } else tone([523,659,784]);
     actions.replaceChildren();
     button(actions,round===4?'See my trophy':'Next round →',()=>{round++;start();},'primary').focus({preventScroll:true});
   }
   function start() {
-    quietPraise();
     stopListening();
     board.replaceChildren();
     actions.replaceChildren();

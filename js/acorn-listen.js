@@ -6,6 +6,21 @@ window.acornListen=(button,question)=>{
   panel.style.cssText='display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px;max-width:100%';
   button.before(panel);
   panel.append(button);
+  panel.className='game-voice';
+  const key='acorn-games-muted';
+  const effects=new Set();
+  let muted=false, waiting=false, feedback=null;
+  try { muted=localStorage.getItem(key)==='yes'; } catch {}
+  const mute=document.createElement('button');
+  mute.type='button';
+  mute.className='voice-switch';
+  panel.append(mute);
+  function updateControls(){
+    mute.textContent=muted?'🔇 Unmute':'🔊 Mute';
+    mute.title=muted?'Turn sound on and read this question':'Mute game sounds until you turn them back on';
+    button.hidden=muted;
+  }
+  updateControls();
   const status=document.createElement('span');
   status.setAttribute('role','status');
   status.style.cssText='font-size:14px;max-width:240px;line-height:1.4';
@@ -23,6 +38,12 @@ window.acornListen=(button,question)=>{
   }
   voices(); // Some devices populate the list asynchronously.
   function stop(){
+    waiting=false;
+    if(feedback){
+      feedback.onended=null;
+      feedback.pause();
+      feedback=null;
+    }
     sequence++;
     active=false;
     pending?.abort();
@@ -54,7 +75,10 @@ window.acornListen=(button,question)=>{
     // Resume synchronously during the tap so a later voice download can play on mobile.
     try{
       const Audio=window.AudioContext||window.webkitAudioContext;
-      if(!context || context.state==='closed')context=new Audio();
+      if(!context || context.state==='closed'){
+        context=new Audio();
+        context.onstatechange=tryStart;
+      }
       if(context.state!=='running')context.resume().catch(()=>{});
     }catch{}
   }
@@ -134,7 +158,10 @@ window.acornListen=(button,question)=>{
     }catch{fallback();}
   }
   function play(){
+    if(muted || document.hidden)return;
     if(active)return stop();
+    waiting=false;
+    status.textContent='';
     unlock();
     const clip=window.acornNarration?.[promptText()];
     if(context && Array.isArray(clip))return recording(clip);
@@ -177,9 +204,65 @@ window.acornListen=(button,question)=>{
       engine.speak(msg);
     }catch{fallback();}
   }
+  // Some browsers keep Web Audio suspended until a trusted tap or key press.
+  // Queue only the current question, never an old round or a stopped prompt.
+  function tryStart(){
+    if(waiting && !muted && !document.hidden && (!context || context.state==='running'))play();
+  }
+  function auto(){
+    stop();
+    if(muted || !promptText())return;
+    waiting=true;
+    if(document.hidden)return;
+    unlock();
+    tryStart();
+    if(waiting)button.textContent='🔊 Tap to listen';
+  }
+  function onGesture(event){
+    if(!waiting || muted || panel.contains(event.target) || event.target.closest?.('a,select'))return;
+    unlock();
+    tryStart();
+  }
+  for(const type of ['pointerup','click','keydown']){
+    document.addEventListener(type,onGesture,true);
+  }
+  function setMuted(value){
+    muted=value;
+    if(muted)for(const effect of effects)effect.disconnect();
+    stop();
+    updateControls();
+    if(!muted)auto();
+  }
+  mute.onclick=()=>{
+    setMuted(!muted);
+    try {localStorage.setItem(key,muted?'yes':'no');} catch {}
+  };
+  window.addEventListener('storage',event=>{
+    if(event.key===key)setMuted(event.newValue==='yes');
+  });
+  stop.trackEffect=node=>{
+    effects.add(node);
+    node.addEventListener('ended',()=>effects.delete(node),{once:true});
+  };
+  stop.auto=auto;
+  stop.muted=()=>muted;
+  stop.feedback=(clip,fallback)=>{
+    stop();
+    if(muted || document.hidden)return;
+    const id=sequence;
+    feedback=clip;
+    active=true;
+    button.textContent='■ Stop';
+    clip.onended=()=>{if(id===sequence)stop();};
+    clip.currentTime=0;
+    clip.play().catch(()=>{if(id===sequence){stop();fallback();}});
+  };
   button.onclick=play;
   alternate.onclick=()=>{unlock();backup(spoken());};
   window.addEventListener('pagehide',()=>{stop();worker?.terminate();worker=null;});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden)stop();
+    else if(waiting)auto();
+  });
   return stop;
 };

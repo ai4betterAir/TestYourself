@@ -818,3 +818,27 @@ body.kg {
 .kg .groceries>*:nth-child(n+5) {top:0;translate:0 10%}
 .kg .groceries.bananas>*:nth-child(n+5) {translate:0 28%}
 .kg .groceries.lemons>*:nth-child(n+5) {translate:0 30%}
+
+/* Shared round narration controls, including the standalone squirrel game. */
+.game-voice [hidden] {display:none!important}
+.game-voice .voice-switch {
+  min-height:44px;
+  color:#113858;
+  background:#e6f4f6;
+  border:1px solid #abcad2;
+  border-radius:24px;
+  font-size:16px;
+  font-weight:800;
+  padding:7px 14px;
+  box-shadow:0 2px #aac8ce;
+  white-space:nowrap;
+}
+.game-voice .voice-switch:hover {background:#d2edf2}
+.game-voice #listen {white-space:nowrap}
+.game-voice [role=status]:empty {display:none}
+.kg .ask .game-voice {flex-shrink:0}
+.kg .ask:has(.game-voice) {flex-wrap:wrap;row-gap:10px}
+.kg .ask .game-voice #listen {min-height:44px}
+@media(max-width:480px){
+  .game-voice .voice-switch {padding:6px 10px;font-size:15px}
+}
