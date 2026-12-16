@@ -1,0 +1,297 @@
+/* Year 5 and 6 game library only. */
+.senior-games {
+  background: #f4f8fc;
+  color: #10254c;
+  font:
+    700 16px/1.4 Nunito,
+    "Trebuchet MS",
+    system-ui,
+    sans-serif;
+}
+.senior-games :is(header, main) {
+  width: min(1180px, 94%);
+}
+.senior-games header {
+  padding: 12px 0;
+}
+.senior-games .year-select {
+  display: none;
+}
+.senior-games #home {
+  padding: 0;
+}
+.senior-games #home img {
+  width: 165px;
+  display: block;
+}
+.senior-games header nav a {
+  background: transparent;
+  color: #394e6f;
+  font-weight: 800;
+}
+.senior-games header nav a:is(:hover, [aria-current]) {
+  background: #12345e;
+  color: white;
+}
+.senior-games .hero {
+  color: white;
+  background:
+    linear-gradient(95deg, #082747 28%, #083e59e6 42%, transparent 73%),
+    url(../assets/upper-games/lake.webp) right 53% / 65% auto no-repeat,
+    #083954;
+  padding: 28px 4%;
+  border-radius: 22px;
+}
+.senior-games .hero small {
+  color: #96f3d0;
+  font-weight: 900;
+}
+.senior-games h1 {
+  font-weight: 900;
+  line-height: 1.1;
+  margin: 5px 0;
+}
+.senior-games .hero p {
+  color: #f1faff;
+  font-size: 17px;
+}
+.senior-games #togetherLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 10px 18px;
+  min-height: 44px;
+  background: #ffd367;
+  color: #12284a;
+  border-radius: 13px;
+  font-weight: 900;
+}
+.senior-games #togetherLink:hover {
+  background: #ffe29a;
+}
+.senior-games #filters {
+  margin: 24px 0 16px;
+  align-items: center;
+  gap: 8px;
+}
+.senior-games #filters button {
+  background: #fff;
+  color: #223859;
+  border: 1px solid #d6e1ee;
+  border-radius: 24px;
+  font-weight: 800;
+  padding: 9px 21px;
+  min-height: 44px;
+}
+.senior-games #filters button[aria-pressed="true"] {
+  background: #075f5d;
+  border-color: #075f5d;
+  color: #fff;
+}
+.senior-games .tree-link {
+  margin-left: auto;
+  color: #08645c;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.senior-games #cards {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  gap: 20px;
+}
+.senior-games .card {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  flex-direction: column;
+  background: white;
+  border: 1px solid #dae4ee;
+  border-radius: 18px;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+  box-shadow: 0 4px 10px #0f31550a;
+  transition:
+    transform 0.18s,
+    box-shadow 0.18s;
+}
+.senior-games .card:hover {
+  box-shadow: 0 9px 22px #0f31551c;
+  transform: translateY(-3px);
+}
+.senior-games .game-cover {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 607/296;
+  object-fit: cover;
+}
+.senior-games .game-subject {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  border-radius: 8px;
+  color: #fff;
+  background: #174fa8;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 900;
+  box-shadow: 0 1px 5px #0003;
+}
+.senior-games [data-subject="Science"] .game-subject {
+  background: #00634c;
+}
+.senior-games [data-subject="English"] .game-subject {
+  background: #623b9f;
+}
+.senior-games [data-subject="Thinking"] .game-subject {
+  background: #a83f12;
+}
+.senior-games .card > span:last-child {
+  padding: 14px 16px 17px;
+  font-size: 20px;
+  letter-spacing: -0.45px;
+  font-weight: 900;
+  line-height: 1.22;
+}
+.senior-games .card small {
+  font-size: 15px;
+  color: #49607c;
+  font-weight: 700;
+  letter-spacing: 0;
+  margin-top: 5px;
+}
+.senior-games .card .ac-mark {
+  color: #00634c;
+}
+.senior-games #acornGarden {
+  scroll-margin-top: 18px;
+  margin-top: 26px;
+  width: 100%;
+  max-width: none;
+}
+@media (max-width: 1080px) {
+  .senior-games #cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+@media (max-width: 840px) {
+  .senior-games #cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .senior-games .hero {
+    background-size: cover, cover;
+    padding: 22px;
+  }
+  .senior-games #filters button {
+    padding: 8px 12px;
+  }
+}
+@media (max-width: 670px) {
+  .senior-games header {
+    padding: 8px 0 12px;
+    gap: 6px;
+    justify-content: space-between;
+  }
+  .senior-games .year-select {
+    display: block;
+    max-width: 48%;
+    min-height: 44px;
+    padding: 7px 10px;
+    border-radius: 14px;
+    background: white;
+    color: #103360;
+    font: inherit;
+    border: 1px solid #ceddeb;
+  }
+  .senior-games #home img {
+    width: 135px;
+  }
+  .senior-games header nav {
+    display: none;
+  }
+  .senior-games .tree-link {
+    margin: 0;
+    width: 100%;
+    justify-content: flex-end;
+    min-height: 34px;
+    font-size: 14px;
+  }
+  .senior-games .hero {
+    background-image:
+      linear-gradient(90deg, #062546ed, #082c4c44),
+      url(../assets/upper-games/lake.webp);
+    padding: 18px 14px;
+  }
+  .senior-games .hero p {
+    font-size: 15px;
+    max-width: none;
+  }
+  .senior-games #togetherLink {
+    font-size: 14px;
+    padding: 9px 12px;
+  }
+  .senior-games #filters {
+    margin: 14px 0;
+    gap: 5px;
+    justify-content: space-between;
+  }
+  .senior-games #filters button {
+    font-size: clamp(12px, 3.4vw, 15px);
+    padding: 6px 1.8vw;
+    flex: auto;
+  }
+  .senior-games #cards {
+    gap: 12px;
+  }
+  .senior-games .card > span:last-child {
+    font-size: 17px;
+    padding: 12px;
+  }
+  .senior-games .card small {
+    font-size: 14px;
+  }
+  .senior-games .game-subject {
+    font-size: 11px;
+    top: 6px;
+    left: 6px;
+    padding: 3px 6px;
+  }
+}
+@media (max-width: 480px) {
+  .senior-games #cards {
+    grid-template-columns: 1fr;
+  }
+  .senior-games .card {
+    display: grid;
+    grid-template-columns: 38% 1fr;
+    align-items: center;
+    border-radius: 14px;
+  }
+  .senior-games .game-cover {
+    grid-row: 1/3;
+    width: 100%;
+    height: 100%;
+    min-height: 112px;
+    aspect-ratio: auto;
+  }
+  .senior-games .game-subject {
+    position: static;
+    justify-self: start;
+    align-self: end;
+    margin: 10px 0 0 12px;
+    box-shadow: none;
+  }
+  .senior-games .card > span:last-child {
+    align-self: start;
+    padding: 6px 9px 11px 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .senior-games .card {
+    transition: none;
+  }
+}

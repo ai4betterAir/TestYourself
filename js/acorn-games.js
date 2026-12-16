@@ -75,11 +75,33 @@
       Thinking: 'memory patterns robot maze spot bridge',
       Science: 'garden animals weather recycle space butterfly'
     };
+    const senior=year==='5'||year==='6';
+    if(senior) {
+      document.body.classList.add('senior-games');
+      const hero=$('library').querySelector('.hero');
+      hero.querySelector('span').remove();
+      hero.querySelector('small').textContent='YEAR '+year;
+      $('intro').setAttribute('aria-live','polite');
+      $('home').replaceChildren();
+      const logo=make($('home'),'img');
+      logo.src='assets/acorn-and-shine-logo-display.webp';
+      logo.alt='Acorn & Shine home';
+      const together=$('togetherLink');
+      together.removeAttribute('style');
+      together.textContent='Play Together →';
+      hero.append(together);
+      const selector=make($('home').parentElement,'select','','year-select');
+      selector.setAttribute('aria-label','Choose year');
+      for(const link of $('K').parentElement.querySelectorAll('a')){
+        selector.add(new Option(link.textContent,link.href,false,link.hasAttribute('aria-current')));
+      }
+      selector.onchange=()=>location.assign(selector.value);
+    }
     function filter(name) {
       const keys = groups[name]?.split(' ');
       for (const card of $('cards').children) card.hidden = !!keys && !keys.includes(card.dataset.key);
-      for (const b of $('filters').children) b.setAttribute('aria-pressed',b.textContent===name);
-      $('intro').textContent = (year==='K'?'Kindergarten':'Year '+year)+' · '+(keys?.length || games.length)+' games to explore';
+      for (const b of $('filters').querySelectorAll('button')) b.setAttribute('aria-pressed',b.textContent===name);
+      $('intro').textContent = (senior?'':(year==='K'?'Kindergarten':'Year '+year)+' · ')+(keys?.length || games.length)+(senior&&keys?' '+name.toLowerCase():'')+' games to explore';
     }
     for (const name of ['All',...Object.keys(groups)]) button($('filters'),name,()=>filter(name));
     games.forEach(([key,icon,title,k,y],i) => {
@@ -87,12 +109,23 @@
       card.dataset.key = key;
       card.href = url(year,key);
       card.style.setProperty('--tint',tints[i%6]);
-      make(card,'span',icon,'icon').setAttribute('aria-hidden','true');
+      if(senior){
+        const subject=Object.keys(groups).find(name=>groups[name].split(' ').includes(key));
+        card.dataset.subject=subject;
+        const cover=make(card,'img','','game-cover');
+        cover.alt='';
+        cover.width=607;
+        cover.height=296;
+        if(i>=8)cover.loading='lazy';
+        cover.src='assets/upper-games/'+key+'.webp';
+        make(card,'span',subject,'game-subject');
+      }else make(card,'span',icon,'icon').setAttribute('aria-hidden','true');
       make(make(card,'span',title),'small',upper?window.AcornUpper.describe(key,Number(year)):older?y:k);
     });
     filter('All');
     const garden=$('acornGarden');
-    if(garden) $('filters').before(garden);
+    if(garden && !senior) $('filters').before(garden);
+    if(senior) make($('filters'),'a','My progress ↓','tree-link').href='#acornGarden';
     return;
   }
   $('library').hidden = true;
