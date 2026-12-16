@@ -22,6 +22,8 @@
   box-shadow:0 9px 24px #19483915,0 0 0 1px #20483b14;
 }
 .yp-scene {
+  --answer-width:760px;
+  --panel-inset:clamp(18px,2vw,26px);
   isolation:isolate;
   overflow:hidden;
   background:rgba(255,254,248,.96);
@@ -49,14 +51,28 @@
 }
 .yp-board {position:relative;display:flex;align-items:center;justify-content:center;gap:2cqw;width:88%;padding:2cqw 4cqw;font-weight:900;font-size:6cqw}
 .yp-lesson .yp-object {display:block;object-fit:contain;width:100%;height:auto;min-width:0;min-height:0;max-height:none;aspect-ratio:1;animation:yp-pop .3s backwards;animation-delay:calc(var(--i) * .075s)}
-.yp-tens {flex-wrap:wrap;padding:1cqw 2cqw;gap:2cqw 3cqw}
-.yp-tens .yp-stack:only-child {flex-basis:61cqw}
+/* Align the outside edges of the ten frames with the answer row. */
+.yp-picture:has(.yp-tens) {
+  width:calc(100% - 2 * var(--panel-inset));
+  max-width:var(--answer-width);
+}
+.yp-tens {
+  display:grid;
+  width:100%;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:clamp(8px,2cqw,16px);
+  padding:0;
+}
+.yp-tens .yp-stack:only-child {grid-column:1/-1}
+@container (min-width:540px) {
+  .yp-tens:has(> :nth-child(3):last-child) {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
 .yp-lesson .yp-count {display:block;padding:0;position:relative;width:100%;border:0;background:transparent}
 .yp-count .yp-frame {cursor:pointer}
 .yp-frame span.yp-counted {background:#ffdf80}
 .yp-count .yp-frame .yp-counted .yp-object {animation:none}
-.yp-stack {flex:0 1 38cqw;text-align:center;line-height:1.1}
-.yp-stack b {display:block;font-size:3.7cqw;margin-top:.9cqw}
+.yp-stack {min-width:0;text-align:center;line-height:1.1}
+.yp-stack b {display:block;font-size:clamp(14px,3.7cqw,24px);margin-top:.9cqw}
 .yp-frame {display:grid;grid-template-columns:repeat(5,1fr);border-radius:1.5cqw;overflow:hidden;border:2px solid #1c7360;background:#1c7360;gap:1px}
 .yp-frame span {aspect-ratio:1;display:grid;place-items:center;background:white;padding:.35cqw}
 .yp-group {display:flex;align-items:center;justify-content:center;gap:1cqw;min-width:0}
@@ -89,7 +105,7 @@
 .yp-outdoors .yp-tiny {width:9cqw}
 .yp-outdoors .yp-roll {width:16cqw;animation:yp-roll 1.6s both}
 .yp-outdoors .yp-join {animation:yp-join 1.4s both}
-.yp-panel {display:flex;flex-direction:column;gap:14px;text-align:center;padding:8px clamp(18px,2vw,26px) 22px}
+.yp-panel {display:flex;flex-direction:column;gap:14px;text-align:center;padding:8px var(--panel-inset) 22px}
 .yp-bar {padding:12px 22px 4px;font-size:clamp(15px,1.35vw,18px);color:var(--green);font-weight:900}
 .yp-status {display:grid;gap:5px;min-width:0}
 .yp-lesson button,.yp-lesson a.yp-finish {display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 16px;color:var(--navy);border:2px solid #cadee0;background:white;font:800 clamp(17px,1.4vw,21px)/1.15 Nunito,Arial,sans-serif;border-radius:15px;cursor:pointer;text-decoration:none}
@@ -100,7 +116,7 @@
 .yp-model button.yp-speaking {background:#ffdf80;border-color:#e99d19}
 .yp-host .yp-content p {font-size:clamp(21px,1.85vw,30px);line-height:1.35;font-weight:700;margin:0}
 .yp-model + p {margin-top:10px!important}
-.yp-options {display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);align-items:stretch;gap:14px;width:100%;max-width:760px;margin:auto}
+.yp-options {display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);align-items:stretch;gap:14px;width:100%;max-width:var(--answer-width);margin:auto}
 .yp-options button {font-size:clamp(20px,1.75vw,28px);text-align:center;min-height:54px;overflow-wrap:anywhere}
 .yp-buttons {flex-wrap:wrap;justify-content:center;gap:12px}
 .yp-buttons:has(.yp-time) {justify-content:space-between}
@@ -121,18 +137,17 @@
 @keyframes yp-join {from{transform:translateX(60cqw)}}
 @media(max-width:840px) {
   .yp-book {border-radius:21px;padding:10px}
-  .yp-scene {border-radius:15px}
+  .yp-scene {--panel-inset:14px;border-radius:15px}
   .yp-bar {padding:9px 10px 0;gap:6px}
   .yp-options {gap:9px}
   .yp-options button {min-height:48px}
-  .yp-panel {padding:8px 14px 16px;gap:13px}
+  .yp-panel {padding-block:8px 16px;gap:13px}
   .yp-host .yp-top h1 {font-size:27px}
   .yp-top :is(.crumb,.maths-crumb) {font-size:14px}
   .yp-host .yp-top .yp-skip {font-size:15px;padding:8px 12px}
   .yp-model button,.yp-options button {padding:8px 11px}
   .yp-buttons {gap:6px}
   .yp-buttons button,.yp-buttons a.yp-finish {font-size:16px;padding:9px 12px}
-  .yp-stack b {font-size:max(14px,3.7cqw)}
   .yp-host .yp-content p {font-size:20px}
   .yp-model + p {margin-top:13px!important}
 }
@@ -145,7 +160,8 @@
 @media(max-width:380px) {
   .yp-book {padding:7px}
   .yp-bar {padding:8px 8px 0;font-size:14px}
-  .yp-panel {padding:8px 9px 14px}
+  .yp-scene {--panel-inset:9px}
+  .yp-panel {padding-bottom:14px}
   .yp-options {gap:7px}
   .yp-buttons button,.yp-buttons a.yp-finish {padding:9px 8px}
 }
