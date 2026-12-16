@@ -349,49 +349,6 @@ input {
 #table.memory button:disabled {
   background: #fffbee;
 }
-#table.race {
-  grid-template-columns: repeat(5, 1fr);
-  gap: 3px;
-  padding: 8px;
-}
-.tile {
-  position: relative;
-  background: #fff9e3;
-  aspect-ratio: 1;
-  border-radius: 8px;
-  text-align: left;
-  padding: 2px 5px;
-  font-size: clamp(12px, 2vw, 16px);
-}
-.tile:nth-child(even) {
-  background: #dcf0ff;
-}
-.tile span {
-  display: block;
-  color: #096143;
-  line-height: 1;
-}
-.tile .down {
-  color: #aa3215;
-}
-.pawns {
-  position: absolute;
-  bottom: 2px;
-  right: 4px;
-  display: flex;
-  gap: 2px;
-}
-.pawns b {
-  border-radius: 50%;
-  color: white;
-  background: #154da9;
-  width: 1.5em;
-  text-align: center;
-  box-shadow: 0 2px #0004;
-}
-.pawns .p2 {
-  background: #ba3500;
-}
 #table .roll,
 #table.maths button {
   aspect-ratio: auto;
@@ -502,35 +459,332 @@ details button {
     font-size: 24px;
   }
 }
-.tile.finish {
-  background: #ffdc6f;
+#play.race-mode {
+  max-width: 918px;
+  padding: 16px 24px 24px;
+  position: relative;
+  background: linear-gradient(125deg, #fffef9, white 45%, #f0f8ff);
 }
-.tile:has(.up) {
-  background: #b7f1d3;
+.race-mode #name {
+  font-size: clamp(26px, 3.5vw, 36px);
+  margin: -42px auto 17px;
+  max-width: 60%;
 }
-.tile:has(.down) {
-  background: #ffd6ca;
+.race-mode #kind {
+  font-size: 15px;
+  color: #36547b;
 }
-.tile .up:after,
-.tile .down:after {
+.race-mode #players {
+  margin-bottom: 17px;
+}
+.race-mode #players div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 6px 12px;
+  border-width: 2px;
+}
+.race-mode #players strong {
+  border-radius: 12px;
+  background: white;
+  min-width: 36px;
+  padding: 4px 6px;
+}
+.race-mode #players .pawn {
+  width: 25px;
+  position: relative;
+}
+.race-mode #turn,
+.race-mode #help {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#table.race {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 235px;
+  width: 100%;
+  max-width: none;
+  align-items: center;
+  gap: 22px;
+  background: none;
+  border: 0;
+  padding: 0;
+  box-shadow: none;
+  margin: 0 auto;
+  justify-items: center;
+}
+.race-board {
+  position: relative;
+  box-sizing: content-box;
+  aspect-ratio: 1;
+  width: min(calc(100% - 26px), max(385px, 100svh - 304px));
+  isolation: isolate;
+}
+.race-board:before {
   content: "";
   position: absolute;
-  right: 5%;
-  top: 5%;
-  width: 18%;
-  height: 48%;
-  transform: rotate(18deg);
-  border-inline: 2px solid #20714e;
-  background: repeating-linear-gradient(#20714e 0 2px, transparent 2px 6px);
+  inset: -10px;
+  z-index: -1;
+  background: #d89953 url(../assets/k-games/wood.webp) center/cover;
+  box-shadow:
+    inset 0 2px 3px #fff7ce,
+    0 6px #8b441a,
+    0 12px 15px #71380d47;
+  border-radius: 20px;
+  border: 1px solid #ba6e28;
 }
-.tile .down:after {
-  content: "∿";
-  border: 0;
-  background: none;
-  color: #af2a08;
-  transform: rotate(80deg);
-  font-size: clamp(20px, 5vw, 33px);
+.race-board svg {
+  width: 100%;
+  display: block;
+  background: #b07538;
+  border-radius: 10px;
+  box-shadow: 0 0 0 2px #a16124;
+}
+.race-board .num,
+.race-board .ends {
+  fill: #09234a;
+  font:
+    900 25px Nunito,
+    system-ui,
+    sans-serif;
+  paint-order: stroke;
+  stroke: #ffffffb0;
+  stroke-width: 3px;
+}
+.race-board .ends {
+  font-size: 14px;
+  letter-spacing: -0.5px;
+}
+.routes {
+  filter: drop-shadow(1px 3px 1.4px #47231454);
+}
+.pawn {
+  --lo: #0d2976;
+  --mid: #1766dd;
+  --hi: #69d7ff;
+  display: inline-block;
+  aspect-ratio: 0.78;
+  filter: drop-shadow(0 2px 1px #1e150952) drop-shadow(0 0 1px white);
+  pointer-events: none;
+}
+.pawn.token1 {
+  --lo: #a23304;
+  --mid: #ff6107;
+  --hi: #ffd16a;
+}
+.pawn:before,
+.pawn:after,
+.pawn i {
+  content: "";
+  position: absolute;
+  display: block;
+}
+.pawn:before {
+  background: radial-gradient(
+    circle at 31% 20%,
+    white 0 3%,
+    var(--hi) 10%,
+    var(--mid) 48%,
+    var(--lo) 85%
+  );
+  border-radius: 50%;
+  inset: 0 20% 53%;
+  z-index: 2;
+}
+.pawn i {
+  inset: 35% 10% 10%;
+  background: linear-gradient(
+    90deg,
+    var(--lo),
+    var(--hi) 26%,
+    var(--mid) 48%,
+    var(--lo) 95%
+  );
+  clip-path: polygon(32% 0, 68% 0, 83% 65%, 100% 100%, 0 100%, 18% 65%);
+}
+.pawn:after {
+  inset: 77% 0 0;
+  background: linear-gradient(var(--hi), var(--mid) 40%, var(--lo) 90%);
+  border-radius: 48% 48% 35% 35%;
+}
+.race-board .pawn {
+  width: 6.2%;
+  position: absolute;
+  translate: -50% -50%;
+  filter: drop-shadow(0 0 1.5px #fff) drop-shadow(1px 3px 2px #1e150980);
+}
+.dice-panel {
+  display: grid;
+  width: 100%;
+  justify-items: center;
+  gap: 18px;
+  border: 1px solid #c7ddef;
+  border-radius: 24px;
+  background: #fff;
+  padding: 22px 15px;
+  box-shadow: 0 8px 22px #183f6410;
+}
+.race-turn {
+  font-size: 23px;
+  color: #03685d;
   font-weight: 900;
-  line-height: 0.7;
-  right: 12%;
+}
+.die {
+  width: 96px;
+  aspect-ratio: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: 1fr;
+  place-items: center;
+  gap: 10%;
+  padding: 12%;
+  box-sizing: border-box;
+  border-radius: 22%;
+  background: linear-gradient(135deg, white, #f7f4e9);
+  border: 1px solid #d6cdbc;
+  box-shadow:
+    inset 1px 2px white,
+    0 6px #d3c4aa,
+    0 12px 14px #54381330;
+  transform: rotate(-7deg);
+  margin: 5px auto 12px;
+}
+.die {
+  padding: 13px;
+}
+.dot {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 65% 75%, #355586, #001644);
+  box-shadow: inset 1px 2px 3px #0005;
+}
+#table.race .roll {
+  width: 100%;
+  background: linear-gradient(#5245db, #3021ab);
+  color: white;
+  box-shadow: 0 4px #1c137b;
+  min-height: 55px;
+  border-radius: 20px;
+  font-size: 21px;
+}
+#table.race .roll:disabled {
+  background: #dce9f6;
+  color: #142f60;
+  box-shadow: 0 3px #9cb6cd;
+}
+.result {
+  font-size: 15px;
+  color: #415579;
+  min-height: 65px;
+}
+.result strong {
+  color: #122d51;
+  font-size: 17px;
+}
+.race-mode #after,
+.race-mode details {
+  margin: 24px auto 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .die.toss {
+    animation: toss 0.35s ease-out;
+  }
+  @keyframes toss {
+    0% {
+      transform: rotate(-90deg);
+    }
+    45% {
+      transform: translateY(-10px) rotate(120deg);
+    }
+    100% {
+      transform: rotate(353deg);
+    }
+  }
+}
+@media (max-width: 760px) {
+  #play.race-mode {
+    padding: 10px 12px 16px;
+  }
+  .race-mode #name {
+    margin: 0 auto 6px;
+    max-width: none;
+  }
+  .race-mode .row .back {
+    min-height: 36px;
+    padding: 6px 10px;
+  }
+  .race-mode #players div {
+    gap: 5px;
+    padding: 5px 2px;
+    font-size: clamp(12px, 3.6vw, 16px);
+  }
+  .race-mode #players strong {
+    min-width: 26px;
+    padding: 3px;
+  }
+  .race-mode #players .pawn {
+    width: 18px;
+  }
+  #table.race {
+    display: flex;
+    flex-direction: column;
+    gap: 19px;
+  }
+  .race-board {
+    width: min(calc(100% - 16px), 465px);
+  }
+  .race-board:before {
+    inset: -6px;
+    border-radius: 14px;
+    box-shadow:
+      0 4px #9b5d21,
+      0 8px 10px #9b5d2133;
+  }
+  .dice-panel {
+    max-width: 480px;
+    grid-template-columns: auto 1fr auto;
+    gap: 4px 9px;
+    padding: 10px 9px 12px;
+    text-align: left;
+    justify-items: start;
+    border-radius: 15px;
+  }
+  .race-turn {
+    font-size: 17px;
+    line-height: 1.2;
+    grid-area: 1/2;
+  }
+  .die {
+    width: 48px;
+    padding: 6px;
+    grid-area: 1/1/3/2;
+    margin: 0;
+    align-self: center;
+    box-shadow:
+      0 3px #d3c4aa,
+      0 6px 8px #54381326;
+  }
+  #table.race .roll {
+    grid-area: 1/3/3/4;
+    min-height: 46px;
+    width: auto;
+    padding: 6px 11px;
+    font-size: 16px;
+    align-self: center;
+    border-radius: 14px;
+  }
+  .result {
+    grid-area: 2/2;
+    min-height: 0;
+    font-size: 12px;
+    line-height: 1.2;
+  }
+  .result strong {
+    font-size: 13px;
+  }
 }
