@@ -72,37 +72,83 @@ function summary(rows) {
   const complete=[...scores.values()].filter(n=>n===5).length;
   return {scores,points,stage,collected,complete};
 }
+// The game panel uses the same stage thresholds and star totals as reports.
+function gameHeader(box,{points,stage,complete}) {
+  const [base,title]=levels[stage], next=levels[stage+1];
+  const top=node(box,'div','','ac-growth');
+  const picture=(parent,index)=>{
+    const tile=node(parent,'span','','ac-growth-art');
+    tile.setAttribute('aria-hidden','true');
+    tile.style.backgroundPosition=(1+index%4*98/3)+'% '+(1+Math.floor(index/4)*98/3)+'%';
+  };
+  picture(top,stage);
+  const info=node(top,'div','','ac-growth-info');
+  node(info,'span','My Acorn Tree','ac-growth-label');
+  node(info,'h3',title);
+  const stat=node(info,'div','','ac-growth-total');
+  node(stat,'strong',points.toLocaleString('en-AU')+' acorns');
+  node(stat,'span','Stage '+(stage+1)+' of '+levels.length);
+  const meter=node(info,'progress');
+  meter.max=next?next[0]-base:1;
+  meter.value=next?points-base:1;
+  meter.setAttribute('aria-label',next?'Growth towards '+next[1]:'Fully grown');
+  const note=node(info,'div','','ac-growth-next');
+  if(next){
+    node(note,'strong',(next[0]-points)+' more');
+    note.append(' to reach '+next[1]);
+  }else note.textContent='Your Crown Forest is fully grown!';
+  const stats=node(top,'div','','ac-growth-stats');
+  function metric(icon,count,label) {
+    const row=node(stats,'div');
+    picture(row,icon);
+    const value=node(row,'div');
+    node(value,'strong',count);
+    node(value,'span',label);
+  }
+  metric(12,points/5,points===5?'Star earned':'Stars earned');
+  metric(13,complete+' / '+(Object.keys(titles).length*7),'Levels finished');
+}
 export function renderTree(host,rows,{name='',report=false,year='',compact=false}={}) {
   const {scores,points,stage,collected,complete}=summary(rows);
   const [base,title,icon]=levels[stage],next=levels[stage+1];
+  const expanded=host.querySelector("details")?.open;
   host.replaceChildren();
   const box=node(host,'section','','ac-tree');
   if(name)node(box,'h3',name);
-  const top=node(box,'div','','ac-top');
-  const art=node(top,'div','','ac-art stage-'+stage);
-  art.setAttribute('aria-hidden','true');
-  node(art,'span',stage>=6?'🌲🌳🌲':stage===4?'🌳':icon);
-  if(stage===4 || stage>6)node(art,'i',icon);
-  if(stage>6)art.classList.add('stage-6');
-  if(collected.length) node(art,'b',collected.at(-1)[2]);
-  const copy=node(top,'div','','ac-copy');
-  node(copy,'strong',title+' · '+points+' acorns');
-  const meter=node(copy,'progress');
-  meter.max=next?next[0]-base:1;
-  meter.value=next?points-base:1;
-  meter.setAttribute('aria-label','Growth towards next tree stage');
-  node(copy,'small',next?(next[0]-points)+' more to reach '+next[1]:'Your Crown Forest is fully grown!');
-  node(copy,'small',rows.length+(rows.length===1?' star · ':' stars · ')+complete+' of 196 game levels finished');
-  if(compact) return;
+  const inGame=host.id==='acTree';
+  if(inGame) gameHeader(box,{points,stage,complete});
+  else {
+    const top=node(box,'div','','ac-top');
+    const art=node(top,'div','','ac-art stage-'+stage);
+    art.setAttribute('aria-hidden','true');
+    node(art,'span',stage>=6?'🌲🌳🌲':stage===4?'🌳':icon);
+    if(stage===4 || stage>6)node(art,'i',icon);
+    if(stage>6)art.classList.add('stage-6');
+    if(collected.length) node(art,'b',collected.at(-1)[2]);
+    const copy=node(top,'div','','ac-copy');
+    node(copy,'strong',title+' · '+points+' acorns');
+    const meter=node(copy,'progress');
+    meter.max=next?next[0]-base:1;
+    meter.value=next?points-base:1;
+    meter.setAttribute('aria-label','Growth towards next tree stage');
+    node(copy,'small',next?(next[0]-points)+' more to reach '+next[1]:'Your Crown Forest is fully grown!');
+    node(copy,'small',rows.length+(rows.length===1?' star · ':' stars · ')+complete+' of 196 game levels finished');
+  }
+  if(compact && !inGame) return;
   const rewards=node(box,'details');
+  if(inGame && expanded) rewards.open=true;
   const nextReward=prizes[collected.length];
-  node(rewards,'summary','Collectibles ('+collected.length+'/'+prizes.length+')'+(nextReward?' · Next up: '+nextReward[1]+' at '+nextReward[0]:' · Full collection!'));
+  if(inGame) {
+    const heading=node(rewards,'summary');
+    node(heading,'strong','My rewards · '+collected.length+'/'+prizes.length);
+    node(heading,'span',nextReward?'Next reward: '+nextReward[1]+' at '+nextReward[0]+' acorns':'Full collection!');
+  } else node(rewards,'summary','Collectibles ('+collected.length+'/'+prizes.length+')'+(nextReward?' · Next up: '+nextReward[1]+' at '+nextReward[0]:' · Full collection!'));
   const shelf=node(rewards,'div','','ac-shelf');
   prizes.forEach(([cost,label,symbol])=>{
     const locked=points<cost;
     node(shelf,'span',(locked?'🔒':symbol)+' '+label+(locked?' · '+cost:''),locked?'ac-locked':'');
   });
-  node(box,'small','Each new round star earns 5 acorns. Replays are for practice. All seven years share one tree.');
+  node(inGame?rewards:box,'small','Each new round star earns 5 acorns. Replays are for practice. All seven years share one tree.');
   if(report){
     const latest=rows[0]?.earned_at;
     node(box,'small',latest?'Last new star on '+new Date(latest).toLocaleDateString('en-AU',{dateStyle:'medium'}):'No game stars recorded yet.');

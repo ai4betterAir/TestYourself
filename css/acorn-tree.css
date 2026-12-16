@@ -14,7 +14,7 @@ body:has(#squirrel) #acornGarden,body:has(#pip) #acornGarden{width:min(760px,96%
 .ac-tree small,#acStatus{display:block;font-size:13px;margin:4px 0;color:#34574e}
 .ac-tree summary{cursor:pointer;min-height:44px;padding:12px 0 7px}
 .ac-shelf{display:flex;gap:6px;flex-wrap:wrap}
-.ac-shelf span{padding:8px;background:#fff2cd;color:#654217;border-radius:12px;font-size:14px}
+.ac-shelf > span{padding:8px;background:#fff2cd;color:#654217;border-radius:12px;font-size:14px}
 .ac-shelf .ac-locked{background:#edf2f3;color:#45565d}
 .ac-row{display:flex;justify-content:space-between;gap:6px;padding:8px 0;border-bottom:1px solid #dae7db}
 .ac-row strong{white-space:nowrap}
@@ -23,3 +23,151 @@ body:has(#squirrel) #acornGarden,body:has(#pip) #acornGarden{width:min(760px,96%
 #gameTrees{min-width:0;margin:16px 0}
 #gameTrees[hidden]{display:none!important}
 @media(max-width:480px){.ac-art{width:78px;height:82px}.ac-art.stage-6 span{font-size:26px}.ac-top{gap:9px}.ac-copy strong{font-size:15px}}
+
+/* Shared Play & Learn progress panel. Dashboard reports keep their compact layout. */
+#acornGarden {
+  container-type:inline-size;
+  max-width: 920px;
+  width: 96%;
+  margin:18px auto;
+  padding:0;
+  background:#fff;
+  border:1px solid #d2e5e5;
+  border-radius:24px;
+  box-shadow:0 5px 18px #1338600c;
+  overflow:hidden;
+}
+#acornGarden .ac-tree,#acornGarden #acStatus {
+  margin:0;
+  color:#102956;
+  font:700 15px/1.35 Nunito,"Trebuchet MS",system-ui,sans-serif;
+}
+.ac-growth {
+  display:grid;
+  grid-template-columns: 142px minmax(0,1fr) 195px;
+  align-items:center;
+  gap:24px;
+  padding:20px 24px;
+  background:linear-gradient(105deg,#ebf9ee,#f6fcff 74%,#eef7ff);
+}
+.ac-growth-art {
+  display:block;
+  width:100%;
+  aspect-ratio:1;
+  background:url(../assets/k-games/tree-stages.webp) no-repeat;
+  background-size:427% 427%;
+  box-shadow:0 0 0 4px white,0 5px 12px #12386424;
+  border-radius:20px;
+}
+.ac-growth-label {
+  text-transform:uppercase;
+  letter-spacing:1.5px;
+  font-weight:900;
+  color:#00725b;
+  font-size:12px;
+}
+#acornGarden .ac-growth h3 {
+  font:900 clamp(22px,3.5cqw,30px)/1.15 Nunito,"Trebuchet MS",system-ui,sans-serif;
+  margin:2px 0 10px;
+  letter-spacing:-.6px;
+  color:#0b244e;
+}
+.ac-growth-total {display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px;color:#415972;font-size:13px}
+.ac-growth-total strong {font-size:17px;color:#006750;font-weight:900}
+#acornGarden progress {
+  display:block;
+  appearance:none;
+  width:100%;
+  height:14px;
+  margin:6px 0 8px;
+  border:none;
+  border-radius:20px;
+  background:#d7e8ea;
+  overflow:hidden;
+}
+#acornGarden progress::-webkit-progress-bar {background:#d7e8ea}
+#acornGarden progress::-webkit-progress-value {border-radius:20px;background:linear-gradient(90deg,#008270,#25bd7c)}
+#acornGarden progress::-moz-progress-bar {border-radius:20px;background:linear-gradient(90deg,#008270,#25bd7c)}
+.ac-growth-next {color:#274964;font-size:15px}
+.ac-growth-next strong {color:#006450}
+.ac-growth-stats {display:grid;gap:10px}
+.ac-growth-stats>div {
+  display:flex;
+  gap:12px;
+  align-items:center;
+  background:white;
+  border:1px solid #dce9ef;
+  border-radius:16px;
+  padding:8px 12px;
+  box-shadow:0 2px 3px #12386408;
+}
+.ac-growth-stats .ac-growth-art {width:44px;border-radius:12px;box-shadow:none}
+.ac-growth-stats strong {display:block;font-size:21px;line-height:1.15;font-weight:900}
+.ac-growth-stats div span:not(.ac-growth-art) {font-size:13px;color:#425773}
+#acornGarden details {border-top:1px solid #daeae8;padding:0 24px}
+#acornGarden summary {
+  display:flex;align-items:center;gap:8px 16px;position:relative;
+  padding:12px 28px 12px 0;list-style:none;color:#0d3760;min-height:48px;
+}
+#acornGarden summary::-webkit-details-marker {display:none}
+#acornGarden summary span {color:#425773;font-size:14px}
+#acornGarden summary:after {
+  content:"";width:9px;height:9px;border:solid #086c61;border-width:0 2px 2px 0;
+  transform:rotate(45deg);position:absolute;right:6px;top:calc(50% - 8px)
+}
+#acornGarden details[open] summary:after {transform:rotate(225deg);top:calc(50% - 3px)}
+#acornGarden details small {padding:8px 0 14px}
+#acornGarden #acStatus {
+  padding:10px 24px;
+  border-top:1px solid #daeae8;
+  background:#fbfcff;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  font-size:14px;color:#455771;
+}
+#acornGarden #acStatus :is(a,button) {
+  flex:none;display:inline-grid;place-items:center;font:800 14px/1.2 Nunito,system-ui,sans-serif;
+  color:white;background:#3230ad;border-radius:14px;text-decoration:none;
+  padding:9px 16px;min-height:44px;box-shadow:none;
+}
+#acornGarden #acStatus :is(a,button):hover {background:#201e88}
+#acornGarden :focus-visible {outline:3px solid #dc7400;outline-offset:2px}
+@container (max-width:710px){
+  .ac-growth {grid-template-columns:105px minmax(0,1fr);padding:18px;gap:16px}
+  .ac-growth-stats {grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ac-growth-stats>div {justify-content:center}
+  #acornGarden details {padding:0 16px}
+  #acornGarden #acStatus {padding:10px 16px}
+}
+@container (max-width:485px){
+  .ac-growth {grid-template-columns:77px minmax(0,1fr);padding:14px;gap:14px}
+  .ac-growth-info {display:contents}
+  .ac-growth>.ac-growth-art {grid-row:1/4;align-self:center;border-radius:16px}
+  .ac-growth-label {font-size:10px;letter-spacing:1px}
+  #acornGarden .ac-growth h3 {margin:-10px 0;font-size:21px}
+  .ac-growth-total,.ac-growth-next {font-size:12px}
+  .ac-growth-total strong {font-size:14px}
+  #acornGarden progress,.ac-growth-next {grid-column:1/-1}
+  #acornGarden progress {height:12px;margin:0}
+  .ac-growth-next {font-size:14px;margin-top:-7px}
+  .ac-growth-stats>div {gap:7px;padding:7px 4px}
+  .ac-growth-stats .ac-growth-art {width:32px;border-radius:9px}
+  .ac-growth-stats strong {font-size:16px}
+  .ac-growth-stats div span:not(.ac-growth-art) {font-size:11px}
+  #acornGarden summary {display:grid;gap:3px}
+  #acornGarden summary span {font-size:13px}
+  #acornGarden #acStatus {flex-wrap:wrap;gap:8px;font-size:13px}
+  #acornGarden #acStatus :is(a,button) {width:100%}
+}
+#acornGarden .ac-shelf {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,182px),1fr));
+  gap:7px;
+}
+#acornGarden .ac-shelf>span {
+  display:flex;
+  gap:6px;
+  align-items:center;
+  min-height:38px;
+  font-size:13px;
+}
+#acornGarden .ac-shelf .k-figure {width:21px;height:21px}

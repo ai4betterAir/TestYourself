@@ -51,7 +51,7 @@
       link.textContent='My dashboard';
       status.append(link);
     }
-    else show(account?'Practice only. Use a student account to save stars.':'Guest practice in this tab. Sign in before playing to save new stars.');
+    else show(account?'Practice only. Use a student account to save stars.':'Guest stars stay in this tab. Sign in to save future stars.');
   }
   async function flush(){
     if(saving || !student || stopped)return;
@@ -94,7 +94,7 @@
   async function connect(){
     show('Checking game progress…');
     try{
-      model=await import('./acorn-tree.js?v=k6');
+      model=await import('./acorn-tree.js?v=growth1');
       const service=await import('./supabase-client.js?v=20260921');
       client=service.supabase;
       const {data,error}=await client.auth.getSession();
