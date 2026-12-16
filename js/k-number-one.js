@@ -15,6 +15,7 @@
   const art = Object.fromEntries(
     ['apple', 'dog', 'ball', 'star', 'fish', 'flower', 'feather'].map((k) => [k, photo(k)]),
   );
+  art.dog = photo('dog').replace('k-maths/art/', 'k-art/');
   art.dot = '<circle cx="50" cy="50" r="33" fill="#3631ae"/>';
   const pic = (key) => '<svg class="pic" aria-hidden="true" viewBox="0 0 100 100">' + art[key] + '</svg>';
   const speaker = $('#listen svg').cloneNode(true);

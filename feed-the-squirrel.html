@@ -82,6 +82,7 @@ main{margin-top:5px}.meadow{height:114px}
 <path d="M12 19L18 14M22 21L29 14M33 21L38 17" stroke="#bc8650" stroke-width="3"/>
 </g></symbol>
 </defs>
+<g id="originalPip">
 <ellipse cx="105" cy="172" rx="88" ry="10" fill="#456e3330"/>
 <path d="M100 153C-14 174 -7 32 47 22C92 12 108 63 74 79C52 89 42 58 60 54C29 52 25 113 88 109Z" fill="#c76930" stroke="#a44f26" stroke-width="3"/>
 <path d="M76 145C13 135 9 57 42 43C16 82 51 110 88 118Z" fill="#f5ab58"/>
@@ -100,7 +101,8 @@ main{margin-top:5px}.meadow{height:114px}
 <ellipse cx="103" cy="86" rx="8" ry="4" fill="#f3a185"/><ellipse cx="167" cy="86" rx="8" ry="4" fill="#f3a185"/>
 <ellipse cx="105" cy="125" rx="12" ry="20" transform="rotate(-38 105 125)" fill="#c66b31"/>
 <ellipse cx="164" cy="125" rx="12" ry="20" transform="rotate(38 164 125)" fill="#c66b31"/>
-<use href="#acorn" x="116" y="105" width="39" height="46"/>
+<use href="#acorn" x="116" y="105" width="39" height="46"/></g>
+<g id="kindyPip" display="none"><image href="assets/k-art/squirrel.webp" width="196" height="173" x="8" y="5"/><use href="#acorn" x="12" y="115" width="40" height="45"/></g>
 </svg>
 <div class="basket"><div><output id="count" aria-label="Acorns in basket"></output>IN MY BASKET</div></div>
 </div></div>
@@ -144,6 +146,9 @@ function chime(notes) {
 }
 function begin(level) {
   year = level;
+  el('originalPip').setAttribute('display', year === 'K' ? 'none' : 'inline');
+  el('kindyPip').setAttribute('display', year === 'K' ? 'inline' : 'none');
+  el('pip').setAttribute('aria-label', year === 'K' ? 'Pip the squirrel beside an acorn' : 'Pip the squirrel holding an acorn');
   el('allGames').href = 'play-and-learn.html?year=' + level;
   round = 0;
   el('back').href = 'learning.html?year=' + year;
