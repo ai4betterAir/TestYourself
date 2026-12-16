@@ -1,176 +1,176 @@
 window.kVoice = {
  "check": [
-  "voice01",
-  0.0,
-  1.46254,
+  "masrur-6a6c02cc5e8a",
+  1.352,
+  2.389,
   "Tap check when you are ready."
  ],
  "good": [
-  "voice01",
-  1.46254,
-  0.88083,
+  "masrur-6a6c02cc5e8a",
+  0.14,
+  1.132,
   "Well done!"
  ],
  "nice": [
-  "voice01",
-  2.34337,
-  1.32858,
+  "masrur-6a6c02cc5e8a",
+  3.821,
+  2.396,
   "That's right. Well done!"
  ],
  "practice": [
-  "voice01",
-  3.67196,
-  2.42867,
+  "masrur-6a6c02cc5e8a",
+  6.297,
+  2.901,
   "You finished your practice. Well done!"
  ],
  "repeat": [
-  "voice01",
-  6.10062,
-  1.38808,
+  "masrur-6a6c02cc5e8a",
+  9.279,
+  1.536,
   "Let’s try again!"
  ],
  "trymore": [
-  "voice01",
-  7.48871,
-  2.57042,
+  "masrur-6a6c02cc5e8a",
+  10.895,
+  2.866,
   "Take another look. You can try again!"
  ],
  "well": [
-  "voice01",
-  10.05912,
-  2.52971,
+  "masrur-6a6c02cc5e8a",
+  13.842,
+  3.104,
   "You finished the test. Let's see how you did!"
  ],
  "yourturn": [
-  "voice01",
-  12.58883,
-  1.11575,
+  "masrur-6a6c02cc5e8a",
+  17.026,
+  1.491,
   "Now you try!"
  ],
  "n0": [
-  "voice01",
-  13.70458,
-  0.85167,
+  "masrur-6a6c02cc5e8a",
+  18.598,
+  1.054,
   "Zero."
  ],
  "n1": [
-  "voice01",
-  14.55625,
-  0.55412,
+  "masrur-6a6c02cc5e8a",
+  19.732,
+  0.934,
   "One."
  ],
  "n2": [
-  "voice01",
-  15.11037,
-  0.71637,
+  "masrur-6a6c02cc5e8a",
+  20.746,
+  0.868,
   "Two."
  ],
  "n3": [
-  "voice01",
-  15.82675,
-  0.83737,
+  "masrur-6a6c02cc5e8a",
+  21.694,
+  1.086,
   "Three."
  ],
  "n4": [
-  "voice01",
-  16.66412,
-  0.60133,
+  "masrur-6a6c02cc5e8a",
+  22.861,
+  0.905,
   "Four."
  ],
  "n5": [
-  "voice02",
-  0.0,
-  0.74179,
+  "masrur-6a6c02cc5e8a",
+  23.846,
+  0.929,
   "Five."
  ],
  "n6": [
-  "voice02",
-  0.74179,
-  0.83742,
+  "masrur-6a6c02cc5e8a",
+  24.856,
+  0.983,
   "Six."
  ],
  "n7": [
-  "voice02",
-  1.57921,
-  0.642,
+  "masrur-6a6c02cc5e8a",
+  25.919,
+  0.944,
   "Seven."
  ],
  "n8": [
-  "voice02",
-  2.22121,
-  0.56817,
+  "masrur-6a6c02cc5e8a",
+  26.944,
+  0.843,
   "Eight."
  ],
  "n9": [
-  "voice02",
-  2.78938,
-  0.71629,
+  "masrur-6a6c02cc5e8a",
+  27.867,
+  1.057,
   "Nine."
  ],
  "n10": [
-  "voice02",
-  3.50567,
-  0.78633,
+  "masrur-6a6c02cc5e8a",
+  29.005,
+  0.896,
   "Ten."
  ],
  "n11": [
-  "voice02",
-  4.292,
-  0.66533,
+  "masrur-6a6c02cc5e8a",
+  29.982,
+  1.133,
   "Eleven."
  ],
  "n12": [
-  "voice02",
-  4.95733,
-  0.9545,
+  "masrur-6a6c02cc5e8a",
+  31.195,
+  1.046,
   "Twelve!"
  ],
  "n13": [
-  "voice02",
-  5.91183,
-  0.90887,
+  "masrur-6a6c02cc5e8a",
+  32.321,
+  1.269,
   "Thirteen."
  ],
  "n14": [
-  "voice02",
-  6.82071,
-  0.8675,
+  "masrur-6a6c02cc5e8a",
+  33.671,
+  1.48,
   "Fourteen."
  ],
  "n15": [
-  "voice02",
-  7.68821,
-  0.89463,
+  "masrur-6a6c02cc5e8a",
+  35.232,
+  1.114,
   "Fifteen."
  ],
  "n16": [
-  "voice02",
-  8.58283,
-  0.94363,
+  "masrur-6a6c02cc5e8a",
+  36.426,
+  1.115,
   "Sixteen."
  ],
  "n17": [
-  "voice02",
-  9.52646,
-  0.91525,
+  "masrur-6a6c02cc5e8a",
+  37.622,
+  1.275,
   "Seventeen."
  ],
  "n18": [
-  "voice02",
-  10.44171,
-  0.82612,
+  "masrur-6a6c02cc5e8a",
+  38.977,
+  1.132,
   "Eighteen."
  ],
  "n19": [
-  "voice02",
-  11.26783,
-  1.04354,
+  "masrur-6a6c02cc5e8a",
+  40.19,
+  1.178,
   "Nineteen."
  ],
  "n20": [
-  "voice02",
-  12.31137,
-  0.66475,
+  "masrur-6a6c02cc5e8a",
+  41.448,
+  0.973,
   "Twenty."
  ],
  "find0": [

@@ -66,7 +66,7 @@
   function speak(key) {
     stop();
     $('#audioNotice').textContent = '';
-    const sound = (clip = new Audio('assets/k-maths/one/' + key + '.mp3'));
+    const sound = (clip = new Audio(['yes', 'good'].includes(key) ? 'assets/shared-voice/739a6e75bfe175.mp3' : 'assets/k-maths/one/' + key + '.mp3'));
     const update = () => {
       if (clip !== sound) return;
       const t = sound.currentTime;

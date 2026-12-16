@@ -484,6 +484,32 @@
   }
   const link = (u, m, label) => '<a href="' + url(u, m) + '">' + label + '</a>';
   const speech = window.speechSynthesis;
+  const prompts = new Map([
+    [
+      "Well done!",
+      "assets/shared-voice/739a6e75bfe175.mp3"
+    ],
+    [
+      "Tap next.",
+      "assets/shared-voice/812d7335b5c437.mp3"
+    ],
+    [
+      "Tap to see your score.",
+      "assets/shared-voice/279b2fab1ee53a.mp3"
+    ],
+    [
+      "Look at the picture. Listen to each choice. Tap the one that matches.",
+      "assets/shared-voice/602df907ffcfcb.mp3"
+    ],
+    [
+      "Say each sound from left to right. Choose the whole word.",
+      "assets/shared-voice/98c2f5f8b5f192.mp3"
+    ],
+    [
+      "Find the matching word.",
+      "assets/shared-voice/8ced1ad21ac56f.mp3"
+    ]
+  ]);
   // Recorded A clips keep the letter name separate from the short vowel.
   const recordings = new Map([
     ['ay', 'name'], ['apple', 'apple'], ['ant', 'ant'],
@@ -622,6 +648,7 @@
       if (note) note.textContent = '';
       return playGuided(track, id);
     }
+    const prompt = prompts.get(t);
     const file = recordings.get(t);
     const entry = clips.get(t);
     const fallback = () => {
@@ -633,7 +660,7 @@
       }
       deviceVoice(t);
     };
-    if ((!file && !entry) || !window.Audio) return fallback();
+    if ((!prompt && !file && !entry) || !window.Audio) return fallback();
     const note = main.querySelector('.ke-notice');
     if (note) note.textContent = '';
     const play = src => {
@@ -641,6 +668,7 @@
       activeClip = new Audio(src);
       activeClip.play().catch(fallback);
     };
+    if (prompt) return play(prompt);
     if (file) return play('assets/k-english/a/' + file + '.mp3');
     const [letter,key] = entry;
     packFor(letter).then(pack => {

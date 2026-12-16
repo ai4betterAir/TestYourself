@@ -194,7 +194,7 @@ main{margin-top:5px}.meadow{height:114px}
 <div id="prize" hidden>🏆 Fantastic work!<br>You earned five stars.</div>
 <div class="actions"><button id="reset">↺ Clear</button><button id="check">Check ✓</button></div>
 </main>
-<script src="js/acorn-narration.js?v=1fdcdf1b9101"></script>
+<script src="js/acorn-narration.js?v=42fde9563f2d"></script>
 <script src="js/acorn-listen.js?v=auto1"></script>
 <aside id="acornGarden" aria-label="My Acorn Tree">
   <div id="acTree"></div>
@@ -327,8 +327,9 @@ el('check').onclick = () => {
   el('reset').hidden = true;
   el('pip').classList.add('happy');
   el('check').textContent = round===4 ? 'See my trophy' : 'Next round →';
-  chime([523,659,784]);
+  stopListening.feedback(praiseVoice,()=>chime([523,659,784]));
 };
+const praiseVoice=new Audio('assets/shared-voice/739a6e75bfe175.mp3');
 const stopListening=window.acornListen(el('listen'),()=>el('prompt').innerText);
 function switchTo(level) {
   if (level === year) return;

@@ -189,8 +189,8 @@
     $('stars').textContent = '★'.repeat(n)+'☆'.repeat(5-n);
     $('stars').setAttribute('aria-label',n+' of 5 stars');
   }
-  const correctVoice=game[0]==='patterns' && !upper
-    ? new Audio('assets/game-voice/pattern-correct.mp3') : null;
+  const correctVoice=new Audio('assets/shared-voice/b9b43058b52377.mp3');
+  const praiseVoice=new Audio('assets/shared-voice/739a6e75bfe175.mp3');
   function win(text) {
     if (won) return;
     stopListening();
@@ -202,9 +202,7 @@
     hint(text);
     stars(round+1);
     window.dispatchEvent(new CustomEvent('acorn-round',{detail:{game_key:game[0],year_code:year,round_no:round+1}}));
-    if(correctVoice) {
-      stopListening.feedback(correctVoice,()=>tone([523,659,784]));
-    } else tone([523,659,784]);
+    stopListening.feedback(round%2 ? praiseVoice : correctVoice,()=>tone([523,659,784]));
     actions.replaceChildren();
     button(actions,round===4?'See my trophy':'Next round →',()=>{round++;start();},'primary').focus({preventScroll:true});
   }
