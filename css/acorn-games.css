@@ -132,3 +132,83 @@ header nav a{font-size:15px;padding:10px}
 #board .story{max-width:min(100%,560px)}
 #board .sky button{font-size:clamp(17px,4vw,27px)}
 #board .choices.labels button{overflow-wrap:anywhere;max-width:100%}
+
+/* Pattern Detective – keep the full sequence in reading order. */
+#panel #board:has(.fruit-choices) {
+  width:min(100%,860px);
+  grid-template-columns:minmax(0,1fr);
+  gap:clamp(18px,3vw,32px);
+  padding:clamp(9px,2vw,26px);
+  padding-bottom:clamp(18px,2.6vw,32px);
+  background:#fffcf5;
+  border-radius:24px;
+}
+#board .pattern {
+  display:grid;
+  grid-template-columns:repeat(var(--slots),minmax(0,1fr));
+  width:min(100%,calc(var(--slots) * 132px));
+  gap:clamp(3px,1vw,12px);
+}
+#board .pattern > span {
+  display:grid;
+  place-items:center;
+  aspect-ratio:1;
+  border-radius:18%;
+  background:white;
+  border:1px solid #e7dcc9;
+  min-width:0;
+  padding:3%;
+}
+#board .pattern .missing {
+  background:#fff2c2;
+  border:2px dashed #b07700;
+  font-size:clamp(23px,6vw,68px);
+  line-height:1;
+  color:#142659;
+}
+#board .pattern .solved {
+  background:#d7fae9;
+  border:3px solid #078162;
+}
+#board .fruit-choices {
+  width:min(100%,448px);
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:clamp(10px,2vw,24px);
+}
+#board .fruit-choices button {
+  min-width:0;
+  width:100%;
+  aspect-ratio:1;
+  padding:7%;
+  border-radius:18%;
+}
+#board .fruit-choices button.hit {background:#d7fae9;border-color:#078162}
+#board :is(.pattern,.fruit-choices) .pattern-fruit {
+  display:block;
+  width:100%;
+  height:auto;
+  aspect-ratio:1;
+  object-fit:contain;
+  pointer-events:none;
+}
+#board b.pattern-fruit {
+  background:url(../assets/k-games/pieces.webp) no-repeat;
+  background-size:400% 400%;
+  mix-blend-mode:multiply;
+}
+#panel:has(.fruit-choices) #hint.good {
+  font-size:clamp(24px,3vw,34px);
+  font-weight:900;
+  color:#005c40;
+  background:#dcfff0;
+  border:2px solid #259768;
+  border-radius:32px;
+  padding:5px 24px;
+  width:fit-content;
+}
+@media(max-width:520px){
+  #panel:has(.fruit-choices) {gap:14px;padding-inline:2%}
+  #board .fruit-choices {max-width:310px}
+  #board .pattern > span {border-radius:10px}
+}

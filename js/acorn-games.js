@@ -138,6 +138,13 @@
     $('stars').textContent = '★'.repeat(n)+'☆'.repeat(5-n);
     $('stars').setAttribute('aria-label',n+' of 5 stars');
   }
+  const correctVoice=game[0]==='patterns' && !upper
+    ? new Audio('assets/game-voice/pattern-correct.mp3') : null;
+  const quietPraise=()=>correctVoice?.pause();
+  if(correctVoice) {
+    $('listen').addEventListener('click',quietPraise);
+    window.addEventListener('pagehide',quietPraise);
+  }
   function win(text) {
     if (won) return;
     stopListening();
@@ -147,11 +154,15 @@
     hint(text);
     stars(round+1);
     window.dispatchEvent(new CustomEvent('acorn-round',{detail:{game_key:game[0],year_code:year,round_no:round+1}}));
-    tone([523,659,784]);
+    if(correctVoice) {
+      correctVoice.currentTime=0;
+      correctVoice.play().catch(()=>{if(won) tone([523,659,784]);});
+    } else tone([523,659,784]);
     actions.replaceChildren();
     button(actions,round===4?'See my trophy':'Next round →',()=>{round++;start();},'primary').focus({preventScroll:true});
   }
   function start() {
+    quietPraise();
     stopListening();
     board.replaceChildren();
     actions.replaceChildren();
@@ -412,19 +423,53 @@
       });
   }
   function patterns() {
-    const symbols=mix(['🍎','🍋','🍇','🍓']);
+    const symbols=mix(['apple','lemon','pear','banana']);
     const unit=(older?['012','001','011','0120','0012']:['01','10','01','001','011'])[round];
     const seq=[...unit.repeat(2)].map(i=>symbols[i]);
     const gap=older?seq.length-1-round%3:seq.length;
-    const answer=seq[gap]||seq[0];
+    if (!older) seq.push(seq[0]);
+    const answer=seq[gap];
     const row=line('pattern');
+    row.style.setProperty('--slots',seq.length);
     ask('Which fruit goes in the gap?');
-    if (!older) seq.push(answer);
-    const slots=seq.map((x,i)=>make(row,'span',i===gap?'?':x));
-    choose(answer,symbols,'Find the group that repeats. Look at the first '+unit.length+' fruits.',
-      'The repeating group is '+seq.slice(0,unit.length).join(' ')+'!','',3,(b,x)=>{
-        if (x===answer) b.addEventListener('click',()=>slots[gap].textContent=x);
+    const fruit=(parent,name)=>{
+      parent.replaceChildren();
+      if(name==='apple') {
+        const img=make(parent,'img','','pattern-fruit');
+        img.alt=name;
+        img.src='assets/k-maths/art/apple.webp';
+      } else {
+        piece(parent,{pear:0,banana:1,lemon:3}[name],name).classList.add('pattern-fruit');
+      }
+    };
+    const slots=seq.map((name,i)=>{
+      const tile=make(row,'span');
+      if(i===gap) {
+        tile.className='missing';
+        tile.textContent='?';
+      } else fruit(tile,name);
+      return tile;
+    });
+    const choices=line('choices fruit-choices');
+    for(const name of mix([answer,...mix(symbols.filter(x=>x!==answer)).slice(0,2)])) {
+      const option=button(choices,'',()=>{
+        if(won) return;
+        if(name!==answer) {
+          option.classList.add('miss');
+          hint('Try again. Look at the first '+unit.length+' fruits.');
+          tone([300]);
+          return;
+        }
+        choices.querySelectorAll('.miss').forEach(el=>el.classList.remove('miss'));
+        option.classList.add('hit');
+        option.setAttribute('aria-label',name+' — correct');
+        slots[gap].className='solved';
+        fruit(slots[gap],name);
+        win('Correct!');
       });
+      option.setAttribute('aria-label',name);
+      fruit(option,name);
+    }
   }
   function robot() {
     const size=older?4:3;
