@@ -85,6 +85,25 @@ if (lesson) {
   });
 })();
 </script>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  const hub = !document.getElementById('lesson');
+  const year = hub ? document.body.dataset.mathsYear : q.get('year');
+  const subject = hub ? document.body.dataset.subject : q.get('subject');
+  if (year !== '1' || !['maths', 'english', 'reading'].includes(subject) || (hub && subject === 'reading')) return;
+  const css = document.createElement('link');
+  css.rel = 'stylesheet';
+  css.href = 'css/year1-pictures.css?v=1';
+  document.head.append(css);
+  const pictures = document.createElement('script');
+  pictures.src = 'js/year1-pictures.js?v=1';
+  window.topicLayoutReady = Promise.all([window.topicLayoutReady, new Promise(resolve => {
+    pictures.onload = pictures.onerror = resolve;
+    document.body.append(pictures);
+  })]);
+})();
+</script>
 <script defer src="js/fraction-display.js?v=20261118"></script>
 <script>
 (function(){
