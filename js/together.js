@@ -17,7 +17,7 @@
       "Memory Match",
       "Turn over two cards. Each pair earns one point. Take turns.",
     ],
-    race: ["Snakes and Ladders", "Race to 36. Six snakes and five ladders."],
+    race: ["Snakes and Ladders", "Race to 100. Ten snakes and ten ladders."],
     maths: ["Maths Battle", "Take turns adding. First to five points wins."],
   };
   const modes = {
@@ -30,201 +30,212 @@
   };
   // The SVG, pawns and movement paths share one coordinate system.
   const jumps = {
-    2: 13,
-    4: 16,
-    6: 18,
-    22: 34,
-    19: 31,
-    10: 3,
-    17: 5,
-    24: 11,
-    28: 15,
-    32: 20,
-    35: 23,
+    2: 22,
+    5: 25,
+    10: 30,
+    13: 33,
+    34: 53,
+    38: 58,
+    46: 75,
+    70: 90,
+    74: 93,
+    78: 98,
+    17: 3,
+    35: 6,
+    49: 12,
+    56: 24,
+    60: 21,
+    73: 52,
+    84: 59,
+    92: 72,
+    95: 65,
+    99: 61,
   };
   const square = (n) => {
-    const row = Math.floor((n - 1) / 6),
-      col = (n - 1) % 6;
-    return [(row % 2 ? 5 - col : col) * 100 + 56, (5 - row) * 100 + 57];
+    const row = Math.floor((n - 1) / 10),
+      col = (n - 1) % 10;
+    return [(row % 2 ? 9 - col : col) * 100 + 50, (9 - row) * 100 + 65];
+  };
+  // Each curve runs from the head to the tail in the board coordinate system.
+  const bends = {
+    99: "C204 151 37 123 93 216 S2 299",
+    95: "C422 84 360 143 449 205 S398 280",
+    92: "C779 131 924 140 879 204 Q835 238",
+    84: "C433 267 246 242 300 349 C341 431 169 379",
+    73: "C627 353 818 300 786 390 Q777 430",
+    60: "C166 540 5 573 52 649 Q94 720",
+    56: "C520 550 294 507 368 631 Q426 723",
+    49: "C908 636 787 621 868 712 Q920 801",
+    35: "C370 771 634 730 538 844 Q496 897",
+    17: "C227 799 134 942",
   };
   function raceArt() {
-    let squares = "",
-      links = "",
-      nums = "";
-    const colours = [
-      "#fff0bc",
-      "#adedef",
-      "#ffcfa8",
-      "#cef1ad",
-      "#dad9ff",
-      "#ffe1a5",
+    const colours = ["#fff9e5", "#0765c8", "#ffda37", "#348314"];
+    const hues = [
+      ["#064c49", "#10b8a7", "#99ffe5"],
+      ["#773908", "#f29b09", "#fff091"],
+      ["#274408", "#81b41f", "#e4ff8c"],
     ];
-    const skins = [
-      ["#9934ab", "#ed9dfb"],
-      ["#b9430b", "#ffb82e"],
-      ["#078168", "#93e83c"],
-      ["#1652b4", "#4ad4fd"],
-      ["#b51b56", "#ff8291"],
-      ["#006777", "#44deb0"],
-    ];
-    let skin = 0;
-    for (let i = 1; i <= 36; i++) {
-      const [x, y] = square(i),
-        left = x - 56,
-        top = y - 57;
-      const colour =
-        i === 36
-          ? "#ffce41"
-          : i === 1
-            ? "#96f0c3"
-            : colours[(left / 100 + (top / 100) * 2) % 6];
-      squares +=
+    let tiles = "",
+      routes = "",
+      labels = "";
+    for (let n = 1; n <= 100; n++) {
+      const [x, y] = square(n),
+        k = ((x - 50) / 100 + 2 * Math.floor(y / 100)) % 4;
+      const shade = n === 1 ? 2 : n === 100 ? 0 : k;
+      tiles +=
         '<rect x="' +
-        (left + 1) +
+        (x - 49) +
         '" y="' +
-        (top + 1) +
-        '" width="98" height="98" rx="9" fill="' +
-        colour +
+        (y - 64) +
+        '" width="98" height="98" rx="4" fill="' +
+        colours[shade] +
         '"/>';
-      nums +=
-        '<text x="' +
-        (left + ([2, 11, 21, 16].includes(i) ? 61 : 7)) +
+      labels +=
+        '<text class="num" x="' +
+        (x - 42) +
         '" y="' +
-        (top + 26) +
-        '" class="num">' +
-        i +
+        (y - 31) +
+        '" fill="' +
+        (shade % 2 ? "white" : "#061d48") +
+        '" stroke="' +
+        colours[shade] +
+        '">' +
+        n +
         "</text>";
-      if (i === 1 || i === 36)
-        nums +=
+      if (n === 1 || n === 100)
+        labels +=
           '<text class="ends" x="' +
-          (left + 94) +
-          '" y="' +
-          (top + 24) +
-          '" text-anchor="end">' +
-          (i === 1 ? "START" : "FINISH") +
+          (n === 1 ? x + 13 : x) +
+          '" text-anchor="middle" y="' +
+          (n === 1 ? y - 35 : y - 10) +
+          '">' +
+          (n === 1 ? "START" : "FINISH") +
           "</text>";
-      if (i === 36)
-        squares +=
-          '<path d="M42 87V33" stroke="#6d441e" stroke-width="5"/><path d="M44 34h42L71 49l15 14H44" fill="#e1411f" stroke="#a12b0e" stroke-width="2"/>';
-    }
-    for (const [a, b] of Object.entries(jumps)) {
-      let [x, y] = square(+a),
-        [u, v] = square(b);
-      const len = Math.hypot(u - x, v - y),
-        angle = (Math.atan2(v - y, u - x) * 180) / Math.PI;
-      if (b > +a) {
-        let rungs = "";
-        for (let j = 9; j < len; j += 24) rungs += "M" + j + " -15v30 ";
-        links +=
-          '<g class="ladder" transform="translate(' +
-          x +
-          " " +
-          y +
-          ") rotate(" +
-          angle +
-          ')"><title>Climb from ' +
-          a +
-          " to " +
-          b +
-          '</title><path d="M-6 0 H' +
-          (len + 6) +
-          '" stroke="#67411d" stroke-width="8" opacity=".15"/><path d="' +
-          rungs +
-          '" stroke="#754320" stroke-width="11"/><path d="' +
-          rungs +
-          '" stroke="#ffc66b" stroke-width="6"/>';
-        for (const dy of [-16, 16])
-          links +=
-            '<g transform="translate(0 ' +
-            dy +
-            ')" stroke-linecap="round"><path d="M-6 0 H' +
-            (len + 6) +
-            '" stroke="#713d19" stroke-width="12"/><path d="M-6 0 H' +
-            (len + 6) +
-            '" stroke="#dd8633" stroke-width="8"/><path d="M-6 -2 H' +
-            (len + 6) +
-            '" stroke="#ffe099" stroke-width="3"/></g>';
-        links +=
-          '<path id="path' + a + '" d="M0 0 H' + len + '" fill="none"/></g>';
-      } else {
-        const [base, light] = skins[skin++],
-          wave = +a === 10 ? 14 : +a === 24 ? 16 : 21;
-        // Rounded, patterned backs with a gently tapered tail.
-        const coords = [];
-        for (let j = 0; j <= 90; j++) {
-          const f = j / 90;
-          coords.push([
-            x +
-              (u - x) * f +
-              wave * Math.sin(f * Math.PI * 3) * Math.sin(Math.PI * f),
-            y + (v - y) * f,
-          ]);
-        }
-        const curve =
-          "M" +
-          coords
-            .map(([cx, cy]) => cx.toFixed(1) + " " + cy.toFixed(1))
-            .join(" L");
-        const edge = (sign, scale) =>
-          coords.map(([cx, cy], j) => {
-            const [ax, ay] = coords[Math.max(j - 1, 0)],
-              [bx, by] = coords[Math.min(j + 1, 90)];
-            const width =
-              (sign * scale * (13 - 12 * Math.pow(j / 90, 3))) /
-              Math.hypot(bx - ax, by - ay);
-            return (
-              (cx + width * (by - ay)).toFixed(1) +
-              " " +
-              (cy - width * (bx - ax)).toFixed(1)
-            );
-          });
-        const shape =
-          "M" + edge(1, 1).concat(edge(-1, 1).reverse()).join(" L") + "Z";
-        links +=
-          '<g class="snake"><title>Slide from ' +
-          a +
-          " to " +
-          b +
-          '</title><path d="' +
-          shape +
-          '" fill="' +
-          base +
-          '" stroke="#44273c" stroke-opacity=".4" stroke-width="2"/><path d="M' +
-          edge(1, 0.62).join(" L") +
-          '" fill="none" stroke="white" opacity=".42" stroke-width="3"/><path id="path' +
-          a +
-          '" d="' +
-          curve +
-          '" fill="none" stroke="' +
-          light +
-          '" stroke-width="7" stroke-dasharray="2 14" stroke-linecap="round" pathLength="190"/>';
-        links +=
+      if (n === 100)
+        labels +=
+          '<path d="M38 94 V60 H70 L61 71 L70 82 H38" fill="#ef3d21" stroke="#96260e" stroke-width="3"/>';
+      if (!jumps[n]) continue;
+      const [u, v] = square(jumps[n]);
+      const path =
+        "M" + x + " " + y + " " + (bends[n] || "L") + " " + u + " " + v;
+      routes +=
+        '<g fill="none" stroke-linecap="round"><title>' +
+        (n > jumps[n] ? "Slide" : "Climb") +
+        " from " +
+        n +
+        " to " +
+        jumps[n] +
+        '</title><path id="path' +
+        n +
+        '" d="' +
+        path +
+        '"/>';
+      if (n < jumps[n]) {
+        const len = Math.hypot(u - x, v - y),
+          count = Math.round(len / 32);
+        let rails = "M-17 0v" + len + " M17 0v" + len;
+        for (let j = 0; j < count; j++)
+          rails += " M-17 " + ((j + 0.5) * len) / count + "h34";
+        routes +=
           '<g transform="translate(' +
           x +
           " " +
           y +
-          ') rotate(-18)"><path d="M-8 -27L0 -19L7 -29M0 -19V-9" fill="none" stroke="#c01c46" stroke-width="3.5" stroke-linecap="round"/><ellipse rx="17" ry="19" fill="' +
-          base +
-          '"/><path d="M-12 -8Q-7 -20 6 -14" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="4" stroke-linecap="round"/><path d="M-9 11Q0 19 9 11" fill="none" stroke="' +
+          ") rotate(" +
+          (Math.atan2(x - u, v - y) * 180) / Math.PI +
+          ')">';
+        for (const [w, c] of [
+          [12, "#803909"],
+          [8, "#ec9436"],
+          [3, "#ffe7a0"],
+        ])
+          routes +=
+            '<path d="' +
+            rails +
+            '" stroke="' +
+            c +
+            '" stroke-width="' +
+            w +
+            '" transform="translate(' +
+            (w === 3 ? -2 : 0) +
+            ' 0)"/>';
+        routes += "</g>";
+      } else {
+        const [edge, mid, light] =
+          hues[Object.keys(bends).indexOf(String(n)) % 3];
+        const curve = document.createElementNS(
+          "http://www.w3.org/2000/svg",
+          "path",
+        );
+        curve.setAttribute("d", path);
+        const length = curve.getTotalLength(),
+          dir = curve.getPointAtLength(5);
+        // Overlap progressively finer strokes to taper each tail.
+        for (const [w, c, shift] of [
+          [29, edge, 0],
+          [23, mid, -1],
+          [5, light, -6],
+        ]) {
+          for (let j = 0; j < 12; j++) {
+            const f = j / 12,
+              width = w * (1 - f * f);
+            routes +=
+              '<path d="' +
+              path +
+              '" stroke="' +
+              c +
+              '" stroke-width="' +
+              width +
+              '" stroke-dasharray="' +
+              (length / 12 + 2) +
+              " " +
+              (length + 1) +
+              '" transform="translate(' +
+              (shift * width) / w +
+              ' 0)" ' +
+              (j ? 'stroke-dashoffset="-' + (length * f - 2) + '"' : "") +
+              "/>";
+          }
+        }
+        routes +=
+          '<path d="' +
+          path +
+          '" stroke="' +
           light +
-          '" stroke-width="4"/></g></g>';
+          '" stroke-width="5" stroke-dasharray="1 17" opacity=".83"/>';
+        routes +=
+          '<g transform="translate(' +
+          x +
+          " " +
+          y +
+          ") rotate(" +
+          (Math.atan2(dir.y - y, dir.x - x) * 180) / Math.PI +
+          ')"><ellipse rx="21" ry="16" fill="' +
+          mid +
+          '" stroke="' +
+          edge +
+          '" stroke-width="3"/><ellipse cx="-5" cy="-7" rx="8" ry="3" fill="' +
+          light +
+          '"/></g>';
       }
+      routes += "</g>";
     }
     return (
-      '<svg viewBox="0 0 600 600" role="img" aria-label="Snakes and Ladders. Start at 1, finish at 36. ' +
+      '<svg viewBox="0 0 1000 1000" role="img" aria-label="Start at 1, finish at 100. ' +
       Object.entries(jumps)
-        .map(([a, b]) => (b > a ? "Climb " : "Slide ") + a + " to " + b)
-        .join(". ") +
-      '"><g>' +
-      squares +
-      '</g><g class="routes">' +
-      links +
+        .map(([n, m]) => n + " to " + m)
+        .join(", ") +
+      '">' +
+      tiles +
+      '<g class="routes">' +
+      routes +
       "</g>" +
-      nums +
+      labels +
       "</svg>"
     );
   }
-  const artwork = raceArt();
+  let artwork;
   function pawn(parent, i) {
     const p = add(parent, "span", "", "pawn token" + i);
     p.setAttribute("aria-hidden", "true");
@@ -259,8 +270,14 @@
   function paintRace(s, labels, can) {
     const table = $("table"),
       board = add(table, "div", "", "race-board");
-    board.innerHTML = artwork;
+    board.innerHTML = artwork ??= raceArt();
     const panel = add(table, "div", "", "dice-panel");
+    const brand = add(panel, "img", "", "race-logo");
+    brand.src = "assets/acorn-and-shine-logo-display.webp";
+    brand.alt = "Acorn & Shine";
+    add(panel, "div", "Snakes & Ladders", "race-title");
+    add(panel, "div", "First to 100 wins!", "goal");
+    panel.append($("players"));
     const current = s.w || s.t;
     const turn = add(panel, "div", $("turn").textContent, "race-turn");
     turn.setAttribute("aria-hidden", "true");
@@ -287,14 +304,14 @@
           : "Landed on " + to,
       );
     } else {
-      add(result, "strong", "First to 36 wins!");
-      add(result, "div", "Climb ladders. Slide down snakes.");
+      add(result, "strong", "↑  Climb a ladder");
+      add(result, "div", "↓  Slide down a snake");
     }
     const tokens = [pawn(board, 0), pawn(board, 1)];
     const set = (i, [x, y], together = false) => {
       const token = tokens[i];
-      token.style.left = (x + (together ? (i ? 18 : -18) : 0)) / 6 + "%";
-      token.style.top = y / 6 + "%";
+      token.style.left = (x + (together ? (i ? 21 : -21) : 0)) / 10 + "%";
+      token.style.top = y / 10 + "%";
     };
     const finish = () =>
       s.points.forEach((n, i) =>
@@ -304,7 +321,7 @@
     const animate =
       s.roll &&
       from &&
-      s.land === Math.min(36, from + s.roll) &&
+      s.land === Math.min(100, from + s.roll) &&
       !matchMedia("(prefers-reduced-motion: reduce)").matches;
     lastPositions = [...s.points];
     cancelAnimationFrame(raceFrame);
@@ -833,9 +850,9 @@
       }
     } else if (game === "race") {
       s.roll = 1 + random(6);
-      s.land = Math.min(36, points[t - 1] + s.roll);
+      s.land = Math.min(100, points[t - 1] + s.roll);
       points[t - 1] = jumps[s.land] || s.land;
-      if (points[t - 1] === 36) s.w = t;
+      if (points[t - 1] === 100) s.w = t;
     } else {
       s.right = m === s.a + s.bNum;
       s.prev = s.a + " + " + s.bNum + " = " + (s.a + s.bNum);
@@ -896,6 +913,7 @@
       });
     let help = titles[game][1];
     table.className = game;
+    if (table.contains($("players"))) $("turn").before($("players"));
     table.replaceChildren();
     function cell(m, text, label, locked = false) {
       const el = button(table, text, () => move(m));

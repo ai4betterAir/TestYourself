@@ -460,10 +460,12 @@ details button {
   }
 }
 #play.race-mode {
-  max-width: 918px;
+  max-width: 1050px;
   padding: 16px 24px 24px;
   position: relative;
-  background: linear-gradient(125deg, #fffef9, white 45%, #f0f8ff);
+  background:
+    linear-gradient(#fff9ebc9, #fff9ebc9),
+    url(../assets/k-games/wood.webp) center/cover;
 }
 .race-mode #name {
   font-size: clamp(26px, 3.5vw, 36px);
@@ -505,7 +507,7 @@ details button {
 }
 #table.race {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 235px;
+  grid-template-columns: minmax(0, 1fr) 30%;
   width: 100%;
   max-width: none;
   align-items: center;
@@ -521,7 +523,7 @@ details button {
   position: relative;
   box-sizing: content-box;
   aspect-ratio: 1;
-  width: min(calc(100% - 26px), max(385px, 100svh - 304px));
+  width: min(calc(100% - 26px), max(490px, 100svh - 205px));
   isolation: isolate;
 }
 .race-board:before {
@@ -540,23 +542,22 @@ details button {
 .race-board svg {
   width: 100%;
   display: block;
-  background: #b07538;
+  background: white;
   border-radius: 10px;
   box-shadow: 0 0 0 2px #a16124;
 }
 .race-board .num,
 .race-board .ends {
-  fill: #09234a;
   font:
-    900 25px Nunito,
+    900 32px Nunito,
     system-ui,
     sans-serif;
   paint-order: stroke;
-  stroke: #ffffffb0;
-  stroke-width: 3px;
+
+  stroke-width: 5px;
 }
 .race-board .ends {
-  font-size: 14px;
+  font-size: 16px;
   letter-spacing: -0.5px;
 }
 .routes {
@@ -612,7 +613,7 @@ details button {
   border-radius: 48% 48% 35% 35%;
 }
 .race-board .pawn {
-  width: 6.2%;
+  width: 4.1%;
   position: absolute;
   translate: -50% -50%;
   filter: drop-shadow(0 0 1.5px #fff) drop-shadow(1px 3px 2px #1e150980);
@@ -665,9 +666,9 @@ details button {
 }
 #table.race .roll {
   width: 100%;
-  background: linear-gradient(#5245db, #3021ab);
+  background: linear-gradient(#1677ed, #004ac5);
   color: white;
-  box-shadow: 0 4px #1c137b;
+  box-shadow: 0 4px #00328e;
   min-height: 55px;
   border-radius: 20px;
   font-size: 21px;
@@ -786,5 +787,105 @@ details button {
   }
   .result strong {
     font-size: 13px;
+  }
+}
+.race-mode .row {
+  margin-bottom: 16px;
+}
+.dice-panel {
+  border: 2px solid #e9a342;
+  gap: 10px;
+  padding: 16px;
+}
+.race-logo {
+  width: 58%;
+  max-width: 160px;
+}
+.race-title {
+  font:
+    bold clamp(30px, 3.8vw, 45px)/0.98 Georgia,
+    serif;
+  max-width: 6em;
+  text-align: center;
+}
+.goal {
+  font-size: 18px;
+}
+#table.race .roll:enabled:hover {
+  background: #0059ce;
+}
+.race-mode #players {
+  width: 100%;
+  margin: 0;
+}
+.race-mode #players div {
+  gap: 7px;
+}
+@media (min-width: 761px) {
+  .race-mode #name {
+    position: absolute;
+    clip-path: inset(50%);
+    margin: 0;
+  }
+  .race-mode #players {
+    flex-direction: column;
+    gap: 6px;
+  }
+  .race-mode #players div {
+    width: 100%;
+    font-size: 16px;
+  }
+  .race-mode #players strong {
+    margin-left: auto;
+  }
+  .race-mode #players .pawn {
+    width: 21px;
+  }
+  .race-mode .die {
+    width: 76px;
+    padding: 10px;
+  }
+  .race-mode .result {
+    min-height: 44px;
+    margin-top: 6px;
+  }
+  .race-mode .race-turn {
+    font-size: 20px;
+  }
+}
+@media (max-width: 760px) {
+  .race-logo,
+  .race-title,
+  .goal {
+    display: none;
+  }
+  .dice-panel {
+    gap: 5px;
+    padding: 9px;
+  }
+  .race-mode #players {
+    grid-area: 1/1/2/4;
+    gap: 4px;
+  }
+  .race-mode .die {
+    grid-area: 2/1/4/2;
+  }
+  .race-mode .race-turn {
+    grid-area: 2/2;
+  }
+  .race-mode .result {
+    grid-area: 3/2;
+  }
+  #table.race .roll {
+    grid-area: 2/3/4/4;
+  }
+  .race-mode .row {
+    margin-bottom: 4px;
+  }
+  .race-mode #name {
+    margin-bottom: 15px;
+  }
+  .race-board .num {
+    font-size: 36px;
   }
 }
