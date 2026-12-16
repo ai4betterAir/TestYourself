@@ -222,6 +222,8 @@
         </div>
         <div class="yp-progress" aria-hidden="true"><div></div></div>
         <div class="yp-content" aria-live="polite"></div>
+      </div>
+      <div class="yp-responses" role="group" aria-label="Answers and lesson controls">
         <div class="yp-options"></div>
         <div class="yp-feedback" role="status"></div>
         <div class="yp-audio-note" role="status"></div>

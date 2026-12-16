@@ -69,14 +69,33 @@
 .yp-model button.yp-speaking {background:#ffdf80;border-color:#e99d19}
 .yp-host .yp-content p {font-size:clamp(21px,1.85vw,30px);line-height:1.35;font-weight:700;margin:0}
 .yp-model + p {margin-top:18px!important}
-.yp-options,.yp-buttons {flex-wrap:wrap;gap:10px}
-.yp-options button {font-size:clamp(20px,1.75vw,28px)}
+/* A single response area spans the illustration and its prompt. */
+@media(min-width:841px) {
+  .yp-book:has(.yp-options button) .yp-scene {min-height:clamp(260px,24vw,350px)}
+}
+.yp-responses {
+  grid-column:1/-1;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:16px 28px;
+  padding:clamp(16px,1.7vw,26px) clamp(20px,2.6vw,42px);
+  border-top:1px solid #cce4de;
+  background:#eff9f6;
+}
+.yp-options {flex:1 1 480px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);align-items:stretch;gap:14px}
+.yp-options button {font-size:clamp(20px,1.75vw,28px);text-align:center;min-height:56px;overflow-wrap:anywhere}
+.yp-buttons {flex-wrap:wrap;justify-content:center}
+.yp-options:empty ~ .yp-buttons {width:100%}
+.yp-options:not(:empty) ~ .yp-buttons {margin-inline:auto}
+.yp-options:not(:empty) ~ .yp-buttons > button {min-height:54px}
+.yp-buttons:has(.yp-time) {flex-basis:100%}
 .yp-options button.yp-retry {border-color:#df8f42;background:#fff1d9}
 .yp-options button.yp-right {border-color:#00826c;background:#dcf7e7}
 .yp-feedback,.yp-audio-note {font-weight:800;font-size:18px;line-height:1.35;color:var(--green)}
-.yp-lesson .yp-feedback:not(:empty) {margin:0;padding:10px}
+.yp-responses :is(.yp-feedback,.yp-audio-note) {order:1;flex-basis:100%;text-align:center}
 .yp-feedback:empty,.yp-audio-note:empty,.yp-options:empty {display:none}
-.yp-lesson .yp-next,.yp-lesson a.yp-finish {margin-left:auto;background:var(--green);color:white;border-color:var(--green);min-width:30%}
+.yp-lesson .yp-next,.yp-lesson a.yp-finish {margin-left:auto;background:var(--green);color:white;border-color:var(--green);min-width:clamp(120px,15vw,200px)}
 .yp-lesson button:enabled:hover,.yp-lesson a:hover {filter:brightness(.94)}
 .yp-lesson button:disabled {cursor:default}
 @keyframes yp-pop {from{opacity:0;transform:scale(.68) translateY(10px)}}
@@ -88,7 +107,13 @@
 @keyframes yp-roll-away {to{transform:translateX(70cqw) rotate(350deg);opacity:0}}
 @keyframes yp-join {from{transform:translateX(60cqw)}}
 @media(max-width:840px) {
-  .yp-book {grid-template-columns:1fr;border-radius:21px}
+  .yp-book {grid-template-columns:minmax(0,1fr);border-radius:21px}
+  .yp-responses {padding:16px;gap:14px}
+  .yp-options {gap:9px;flex-basis:100%}
+  .yp-options button {min-height:48px}
+  .yp-options:not(:empty) ~ .yp-buttons {width:100%}
+  .yp-options:not(:empty) ~ .yp-buttons > button {min-height:46px}
+  .yp-buttons .yp-help:only-child {width:100%}
   .yp-scene {min-height:0;height:clamp(180px,54vw,340px)}
   .yp-board {max-width:530px}
   .yp-scene {max-width:100%}
@@ -113,8 +138,14 @@
   .yp-lesson .yp-listen {padding:9px 11px;gap:6px}
 }
 @media(max-width:380px) {
-  .yp-panel {padding:12px}
+  .yp-panel,.yp-responses {padding:12px}
+  .yp-options {gap:7px}
   .yp-buttons button,.yp-buttons a.yp-finish {padding:9px 8px}
+}
+@media(max-width:580px) {
+  .yp-options {display:flex;flex-wrap:wrap}
+  .yp-options button {flex:1 1 auto;max-width:100%}
+  .yp-responses :is(.yp-feedback,.yp-audio-note) {font-size:16px}
 }
 @media(prefers-reduced-motion:reduce) {
   .yp-lesson * {animation:none!important}
@@ -133,7 +164,6 @@
 .yp-progress div {height:100%;border-radius:12px;background:#088675}
 .yp-question-model {font-weight:900;font-size:clamp(24px,2.2vw,36px);line-height:1.25;margin-bottom:12px}
 .yp-question-line {font-size:clamp(21px,1.8vw,30px);font-weight:800;line-height:1.3}
-.yp-options button {text-align:left}
 .yp-links {display:flex;gap:12px 24px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-top:19px}
 .yp-links a {font:850 clamp(16px,1.3vw,21px) Nunito,Arial,sans-serif;color:var(--green)}
 .yp-scene.yp-guided {align-content:center;row-gap:12px;padding-block:16px}
@@ -156,7 +186,7 @@
 .yp-guided .yp-stack b {color:var(--green)}
 .yp-guided .yp-clock svg {width:39cqw}
 .yp-guided .yp-pet .yp-object {width:27cqw}
-.yp-time {width:100%;font-weight:800}
+.yp-time {margin-right:auto;font-weight:800}
 .yp-lesson .yp-stage:focus {outline:none}
 @media(max-width:840px) {
   .yp-lesson .yp-scene {height:auto;min-height:clamp(182px,54vw,340px)}
