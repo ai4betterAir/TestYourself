@@ -789,6 +789,10 @@
     render(true);
   }
   function advance() {
+    if (learn && step === steps.length - 1 && [10, 21, 22].includes(id)) {
+      const sing = document.querySelector('.km-sing');
+      if (sing) actions.append(sing.cloneNode(true));
+    }
     button(step < steps.length - 1 ? 'Next →' : learn ? 'Practice →' : 'See results', next);
   }
   function submit(ok, value, answer) {

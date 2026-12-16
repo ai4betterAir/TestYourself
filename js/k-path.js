@@ -65,6 +65,16 @@
       ? [11, ...Array.from({length: 20}, (_, i) => i < 10 ? i + 1 : i + 2)]
       : Array.from({length: (starts[unit + 1] ?? titles.length) - starts[unit]}, (_, i) => starts[unit] + i);
     const mode = ['practice', 'test'].includes(params.get('mode')) ? params.get('mode') : 'learn';
+    if (counting) {
+      const song = id === 22 ? 3 : id >= 12 ? 2 : 1;
+      const sing = document.createElement('a');
+      sing.className = 'km-sing';
+      sing.href = 'counting-songs.html?song=' + song + '&from=' + id + '&mode=' + mode;
+      sing.textContent = '♫ Sing along';
+      const heading = document.querySelector('.heading');
+      heading.classList.add('km-counting');
+      heading.querySelector('nav').before(sing);
+    }
     const bar = document.createElement('div');
     bar.className = 'km-bar';
     bar.setAttribute('role', 'navigation');

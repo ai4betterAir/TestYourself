@@ -61,3 +61,22 @@
   .km-bar { position: static; }
   .km-bar + article, .km-bar:has(.km-subtopics) + article { scroll-margin-top: 0; }
 }
+.km-counting { flex-wrap: wrap; }
+.km-sing {
+  display: grid;
+  place-items: center;
+  min-height: 46px;
+  padding: 8px 16px;
+  border-radius: 28px;
+  background: #ffebad;
+  color: #634000;
+  font-size: 18px;
+  white-space: nowrap;
+}
+.km-sing:hover { background: #ffdf7a; }
+@media (max-width: 880px) {
+  .km-counting { flex-direction: row; gap: 8px; }
+  .km-counting nav { width: 100%; }
+  .km-counting h1 { font-size: clamp(18px, 5.4vw, 28px); }
+  .km-sing { font-size: 15px; padding-inline: 10px; }
+}

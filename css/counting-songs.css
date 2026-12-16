@@ -1,0 +1,59 @@
+main { max-width: 880px; }
+nav { margin-bottom: 14px; }
+nav a { flex: 1; text-align: center; }
+article { text-align: center; padding: clamp(12px, 3vw, 26px); }
+h1 { font-size: clamp(25px, 4vw, 38px); margin: 0 0 14px; }
+#scene {
+  display: grid;
+  grid-template-columns: 30% 1fr;
+  align-items: center;
+  justify-items: center;
+  background: linear-gradient(110deg, #e0fbf4, #f5faff 46%, #edebff);
+  border: 1px solid #c8dcf7;
+  border-radius: 22px;
+  padding: 14px;
+  height: clamp(218px, 35vh, 326px);
+}
+#number { color: #006b60; font-size: clamp(56px, 14vw, 145px); font-weight: 900; line-height: 1; }
+#pictures {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  justify-content: center;
+  grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr));
+  grid-auto-rows: minmax(0,1fr);
+  gap: clamp(3px, .8vw, 10px);
+}
+#pictures img { width: 100%; height: 100%; object-fit: contain; min-height: 0; }
+#scene [hidden] { display: none; }
+#refrain { grid-column: 1/-1; color: #4334bc; font-size: clamp(48px,10vw,90px); }
+#lyric {
+  display: grid;
+  place-items: center;
+  font-size: clamp(22px,3vw,32px);
+  font-weight: 900;
+  line-height: 1.17;
+  min-height: 2.4em;
+  margin: 10px 0 0;
+}
+#timeline, #controls { display: flex; align-items: center; justify-content: center; gap: 10px; }
+#timeline { font-size: 15px; font-variant-numeric: tabular-nums; color: #415780; }
+input { flex: 1; min-width: 0; height: 36px; accent-color: #007362; cursor: pointer; }
+#controls { margin-top: 10px; }
+#controls button { padding-inline: clamp(6px, 2vw, 24px); }
+#play { min-width: 7em; }
+#notice:empty { display: none; }
+footer a:last-child { text-align: right; }
+@media (max-width: 540px) {
+  #scene { padding: 8px; grid-template-columns: 1fr; grid-template-rows: 64px minmax(0,1fr); gap: 6px; height: 264px; }
+  #refrain { grid-row: 1/-1; }
+  #controls { gap: 5px; }
+  #controls button, nav a { font-size: 15px; padding: 8px 4px; flex: 1; }
+  #play { min-width: 6em; }
+  footer { flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bounce { animation: pop .28s ease-out; }
+  @keyframes pop { from { transform: scale(.84); } 60% { transform: scale(1.04); } }
+}

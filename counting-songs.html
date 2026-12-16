@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Counting songs · Kindergarten Maths | Acorn &amp; Shine</title>
+  <link rel="icon" href="assets/acorn-and-shine-icon.png">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap">
+  <link rel="stylesheet" href="css/k-number-one.css">
+  <link rel="stylesheet" href="css/counting-songs.css">
+  <script defer src="js/k-path.js?v=songs1"></script>
+  <script defer src="js/counting-songs.js"></script>
+</head>
+<body>
+  <header>
+    <a href="index.html"><img src="assets/acorn-and-shine-logo-transparent.png?v=20261116-logo" alt="Acorn &amp; Shine"></a>
+    <a id="back" href="kindergarten-number-one.html">← Counting to 20</a>
+  </header>
+  <main>
+    <nav aria-label="Counting songs">
+      <a href="?song=1">1 to 10</a>
+      <a href="?song=2">11 to 20</a>
+      <a href="?song=3">Up &amp; down</a>
+    </nav>
+    <article>
+      <h1></h1>
+      <div id="scene">
+        <div id="number"></div>
+        <div id="pictures" aria-hidden="true"></div>
+        <div id="refrain" hidden aria-hidden="true">♪ ♫ ♪</div>
+      </div>
+      <p id="lyric"></p>
+      <div id="timeline">
+        <span id="time">0:00</span>
+        <input type="range" min="0" max="100" step="0.1" value="0" aria-label="Song position">
+        <span id="length"></span>
+      </div>
+      <div id="controls">
+        <button id="replay">↺ Replay</button>
+        <button id="play" class="primary">▶ Play</button>
+        <button id="stop">■ Stop</button>
+      </div>
+      <p id="notice" role="status"></p>
+      <audio preload="metadata"></audio>
+      <noscript>Turn on JavaScript to play the counting songs.</noscript>
+    </article>
+    <footer>
+      <a href="subject.html?year=K&amp;subject=maths">All maths topics</a>
+      <a id="next"></a>
+    </footer>
+  </main>
+</body>
+</html>
