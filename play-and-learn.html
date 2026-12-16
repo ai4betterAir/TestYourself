@@ -24,6 +24,8 @@
 <section id="library">
 <div class="hero"><small>ACORN &amp; SHINE</small><h1>Play &amp; Learn</h1>
 <p id="intro"></p><span aria-hidden="true">🌳</span></div>
+<a id="togetherLink" href="play-together.html" style="display:flex;justify-content:center;align-items:center;gap:12px;margin:14px auto;padding:12px 18px;border-radius:22px;background:#3027ad;color:white;width:fit-content;text-align:center;font-weight:900">Play Together · 2 players →</a>
+<script>document.getElementById("togetherLink").href+="?year="+encodeURIComponent(new URLSearchParams(location.search).get("year")||"K")</script>
 <div id="filters" role="group" aria-label="Filter games by subject"></div>
 <div id="cards"></div>
 </section>

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Play Together | Acorn &amp; Shine</title>
+    <link rel="icon" href="assets/acorn-and-shine-icon-192.png" />
+    <link rel="stylesheet" href="css/together.css" />
+    <script src="js/supabase-config.js"></script>
+    <script defer src="js/together.js"></script>
+  </head>
+  <body>
+    <header>
+      <a href="learning.html"
+        ><img
+          src="assets/acorn-and-shine-logo-display.webp"
+          alt="Acorn &amp; Shine" /></a
+      ><a id="games" href="play-and-learn.html">← Learning games</a
+      ><a id="account" href="sign-in.html?next=play-together.html">Sign in</a>
+    </header>
+    <main>
+      <section id="home">
+        <div class="hero">
+          <small>KINDERGARTEN – YEAR 6</small>
+          <h1>Play <em>Together</em></h1>
+          <p>Pick a game. Take turns. Have fun!</p>
+        </div>
+        <div id="admin"></div>
+        <h2>Choose a game</h2>
+        <div id="catalog"></div>
+        <p class="note">
+          Share a screen or play against the computer without signing in. Online
+          players use game names. No chat, photos or contact details.
+        </p>
+      </section>
+      <section hidden id="match" class="panel">
+        <button class="back" data-home>← All games</button>
+        <h1 id="title"></h1>
+        <img id="preview" alt="" />
+        <h2>Who’s playing?</h2>
+        <div class="modes">
+          <button id="local">Two on this device</button
+          ><button id="cpu">Play the computer</button>
+        </div>
+        <h2>Play online</h2>
+        <div id="online"></div>
+      </section>
+      <section id="wait" hidden class="panel">
+        <div class="spinner" aria-hidden="true"></div>
+        <h1 id="waiting"></h1>
+        <p id="instructions"></p>
+        <strong id="pin"></strong>
+        <p>Keep this page open. The invitation expires after three minutes.</p>
+        <button data-leave>Cancel</button>
+      </section>
+      <section hidden id="play" class="panel">
+        <div class="row">
+          <button class="back" data-leave>← Leave game</button
+          ><span id="kind"></span>
+        </div>
+        <h1 id="name"></h1>
+        <div id="players">
+          <div></div>
+          <div></div>
+        </div>
+        <h2 id="turn" role="status"></h2>
+        <div id="table"></div>
+        <p id="help"></p>
+        <div id="after" class="modes"></div>
+        <details id="safety">
+          <summary>Safety options</summary>
+          <p>
+            Leave and prevent future matches with this player. Reports are saved
+            for the site administrator.
+          </p>
+          <button id="block">Block and leave</button>
+          <button id="report">Report and block</button>
+        </details>
+      </section>
+      <p id="notice" role="alert"></p>
+      <noscript>Please turn on JavaScript to play.</noscript>
+    </main>
+  </body>
+</html>
