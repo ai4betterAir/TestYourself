@@ -35,7 +35,7 @@
   head.replaceChildren(brand, select, home);
   if (feed) {
     originalNav.hidden = true;
-    head.append(originalNav);
+    home.before(originalNav);
   }
   if (!feed && !$("library").hidden) {
     const hero = document.querySelector(".hero");

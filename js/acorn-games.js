@@ -311,7 +311,7 @@
     const [pic,word]=deck[round];
     if (year==='K') {
       board.dataset.word=word;
-      ask('Can you spell '+word+'?', 'Can you spell '+word+'? Tap the letters in order.');
+      ask('Can you spell '+word+'?', 'Build the word '+word+'. Tap the letters in order.');
       big(pic);
       const rack=make(board,'div','','rack');
       const spaces=make(rack,'div','','spaces');
