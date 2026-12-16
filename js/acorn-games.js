@@ -171,13 +171,25 @@
   const line = (cls='') => make(board,'div','','line '+cls);
   const big = text => make(board,'div',text,'big');
   const range = (lo,hi) => Array.from({length:hi-lo+1},(_,i)=>lo+i);
+  // One image sheet keeps the same object on the shelf, in the basket and on the pizza.
+  function piece(parent, index, name) {
+    const item=make(parent,'b','','play-piece');
+    item.style.backgroundPosition=(index%4*100/3)+'% '+(Math.floor(index/4)*100/3)+'%';
+    item.setAttribute('role','img');
+    item.setAttribute('aria-label',name);
+    return item;
+  }
   function choose(answer, pool, clue, praise, style='', count=3, draw=null) {
     const row = line('choices '+style);
     const others = mix([...new Set(pool)].filter(x=>x!==answer)).slice(0,count-1);
     mix([answer,...others]).forEach((x,i)=>{
       const b = button(row,x,()=>{
         if (x===answer) {
-          b.className = 'hit';
+          if (year==='K') {
+            row.querySelectorAll('.miss').forEach(item=>item.classList.remove('miss'));
+            b.classList.add('hit');
+            b.setAttribute('aria-label',(b.getAttribute('aria-label')||x)+' — correct');
+          } else b.className = 'hit';
           if (style==='sky') b.textContent = '✦';
           win(praise);
         } else {
@@ -279,10 +291,15 @@
     ask(prompt+'?',prompt+' in '+word+'?');
     big(pic);
     const clue = last?word.slice(0,-sound.length)+'__':'_'.repeat(sound.length)+word.slice(sound.length);
-    make(board,'h2',clue);
+    const spelling=make(board,'h2',clue);
     button(actions,'Show word',()=>hint('The word is “'+word+'”.'));
     choose(sound,sets.map(x=>x[2]),'Say “'+word+'” slowly. Fill the gap in '+clue+'.',
-      '🚀 '+word+' '+(last?'ends':'starts')+' with '+sound+'!');
+      '🚀 '+word+' '+(last?'ends':'starts')+' with '+sound+'!', '',3,(b,x)=>{
+        if (!older && x===sound) b.addEventListener('click',()=>{
+          spelling.textContent=word;
+          spelling.className='filled-word';
+        });
+      });
   }
   function shapes() {
     const paths = {
@@ -384,7 +401,15 @@
       for(let i=0;i<n;i++) make(bubbles,'span');
     }
     choose(answer,range(1,older?total-1:10),older?'Count on from '+n+' to '+total+'.':'Count one bubble at a time.',
-      older?n+' + '+answer+' = '+total+'!':'You caught '+n+'!','pond',3,(b,x)=>{b.textContent='🐟 '+x;});
+      older?n+' + '+answer+' = '+total+'!':'You caught '+n+'!','pond',3,(b,x)=>{
+        b.textContent='🐟 '+x;
+        if(!older && x===answer) b.addEventListener('click',()=>{
+          const bubbles=board.querySelector('.bubbles');
+          bubbles.classList.add('caught');
+          [...bubbles.children].forEach((bubble,i)=>bubble.textContent=i+1);
+          b.textContent='🐟 ✓ '+x;
+        });
+      });
   }
   function patterns() {
     const symbols=mix(['🍎','🍋','🍇','🍓']);
@@ -417,6 +442,7 @@
     ask('Plan a path to the star. Tap arrows, then Run.'+(older?' Avoid rocks.':''));
     function reset() {
       cells[pos].textContent='';
+      if(!older) cells.forEach(c=>c.classList.remove('visited'));
       pos=origin;
       cells[pos].textContent='🤖';
       steps=[];
@@ -443,8 +469,11 @@
           break;
         }
         cells[pos].textContent='';
+        if(!older) cells[pos].classList.add('visited');
         pos=next;
+        if(!older) cells[pos].classList.remove('visited');
         cells[pos].textContent='🤖';
+        if (!older && pos===goal) cells[pos].classList.add('arrived');
         if (pos===goal) return win('Your robot reached the star!');
         tone([440]);
       }
@@ -472,13 +501,25 @@
     const icons=[['🌰','🪨','🔘'],['💧','🧂','🎨'],['🪟','📦','🛏️'],['🍃','🥕','🌰'],['🌰','🪨','💧']];
     ask(q);
     const plant=big(pic);
+    function grow(stage) {
+      plant.replaceChildren();
+      if(stage===0) plant.textContent='🪴';
+      else if(stage===5) {
+        for(let i=0;i<3;i++) piece(plant,8,'Sunflower seed');
+      } else piece(plant,7+stage,['','Sunflower seed','Sprout','Young plant','Sunflower'][stage]);
+      plant.classList.add('growth');
+    }
+    if(!older) grow(round);
     choose(answer,[answer,b,c],clue,clue+' '+(round===4?'Your garden is growing!':'✓'),'garden',3,(btn,x)=>{
       if (!older) {
         const icon=document.createElement('span');
         icon.textContent=icons[round][[answer,b,c].indexOf(x)];
         btn.prepend(icon);
       }
-      if (x===answer) btn.addEventListener('click',()=>plant.textContent=stages[round+1]?.[0]||'🌻🌷🌻');
+      if (x===answer) btn.addEventListener('click',()=>{
+        if(!older) grow(round+1);
+        else plant.textContent=stages[round+1]?.[0]||'🌻🌷🌻';
+      });
     });
   }
   // Pick one of five distinct challenges per play-through.
@@ -512,6 +553,10 @@
         const add=b.getAttribute('aria-pressed')!=='true';
         b.setAttribute('aria-pressed',add);
         b.textContent=add?food:'+';
+        if(!older && add) {
+          b.replaceChildren();
+          piece(b,4+round%4,['Mushroom','Tomato','Olive','Pepper'][round%4]);
+        }
         count+=add?1:-1;
         total.textContent=count+' of '+parts+' slices';
         hint('');
@@ -528,24 +573,56 @@
   }
   function market() {
     const [pic,name]=drawRound([['🍎','apples'],['🍐','pears'],['🍌','bananas'],['🥕','carrots'],['🍋','lemons']]);
-    const price=older?[15,25,35,60,85][round]:2+round;
-    const unit=older?'c':'';
-    ask(older?'Pay exactly '+price+' cents. Tap a coin to spend it.':'Put '+price+' '+name+' in your basket.');
-    make(board,'div',pic+(older?' '+price+'c':''),'goods');
+    if(!older) {
+      const goal=2+round;
+      ask('Put '+goal+' '+name+' in your basket.');
+      const basket=make(board,'div','','shopping');
+      piece(basket,15,'Shopping basket');
+      const contents=make(basket,'div','','groceries '+name);
+      const count=make(board,'output','','shopping-count');
+      const shelf=line('choices');
+      function fruit(parent) {
+        if(name==='apples') return make(parent,'span',pic,'play-apple');
+        return piece(parent,['pears','bananas','carrots','lemons'].indexOf(name),name.slice(0,-1));
+      }
+      function refresh() {
+        const n=contents.childElementCount;
+        count.textContent=n+' / '+goal;
+        count.setAttribute('aria-label',n+' of '+goal+' '+name+' in the basket');
+        undo.disabled=!n;
+        add.disabled=n===goal+1;
+        hint(n>goal?'One too many. Tap Undo.':'');
+      }
+      const add=button(shelf,'+ Add',()=>{fruit(contents);refresh();},'buy');
+      add.setAttribute('aria-label','Add one '+name.slice(0,-1));
+      fruit(add);
+      const undo=button(actions,'Undo',()=>{contents.lastElementChild?.remove();refresh();});
+      check('Check out',()=>{
+        const diff=goal-contents.childElementCount;
+        if(!diff) win('Exactly right! Your shopping is ready.');
+        else hint(diff>0?'Add '+diff+' more.':'One too many. Tap Undo.');
+      });
+      refresh();
+      return;
+    }
+    const price=[15,25,35,60,85][round];
+    const unit='c';
+    ask('Pay exactly '+price+' cents. Tap a coin to spend it.');
+    make(board,'div',pic+' '+price+'c','goods');
     const till=make(board,'div','','receipt');
     const shelf=line('choices');
     const cart=[];
     function update() {
       const sum=cart.reduce((a,b)=>a+b,0);
-      till.textContent='🧺 '+(older?cart.map(n=>n+'c').join(' + '):pic.repeat(sum))+(sum?' = ':'')+sum+unit;
+      till.textContent='🧺 '+cart.map(n=>n+'c').join(' + ')+(sum?' = ':'')+sum+unit;
       hint('');
     }
-    for(const value of older?[5,10,20,50]:[1]) {
-      button(shelf,older?value+'c':'+ '+pic,()=>{
+    for(const value of [5,10,20,50]) {
+      button(shelf,value+'c',()=>{
         if(cart.length>=18) return hint('Undo a few items first.');
         cart.push(value);
         update();
-      },older?'coin':'');
+      },'coin');
     }
     update();
     button(actions,'Undo',()=>{cart.pop();update();});
@@ -696,8 +773,11 @@
         if(!tiles[next] || Math.abs(next%size-pos%size)>1 || tiles[next]==='#') return hint('That way is blocked. Try another arrow.');
         if(tiles[next]==='H' && !key)return hint('Find the key first.');
         cells[pos].textContent='';
+        if(!older) cells[pos].classList.add('visited');
         pos=next;
+        if(!older) cells[pos].classList.remove('visited');
         cells[pos].textContent='🐇';
+        if(!older && tiles[pos]==='H') cells[pos].classList.add('arrived');
         if(tiles[pos]==='H')return win('Home at last!');
         if(tiles[pos]==='K')key=true;
         hint(older && key?'🔑 You have the key!':'');
@@ -720,6 +800,7 @@
       button(bottom,j<0?pics[i]:pics[count+j],b=>{
         if(j<0)return hint('That fruit is the same. Look at the next pair.');
         b.className='hit';
+        if(!older) top.children[i].classList.add('paired');
         b.disabled=true;
         if(--left===0)win('You spotted every change!');
         else hint('One more to find!');
@@ -731,7 +812,12 @@
     const pieces=older?[[2,3,4],[2,3,4],[2,3,5],[3,4,5],[2,3,5]][round]:Array(goal).fill(1);
     ask(older?'Build a bridge exactly '+goal+' blocks long. Use each piece once.':'Fill all '+goal+' spaces so the car can cross.');
     const river=line('river');
-    const car=make(river,'span','🚗');
+    const car=make(river,'span',older?'🚗':'');
+    let vehicle;
+    if(!older) {
+      vehicle=piece(car,13,'Car');
+      river.classList.add('crossing');
+    }
     const slots=range(1,goal).map(()=>make(river,'span',''));
     make(river,'span','🏁');
     const controls=line('choices');
@@ -749,8 +835,17 @@
       used+=n;
       paint();
       if (used===goal) {
-        car.textContent='🏁';
-        river.lastChild.textContent='🚗';
+        if(older) {
+          car.textContent='🏁';
+          river.lastChild.textContent='🚗';
+        } else {
+          const destination=river.lastElementChild;
+          const distance=car.getBoundingClientRect().left-destination.getBoundingClientRect().left;
+          destination.replaceChildren(vehicle);
+          if(!matchMedia('(prefers-reduced-motion: reduce)').matches && vehicle.animate)
+            vehicle.animate([{transform:'translateX('+distance+'px)'},{transform:'translateX(0)'}],
+              {duration:950,easing:'ease-in-out'});
+        }
         win('Across safely! '+history.map(p=>p[0]).join(' + ')+' = '+goal);
       } else tone([400+30*used]);
     }));
@@ -766,8 +861,32 @@
   function explore(cards, ordered=false) {
     const [pic,q,a,b,c,fact]=ordered?cards[round]:drawRound(cards);
     ask(q,q+' '+[a,b,c].sort().join('. ')+'.');
-    big(pic);
-    choose(a,[b,c],fact,fact,'labels');
+    const picture=big(pic);
+    choose(a,[b,c],fact,fact,'labels',3,(btn,value)=>{
+      if(older || value!==a) return;
+      btn.addEventListener('click',()=>{
+        switch(game[0]) {
+          case 'recycle':
+            picture.classList.add('sorted');
+            make(picture,'strong',a);
+            break;
+          case 'weather':
+            picture.textContent=({Raincoat:'🧥',Gloves:'🧤','Wide hat':'👒',Wind:'🪁',Gumboots:'👢'})[a];
+            break;
+          case 'butterfly':
+            picture.replaceChildren();
+            if(a==='Chrysalis') piece(picture,12,a);
+            else if(a==='Egg') make(picture,'span','','leaf-egg').textContent='🍃';
+            else picture.textContent=({Caterpillar:'🐛',Leaves:'🐛🍃',Butterfly:'🦋'})[a];
+            break;
+          case 'space':
+            picture.classList.add('discovered');
+            if(a==='Moon') picture.textContent='🌍 🌙';
+            if(a==='Telescope') picture.textContent='🔭 🪐';
+            break;
+        }
+      });
+    });
   }
   function animals() {
     explore(older?[

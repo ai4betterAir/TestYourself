@@ -728,3 +728,93 @@ body.kg {
     transform: translateY(12%);
   }
 }
+
+/* Kindergarten game pieces stay in their final position after motion ends. */
+.kg .play-piece {
+  display:inline-block;
+  width:1.55em;
+  aspect-ratio:1;
+  background-image:url(../assets/k-games/pieces.webp);
+  background-size:400% 400%;
+  background-repeat:no-repeat;
+  vertical-align:middle;
+  mix-blend-mode:multiply;
+  pointer-events:none;
+}
+.kg #board .choices button.hit:not(.shape),
+.kg #board .compare .paired, .kg #board .compare button.hit,
+.kg #board button.shape.hit {
+  outline:3px solid #078162;
+  outline-offset:1px;
+}
+.kg #board .filled-word {color:#006847;font-size:36px}
+.kg #board .caught span {
+  display:grid;place-items:center;color:#092659;font-size:20px;
+}
+.kg #board .pond .hit {animation:none;background:#b9f6da}
+.kg #board .visited {background:#b0e6db}
+.kg #board .visited:after {content:'';width:22%;aspect-ratio:1;background:#007768;border-radius:50%}
+.kg #board .arrived {background:#ffdb6b;outline:3px solid #be7408}
+.kg .growth {font-size:clamp(58px,11vw,94px)}
+.kg .growth .play-piece:not(:only-child){width:1em}
+.kg #board .pie button {
+  display:grid;place-items:center;width:clamp(40px,13vw,48px);
+  min-width:0;min-height:0;aspect-ratio:1;
+}
+.kg .pie .play-piece {width:96%;border-radius:50%}
+.kg[data-play=market] #board {gap:12px}
+.kg .shopping {width:min(100%,334px);position:relative;aspect-ratio:1.42;margin-top:clamp(34px,9vw,48px);isolation:isolate}
+.kg .shopping>.play-piece {
+  position:absolute;width:100%;left:0;top:-18%;
+  clip-path:inset(19% 0 11%);
+}
+.kg .groceries {
+  position:absolute;bottom:61%;left:9%;width:82%;
+  display:flex;justify-content:center;flex-wrap:wrap-reverse;align-items:end;
+}
+.kg .groceries>* {
+  flex:none;width:24%;aspect-ratio:1;position:relative;
+  border-radius:48%;background-color:white;mix-blend-mode:normal;
+  box-shadow:0 2px 5px #61350755;
+}
+.kg .groceries .play-apple .k-figure {width:100%;height:100%;position:absolute;inset:0}
+.kg .shopping-count {
+  font-size:26px;padding:4px 20px;border-radius:18px;background:#fffde9;
+  color:#123952;box-shadow:0 3px 7px #38200042;margin:-86px 0 20px;align-self:center;z-index:1;
+}
+.kg #board .buy {display:flex;align-items:center;gap:10px;padding:5px 22px}
+.kg #board .buy:disabled {opacity:.55}
+.kg .crossing {margin-top:58px;flex-wrap:nowrap}
+.kg .crossing span {min-width:0;position:relative}
+.kg .crossing .play-piece {
+  position:absolute;width:min(130%,104px);bottom:45%;left:50%;translate:-50% 0;
+  clip-path:polygon(2% 54%,6% 47%,17% 42%,25% 32%,31% 29%,61% 29%,77% 40%,93% 44%,97% 49%,97% 64%,91% 65%,87% 75%,76% 78%,68% 75%,64% 65%,30% 65%,27% 74%,20% 78%,11% 75%,7% 66%,1% 64%);
+  mix-blend-mode:normal;z-index:2;
+}
+.kg .crossing .built {background-size:cover}
+.kg .sorted {
+  display:grid;justify-items:center;position:relative;
+  padding:0 16px 14px;background:linear-gradient(transparent 40%,#1a816b 40%,#075542);
+  border-radius:22px;
+}
+.kg .sorted strong {color:white;font-size:20px}
+.kg .leaf-egg {position:relative}
+.kg .leaf-egg:after {content:'';position:absolute;width:17%;aspect-ratio:1;left:30%;top:39%;border-radius:50%;background:#fff8bf;box-shadow:0 1px 4px #604614}
+.kg .discovered {background:radial-gradient(ellipse,#ffe384,transparent 71%);padding:0 10px}
+@media(prefers-reduced-motion:no-preference){
+  .kg .groceries>*, .kg .pie .play-piece, .kg .growth .play-piece,
+  .kg .sorted, .kg .filled-word, .kg .assembly span, .kg .crossing .built {
+    animation:placePiece .26s ease-out;
+  }
+  @keyframes placePiece {from {transform:translateY(-14px);opacity:.3}}
+}
+
+.kg .groceries .play-apple {background:none;box-shadow:none}
+.kg .groceries.pears>* {clip-path:polygon(47% 20%,58% 7%,65% 10%,55% 20%,64% 23%,72% 40%,83% 61%,82% 79%,73% 92%,57% 96%,32% 95%,19% 84%,17% 67%,26% 49%,34% 29%)}
+.kg .groceries.bananas>* {clip-path:polygon(8% 68%,23% 66%,47% 66%,62% 59%,76% 40%,80% 19%,91% 21%,91% 34%,95% 43%,94% 62%,84% 78%,68% 87%,46% 88%,26% 84%,8% 76%)}
+.kg .groceries.carrots>* {clip-path:polygon(16% 98%,25% 72%,44% 39%,54% 32%,43% 6%,61% 7%,69% 19%,81% 7%,91% 12%,87% 20%,92% 24%,66% 37%,64% 48%,46% 70%)}
+.kg .groceries.lemons>* {clip-path:ellipse(40% 27% at 47% 54%);rotate:-12deg}
+.kg .groceries {bottom:58%}
+.kg .groceries>*:nth-child(n+5) {top:0;translate:0 10%}
+.kg .groceries.bananas>*:nth-child(n+5) {translate:0 28%}
+.kg .groceries.lemons>*:nth-child(n+5) {translate:0 30%}
