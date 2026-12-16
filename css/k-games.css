@@ -1,0 +1,730 @@
+@import url("https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap");
+body.kg {
+  --ink: #091946;
+  --sea: #008879;
+  --blue: #3427bd;
+  background: #fffdf8;
+  color: var(--ink);
+  font:
+    800 18px/1.28 Nunito,
+    "Trebuchet MS",
+    system-ui,
+    sans-serif;
+}
+.kg header,
+.kg main,
+.kg #game {
+  width: 100%;
+  max-width: 1220px;
+  margin: auto;
+  padding: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.kg header {
+  display: flex;
+  justify-content: flex-start;
+  padding: 4px 2%;
+  gap: 2%;
+  flex-wrap: nowrap;
+  background: white;
+  border-bottom: 1px solid #e0e5ee;
+}
+.kg header a {
+  padding: 0;
+  color: inherit;
+  margin: 0;
+}
+.kg .brand img {
+  display: block;
+  width: clamp(112px, 21vw, 177px);
+}
+.kg select {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: white;
+  border-left: 2px solid #c8d2db;
+  padding: 4px 0 4px 2%;
+  cursor: pointer;
+}
+.kg header a:last-child {
+  margin-left: auto;
+}
+.kg .hero {
+  background:
+    linear-gradient(90deg, #fff5df 0%, #fff8e6ed 20%, transparent 60%),
+    url(../assets/k-games/hero.webp) right 45% / 78% auto no-repeat;
+  border-radius: 0;
+  box-shadow: none;
+  padding: clamp(30px, 4vw, 52px) 4%;
+}
+.kg h1,
+.kg h2,
+.kg .card,
+.kg button {
+  font-weight: 900;
+}
+.kg .hero h1 {
+  font-size: clamp(32px, 5vw, 62px);
+  line-height: 1.06;
+}
+.kg em,
+.kg #prompt b {
+  font-style: normal;
+  color: var(--sea);
+}
+.kg .hero p {
+  font-size: clamp(14px, 2vw, 22px);
+}
+.kg #filters {
+  justify-content: center;
+  gap: 1.4%;
+  margin: 14px 0;
+}
+.kg #filters button,
+.kg #actions button,
+.kg .actions button,
+.kg #listen {
+  background: #e0f1ed;
+  border-radius: 40px;
+  min-width: 13%;
+  padding: 8px 18px;
+}
+.kg #filters button:first-child:after {
+  content: " games";
+}
+.kg #filters button[aria-pressed="true"],
+.kg #listen,
+.kg #actions .primary,
+.kg #check {
+  background: linear-gradient(#4937d6, #2920a4);
+  box-shadow: 0 4px 0 #1a127d;
+  color: white;
+}
+.kg #cards {
+  margin: 0 2%;
+  gap: 16px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.kg .card {
+  display: block;
+  border-radius: 20px;
+  padding: 0;
+  overflow: hidden;
+  box-shadow: 0 4px 12px #251d4915;
+  font-size: clamp(17px, 2.15vw, 25px);
+}
+.kg .cover {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2.08;
+  object-fit: cover;
+}
+.kg .card > span {
+  padding: 10px 14px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0 4px;
+}
+.kg .card > span:after {
+  content: "▶";
+  grid-column: 2;
+  grid-row: 1/3;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--blue);
+  color: white;
+  font: 18px Arial;
+  width: 38px;
+  height: 38px;
+}
+.kg .card small {
+  grid-column: 1;
+  font-size: 14px;
+  margin: 2px 0 0;
+}
+.kg .gamebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 2%;
+  margin: 0;
+  background: white;
+  font-size: 17px;
+}
+.kg .gamebar a {
+  color: inherit;
+  background: none;
+  padding: 0;
+  min-height: 40px;
+  display: grid;
+  align-items: center;
+}
+.kg .gamebar h1,
+.kg #title {
+  font-size: clamp(23px, 3vw, 33px);
+  margin: 0;
+}
+.kg .meter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.kg #stars {
+  color: var(--sea);
+  font-size: 20px;
+}
+.kg #panel,
+.kg .scene {
+  background:
+    linear-gradient(#0713370a, #07133745),
+    var(--scene) center/cover;
+  min-height: clamp(470px, 70vh, 720px);
+  padding: 20px 3% 32px;
+  border: 0;
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+.kg .ask,
+.kg #hint:not(:empty),
+.kg #feedback:not(:empty),
+.kg #prize,
+.kg #guide,
+.kg #actions a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fffef8;
+  border-radius: 42px;
+  padding: 10px 22px;
+  box-shadow: 0 5px 15px #24170333;
+  gap: 18px;
+  max-width: 100%;
+}
+.kg #question,
+.kg #prompt {
+  background: none;
+  box-shadow: none;
+  padding: 0;
+  margin: 0;
+  font-size: clamp(20px, 2.7vw, 33px);
+  font-weight: 900;
+  text-wrap: balance;
+}
+.kg #listen {
+  min-width: max-content;
+  min-height: 42px;
+}
+.kg #board {
+  width: min(100%, 740px);
+  grid-template-columns: minmax(0, 1fr);
+  background: #fffdf5f5;
+  box-shadow: 0 9px 30px #17113135;
+  border-radius: 26px;
+  padding: clamp(14px, 3vw, 30px);
+  margin: 0;
+  gap: 20px;
+}
+.kg #board > * {
+  max-width: 100%;
+}
+.kg #actions:empty,
+.kg #hint:empty,
+.kg #feedback:empty,
+.kg #math,
+.kg #pip,
+.kg #tray svg {
+  display: none;
+}
+.kg #actions button,
+.kg .actions button,
+.kg #actions a {
+  min-width: 125px;
+  padding: 12px 24px;
+  font-size: 21px;
+  background: #fffdf8;
+  box-shadow: 0 4px 0 #d9c6aa;
+}
+.kg #hint,
+.kg #feedback {
+  margin: 0;
+}
+.kg #board .grid .memory {
+  background: linear-gradient(145deg, #5b55de, #201597);
+  box-shadow:
+    inset 0 0 0 4px #fff9,
+    0 3px 0 #2b186f;
+}
+.kg #board .sky {
+  background:
+    linear-gradient(#87d9ff66, #ffffff99),
+    url(../assets/k-games/weather.webp) center/cover;
+}
+.kg #board .sky button {
+  background:
+    radial-gradient(ellipse at 26% 18%, white 2%, transparent 14%),
+    radial-gradient(ellipse at 40% 40%, #fff6, transparent 55%, #47122a44),
+    var(--paint);
+}
+.kg #board .pond,
+.kg .river {
+  background: url(../assets/k-games/water.webp) center/cover;
+}
+.kg .river span {
+  background: #fff9;
+}
+.kg .river .built,
+.kg .train span,
+.kg .rack,
+.kg #tray {
+  background: #e9a867 url(../assets/k-games/wood.webp) center/cover;
+  box-shadow:
+    inset 0 3px 5px #fff9,
+    0 6px 0 #9a5123,
+    0 11px 18px #36180855;
+}
+.kg .train span {
+  border: 2px solid #c38142;
+}
+.kg #board .choices:not(.sky, .pond) button {
+  border-color: #d7d3f8;
+  box-shadow: 0 5px #b5aee9;
+}
+.kg #board button.hit {
+  background-color: #b9f3d8;
+}
+.kg[data-play="animals"] #panel:not(.complete),
+.kg[data-play="words"] #panel:not(.complete) {
+  justify-content: space-between;
+  background: var(--scene) center 48% / cover;
+  min-height: clamp(520px, 49vw, 630px);
+}
+.kg:is([data-play="animals"], [data-play="words"])
+  #panel:not(.complete)
+  #board {
+  background: none;
+  box-shadow: none;
+  padding: 0;
+  width: 100%;
+  flex: 1;
+  align-content: space-between;
+}
+.kg[data-play="animals"] #board .big {
+  justify-self: start;
+  margin-left: 14%;
+  filter: drop-shadow(0 6px 5px #33220f66);
+}
+.kg[data-play="animals"] #board .choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+  gap: 2%;
+}
+.kg[data-play="animals"] #board .choices.labels button {
+  background: #fffdf3;
+  border: 0;
+  padding: 7px 7px 10px;
+  box-shadow: 0 5px 12px #36231460;
+  font-size: clamp(18px, 2.5vw, 30px);
+  gap: 5px;
+}
+.kg[data-play="animals"] #board .choices img {
+  width: 100%;
+  aspect-ratio: 1.9;
+  object-fit: cover;
+  border-radius: 12px;
+}
+.kg[data-play="animals"] #board .choices button.hit {
+  background: #93f5bd;
+}
+.kg[data-play="words"] #panel:not(.complete) #board {
+  grid-template-columns: 38% 58%;
+  align-content: center;
+  align-items: center;
+}
+.kg .cat .big {
+  visibility: hidden;
+}
+.kg[data-play="words"] #board .big:not(:has(.k-figure)) {
+  font-size: clamp(70px, 14vw, 170px);
+}
+.kg[data-play="words"] #board .big .k-figure {
+  width: clamp(130px, 22vw, 270px);
+  filter: drop-shadow(0 9px 7px #36231466);
+}
+.kg .rack {
+  width: min(100%, 490px);
+  border-radius: 26px;
+  padding: 5%;
+  display: grid;
+  gap: 15px;
+}
+.kg .rack > div {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6%;
+}
+.kg .rack button {
+  min-width: 0;
+  padding: 0;
+  aspect-ratio: 1.1;
+  font-size: clamp(36px, 6vw, 78px);
+  box-shadow: inset 0 5px 7px #6130088c;
+  background: #fff3;
+}
+.kg .spaces button:enabled {
+  background: #fff7dc;
+}
+.kg .letters button {
+  background: #ffe071;
+  box-shadow:
+    inset 0 3px 5px #fff9,
+    0 5px #553115a6,
+    0 8px 10px #6e300970;
+}
+.kg .letters button:nth-child(2) {
+  background: #aaedac;
+}
+.kg .letters button:last-child {
+  background: #ddbcfa;
+}
+.kg .letters button:disabled {
+  opacity: 0.32;
+}
+.kg[data-play="words"] #panel:not(.complete) #actions {
+  margin-left: 34%;
+}
+.kg .scene {
+  background: url(../assets/k-games/forest.webp) center 52% / cover;
+  justify-content: space-between;
+  padding: 16px 3% 24px;
+  gap: 8px;
+}
+.kg .meadow {
+  background: none;
+  width: 100%;
+  height: clamp(155px, 17vw, 215px);
+}
+.kg .basket {
+  width: auto;
+  bottom: 0;
+  left: 78%;
+  transform: translateX(-50%);
+  background: none;
+  border: none;
+  padding: 0;
+}
+.kg .basket div {
+  background: #fff6de;
+  padding: 4px 22px;
+  box-shadow: 0 4px 10px #1c120752;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.kg .controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4%;
+  width: 100%;
+}
+.kg #play {
+  width: 65%;
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+}
+.kg #tray {
+  padding: 3%;
+  width: 100%;
+  max-width: 630px;
+  border-radius: 26px;
+  gap: 5px 3%;
+}
+.kg #tray button {
+  background: url(../assets/k-games/nut.webp) center/cover;
+  border-radius: 50%;
+  border: 0;
+  aspect-ratio: 1;
+  box-shadow:
+    inset 0 5px 7px #74360a8c,
+    0 2px 2px #fff8;
+}
+.kg #tray [aria-pressed="true"] {
+  background: #d7fce1;
+  color: #007051;
+}
+.kg #guide,
+.kg #feedback {
+  width: auto;
+  padding: 6px 12px;
+  margin: 0;
+}
+.kg .actions {
+  flex-direction: column-reverse;
+  gap: 18px;
+}
+.kg .actions button {
+  width: 100%;
+}
+@media (max-width: 760px) {
+  .kg header,
+  .kg select,
+  .kg .gamebar {
+    font-size: 14px;
+  }
+  .kg .gamebar h1,
+  .kg #title {
+    order: 3;
+    width: 100%;
+    font-size: 22px;
+  }
+  .kg #stars {
+    font-size: 16px;
+  }
+  .kg .hero {
+    background-size:
+      auto,
+      90% auto;
+    background-position:
+      center,
+      right 45%;
+  }
+  .kg #cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .kg .card > span {
+    padding: 9px;
+    font-size: 16px;
+    display: block;
+  }
+  .kg .card > span:after {
+    display: none;
+  }
+  .kg .card small {
+    font-size: 12px;
+  }
+  .kg .cover {
+    aspect-ratio: 1.55;
+  }
+  .kg #filters {
+    margin: 10px 0;
+    gap: 4px;
+  }
+  .kg #filters button {
+    padding: 5px 7px;
+    font-size: 13px;
+    min-width: 0;
+  }
+  .kg #filters button:first-child:after {
+    content: none;
+  }
+  .kg #panel,
+  .kg .scene {
+    border-radius: 0;
+    padding: 12px 2% 24px;
+    min-height: 485px;
+  }
+  .kg .ask {
+    padding: 10px;
+    gap: 8px;
+    border-radius: 24px;
+    flex-wrap: wrap;
+  }
+  .kg #listen {
+    padding: 6px 12px;
+    font-size: 16px;
+  }
+  .kg #actions button,
+  .kg .actions button {
+    font-size: 17px;
+    padding: 11px 15px;
+    min-width: 110px;
+    width: auto;
+  }
+  .kg .controls {
+    flex-direction: column;
+    gap: 17px;
+  }
+  .kg #play {
+    width: 100%;
+    max-width: 430px;
+  }
+  .kg .actions {
+    flex-direction: row;
+  }
+  .kg .scene {
+    background-size: 100% auto;
+    background-position: center 15%;
+    background-color: #43542a;
+  }
+  .kg .basket {
+    left: 77%;
+  }
+  .kg .basket div {
+    padding: 3px 10px;
+  }
+  .kg output {
+    font-size: 22px;
+  }
+  .kg .meadow {
+    height: clamp(124px, 34vw, 200px);
+  }
+  .kg #guide {
+    font-size: 14px;
+  }
+  .kg[data-play="animals"] #board .choices {
+    gap: 5px;
+  }
+  .kg[data-play="animals"] #board .choices.labels button {
+    padding: 4px;
+    min-width: 0;
+  }
+  .kg[data-play="animals"] #board .choices img {
+    aspect-ratio: 1;
+  }
+  .kg[data-play="words"] #panel:not(.complete) {
+    background-position: 24% center;
+  }
+  .kg[data-play="words"] #panel:not(.complete) #board {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    align-content: end;
+  }
+  .kg[data-play="words"] #panel:not(.complete) #actions {
+    margin: 0;
+  }
+  .kg .rack {
+    width: min(87vw, 345px);
+    padding: 14px;
+  }
+  .kg .rack button {
+    font-size: 44px;
+    aspect-ratio: 1.25;
+  }
+}
+@media (max-width: 370px) {
+  .kg #filters button {
+    font-size: 12px;
+    padding: 5px;
+  }
+  .kg header,
+  .kg select {
+    font-size: 12px;
+  }
+}
+.kg [hidden] {
+  display: none !important;
+}
+.kg .scene {
+  background-repeat: no-repeat;
+  background-position: center 39%;
+}
+.kg #filters button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.23em;
+}
+.kg .card > span:after {
+  content: "";
+  background:
+    linear-gradient(transparent, transparent),
+    var(--blue)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='white' d='M15 10L31 20L15 30Z'/%3E%3C/svg%3E")
+      center/contain;
+}
+@media (max-width: 760px) {
+  .kg .scene {
+    background-size: 100% auto;
+    background-position: center 0;
+    background-repeat: no-repeat;
+    background-image:
+      linear-gradient(transparent 74%, #43542a),
+      url(../assets/k-games/forest.webp);
+    background-size: 100% 100vw;
+  }
+  .kg .hero {
+    background-image:
+      linear-gradient(90deg, #fff5df 0%, #fff8e6ee 30%, transparent 76%),
+      url(../assets/k-games/hero.webp);
+  }
+  .kg .hero p {
+    max-width: 47%;
+  }
+}
+.kg .train {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1.3fr repeat(5, 1fr);
+  gap: 1%;
+}
+.kg .train div {
+  background: url(../assets/k-games/train.webp) 0% center/300% auto;
+  border-radius: 10px;
+  font-size: 0;
+  aspect-ratio: 1.25;
+}
+.kg .train span {
+  font-size: clamp(21px, 5vw, 48px);
+  min-width: 0;
+  padding: 8px 0;
+  border-bottom: 6px solid #975126;
+}
+.kg .pie {
+  background:
+    radial-gradient(#ffe483aa, #fca63bac),
+    url(../assets/k-games/wood.webp) center/cover;
+  border-color: #cd7831;
+  box-shadow:
+    inset 0 0 0 5px #b24319,
+    0 5px 0 #8b461d,
+    0 11px 16px #58260a52;
+}
+.kg .pie button {
+  background: #fffde9;
+}
+.kg .pie button[aria-pressed="true"] {
+  background: #ceffd0;
+  outline: 2px solid var(--sea);
+}
+.kg[data-play="alphabet"] #board .big {
+  padding: 0 28px;
+  border-radius: 18px;
+  background: url(../assets/k-games/wood.webp) center/cover;
+  border: 5px solid #bb5333;
+  box-shadow: 0 6px #833522;
+}
+.kg #board .grid button.face,
+.kg #board .grid button.hit {
+  font-size: clamp(23px, 6vw, 44px);
+}
+.kg #board .maze .wall {
+  background: url(../assets/k-games/maze.webp) 0 0/380% auto;
+}
+@media (min-width: 761px) {
+  .kg[data-play="words"] #panel.cat {
+    background-position: center 32%;
+  }
+  .kg .cat .ask {
+    margin-left: 31%;
+  }
+  .kg .scene {
+    background-position: center 34%;
+  }
+  .kg .actions button {
+    font-size: clamp(18px, 2.1vw, 28px);
+    min-width: 160px;
+  }
+  .kg[data-play="animals"] #board .big {
+    transform: translateY(12%);
+  }
+}

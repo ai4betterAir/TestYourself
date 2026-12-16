@@ -58,6 +58,8 @@ main{margin-top:5px}.meadow{height:114px}
 }
 </style>
 <link rel="stylesheet" href="css/acorn-tree.css?v=1">
+<link rel="stylesheet" href="css/k-games.css?v=1">
+<script defer src="js/k-games.js?v=1"></script>
 </head>
 <body>
 <header>
@@ -201,7 +203,7 @@ function nextRound() {
 }
 function render() {
   const total = start + picked.size;
-  el('count').textContent = total;
+  el('count').textContent = year==='K' ? total+' / '+target : total;
   el('math').textContent = start ? start+' + '+picked.size+' = '+total : total+(total===1?' acorn':' acorns');
   el('feedback').textContent = '';
   [...el('tray').children].forEach((button,i) => {
@@ -245,6 +247,7 @@ el('check').onclick = () => {
 const stopListening=window.acornListen(el('listen'),()=>el('prompt').innerText);
 function switchTo(level) {
   if (level === year) return;
+  if (level === 'K') return location.assign('?year=K');
   history.replaceState(null,'','?year='+level);
   begin(level);
 }

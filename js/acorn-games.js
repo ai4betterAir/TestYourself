@@ -307,7 +307,49 @@
     if (!round) deck=mix(older?
       [['🐸','frog'],['🐟','fish'],['🦆','duck'],['⭐','star'],['🚢','ship'],['🦀','crab'],['🌽','corn']]:
       [['🐈','cat'],['☀️','sun'],['🐕','dog'],['🐖','pig'],['🚌','bus'],['🎩','hat'],['🐔','hen']]);
+    if (!round && year==='K') deck.sort((a,b)=>Number(b[1]==='cat')-Number(a[1]==='cat'));
     const [pic,word]=deck[round];
+    if (year==='K') {
+      board.dataset.word=word;
+      ask('Can you spell '+word+'?', 'Can you spell '+word+'? Tap the letters in order.');
+      big(pic);
+      const rack=make(board,'div','','rack');
+      const spaces=make(rack,'div','','spaces');
+      const tiles=make(rack,'div','','letters');
+      const used=[];
+      const slots=[...word].map((_,i)=>{
+        const slot=button(spaces,'',()=>{
+          for(const tile of used.splice(i)) tile.disabled=false;
+          paint();
+        });
+        slot.setAttribute('aria-label','Letter '+(i+1));
+        return slot;
+      });
+      function paint(){
+        slots.forEach((slot,i)=>{
+          slot.textContent=used[i]?.textContent||'';
+          slot.disabled=!used[i];
+          slot.setAttribute('aria-label',used[i]?'Remove '+slot.textContent+' and following letters':'Letter '+(i+1));
+        });
+        hint('');
+      }
+      const letters=mix(word);
+      if(letters.join('')===word) letters.reverse();
+      letters.forEach(c=>button(tiles,c,tile=>{
+        used.push(tile);
+        tile.disabled=true;
+        tone([380+used.length*60]);
+        paint();
+      }));
+      button(actions,'↺ Reset',()=>{used.splice(0).forEach(t=>t.disabled=false);paint();});
+      check('✓ Check',()=>{
+        const i=slots.findIndex((s,j)=>s.textContent!==word[j]);
+        if(i<0) win('You spelled '+word+'!');
+        else hint(used.length<=i?'Choose another letter.':'Try “'+word[i]+'” in box '+(i+1)+'. Tap a letter to take it back.');
+      });
+      paint();
+      return;
+    }
     ask('What is in the picture? Build the word.', 'Build the word '+word+'. Tap the letters in order.');
     big(pic);
     button(actions,'Show word',()=>hint('The word is “'+word+'”.'));
@@ -441,7 +483,10 @@
   }
   // Pick one of five distinct challenges per play-through.
   function drawRound(items) {
-    if (!round) deck=mix(items);
+    if (!round) {
+      deck=mix(items);
+      if (year==='K' && game[0]==='animals') deck.sort((a,b)=>Number(b[2]==='Nest')-Number(a[2]==='Nest'));
+    }
     return deck[round];
   }
   function check(label,run) {
