@@ -11,7 +11,7 @@
   const section = learn ? 'learn' : mode;
   const names = { learn: 'First steps', practice: 'Practice', test: 'Test' };
   const photo = (key, x = 0, y = 0, w = 100, h = w, fit = 'xMidYMid meet') =>
-    `<image href="assets/k-maths/art/${key}.webp" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="${fit}"/>`;
+    `<image href="assets/k-maths/art/${key}.webp?v=2" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="${fit}"/>`;
   const art = Object.fromEntries(
     ['apple', 'dog', 'ball', 'star', 'fish', 'flower', 'feather'].map((k) => [k, photo(k)]),
   );
