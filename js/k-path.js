@@ -38,150 +38,71 @@
     i === 1
       ? 'kindergarten-number-one.html?mode=' + mode
       : 'kindergarten-maths.html?lesson=' + i + '&mode=' + mode;
-  // Lesson IDs preserve the course order, including zero after ten.
-  const units = [
-    [], // Counting opens the first number lesson directly.
-    [['Number order', 23, 25], ['Compare groups', 26, 28]],
-    [['Addition', 29, 30], ['Subtraction', 31, 32], ['Make 10', 33, 33], ['Share equally', 34, 34]],
-    [['Flat shapes', 35, 37], ['Solid shapes', 38, 38], ['Position', 39, 39]],
-    [['Repeating patterns', 40, 42]],
-    [['Length and height', 43, 44], ['Weight and capacity', 45, 46],
-     ['Measure with blocks', 47, 47], ['Time', 48, 48], ['Sorting and graphs', 49, 50]],
-  ];
+  // First lesson in each topic, in the order of the six subject cards.
+  const starts = [1, 23, 29, 35, 40, 43];
 
-  function directory(main, topics) {
-    const sheet = document.createElement('link');
-    sheet.rel = 'stylesheet';
-    sheet.href = 'css/k-path.css?v=bar1';
-    document.head.append(sheet);
-    main.querySelector('.maths-practice').remove();
-    const grid = main.querySelector('.maths-topics');
-    const cards = [...grid.querySelectorAll('.maths-topic')];
-    const mobile = matchMedia('(max-width: 650px)');
-    const add = (parent, tag, text, cls) => {
-      const node = document.createElement(tag);
-      if (cls) node.className = cls;
-      if (text) node.textContent = text;
-      parent.append(node);
-      return node;
-    };
-
-    function actions(parent, id) {
-      parent.replaceChildren();
-      for (const mode of ['Learn', 'Practice', 'Test']) {
-        const link = add(parent, 'a', mode);
-        link.href = url(id, mode.toLowerCase());
-        link.setAttribute('aria-label', mode + ' · ' + titles[id]);
-      }
-    }
-
-    const panels = units.map((groups, index) => {
-      const card = cards[index];
-      if (index === 0) {
-        card.href = url(1);
-        return null;
-      }
-      const panel = document.createElement('section');
-      panel.className = 'km-unit';
-      panel.id = 'unit-' + index;
-      panel.hidden = true;
-      panel.tabIndex = -1;
-      panel.setAttribute('aria-label', topics[index][0]);
-      card.setAttribute('aria-controls', panel.id);
-      const head = add(panel, 'div', '', 'km-head');
-      add(head, 'h3', topics[index][0]);
-      const close = add(head, 'a', 'All topics ↑');
-      close.href = '#topics';
-      for (const [name, first, last] of groups) {
-        const group = add(panel, 'details');
-        group.name = panel.id;
-        const summary = add(group, 'summary');
-        add(summary, 'span', name);
-        const count = last - first + 1;
-        add(summary, 'small', count + (count === 1 ? ' lesson' : ' lessons'));
-        if (first === last && name === titles[first]) {
-          actions(add(group, 'div', '', 'km-links km-single'), first);
-        } else {
-          for (let id = first; id <= last; id++) {
-            const row = add(group, 'div', '', 'km-lesson');
-            add(row, 'strong', titles[id]);
-            actions(add(row, 'div', '', 'km-links'), id);
-          }
-        }
-        group.open = groups.length === 1;
-      }
-      card.after(panel);
-      return panel;
+  function directory(main) {
+    main.querySelector('.maths-practice')?.remove();
+    main.querySelectorAll('.maths-topic').forEach((card, index) => {
+      if (starts[index]) card.href = url(starts[index]);
     });
-
-    function position() {
-      const columns = mobile.matches ? 1 : 3;
-      panels.forEach((panel, i) => {
-        if (!panel) return;
-        const rowEnd = Math.floor(i / columns) * columns + columns - 1;
-        cards[rowEnd].after(panel);
-      });
+    function openBookmark() {
+      const index = starts.findIndex((_, i) => location.hash === '#unit-' + i);
+      if (index >= 0) location.replace(url(starts[index]));
     }
-    function show() {
-      if (location.hash === '#unit-0') {
-        location.replace(url(1));
-        return;
-      }
-      const current = panels.findIndex(panel => panel && '#' + panel.id === location.hash);
-      panels.forEach((panel, i) => {
-        if (!panel) return;
-        panel.hidden = current !== i;
-        cards[i].setAttribute('aria-expanded', String(current === i));
-      });
-      if (current >= 0) {
-        panels[current].focus({preventScroll: true});
-        panels[current].scrollIntoView({block: 'start'});
-      }
-    }
-    position();
-    mobile.addEventListener('change', position);
-    window.addEventListener('hashchange', show);
-    window.addEventListener('load', show, {once: true});
-    show();
+    window.addEventListener('hashchange', openBookmark);
+    openBookmark();
   }
-  function numberBar(source) {
+
+  function lessonBar(source) {
     const params = new URLSearchParams(location.search);
     const id = source === '1' ? 1 : Number(params.get('lesson'));
-    if (!Number.isInteger(id) || id < 1 || id > 22) return;
+    if (!Number.isInteger(id) || id < 1 || id >= titles.length) return;
+    const unit = starts.reduce((index, first, i) => first <= id ? i : index, 0);
+    const counting = unit === 0;
+    // Zero is stored after 10. The separate collection activity stays in the footer.
+    const lessons = counting
+      ? [11, ...Array.from({length: 20}, (_, i) => i < 10 ? i + 1 : i + 2)]
+      : Array.from({length: (starts[unit + 1] ?? titles.length) - starts[unit]}, (_, i) => starts[unit] + i);
     const mode = ['practice', 'test'].includes(params.get('mode')) ? params.get('mode') : 'learn';
     const bar = document.createElement('div');
     bar.className = 'km-bar';
     bar.setAttribute('role', 'navigation');
-    bar.setAttribute('aria-label', 'Choose a number');
+    bar.setAttribute('aria-label', counting ? 'Choose a number' : 'Choose a subtopic');
     const strip = document.createElement('div');
-    strip.className = 'km-strip';
+    strip.className = counting ? 'km-strip' : 'km-strip km-subtopics';
+    let pageSize;
     const arrow = (direction) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.textContent = direction < 0 ? '‹' : '›';
-      button.setAttribute('aria-label', direction < 0 ? 'Show smaller numbers' : 'Show larger numbers');
-      button.onclick = () => strip.scrollBy({left: direction * 46 * Math.max(1, Math.floor(strip.clientWidth / 46) - 1)});
+      button.setAttribute('aria-label', direction < 0 ? 'Show previous lessons' : 'Show next lessons');
+      button.onclick = () => {
+        const distance = counting
+          ? 46 * Math.max(1, Math.floor(strip.clientWidth / 46) - 1)
+          : pageSize * (strip.children[1].offsetLeft - strip.children[0].offsetLeft);
+        strip.scrollBy({left: direction * distance});
+      };
       return button;
     };
     const left = arrow(-1), right = arrow(1);
     bar.append(left, strip, right);
     let selected;
-    for (let n = 0; n <= 20; n++) {
-      const lesson = n === 0 ? 11 : n <= 10 ? n : n + 1;
+    lessons.forEach((lesson, n) => {
       const link = document.createElement('a');
       link.href = url(lesson, mode);
-      link.textContent = String(n);
+      link.textContent = counting ? String(n) : titles[lesson];
       link.setAttribute('aria-label', titles[lesson]);
       if (lesson === id) {
         link.setAttribute('aria-current', 'page');
         selected = link;
       }
       strip.append(link);
-    }
+    });
     document.querySelector('article').before(bar);
     if (id < 21) {
       const collection = document.createElement('a');
-      collection.href = url(22);
+      collection.href = url(22, mode);
       collection.textContent = titles[22];
       const footer = document.querySelector('footer');
       footer.classList.add('km-footer');
@@ -192,17 +113,29 @@
       right.disabled = strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 1;
     }
     function fit() {
-      left.hidden = right.hidden = bar.clientWidth >= strip.scrollWidth + 12;
+      left.hidden = right.hidden = true;
+      if (counting) {
+        left.hidden = right.hidden = strip.scrollWidth <= strip.clientWidth;
+      } else {
+        // Show whole labels, including when the arrows take up space.
+        const fits = strip.clientWidth >= lessons.length * 118 - 4;
+        left.hidden = right.hidden = fits;
+        pageSize = fits ? lessons.length : Math.max(1, Math.floor((strip.clientWidth + 4) / 110));
+        strip.style.setProperty('--label-width', ((strip.clientWidth + 4) / pageSize - 4) + 'px');
+      }
       if (selected) {
-        strip.scrollLeft = selected.offsetLeft + (selected.offsetWidth - strip.clientWidth) / 2;
+        strip.scrollLeft = counting
+          ? selected.offsetLeft + (selected.offsetWidth - strip.clientWidth) / 2
+          : strip.children[Math.max(0, lessons.indexOf(id) - Math.floor(pageSize / 2))].offsetLeft;
       }
       update();
     }
     strip.addEventListener('scroll', update);
     window.addEventListener('resize', fit);
     fit();
+    document.fonts?.ready.then(fit);
   }
-  const source = document.currentScript?.dataset.numberBar;
-  if (source) numberBar(source);
+  const source = document.currentScript?.dataset.lessonBar;
+  if (source) lessonBar(source);
   window.KMaths = { url, titles, directory };
 })();
