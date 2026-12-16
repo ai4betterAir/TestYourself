@@ -19,3 +19,6 @@ Shared English Years 1–6: 122 reading questions, 152 grammar questions, 210 sp
 | E12 | Medium | Worked explanations | Meaningful method or rationale for each question |
 
 Initial Phase 8 implementation reviewed; production acceptance pending. No live browser testing or comprehensive mathematical verification performed. Earlier security, privacy and authentication blockers remain open.
+
+## R08 update — 13 December 2026
+The historical baseline above is not the current inventory. H-stage and I04 expanded Science to at least 231 questions; curriculum CI now prints current Science and core English inventory by year. I04 independently checks standalone arithmetic including quotient/remainder, and corrected several science explanations. R08 reports repeated same-year science prompts without deleting or reordering content. Structural tests are not independent semantic verification. Educator review, outcome-level mapping, assessment difficulty and official-format comparison remain open. Do not claim curriculum certification.
