@@ -213,27 +213,29 @@
     <div class="yp-book" id="activity">
       <div class="yp-scene">
         <div class="yp-bar">
-          <span class="yp-stage" tabindex="-1"></span>
+          <div class="yp-status">
+            <span class="yp-stage" tabindex="-1"></span>
+            <div class="yp-progress" aria-hidden="true"><div></div></div>
+          </div>
           <button type="button" class="yp-listen">
             <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/></svg>
             <span>Listen</span>
           </button>
         </div>
         <div class="yp-picture"></div>
-      </div>
-      <div class="yp-progress" aria-hidden="true"><div></div></div>
-      <div class="yp-panel">
-        <div class="yp-content" aria-live="polite"></div>
-        <div class="yp-feedback" role="status"></div>
-        <div class="yp-working" aria-live="polite"></div>
-        <div class="yp-options"></div>
-        <div class="yp-buttons"></div>
-        <div class="yp-audio-note" role="status"></div>
+        <div class="yp-panel">
+          <div class="yp-content" aria-live="polite"></div>
+          <div class="yp-feedback" role="status"></div>
+          <div class="yp-working" aria-live="polite"></div>
+          <div class="yp-options"></div>
+          <div class="yp-buttons"></div>
+          <div class="yp-audio-note" role="status"></div>
+        </div>
       </div>
     </div>
     <nav class="yp-links" aria-label="Lesson links"></nav>`;
   const find = selector => section.querySelector(selector);
-  const display = find('.yp-scene');
+  const display = find('.yp-book');
   const pictureArea = find('.yp-picture');
   const working = find('.yp-working');
   const listen = find('.yp-listen');
@@ -339,7 +341,8 @@
   }
   function draw(picture,help=false) {
     const {bg,alt,type,content} = picture;
-    display.style.backgroundImage = 'url("assets/k-games/'+bg+'.webp")';
+    const backdrop = new URL('assets/k-games/'+bg+'.webp',document.baseURI);
+    display.style.setProperty('--yp-art', 'url("'+backdrop.href+'")');
     display.classList.toggle('yp-guided',help);
     pictureArea.innerHTML = `<div role="img" aria-label="${alt}" class="yp-board ${type}">${content}</div>`;
     if (help) {
