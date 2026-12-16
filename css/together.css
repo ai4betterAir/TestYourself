@@ -279,38 +279,6 @@ input {
 #table button:not(.p1, .p2):enabled:hover {
   background: #fff0c9;
 }
-#table.tic {
-  grid-template-columns: repeat(3, 1fr);
-  max-width: min(46vh, 420px);
-}
-.tic b {
-  width: 74%;
-  height: 74%;
-  position: relative;
-  filter: drop-shadow(0 5px 0 #063275) drop-shadow(0 4px 4px #4221004a);
-}
-.tic .p1 b:before,
-.tic .p1 b:after {
-  content: "";
-  position: absolute;
-  width: 27%;
-  height: 110%;
-  top: -5%;
-  left: 36.5%;
-  border-radius: 20px;
-  transform: rotate(45deg);
-  background: linear-gradient(90deg, #1270c9, #30a7ff, #0871d2);
-}
-.tic .p1 b:after {
-  rotate: 90deg;
-}
-.tic .p2 b {
-  border-radius: 50%;
-  background: linear-gradient(#ff7752, #ec3914);
-  mask: radial-gradient(circle, transparent 36%, black 38%);
-  filter: none;
-  box-shadow: inset 0 -5px #ad230d;
-}
 #table .winner {
   background: #fff59e;
   outline: 3px solid #ffcf31;
@@ -887,5 +855,212 @@ details button {
   }
   .race-board .num {
     font-size: 36px;
+  }
+}
+#play.tic-mode {
+  max-width: 980px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 34%;
+  align-items: center;
+  gap: 18px 4%;
+  padding: 18px 3% 34px;
+  background:
+    linear-gradient(#fff8e8d9, #fff1dac9),
+    url(../assets/k-games/wood.webp) center/cover;
+  border: 1px solid #f2d8ae;
+}
+.tic-mode .row,
+.tic-mode details {
+  grid-column: 1/-1;
+}
+.tic-mode #kind {
+  color: #344973;
+  font-size: 15px;
+}
+.tic-mode .back {
+  background: #fffef8;
+  box-shadow: 0 2px 4px #915a2726;
+}
+#table.tic {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: min(100%, max(395px, 100svh - 218px), 550px);
+  margin: 0 auto;
+  gap: clamp(7px, 1vw, 13px);
+  padding: clamp(13px, 1.7vw, 22px);
+  border: 2px solid #bc7030;
+  border-radius: 6%;
+  background:
+    linear-gradient(140deg, #fff3ad40, #ad530b33),
+    url(../assets/k-games/wood.webp) center/cover;
+  box-shadow:
+    inset 0 3px 4px #fff6c5,
+    inset 0 -4px 5px #ab4c0e70,
+    0 7px #ad561e,
+    0 10px #7c3915,
+    0 16px 18px #6b340e50;
+}
+#table.tic button {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #bd722e;
+  background: linear-gradient(140deg, #fffdf1, #ffedc9);
+  box-shadow:
+    inset 1px 3px 6px #92401263,
+    inset 0 -3px 4px #fff,
+    0 2px 1px #ffebb0;
+}
+#table.tic button:enabled:is(:hover, :focus-visible) {
+  background: #e0f4ff;
+  box-shadow: inset 0 0 0 3px #1872cd;
+}
+#table.tic button.winner {
+  background: radial-gradient(#fffedb, #ffda37);
+  outline: 4px solid #18824c;
+  outline-offset: -3px;
+}
+.piece {
+  display: block;
+  width: 81%;
+  aspect-ratio: 1;
+  filter: drop-shadow(0 4px 2px #60250045);
+}
+.piece svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.tic-info {
+  background: #fffefa;
+  border-radius: 26px;
+  border: 2px solid #eca340;
+  box-shadow:
+    0 7px 16px #78400026,
+    inset 0 0 0 4px white;
+  padding: 24px 6%;
+}
+.tic-info #name {
+  font:
+    bold clamp(30px, 3.6vw, 44px)/1.12 Georgia,
+    serif;
+  margin: 0 auto 22px;
+  letter-spacing: -1px;
+}
+.tic-info #players {
+  flex-direction: column;
+}
+.tic-info #players div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border-width: 2px;
+  font-size: clamp(15px, 1.8vw, 19px);
+}
+.tic-info #players .active {
+  border-color: currentColor;
+}
+.tic-info .piece {
+  width: 38px;
+  flex: none;
+}
+.tic-info #turn {
+  margin: 18px 0 0;
+  font-size: clamp(18px, 2vw, 23px);
+}
+.tic-info #help {
+  border-top: 1px solid #ebdec6;
+  padding-top: 16px;
+  margin: 18px 0 10px;
+  font-size: 16px;
+  color: #344973;
+}
+.tic-guide {
+  display: flex;
+  justify-content: center;
+  gap: 12%;
+}
+.tic-guide span {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+  width: 19%;
+  aspect-ratio: 1;
+}
+.tic-guide i {
+  border-radius: 25%;
+  background: #e1e8ef;
+}
+.tic-guide .lit {
+  background: #168259;
+}
+.tic-info #after:not(:empty) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 12px 0 0;
+}
+.tic-info #after button {
+  font-size: 15px;
+  min-height: 42px;
+  padding: 8px 12px;
+}
+.tic-info #after button:first-child {
+  background: #0954c6;
+  box-shadow: 0 4px #06358b;
+}
+@media (max-width: 760px) {
+  #play.tic-mode {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 12px 4% 26px;
+    max-width: 530px;
+  }
+  .tic-mode .row {
+    width: 100%;
+    order: -2;
+  }
+  .tic-mode .back {
+    min-height: 38px;
+  }
+  .tic-info {
+    order: -1;
+    width: 100%;
+    padding: 12px 8px;
+    border-radius: 18px;
+  }
+  .tic-info #players {
+    flex-direction: row;
+    gap: 5px;
+  }
+  .tic-info #players div {
+    font-size: clamp(12px, 3.65vw, 16px);
+    padding: 6px 2px;
+    justify-content: center;
+    gap: 4px;
+  }
+  .tic-info .piece {
+    width: 23px;
+  }
+  #play .tic-info #name {
+    font-size: 30px;
+    margin-bottom: 10px;
+  }
+  .tic-info #turn {
+    margin: 7px 0 0;
+  }
+  .tic-info #help {
+    font-size: 14px;
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+  .tic-guide {
+    display: none;
+  }
+  .tic-mode details {
+    margin-top: 12px;
   }
 }

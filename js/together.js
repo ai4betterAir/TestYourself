@@ -868,7 +868,54 @@
         render();
       }, 1450);
   }
+  // Share the same moulded pieces between the grid and the player key.
+  function piece(node, player) {
+    const holder = add(node, "span", "", "piece");
+    holder.setAttribute("aria-hidden", "true");
+    const shape =
+      player === 1 ? "M25 25L75 75M25 75L75 25" : "M50 18a32 32 0 1 0 .01 0Z";
+    const [side, edge, top, glint] =
+      player === 1
+        ? ["#06358b", "#0954c6", "#188bfa", "#9ae6ff"]
+        : ["#a63705", "#dc5109", "#ff8519", "#ffed9b"];
+    const stroke = (c, w, y) =>
+      `<path d="${shape}" transform="translate(0 ${y})" stroke="${c}" stroke-width="${w}"/>`;
+    holder.innerHTML = `<svg viewBox="0 0 100 100" fill="none" stroke-linecap="round">${stroke(side, 22, 5)}${stroke(edge, 22, 1)}${stroke(glint, 19, -1)}${stroke(top, 19, 1)}${stroke("white", 2, -6).replace("stroke-width", 'opacity=".36" stroke-width')}</svg>`;
+  }
+  function ticPanel(labels, s) {
+    const panel =
+      $("play").querySelector(".tic-info") ||
+      add($("play"), "div", "", "tic-info");
+    panel.querySelector(".tic-guide")?.remove();
+    panel.append($("name"), $("players"), $("turn"), $("help"), $("after"));
+    Array.from($("players").children).forEach((el, i) => {
+      el.replaceChildren();
+      piece(el, i + 1);
+      add(el, "span", labels[i]);
+      el.setAttribute("aria-label", labels[i] + (i ? " plays O" : " plays X"));
+    });
+    $("turn").textContent += s.w ? "" : s.t === 1 ? " · X" : " · O";
+    const guide = add(panel, "div", "", "tic-guide");
+    guide.setAttribute("aria-hidden", "true");
+    for (const line of [
+      [3, 4, 5],
+      [1, 4, 7],
+      [0, 4, 8],
+    ]) {
+      const sample = add(guide, "span");
+      for (let i = 0; i < 9; i++)
+        add(sample, "i", "", line.includes(i) ? "lit" : "");
+    }
+    guide.hidden = !!s.w;
+  }
   function render() {
+    const panel = $("play").querySelector(".tic-info");
+    if (panel && game !== "tic") {
+      $("table").before($("name"), $("players"), $("turn"));
+      $("table").after($("help"), $("after"));
+      panel.remove();
+    }
+    $("play").classList.toggle("tic-mode", game === "tic");
     const s = state,
       { t, w, points, b } = s,
       table = $("table"),
@@ -881,6 +928,7 @@
     $("safety").hidden = !online;
     const can = !w && !s.miss && (mode === "local" || side === t);
     Array.from($("players").children).forEach((el, i) => {
+      el.removeAttribute("aria-label");
       el.className = (!w && t === i + 1) || w === i + 1 ? "active" : "";
       el.textContent =
         labels[i] +
@@ -929,7 +977,7 @@
         const desc = memory
           ? symbols[v] || "Hidden"
           : v
-            ? labels[v - 1]
+            ? labels[v - 1] + (game === "tic" ? (v === 1 ? ", X" : ", O") : "")
             : "Empty";
         const el = cell(
           m,
@@ -943,7 +991,7 @@
         );
         if (v) {
           el.classList.add("p" + v);
-          if (game === "tic") add(el, "b");
+          if (game === "tic") piece(el, v);
           if (s.line?.includes(i)) el.classList.add("winner");
           if (s.last === i) el.classList.add("new");
         }
@@ -963,6 +1011,15 @@
         help =
           (s.right ? "Correct! " : "The answer was ") + s.prev + ". " + help;
     }
+    if (game === "tic") {
+      ticPanel(labels, s);
+
+      help = w
+        ? w === 3
+          ? "All nine squares are full."
+          : "Three in a row!"
+        : "Get three in a row.";
+    }
     $("help").textContent = help;
     $("after").replaceChildren();
     if (w) {
@@ -972,6 +1029,6 @@
     } else if (mode === "cpu" && t === 2 && !s.miss)
       timer = setTimeout(() => move(bot()), 850 + delay);
   }
-  if (query.get("game") === "race") choose("race");
+  if (["race", "tic"].includes(query.get("game"))) choose(query.get("game"));
   connect();
 })();
