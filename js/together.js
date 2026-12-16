@@ -892,7 +892,7 @@
       el.replaceChildren();
       piece(el, i + 1);
       add(el, "span", labels[i]);
-      el.setAttribute("aria-label", labels[i] + (i ? " plays O" : " plays X"));
+      el.setAttribute("aria-label", labels[i] + (i ? ", O" : ", X"));
     });
     $("turn").textContent += s.w ? "" : s.t === 1 ? " · X" : " · O";
     const guide = add(panel, "div", "", "tic-guide");
