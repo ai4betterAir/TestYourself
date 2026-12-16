@@ -211,8 +211,7 @@
       <button type="button" data-mode="test">Test</button>
     </div></div>
     <div class="yp-book" id="activity">
-      <div class="yp-scene"></div>
-      <div class="yp-panel">
+      <div class="yp-scene">
         <div class="yp-bar">
           <span class="yp-stage" tabindex="-1"></span>
           <button type="button" class="yp-listen">
@@ -220,19 +219,23 @@
             <span>Listen</span>
           </button>
         </div>
-        <div class="yp-progress" aria-hidden="true"><div></div></div>
-        <div class="yp-content" aria-live="polite"></div>
+        <div class="yp-picture"></div>
       </div>
-      <div class="yp-responses" role="group" aria-label="Answers and lesson controls">
-        <div class="yp-options"></div>
+      <div class="yp-progress" aria-hidden="true"><div></div></div>
+      <div class="yp-panel">
+        <div class="yp-content" aria-live="polite"></div>
         <div class="yp-feedback" role="status"></div>
-        <div class="yp-audio-note" role="status"></div>
+        <div class="yp-working" aria-live="polite"></div>
+        <div class="yp-options"></div>
         <div class="yp-buttons"></div>
+        <div class="yp-audio-note" role="status"></div>
       </div>
     </div>
     <nav class="yp-links" aria-label="Lesson links"></nav>`;
   const find = selector => section.querySelector(selector);
   const display = find('.yp-scene');
+  const pictureArea = find('.yp-picture');
+  const working = find('.yp-working');
   const listen = find('.yp-listen');
   const options = find('.yp-options');
   const note = find('.yp-feedback');
@@ -338,9 +341,8 @@
     const {bg,alt,type,content} = picture;
     display.style.backgroundImage = 'url("assets/k-games/'+bg+'.webp")';
     display.classList.toggle('yp-guided',help);
-    display.innerHTML = `<div role="img" aria-label="${alt}" class="yp-board ${type}">${content}</div>`;
+    pictureArea.innerHTML = `<div role="img" aria-label="${alt}" class="yp-board ${type}">${content}</div>`;
     if (help) {
-      const working = line(display,'','yp-working');
       current().working.forEach(s=>line(working,s));
     }
   }
@@ -581,7 +583,7 @@
   function render(speak=true) {
     stop();
     playlist=[];
-    [box,options,controls,note,audioNote].forEach(el=>el.replaceChildren());
+    [box,working,options,controls,note,audioNote].forEach(el=>el.replaceChildren());
     section.querySelectorAll('[data-mode]').forEach(b=>{
       b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
       b.disabled=started&&b.dataset.mode!=='test';
