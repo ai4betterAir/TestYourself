@@ -97,14 +97,19 @@ window.addEventListener('load',()=>document.documentElement.classList.remove('pr
   if (year !== '1' || !['maths', 'english', 'reading'].includes(subject) || (hub && subject === 'reading')) return;
   const css = document.createElement('link');
   css.rel = 'stylesheet';
-  css.href = 'css/year1-pictures.css?v=1';
+  css.href = 'css/year1-pictures.css?v=2';
   document.head.append(css);
-  const pictures = document.createElement('script');
-  pictures.src = 'js/year1-pictures.js?v=1';
-  window.topicLayoutReady = Promise.all([window.topicLayoutReady, new Promise(resolve => {
-    pictures.onload = pictures.onerror = resolve;
-    document.body.append(pictures);
-  })]);
+  const load = src => new Promise(resolve => {
+    const script = document.createElement('script');
+    script.src = src;
+    script.onload = script.onerror = resolve;
+    document.body.append(script);
+  });
+  window.topicLayoutReady = Promise.all([
+    window.topicLayoutReady,
+    load('js/year1-questions.js?v=2'),
+    load('js/year1-voice.js?v=2')
+  ]).then(() => load('js/year1-pictures.js?v=2'));
 })();
 </script>
 <script defer src="js/fraction-display.js?v=20261118"></script>

@@ -66,7 +66,7 @@ if (lesson) {
 <script src="js/year2-bank.js"></script>
 <script src="js/kindy-bank.js?v=3"></script>
 <script src="js/topic-maths-config.js?v=20261118"></script>
-<script>if(window.TOPIC_MATHS){const css=document.createElement("link");css.rel="stylesheet";css.href="css/topic-addsub.css?v=20261118";document.head.append(css);const js=document.createElement("script");js.src="js/topic-addsub.js?v=20261118";window.topicLayoutReady=new Promise(resolve=>{js.onload=resolve;js.onerror=resolve});document.body.append(js);}</script>
+<script>if(window.TOPIC_MATHS && year!=='1'){const css=document.createElement("link");css.rel="stylesheet";css.href="css/topic-addsub.css?v=20261118";document.head.append(css);const js=document.createElement("script");js.src="js/topic-addsub.js?v=20261118";window.topicLayoutReady=new Promise(resolve=>{js.onload=resolve;js.onerror=resolve});document.body.append(js);}</script>
 <script>
 (() => {
   const q = new URLSearchParams(location.search);
@@ -94,14 +94,19 @@ if (lesson) {
   if (year !== '1' || !['maths', 'english', 'reading'].includes(subject) || (hub && subject === 'reading')) return;
   const css = document.createElement('link');
   css.rel = 'stylesheet';
-  css.href = 'css/year1-pictures.css?v=1';
+  css.href = 'css/year1-pictures.css?v=2';
   document.head.append(css);
-  const pictures = document.createElement('script');
-  pictures.src = 'js/year1-pictures.js?v=1';
-  window.topicLayoutReady = Promise.all([window.topicLayoutReady, new Promise(resolve => {
-    pictures.onload = pictures.onerror = resolve;
-    document.body.append(pictures);
-  })]);
+  const load = src => new Promise(resolve => {
+    const script = document.createElement('script');
+    script.src = src;
+    script.onload = script.onerror = resolve;
+    document.body.append(script);
+  });
+  window.topicLayoutReady = Promise.all([
+    window.topicLayoutReady,
+    load('js/year1-questions.js?v=2'),
+    load('js/year1-voice.js?v=2')
+  ]).then(() => load('js/year1-pictures.js?v=2'));
 })();
 </script>
 <script defer src="js/fraction-display.js?v=20261118"></script>

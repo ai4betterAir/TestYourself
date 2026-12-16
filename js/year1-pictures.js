@@ -4,7 +4,7 @@
   const params = new URLSearchParams(location.search);
   const subject = hub ? document.body.dataset.subject : params.get('subject');
   const hero = document.querySelector(hub ? '.maths-hero' : '.early-hero');
-  if (!hero) return;
+  if (!hero || !window.YearOneQuestions) return;
 
   const repeat = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join('');
   const objects = ['apple', 'flower', 'star', 'ball', 'fish', 'unit'];
@@ -16,7 +16,7 @@
     `<div class="yp-group">${repeat(n, i => art(name, i, i >= n - gone ? 'yp-away' : ''))}</div>`;
   const frame = (count, start) => `<div class="yp-stack"><div class="yp-frame">
     ${repeat(10, i => `<span>${i < count ? art('apple', i + start) : ''}</span>`)}
-    </div><b>${count === 10 ? '1 ten' : count + ' ones'}</b></div>`;
+    </div><b>${count === 10 ? '1 ten' : count + (count === 1 ? ' one' : ' ones')}</b></div>`;
   const tens = (n, ones) => scene('orchard', n + ' full groups of ten apples' + (ones ? ' and ' + ones + ' extra apples' : ''),
     repeat(n, i => frame(10, i * 10)) + (ones ? frame(ones, n * 10) : ''), 'yp-tens');
   const shapes = (sequence) => scene('desk', sequence.join(', ').replace('?', 'blank'),
@@ -40,62 +40,52 @@
       `<div><b>${pet === 'cat' ? 'Cats' : 'Dogs'}</b>${repeat(5, i => `<span>${i < n ? art(pet,i) : ''}</span>`)}</div>`).join(''), 'yp-chart');
   const pond = (n, more = 0) => meadow(`${n} ducks` + (more ? ` and ${more} more joining them` : '') + ' at the pond',
     repeat(n + more, i => art('duck',i,i >= n ? 'yp-join' : '')), 'pond');
-  const step = (picture, model, line, voice) => ({ picture, model, line, voice });
-  const quiz = (picture, line, choices, answer, hint, why) => ({ picture, line, choices, answer, hint, why });
+  const step = (picture, model, line) => ({ picture, model, line });
   const maths = [
     [
       step(tens(1,0), '10', 'Tap the box to count. Two rows of five make one ten.'),
-      step(tens(2,0), '10 + 10 = 20', 'Count the full boxes. Ten, twenty.', 'Ten plus ten is twenty. We have two tens.'),
-      step(tens(2,3), '20 + 3 = 23', 'Count on from 20. Say 21, 22, 23.', 'Twenty plus three is twenty-three. Count on from twenty. Twenty-one, twenty-two, twenty-three.'),
-      quiz(tens(1,4), 'How many apples are here?', ['41','14','10'], '14', 'Start at ten. Count the extra apples.', 'One ten and four ones make 14.')
+      step(tens(2,0), '10 + 10 = 20', 'Count the full boxes. Ten, twenty.'),
+      step(tens(2,3), '20 + 3 = 23', 'Count on from 20. Say 21, 22, 23.'),
     ],
     [
       step(scene('orchard','Three apples',group('apple',3)), '3 apples', 'Point to each apple. Count with me.'),
-      step(scene('orchard','Three apples and two more apples',group('apple',3)+'<strong>+</strong>'+group('apple',2)), '3 + 2', 'Two more apples join the group.', 'Three plus two. Two more apples join the group.'),
-      step(scene('orchard','Five apples together',group('apple',5)), '3 + 2 = 5', 'Start at three. Count on. Four, five!', 'Three plus two makes five. Start at three. Four, five!'),
-      quiz(scene('orchard','Four apples and two more',group('apple',4)+'<strong>+</strong>'+group('apple',2)), 'What is four plus two?', ['5','7','6'], '6', 'Start at four. Count two more.', 'Four, five, six! There are six apples.')
+      step(scene('orchard','Three apples and two more apples',group('apple',3)+'<strong>+</strong>'+group('apple',2)), '3 + 2', 'Two more apples join the group.'),
+      step(scene('orchard','Five apples together',group('apple',5)), '3 + 2 = 5', 'Start at three. Count on. Four, five!'),
     ],
     [
       step(scene('desk','Six balls',group('ball',6)), '6 balls', 'Six balls are on the table.'),
-      step(scene('desk','Two of six balls roll away',group('ball',6,2)), '6 − 2', 'Two roll away. Count the balls still here.', 'Six take away two. Two roll away. Count the balls still here.'),
-      step(scene('desk','Four balls left',group('ball',4)), '6 − 2 = 4', 'Count back from six. Five, four.', 'Six take away two leaves four. Count back from six. Five, four.'),
-      quiz(scene('desk','Five balls with two rolling away',group('ball',5,2)), 'Two of five balls roll away. How many are left?', ['3','2','4'], '3', 'Count only the balls that stay.', 'Five take away two leaves three.')
+      step(scene('desk','Two of six balls roll away',group('ball',6,2)), '6 − 2', 'Two roll away. Count the balls still here.'),
+      step(scene('desk','Four balls left',group('ball',4)), '6 − 2 = 4', 'Count back from six. Five, four.'),
     ],
     [
       step(shapes(['circle','square']), 'Circle, square', 'A circle is round. A square has four equal sides.'),
       step(shapes(['circle','square','circle','square']), 'Say it twice', 'Circle, square. Circle, square. The pair repeats.'),
       step(shapes(['circle','square','circle','square','circle']), 'Circle again!', 'After each square comes a circle.'),
-      quiz(shapes(['square','circle','square','circle','?']), 'Which shape comes next?', ['Circle','Square'], 'Square', 'Say the first pair. Then start it again.', 'Square, circle. Square, circle. Square!')
     ],
     [
       step(ribbons(3,2), 'Line them up', 'Start both ribbons at the same line.'),
       step(ribbons(5,3), '5 blocks', 'Count the blocks under the red ribbon. Leave no gaps.'),
       step(ribbons(5,3), '5 is more than 3', 'The red ribbon reaches further. It is longer.'),
-      quiz(ribbons(2,4), 'Which ribbon is longer?', ['Red','Blue'], 'Blue', 'Start at the line. Which reaches further?', 'Blue is four blocks long. Red is only two.')
     ],
     [
       step(coins(5), '5 cents', 'Look for the number on the coin.'),
-      step(coins(5,5), '5 + 5 = 10', 'Count by fives. Five cents, ten cents.', 'Five plus five makes ten. Count by fives. Five cents, ten cents.'),
+      step(coins(5,5), '5 + 5 = 10', 'Count by fives. Five cents, ten cents.'),
       step(coins(10,5), '15 cents', 'Start at ten cents. Add five more cents.'),
-      quiz(coins(5,5,5), 'How much money is here?', ['10 cents','20 cents','15 cents'], '15 cents', 'Count each coin in fives.', 'Five, ten, fifteen cents!')
     ],
     [
       step(clock(3), '3 o’clock', 'The long hand points to 12. The short hand points to 3.'),
       step(clock(4), '4 o’clock', 'The short hand has moved to 4. A whole hour has passed.'),
       step(clock(4,true), 'Half past 4', 'The long hand points to 6. The short hand is halfway to 5.'),
-      quiz(clock(2,true), 'What time is it?', ['Half past 2','2 o’clock'], 'Half past 2', 'Look at the long hand. Is it at 12 or 6?', 'The long hand is at 6. The short hand has passed 2.')
     ],
     [
       step(chart(3,0), '3 votes', 'Each picture stands for one vote. Three children chose cats.'),
       step(chart(3,2), '2 more votes', 'Two children chose dogs. Put their votes in a new row.'),
       step(chart(3,2), '3 is more than 2', 'Match each dog to a cat above it. One cat has no match.'),
-      quiz(chart(2,4), 'Which pet got more votes?', ['Cats','Dogs'], 'Dogs', 'Count the pictures in each row.', 'Dogs got four votes. Cats got two.')
     ],
     [
       step(pond(3), '3 ducks', 'Three ducks swim in a pond.'),
       step(pond(3,2), '2 more ducks', 'Two friends swim over. Do we have more ducks or fewer?'),
-      step(pond(5), '3 + 2 = 5', 'They joined us, so we add. Now there are five.', 'Three plus two is five. They joined us, so we add.'),
-      quiz(pond(4,2), 'Four ducks swim. Two more join in. How many now?', ['6','4','2'], '6', 'Count the first four, then the two friends.', 'Four and two more make six ducks.')
+      step(pond(5), '3 + 2 = 5', 'They joined us, so we add. Now there are five.'),
     ]
   ];
 
@@ -109,37 +99,31 @@
       step(rabbit(), 'The rabbit', 'Who can you see? Tap a word to hear it.'),
       step(rabbit(true), 'hops', 'What does the rabbit do? Say the action.'),
       step(rabbit(true), 'The rabbit hops.', 'Now we know who and what they do. Read it with me.'),
-      quiz(rabbit(true), 'Which one tells the whole idea?', ['The rabbit','The rabbit hops.'], 'The rabbit hops.', 'Look for the word that tells what the rabbit does.', 'The rabbit hops. That is a whole sentence!')
     ],
     [
       step(frog(), 'frog', 'A noun names something. Frog names this animal.'),
       step(frog(true), 'jumps', 'A verb can tell us what happens. Watch the frog jump.'),
       step(frog(true), 'The frog jumps.', 'Frog names the animal. Jumps tells what it does.'),
-      quiz(rabbit(true), 'The rabbit hops. Which word shows the action?', ['hops','rabbit'], 'hops', 'Which word tells what the rabbit does?', 'Hops is the action word.')
     ],
     [
       step(pet('cat'), 'cat', 'Say cat slowly. Listen for three sounds.'),
-      step(pet('cat'), 'c a t', 'Tap each letter to hear its sound. Then blend the sounds.', 'Tap each letter to hear its sound. Then blend the sounds. Cat.'),
-      step(pet('bat'), 'b a t', 'Swap the first letter. Cat becomes bat.', 'Swap the first letter. Cat becomes bat.'),
-      quiz(pet('cat'), 'Which word says cat?', ['bat','cut','cat'], 'cat', 'Look for c at the start and a in the middle.', 'C, A, T spells cat.')
+      step(pet('cat'), 'cat', 'Say the sounds slowly. Blend them to read cat.'),
+      step(pet('bat'), 'bat', 'Swap the first letter. Cat becomes bat.'),
     ],
     [
       step(cat(), 'I see a cat.', 'Look at the picture. Say what you see.'),
       step(cat(), 'I see a cat.', 'Write your idea. Start with a capital. End with a full stop.'),
       step(cat(true), 'A ball rolls by.', 'Something new happens. Add one more sentence.'),
-      quiz(cat(true), 'Which sentence could come next in our cat story?', ['The cat taps the ball.','I pack my bag.'], 'The cat taps the ball.', 'Keep the cat and the ball in your story.', 'Now read your story from the start.')
     ],
     [
       step(pet('dog'), 'dog', 'Listen to the start of dog.'),
       step(pet('duck'), 'duck', 'Duck starts with the same sound as dog.'),
-      step(scene('desk','A dog and a duck',art('dog')+art('duck',1),'yp-pet'), 'dog duck', 'Both start with d. Tap the words and say them slowly.', 'Dog. Duck. Both start with the same sound. Tap the words and say them slowly.'),
-      quiz(scene('desk','A duck and a cat',art('duck')+art('cat',1),'yp-pet'), 'Which word starts like dog?', ['cat','duck'], 'duck', 'Say dog. Now say duck and cat.', 'Dog and duck both begin with d.')
+      step(scene('desk','A dog and a duck',art('dog')+art('duck',1),'yp-pet'), 'dog duck', 'Both start with d. Say both words slowly.'),
     ],
     [
       step(bird(), 'A bird sits.', 'Start with a capital letter. A full stop ends this telling sentence.'),
       step(bird(true), 'Can it fly?', 'This asks something. End it with a question mark.'),
       step(bird(true), 'It can fly.', 'This tells us the answer. Use a full stop.'),
-      quiz(bird(), 'Can you see the bird? Which mark ends a question?', ['?','.'], '?', 'Find the mark with a curve and a dot.', 'A question ends with a question mark.')
     ]
   ];
 
@@ -152,312 +136,490 @@
       step(dog(), 'This is Pip.', 'Read with me. Point to Pip.'),
       step(dog(true), 'Pip sees a ball.', 'Point to the word ball. Tap it to hear it.'),
       step(dog(true), 'The ball rolls.', 'What happened to the ball? Show me with your hand.'),
-      quiz(dog(true), 'What did Pip see?', ['A ball','A hat'], 'A ball', 'Read it again. Pip sees a ball.', 'Pip saw a ball. You found the clue!')
     ],
     [
       step(bee(), 'A bee visits a flower.', 'Who is this about?'),
       step(bee(2), 'More bees come.', 'What animal do we keep reading about?'),
       step(bee(2), 'Bees sip nectar.', 'Nectar is sweet juice in a flower.'),
-      quiz(bee(2), 'What is the whole story about?', ['Birds in a nest','Bees at a flower'], 'Bees at a flower', 'Think about what you saw on every page.', 'The bees visit a flower for nectar.')
     ],
     [
       step(rabbit(), 'Meet Dot.', 'Dot is a rabbit. She is in our story.'),
       step(bird(), 'Meet Blue.', 'Blue is a bird. He is in the story too.'),
       step(meadow('A bird and a rabbit',art('bird')+art('rabbit',1)), 'Dot and Blue play.', 'The people or animals in a story are its characters.'),
-      quiz(bird(), 'Who is the bird in our story?', ['Dot','Blue'], 'Blue', 'Dot is the rabbit. Who is her friend?', 'Blue is the bird. Dot is the rabbit.')
     ],
     [
       step(bird(), 'First, a bird sits.', 'First tells us how the story starts.'),
       step(bird(true), 'Next, it flies up.', 'Next tells us what happens after that.'),
       step(bird(), 'Last, it comes back.', 'Last tells us how the story ends.'),
-      quiz(bird(), 'What did the bird do last?', ['It came back.','It flew up.'], 'It came back.', 'Think about the end of the story.', 'The bird came back to the nest.')
     ],
     [
       step(pond(2), 'Two ducks swim.', 'Let’s find out how many ducks there are.'),
       step(pond(2), 'Two ducks swim.', 'Find the word that tells how many. Tap it to hear it.'),
       step(pond(2), 'Two', 'The first word gives us the answer.'),
-      quiz(pond(3), 'Three ducks swim. Which word tells how many?', ['swim','ducks','Three'], 'Three', 'Look at the first word.', 'Three tells us how many ducks swim.')
     ],
     [
       step(meadow('A small ant beside a large flower',art('ant',0,'yp-tiny')+art('flower')), 'A tiny ant runs.', 'What could tiny mean?'),
       step(meadow('A small ant next to a big apple',art('ant',0,'yp-tiny')+art('apple')), 'It is so small!', 'Small is a clue. The ant is much smaller than the apple.'),
       step(meadow('A small ant and a big elephant',art('ant',0,'yp-tiny')+art('elephant')), 'The ant is tiny.', 'Tiny means very small.'),
-      quiz(meadow('A small ant and a big elephant',art('ant',0,'yp-tiny')+art('elephant')), 'Which animal is tiny?', ['The elephant','The ant'], 'The ant', 'Look for the very small animal.', 'The ant is tiny. The elephant is huge!')
     ]
   ];
 
+
   const index = hub ? 0 : Number(params.get('lesson'));
-  const pages = { maths, english, reading }[subject]?.[index];
-  if (!pages) return;
-  const isMaths = subject === 'maths';
-  const heading = hero.querySelector('h1');
-  const crumbs = hero.querySelector(hub ? '.maths-crumb' : '.crumb');
-  const action = hero.querySelector(hub ? '.maths-primary' : '.action');
-  const destination = hub ? document.querySelector('.maths-topic[href*="lesson=0"]').href + '#activity' : '#activity';
+  const key = subject + index;
+  const unit = window.YearOneQuestions[key];
+  const pages = {maths, english, reading}[subject]?.[index];
+  if (!unit || !pages) return;
+
+  // Always draw from the same item that supplied the prompt and answer.
+  function questionScene(q, help) {
+    const [type,a,b] = q.picture;
+    const counters = (object,n,offset=0,remove=0) =>
+      `<div class="yp-counters" style="--cols:${Math.min(n,5)}">` +
+      repeat(n,i=>`<span class="${i>=n-remove?'yp-out':''}">${art(object,i+offset)}</span>`) + '</div>';
+    const pair = (object,bg) => scene(bg, a+' and '+b+' more',
+      counters(object,a)+'<b>+</b>'+counters(object,b,a), 'yp-pair');
+    switch (type) {
+      case 'tens': return tens(a,b);
+      case 'add': return pair('apple','orchard');
+      case 'take': return scene('desk', a+' balls. Take away '+b, counters('ball',a,0,help?b:0),'yp-subtract');
+      case 'ducks': return pair('duck','pond');
+      case 'pattern': {
+        const names = {c:'circle',s:'square',t:'triangle'};
+        const seq = [...a].map(c=>names[c]);
+        const model = shapes([...seq,help?names[a[a.length%b]]:'?']);
+        model.type += ' yp-pattern yp-block'+b;
+        return model;
+      }
+      case 'measure': return ribbons(a,b);
+      case 'coins': return coins(...q.picture.slice(1));
+      case 'clock': return clock(a,b);
+      case 'graph': return chart(a,b);
+      case 'book': return help?pet(a):meadow('An open storybook','','story');
+      case 'pet': return pet(a);
+    }
+  }
+
   const section = document.createElement('section');
   section.className = 'yp-lesson';
-  section.setAttribute('aria-label', 'Picture lesson');
+  section.setAttribute('aria-label','Year 1 picture lesson');
   section.innerHTML = `
-    <div class="yp-top"><div></div></div>
-    <div class="yp-book">
+    <div class="yp-top"><div></div><div class="yp-modes" aria-label="Choose an activity" role="group">
+      <button type="button" data-mode="lesson">Lesson</button>
+      <button type="button" data-mode="learn">Learn</button>
+      <button type="button" data-mode="practice">Practice</button>
+      <button type="button" data-mode="test">Test</button>
+    </div></div>
+    <div class="yp-book" id="activity">
       <div class="yp-scene"></div>
       <div class="yp-panel">
         <div class="yp-bar">
-          <span class="yp-stage"></span>
+          <span class="yp-stage" tabindex="-1"></span>
           <button type="button" class="yp-listen">
             <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/></svg>
             <span>Listen</span>
           </button>
         </div>
-        <div class="yp-content" aria-live="polite" aria-atomic="true"></div>
+        <div class="yp-progress" aria-hidden="true"><div></div></div>
+        <div class="yp-content" aria-live="polite"></div>
         <div class="yp-options"></div>
         <div class="yp-feedback" role="status"></div>
         <div class="yp-audio-note" role="status"></div>
-        <div class="yp-buttons">
-          <button type="button" class="yp-back">← Back</button>
-          <button type="button" class="yp-replay">Replay</button>
-          <button type="button" class="yp-next">Next →</button>
-          <a class="yp-finish" href="#activity">Try more →</a>
-        </div>
+        <div class="yp-buttons"></div>
       </div>
-    </div>`;
+    </div>
+    <nav class="yp-links" aria-label="Lesson links"></nav>`;
   const find = selector => section.querySelector(selector);
-  const top = find('.yp-top');
-  top.firstChild.append(crumbs,heading);
-  if (hub) {
-    const topic = document.createElement('span');
-    topic.textContent = ' · ' + (isMaths ? 'Tens and ones' : 'Sentences');
-    heading.append(topic);
-  }
-  action.classList.add('yp-skip');
-  top.append(action);
   const display = find('.yp-scene');
   const listen = find('.yp-listen');
-  const next = find('.yp-next');
-  const back = find('.yp-back');
-  const finish = find('.yp-finish');
-  finish.href = destination;
   const options = find('.yp-options');
   const note = find('.yp-feedback');
+  const box = find('.yp-content');
+  const controls = find('.yp-buttons');
+  const stage = find('.yp-stage');
   const audioNote = find('.yp-audio-note');
-  let position = 0;
-  let spoken = '';
-  let playId = 0;
-  let audio;
-  let autoRead = false;
-  let context, counting, sourceNode;
-  // The shared narration track stores individual numbers as timed segments.
-  async function countAloud(number, id, done) {
-    context ??= new (window.AudioContext || window.webkitAudioContext)();
-    await context.resume();
-    await import('./k-narration.js?v=9510feba3eac');
-    const [file, offset, length] = window.kVoice['n' + number];
-    counting ??= fetch('assets/k-maths/' + file + '.mp3')
-      .then(response => response.arrayBuffer())
-      .then(bytes => context.decodeAudioData(bytes))
-      .catch(error => { counting = null; throw error; });
-    const buffer = await counting;
-    if (id !== playId) return;
-    sourceNode = context.createBufferSource();
-    sourceNode.buffer = buffer;
-    sourceNode.connect(context.destination);
-    sourceNode.onended = done;
-    sourceNode.start(0, offset, length);
+  const top = find('.yp-top');
+  const heading = hero.querySelector('h1');
+  top.firstChild.append(hero.querySelector(hub ? '.maths-crumb' : '.crumb'),heading);
+  if (hub) {
+    const topic = document.createElement('span');
+    topic.textContent = ' · '+(subject==='maths'?'Tens and ones':'Sentences');
+    heading.append(topic);
+    find('.yp-links').append(hero.querySelector('.maths-primary'),hero.querySelector('.maths-secondary'));
+  } else {
+    const nav = document.querySelector('.early-next');
+    if (nav) {
+      // Keep the reading library and topic navigation. Never route phonics into general grammar.
+      for (const a of [...nav.querySelectorAll('a')]) {
+        if (!a.href.includes('practice.html')) find('.yp-links').append(a);
+      }
+      nav.remove();
+    }
+    document.querySelector('.early-work')?.remove();
   }
-  const synth = window.speechSynthesis;
+  const goal = document.createElement('div');
+  goal.className = 'yp-goal';
+  goal.textContent = unit.goal;
+  top.firstChild.append(goal);
+
+  // Masrur recordings only. Buffer a track on first use and stop it when the page changes.
+  const audio = window.YearOneVoice;
+  const voice = audio?.units[key];
+  const buffers = new Map();
+  let context, generation = 0, sources = [], autoRead = false, muted = false, playlist = [];
   function stop() {
-    playId++;
-    sourceNode?.stop();
-    sourceNode = null;
-    audio?.pause();
-    audio = null;
-    if (listen.querySelector('span').textContent === 'Stop') synth?.cancel();
+    generation++;
+    for (const node of sources) { node.onended = null; node.stop(); }
+    sources = [];
     listen.querySelector('span').textContent = 'Listen';
-    section.querySelector('.yp-speaking')?.classList.remove('yp-speaking');
+    section.querySelectorAll('.yp-speaking').forEach(el=>el.classList.remove('yp-speaking'));
   }
-  // Reuse Kindergarten recordings for isolated sounds, especially short a.
-  // Never read a letter name in place of its sound.
-  async function say(text, tile, sound = false) {
+  async function play(ids, tile) {
     stop();
+    const token = generation;
     audioNote.textContent = '';
-    const id = playId;
-    const done = () => { if (id === playId) stop(); };
-    const unavailable = () => {
-      if (id !== playId) return;
-      done();
-      audioNote.textContent = 'Sound is unavailable. Read along with a grown-up.';
-    };
-    tile?.classList.add('yp-speaking');
     listen.querySelector('span').textContent = 'Stop';
-    const word = text.toLowerCase().replace(/[.,?!]$/,'');
-    const clip = { dog:['d','one'], duck:['d','two'], cat:['c','one'], rabbit:['r','one'], frog:['f','two'], ball:['b','one'] }[word];
-    if (/^(?:[1-9]|10)$/.test(text)) {
-      try {
-        return await countAloud(text, id, done);
-      } catch {
-        if (id !== playId) return;
-      }
-    }
-    if (text.startsWith('Well done! ')) {
-      try {
-        audio = new Audio('assets/shared-voice/739a6e75bfe175.mp3');
-        audio.onended = () => { if (id === playId) say(text.slice(11)); };
-        await audio.play();
-        return;
-      } catch {
-        if (id !== playId) return;
-      }
-    }
-    if (sound || clip) {
-      try {
-        let source = 'assets/k-english/a/short.mp3';
-        if (word !== 'a') {
-          const [letter,key] = sound ? [word,'sound'] : clip;
-          const pack = await fetch('assets/k-english/letters/' + letter + '.json').then(r => r.json());
-          if (id !== playId) return;
-          source = 'data:audio/mpeg;base64,' + pack[key];
+    tile?.classList.add('yp-speaking');
+    try {
+      if (!ids?.length || !voice) throw Error('No recording');
+      context ??= new (window.AudioContext || window.webkitAudioContext)();
+      await context.resume();
+      const clips = await Promise.all(ids.map(async id=>{
+        const [file,offset,duration] = audio.tracks[id];
+        if (!buffers.has(file)) {
+          const download = fetch('assets/year1-voice/'+audio.files[file]+'.mp3')
+            .then(r=>{ if (!r.ok) throw Error('Audio unavailable'); return r.arrayBuffer(); })
+            .then(b=>context.decodeAudioData(b))
+            .catch(e=>{buffers.delete(file);throw e;});
+          buffers.set(file,download);
         }
-        audio = new Audio(source);
-        audio.onended = done;
-        await audio.play();
-        return;
-      } catch {
-        if (id !== playId) return;
-        if (sound) return unavailable();
+        return [await buffers.get(file),offset/1000,duration/1000];
+      }));
+      if (token!==generation) return;
+      let when = context.currentTime + .04;
+      for (const [buffer,offset,duration] of clips) {
+        const node = context.createBufferSource();
+        node.buffer = buffer;
+        node.connect(context.destination);
+        node.start(when,offset,duration);
+        sources.push(node);
+        when += duration + .16;
       }
+      sources.at(-1).onended = () => { if (token===generation) stop(); };
+    } catch {
+      if (token!==generation) return;
+      stop();
+      audioNote.textContent = 'Masrur’s recording could not load. Tap Listen to try again.';
     }
-    if (!synth || !window.SpeechSynthesisUtterance) return unavailable();
-    const msg = new SpeechSynthesisUtterance(text);
-    const voices = synth.getVoices().filter(v => /^en[-_]/i.test(v.lang));
-    const rank = v => (/natural|enhanced|premium|neural/i.test(v.name) ? 6 : 0) +
-      (/en.AU/i.test(v.lang) ? 3 : /en.GB/i.test(v.lang) ? 2 : v.default ? 1 : 0);
-    const voice = voices.sort((a,b) => rank(b) - rank(a))[0];
-    if (voice) msg.voice = voice;
-    msg.lang = voice?.lang || 'en-AU';
-    msg.rate = .86;
-    msg.onend = done;
-    msg.onerror = unavailable;
-    synth.speak(msg);
   }
-  function draw() {
-    const page = pages[position];
-    const { bg, alt, content, type } = page.picture;
-    display.style.backgroundImage = 'url("assets/k-games/' + bg + '.webp")';
+  listen.onclick = () => {
+    if (listen.querySelector('span').textContent==='Stop') { autoRead=false; muted=true; stop(); }
+    else { autoRead=true; muted=false; play(playlist); }
+  };
+  function button(parent, label, css, handler) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = css;
+    b.textContent = label;
+    b.onclick = handler;
+    parent.append(b);
+    return b;
+  }
+  function line(parent, text, css='') {
+    const e = document.createElement('div');
+    e.className = css;
+    e.textContent = text;
+    parent.append(e);
+    return e;
+  }
+  function draw(picture,help=false) {
+    const {bg,alt,type,content} = picture;
+    display.style.backgroundImage = 'url("assets/k-games/'+bg+'.webp")';
+    display.classList.toggle('yp-guided',help);
     display.innerHTML = `<div role="img" aria-label="${alt}" class="yp-board ${type}">${content}</div>`;
-    if (isMaths && index === 0 && position === 0) {
-      const board = find('.yp-board');
-      board.removeAttribute('role');
-      board.removeAttribute('aria-label');
-      const frame = find('.yp-frame');
-      const apples = frame.querySelectorAll('span');
-      const label = find('.yp-stack b');
-      label.setAttribute('aria-live', 'polite');
-      const counter = document.createElement('button');
-      counter.type = 'button';
-      counter.className = 'yp-count';
-      counter.setAttribute('aria-label', 'Count the next apple');
-      frame.replaceWith(counter);
-      counter.append(frame);
-      let n = 0;
-      counter.onclick = () => {
-        if (n === apples.length) {
-          apples.forEach(cell => cell.classList.remove('yp-counted'));
-          n = 0;
-        }
-        apples[n++].classList.add('yp-counted');
-        label.textContent = n === 10 ? '10 apples = 1 ten' : n + (n === 1 ? ' apple' : ' apples');
-        say(String(n));
+    if (help) {
+      const working = line(display,'','yp-working');
+      current().working.forEach(s=>line(working,s));
+    }
+  }
+  function countApples() {
+    const board = find('.yp-board');
+    board.removeAttribute('role');
+    board.removeAttribute('aria-label');
+    const frame = find('.yp-frame');
+    const apples = frame.querySelectorAll('span');
+    const label = find('.yp-stack b');
+    label.setAttribute('aria-live','polite');
+    let n=0;
+    const counter = button(board,'','yp-count',()=>{
+      if (n===10) {
+        apples.forEach(cell=>cell.classList.remove('yp-counted'));
+        n=0;
+      }
+      play([audio?.counter[n]]);
+      apples[n++].classList.add('yp-counted');
+      label.textContent = n===10?'10 apples = 1 ten':n+(n===1?' apple':' apples');
+    });
+    counter.setAttribute('aria-label','Count the next apple');
+    frame.replaceWith(counter);
+    counter.append(frame);
+  }
+
+  const order = array => {
+    const copy = [...array];
+    for(let i=copy.length-1;i>0;i--) {
+      const j = Math.floor(Math.random()*(i+1));
+      [copy[i],copy[j]]=[copy[j],copy[i]];
+    }
+    return copy;
+  };
+  const modes = ['lesson','learn','practice','test'];
+  const selected = params.get('mode');
+  let mode = modes.includes(selected)?selected:location.hash==='#activity'?'learn':'lesson';
+  // Vary the starting character for each literacy skill without mixing topic pools.
+  const rotation = subject==='maths'?0:(index*3+(subject==='reading'?2:0))%10;
+  const positions = {lesson:0, learn:0, practice:0, test:0};
+  const records = () => unit.questions.map(q=>({choices:order(q.choices),answer:null,help:false}));
+  let marks=records(), test=records(), testOrder=order([...test.keys()]);
+  let started=false, submitted=false, deadline, timer;
+  const currentIndex = () => mode==='test'?testOrder[positions.test]:(positions[mode]+rotation)%10+(mode==='practice'?10:0);
+  const current = () => unit.questions[currentIndex()];
+  function move(name, n=positions[name]) {
+    positions[name]=n;
+    mode=name;
+    render();
+    stage.focus({preventScroll:true});
+    if (display.getBoundingClientRect().top<0) display.scrollIntoView({block:'start'});
+  }
+  section.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>move(b.dataset.mode));
+  if (!hub) {
+    const practiceLink = document.querySelector('#lesson header a[href="practice.html"]');
+    if (practiceLink) {
+      const url = new URL(location.href);
+      url.searchParams.set('mode','practice');
+      practiceLink.href = url.href;
+      practiceLink.onclick = event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+        event.preventDefault();
+        if (!started) move('practice');
       };
     }
   }
-  function render() {
+  function message(label, at, size) {
+    stage.textContent=label;
+    find('.yp-progress div').style.width=(100*at/size)+'%';
+  }
+  function modelPage() {
+    const i = positions.lesson;
+    const page = pages[i];
+    message('Picture lesson · '+(i+1)+' of 3',i+1,3);
+    draw(page.picture);
+    if (key==='maths0' && i===0) countApples();
+    const model = line(box,'','yp-model');
+    if (subject==='maths') model.textContent=page.model;
+    else page.model.split(' ').forEach((word,j)=>{
+      const id=audio?.tiles[word.toLowerCase().replace(/[.,?!]/g,'')];
+      const tile=button(model,word,'',()=>{
+        play([id],tile);
+        if(key==='reading4'&&i===1) note.textContent=word==='Two'?'Yes! Two tells us how many.':'Try the first word.';
+      });
+      tile.style.setProperty('--i',j);
+    });
+    if (key==='english2' && i>0) model.classList.add('yp-blend');
+    const p=document.createElement('p');
+    p.textContent=page.line;
+    box.append(p);
+    playlist=[voice?.[0][i]];
+    if (i) button(controls,'← Back','yp-back',()=>move(mode,i-1));
+    button(controls,'Replay','yp-replay',()=>{render();if(!autoRead)play(playlist);});
+    if (i<2) button(controls,'Next →','yp-next',()=>move(mode,i+1));
+    else button(controls,'Let’s try →','yp-next',()=>move('learn'));
+  }
+
+
+  function question() {
+    const exam=mode==='test';
+    const n=positions[mode], idx=currentIndex(), q=current();
+    const record=(exam?test:marks)[idx];
+    const [read=[],choices=[],guide=[]]=voice?.[1][idx]||[];
+    const finished=!exam&&record.answer===q.answer;
+    const assisted=record.help&&!exam;
+    const label={learn:'Learn',practice:'Practice',test:'Test'}[mode];
+    const size=exam?20:10;
+    message(label+' · '+(n+1)+' of '+size,n+1,size);
+    draw(questionScene(q,assisted),assisted);
+    if (q.model) line(box,q.model,'yp-question-model');
+    line(box,q.prompt||unit.instruction,'yp-question-line');
+    const prompt=[...read,...record.choices.map(c=>choices[q.choices.indexOf(c)])];
+    playlist=prompt;
+    record.choices.forEach(choice=>{
+      const b=button(options,choice,'',()=>{
+        if (exam) {
+          stop();
+          record.answer=choice;
+          options.querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',String(el===b)));
+          if (n===19) render(false);
+          return;
+        }
+        if (choice===q.answer) {
+          record.answer=choice;
+          render(false);
+          find('.yp-next').focus({preventScroll:true});
+          if (autoRead) play(playlist);
+        } else {
+          record.help=true;
+          record.missed=choice;
+          render(false);
+          if (!muted) play(playlist);
+          if (display.getBoundingClientRect().top<0) display.scrollIntoView({block:'start'});
+        }
+      });
+      if (exam) b.setAttribute('aria-pressed',String(choice===record.answer));
+      if (choice==='?'||choice==='.') b.setAttribute('aria-label',choice==='?'?'Question mark':'Full stop');
+      if (choice===record.missed&&!finished) b.classList.add('yp-retry');
+      if (finished) {
+        b.disabled=true;
+        if (choice===q.answer) b.classList.add('yp-right');
+      }
+    });
+    if (exam) return testControls(n);
+    if (finished) {
+      note.textContent=assisted?'You did it with the picture!':'Well done!';
+      playlist=[audio?.feedback[0],...guide.slice(1)];
+    } else if (assisted) {
+      note.textContent=unit.guide+' Try again.';
+      playlist=[...guide,audio?.feedback[2]];
+    }
+    if (n) button(controls,'← Back','yp-back',()=>move(mode,n-1));
+    if (!finished) {
+      button(controls,assisted?'See it again':'Show me how','yp-help',()=>{
+        record.help=true;
+        render(false);
+        play(playlist);
+        if (display.getBoundingClientRect().top<0) display.scrollIntoView({block:'start'});
+      });
+      if (assisted) button(controls,'Hear question','yp-hear',()=>play(prompt));
+    } else {
+      button(controls,n===9?'Finish →':'Next →','yp-next',()=>move(mode,n+1));
+    }
+  }
+  function complete() {
+    const start=mode==='learn'?0:10;
+    const helped=marks.slice(start,start+10).filter(r=>r.help).length;
+    message('All ten done!',10,10);
+    draw(scene('orchard','Three gold stars',group('star',3)));
+    line(box,'10 of 10 completed','yp-question-model');
+    line(box,(10-helped)+' on your own · '+helped+' with help','yp-question-line');
+    playlist=[audio?.feedback[4]];
+    button(controls,'Try again','yp-replay',()=>{
+      marks.splice(start,10,...records().slice(start,start+10));
+      move(mode,0);
+    });
+    if (mode==='learn') button(controls,'Practice →','yp-next',()=>move('practice'));
+    else button(controls,'Review lesson','yp-next',()=>move('lesson',0));
+  }
+  // Test uses both sets in a new order. Keep answers private until submission.
+  function tick() {
+    const left=Math.max(0,Math.ceil((deadline-Date.now())/1000));
+    const clockLabel=find('.yp-time');
+    if (clockLabel) clockLabel.textContent='Time left '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+    if (!left) finishTest();
+  }
+  function finishTest() {
+    clearInterval(timer);
+    submitted=true;
+    started=false;
+    if (mode==='test') move('test',0);
+  }
+  function testControls(n) {
+    line(controls,'','yp-time');
+    if(n) button(controls,'← Back','yp-back',()=>move('test',n-1));
+    if(n<19) button(controls,'Next →','yp-next',()=>move('test',n+1));
+    const unanswered=testOrder.findIndex(i=>test[i].answer===null);
+    if(n===19&&unanswered>=0) button(controls,'Go to question '+(unanswered+1),'yp-next',()=>move('test',unanswered));
+    button(controls,'Submit test','yp-submit',()=>{
+      if (unanswered<0) return finishTest();
+      note.textContent='Some questions are blank. Finish anyway?';
+      controls.replaceChildren();
+      button(controls,'Keep going','',()=>move('test',unanswered));
+      button(controls,'Finish now','yp-next',finishTest);
+    });
+    tick();
+  }
+  function assessment() {
+    if (started) return question();
+    if (!submitted) {
+      message('Test',0,20);
+      draw(pages[0].picture);
+      playlist=[audio?.feedback[5]];
+      line(box,'20 questions · 20 minutes','yp-question-model');
+      line(box,'Review the Learn and Practice questions in a new order. Check your answers before you finish.','yp-question-line');
+      button(controls,'Start test','yp-next',()=>{
+        test=records();
+        testOrder=order([...test.keys()]);
+        started=true;
+        deadline=Date.now()+20*60*1000;
+        timer=setInterval(tick,1000);
+        move('test',0);
+      });
+      return;
+    }
+    const n=positions.test, q=current(), idx=currentIndex();
+    const score=test.filter((r,i)=>r.answer===unit.questions[i].answer).length;
+    message('Review · '+(n+1)+' of 20',n+1,20);
+    draw(questionScene(q,true),true);
+    line(box,'Score · '+score+' / 20','yp-question-model');
+    line(box,[q.model,q.prompt||unit.instruction].filter(Boolean).join(' '),'yp-question-line');
+    note.textContent='Your answer — '+(test[idx].answer??'Skipped')+' · Correct answer — '+q.answer;
+    playlist=voice?.[1][idx][2]||[];
+    if (n) button(controls,'← Back','yp-back',()=>move(mode,n-1));
+    if (n<19) button(controls,'Next →','yp-next',()=>move(mode,n+1));
+    button(controls,'New test','yp-replay',()=>{submitted=false;move(mode,0);});
+  }
+  function render(speak=true) {
     stop();
-    draw();
-    const page = pages[position];
-    const last = position === pages.length - 1;
-    find('.yp-stage').textContent = (last ? 'Your turn' : 'Picture lesson') + ' · ' + (position + 1) + ' of ' + pages.length;
-    const box = find('.yp-content');
-    box.replaceChildren();
-    options.replaceChildren();
-    note.textContent = audioNote.textContent = '';
-    back.hidden = position === 0;
-    next.hidden = last;
-    finish.hidden = true;
-    const sound = subject === 'english' && index === 2 && (position === 1 || position === 2);
-    if (page.model) {
-      const model = document.createElement('div');
-      model.className = 'yp-model';
-      if (isMaths) model.textContent = page.model;
-      else page.model.split(' ').forEach((word,i) => {
-        const tile = document.createElement('button');
-        tile.type = 'button';
-        tile.textContent = word;
-        tile.style.setProperty('--i',i);
-        tile.onclick = () => {
-          say(word, tile, sound);
-          if (subject === 'reading' && index === 4 && position === 1) {
-            note.textContent = word === 'Two' ? 'Yes! Two tells us how many.' : 'Try the first word.';
-          }
-        };
-        model.append(tile);
-      });
-      box.append(model);
-    }
-    const prompt = document.createElement('p');
-    prompt.textContent = page.line;
-    box.append(prompt);
-    spoken = page.voice || (page.model ? page.model.replace(/[.!?]$/, '') + '. ' : '') + page.line;
-    if (last) {
-      const names = page.choices.map(c => c === '?' ? 'question mark' : c === '.' ? 'full stop' : c);
-      spoken += ' ' + names.join('. Or ') + '.';
-      page.choices.forEach(choice => {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.textContent = choice;
-        if (choice === '?' || choice === '.') button.setAttribute('aria-label', choice === '?' ? 'Question mark' : 'Full stop');
-        button.onclick = () => {
-          const ok = choice === page.answer;
-          button.classList.add(ok ? 'yp-right' : 'yp-retry');
-          note.textContent = ok ? 'Well done! ' + page.why : 'Try again. ' + page.hint;
-          if (ok) {
-            for (const b of options.children) b.disabled = true;
-            finish.hidden = false;
-            finish.focus({preventScroll:true});
-          }
-          if (ok) spoken = note.textContent;
-          if (autoRead) say(note.textContent);
-          else stop();
-        };
-        options.append(button);
-      });
-    }
-    if (autoRead) say(spoken);
+    playlist=[];
+    [box,options,controls,note,audioNote].forEach(el=>el.replaceChildren());
+    section.querySelectorAll('[data-mode]').forEach(b=>{
+      b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
+      b.disabled=started&&b.dataset.mode!=='test';
+    });
+    if (mode==='lesson') modelPage();
+    else if (mode==='test') assessment();
+    else if (positions[mode]===10) complete();
+    else question();
+    listen.hidden=playlist.length===0;
+    if (autoRead && speak && playlist.length) play(playlist);
   }
-  listen.onclick = () => {
-    autoRead = listen.querySelector('span').textContent === 'Listen';
-    if (autoRead) say(spoken);
-    else stop();
-  };
-  find('.yp-replay').onclick = () => {
-    render();
-  };
-  function change(delta) {
-    position += delta;
-    render();
-    if (next.hidden) options.firstChild.focus({preventScroll:true});
-    if (back.hidden) next.focus({preventScroll:true});
-    if (display.getBoundingClientRect().top < 0) display.scrollIntoView({block:'start'});
+  if (hub) {
+    // Keep all starting links together. English includes the separate Reading collection.
+    const syllabus=document.createElement('details');
+    syllabus.className='yp-syllabus';
+    const summary=document.createElement('summary');
+    summary.textContent='Year 1 learning plan';
+    syllabus.append(summary);
+    const topics=subject==='maths'
+      ? Array.from({length:9},(_,n)=>'maths'+n)
+      : ['english4','english2','reading0','english0','english1','english5','reading2','reading3','reading4','reading1','reading5','english3'];
+    const list=document.createElement('ol');
+    for (const id of topics) {
+      const li=document.createElement('li');
+      const link=document.createElement('a');
+      link.href='early-topic.html?year=1&subject='+id.slice(0,-1)+'&lesson='+id.slice(-1);
+      link.textContent=window.YearOneQuestions[id].goal;
+      li.append(link);
+      list.append(li);
+    }
+    syllabus.append(list);
+    section.append(syllabus);
+    const mixed=document.querySelector('.maths-practice h2');
+    if(mixed) mixed.textContent=subject==='maths'?'Extra practice across Maths':'Extra grammar practice';
   }
-  next.onclick = () => change(1);
-  back.onclick = () => change(-1);
-  section.addEventListener('click', e => { if (e.target.closest('a')) stop(); });
-  document.addEventListener('focusin', e => {
-    if (!section.contains(e.target)) stop();
-  });
-  window.addEventListener('pagehide', stop);
   render();
-  // Preserve the original activity link and its maths modal listener.
   hero.replaceChildren(section);
   hero.classList.add('yp-host');
-  if (!hub && isMaths) window.topicLayoutReady?.then(() => { action.textContent = 'More examples'; });
+  section.addEventListener('click',e=>{if(e.target.closest('a'))stop();});
+  window.addEventListener('pagehide',stop);
+  window.addEventListener('pageshow',event=>{if(event.persisted && started) tick();});
+  if(location.hash==='#activity') display.scrollIntoView({block:'start'});
 })();
