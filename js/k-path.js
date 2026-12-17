@@ -91,6 +91,7 @@
       };
     }
     heading.classList.add('km-views');
+    tabs.insertBefore(activities,sing);
     let frame;
     function switchView(singing) {
       if (singing && !frame) {
@@ -108,6 +109,7 @@
         else target.searchParams.delete('view');
         link.href = target.href;
       });
+      tabs.classList.toggle('km-singing',singing);
       panel.hidden = !singing;
       lesson.hidden = singing;
       learn.setAttribute('aria-pressed', String(!singing && mode === 'learn'));

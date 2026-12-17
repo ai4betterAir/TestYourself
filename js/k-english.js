@@ -872,8 +872,10 @@
   const choices = (related.length > 1 ? related : units.filter(u => u.group === unit.group))
     .map(u => ({ title: u.id.length === 1 ? u.id.toUpperCase() : u.title,
       href: url(u, mode), active: u === unit }));
-  const tools = window.lessonTools.mount(panel, [main.querySelector('.ke-head nav a')], choices,
+  const activities = main.querySelector('.ke-head nav');
+  const tools = window.lessonTools.mount(panel, [...activities.querySelectorAll('a')], choices,
     song === undefined ? null : { title:songNames[song], lyrics:songs[song], stop:stopVoice });
+  activities.remove();
   const find = (s) => panel.querySelector(s);
   const button = (label, cls) => '<button type="button" class="' + cls + '">' + label + '</button>';
   const card = (n, total, label, model, body, voice) => {

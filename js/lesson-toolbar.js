@@ -146,8 +146,7 @@
       }
       const modes=root.querySelector('.yp-modes');
       if (modes) {
-        const pictures=root.querySelector('.yp-lesson:not(.mental)');
-        const controls=[...modes.querySelectorAll(pictures?'[data-mode]':'[data-mode=learn]')];
+        const controls=[...modes.querySelectorAll('[data-mode]')];
         const song=year==='K' && math ? {
           stop:()=>window.dispatchEvent(new Event('km-song-open')),
           track:()=>{
@@ -159,6 +158,9 @@
         }:null;
         mount(activity,controls,items,song);
         if (!modes.childElementCount) modes.remove();
+        const extra=root.querySelector('.sg-extra');
+        const links=root.querySelector('.yp-links');
+        if(extra && links)links.prepend(extra);
         return;
       }
       if (activity.classList.contains('ke-panel')) return;

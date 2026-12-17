@@ -96,7 +96,7 @@
       show(0,'listen');
     }else say(playlist);
   };
-  const steps=['Explore','Try it','Recall'];
+  const steps=['Learn','Practice','Test'];
   const states=[{}, {}, {}];
   const shuffle=items=>{
     const values=[...items];
@@ -136,7 +136,7 @@
       if(clue)scaffold();
       const controls=make(board,'div','guide-actions');
       button(controls,clue?'Read again':'Show the clue',()=>{s.clue=!clue;show(0,'clue');},'clue-button');
-      button(controls,'Your turn →',()=>show(1),'forward');
+      button(controls,'Practice →',()=>show(1),'forward');
     }else{
       const ask=make(board,'h2','ask',n===1?question:'Which words belong in the gap?');
       if(!ok)playlist.push([n===1?1:'recall',ask]);
@@ -156,6 +156,8 @@
       if(ok){
         const note=make(result,'div','guide-why',n===1?explanation:'Well done. Now explain it in your own words.');
         playlist=n===1?[[2,note]]:[[0,copy],['well',note]];
+      }else if(n===2 && s.missed){
+        make(result,'div','guide-again','Look at the gap and try again.');
       }else if(s.missed){
         make(result,'div','guide-again',n===1?'Use the clue and try again.':'Use the clue to fill the gap.');
         playlist=n===1?[['again',copy]]:[];
@@ -163,10 +165,14 @@
       }
       const controls=make(board,'div','guide-actions');
       button(controls,'← Back',()=>show(n-1));
-      if(!ok)button(controls,'Help me',()=>{s.missed=true;show(n,'help');},'clue-button');
-      else if(n===1)button(controls,'Recall →',()=>show(2),'forward');
-      else {
-        button(controls,'Try again',()=>{for(let j=0;j<3;j++)states[j]={};show(0);});
+      if(n===1&&!ok)button(controls,'Help me',()=>{s.missed=true;show(n,'help');},'clue-button');
+      else if(n===1)button(controls,'Test →',()=>show(2),'forward');
+      else if(ok){
+        button(controls,'Try again',()=>{
+          states[2]={};
+          alternatives[2]=shuffle([term,other]);
+          show(2);
+        });
         const next=nav.lastElementChild;
         const link=make(controls,'a','forward','Next topic →');link.href=next.href;
       }
@@ -188,7 +194,7 @@
   const next=nav.querySelector('a[href*="early-topic"]');
   if(next)nav.append(next);
   header.remove();host.replaceWith(page);work.remove();
-  show(0,'first');
+  show(Math.max(0,['learn','practice','test'].indexOf(p.get('mode'))),'first');
   window.addEventListener('pagehide',stop);
   if(location.hash==='#activity')get('article').scrollIntoView();
 })();

@@ -49,3 +49,16 @@
   #lesson .as-lesson-tools {position:static}
   #lesson .as-lesson-tools + #activity {scroll-margin-top:0}
 }
+/* Keep all activities together, including the optional fourth control. */
+#lesson .as-view-switch {max-width:100%;box-sizing:border-box}
+#lesson .as-view-switch:has(.as-sing) {flex-wrap:wrap}
+#lesson .yp-links:has(.sg-extra) {flex-wrap:wrap}
+@media(max-width:940px){
+  #lesson .as-lesson-tools:has(.as-sing) {flex-direction:column;gap:5px}
+  #lesson .as-lesson-tools:has(.as-sing) .as-topics {width:100%;box-sizing:border-box;flex:auto}
+}
+@media(max-width:540px){
+  #lesson .as-view-switch:has(.as-sing) {display:grid;grid-template-columns:1fr 1fr;width:100%;border-radius:18px}
+  #lesson .as-view-switch:has(.as-sing) :is(button,a) {padding-inline:3px;font-size:14px}
+  #lesson .as-lesson-tools:has(.as-sing) + #activity {scroll-margin-top:190px}
+}

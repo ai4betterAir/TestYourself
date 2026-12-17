@@ -98,3 +98,22 @@
 @media (max-width:740px) and (min-height:481px) {
   .km-toolbar + article { scroll-margin-top:140px; }
 }
+.km-toolbar .km-tabs {align-items:center;box-sizing:border-box;max-width:100%}
+.km-tabs nav {display:contents}
+.km-tabs nav a[hidden] {display:none}
+.km-tabs nav a:not([hidden]),.km-tabs button {
+  display:grid;place-items:center;min-height:44px;box-sizing:border-box;
+  font:900 16px/1.2 Nunito,Arial,sans-serif;padding:8px 12px;
+  color:#124953;background:transparent;border:none;border-radius:28px;box-shadow:none;
+}
+.km-tabs:not(.km-singing) nav a[aria-current],.km-tabs button[aria-pressed=true] {background:#006858;color:white}
+.km-tabs button.km-sing[aria-pressed=true] {background:#3929b8}
+@media(max-width:940px){
+  .km-toolbar {flex-direction:column;gap:6px}
+  .km-toolbar .km-bar {width:100%;flex:auto}
+}
+@media(max-width:540px){
+  .km-toolbar .km-tabs {display:grid;grid-template-columns:1fr 1fr;width:100%;border-radius:18px}
+  .km-tabs nav a:not([hidden]),.km-tabs button {padding-inline:3px;font-size:14px}
+  .km-toolbar + article {scroll-margin-top:190px}
+}
