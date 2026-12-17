@@ -68,7 +68,7 @@ if (lesson) {
 <script src="js/topic-maths-config.js?v=20261118"></script>
 <script>
 if (window.TOPIC_MATHS && year !== '1') {
-  const mental = year === '2' && subject === 'maths' && Number(params.get('lesson')) === 1;
+  const mental = year === '2' && subject === 'maths';
   const style = href => {
     const css = document.createElement('link');
     css.rel = 'stylesheet';
@@ -83,11 +83,15 @@ if (window.TOPIC_MATHS && year !== '1') {
   });
   if (mental) {
     style('css/year1-pictures.css?v=6');
-    style('css/year2-mental.css?v=1');
+    style('css/year2-mental.css?v=2');
     window.topicLayoutReady = Promise.all([
-      load('js/year2-mental-data.js?v=1'),
-      load('js/year2-mental-voice.js?v=1')
-    ]).then(() => load('js/year2-mental.js?v=1'));
+      load('js/year2-mental-voice.js?v=1'),
+      Number(params.get('lesson')) === 1 ? load('js/year2-mental-data.js?v=2') : Promise.all([
+        load('js/year2-orchard-data.js?v=1'),
+        load('js/year2-orchard-figures.js?v=1'),
+        load('js/year2-orchard-voice.js?v=1')
+      ])
+    ]).then(() => load('js/year2-mental.js?v=2'));
   } else {
     style('css/topic-addsub.css?v=20261118');
     window.topicLayoutReady = load('js/topic-addsub.js?v=20261118');

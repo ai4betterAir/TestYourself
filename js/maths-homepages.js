@@ -3,7 +3,7 @@ function renderSubjectHomepage({year, topics, hrefFor, subject}) {
   const mathsCopy = {
     K: 'Build a strong start in maths through fun, hands-on learning.',
     '1': 'Build strong Maths skills for everyday life.',
-    '2': 'Build confidence in maths skills for Year 2.',
+    '2': 'Choose a topic and follow the pictures. Tap Listen to hear Masrur explain each step.',
     '3': 'Build confidence in Maths with practical, hands-on learning.',
     '4': 'Build confidence in Maths with real-world skills for Year 4.',
     '5': 'Build strong mathematical thinking for upper primary.',
@@ -73,7 +73,7 @@ function renderSubjectHomepage({year, topics, hrefFor, subject}) {
   const escape = value => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   const stylesheet = document.createElement('link');
   stylesheet.rel = 'stylesheet';
-  stylesheet.href = 'css/maths-homepages.css?v=20261115-reading';
+  stylesheet.href = 'css/maths-homepages.css?v=20261217-orchard';
   document.head.append(stylesheet);
   document.body.classList.add('maths-homepage');
   document.body.dataset.mathsYear = year;
@@ -88,14 +88,18 @@ function renderSubjectHomepage({year, topics, hrefFor, subject}) {
       <a href="learning.html?year=${year}">Learn</a>
       <a class="maths-signin" href="sign-in.html">Sign In</a>
     </nav>`;
+  const orchard = year === '2' && subject === 'maths';
+  if (orchard) document.body.classList.add('orchard-home');
   const cards = topics.map(([title, description], index) => {
     const href = hrefFor(title, index);
     const isReading = subject === 'english' && title === 'Reading';
-    const artworkIndex = subject === 'english' ? index - 1 : index;
+    const artworkIndex = subject === 'english' || (orchard && index > 1) ? index - 1 : index;
     const artworkSrc = isReading
       ? `assets/exam-homepages/${Number(year) >= 5 ? 'naplan5' : 'naplan3'}-0.webp`
       : `assets/${assetFolder}/${year}-${artworkIndex}.webp`;
-    const artwork = `<img src="${artworkSrc}" alt="" width="480" height="132">`;
+    const artwork = orchard && (index === 1 || index === 2)
+      ? `<div class="orchard-operation" aria-hidden="true"><b>${index===1?'13':'43'}</b>${index===1?'+':'−'}<b>${index===1?'12':'6'}</b></div>`
+      : `<img src="${artworkSrc}" alt="" width="480" height="132">`;
     const heading = `<h3>${escape(title)}</h3><span aria-hidden="true">→</span>`;
     if (href === '#') {
       return `<details class="maths-topic maths-overview">
@@ -121,7 +125,8 @@ function renderSubjectHomepage({year, topics, hrefFor, subject}) {
           <a class="maths-button maths-secondary" href="learning.html?year=${year}">Back to year home</a>
         </div>
       </div>
-      <img class="maths-hero-image" src="assets/${assetFolder}/${year}-hero.webp" alt="" width="856" height="367">
+      ${orchard ? '<div class="orchard-welcome" aria-hidden="true"><i></i><b>1</b><b>2</b><b>3</b><i></i></div>' :
+        `<img class="maths-hero-image" src="assets/${assetFolder}/${year}-hero.webp" alt="" width="856" height="367">`}
     </section>
     <section class="maths-library" id="topics">
       <h2>${presentation.topicHeading}</h2>
@@ -134,6 +139,29 @@ function renderSubjectHomepage({year, topics, hrefFor, subject}) {
         </div>
       </aside>
     </section>`;
+  if (orchard) {
+    const actions=main.querySelector('.maths-practice .maths-actions');
+    const heading=main.querySelector('.maths-library h2');
+    actions.replaceChildren();
+    const modes=['Learn','Practice','Test'];
+    const links=[...main.querySelectorAll('a.maths-topic')];
+    for(const mode of modes){
+      const button=document.createElement('button');
+      button.className='maths-button';
+      button.textContent=mode;
+      button.setAttribute('aria-pressed',String(mode==='Learn'));
+      button.onclick=()=>{
+        for(const option of actions.children)option.setAttribute('aria-pressed',String(option===button));
+        links.forEach((link,i)=>link.href=hrefFor(topics[i][0],i)+'&mode='+mode.toLowerCase());
+        heading.textContent='Choose a topic to '+(mode==='Practice'?'practise':mode.toLowerCase());
+        heading.tabIndex=-1;
+        heading.focus({preventScroll:true});
+        heading.scrollIntoView({block:'start'});
+      };
+      actions.append(button);
+    }
+    main.querySelector('.maths-practice h2').textContent='Choose an activity';
+  }
   if (year === 'K' && subject === 'maths') window.KMaths.directory(main, topics);
   const footer = document.querySelector('footer');
   footer.className = 'maths-footer';

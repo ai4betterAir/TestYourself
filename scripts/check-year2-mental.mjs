@@ -51,3 +51,40 @@ items.forEach(({a,b,steps,sign,answer,name,path},i)=>{
 voice.feedback.forEach(checkClip);
 assert.equal(referenced.size,voice.tracks.length);
 console.log('Passed 12 examples, 24 practice questions and '+referenced.size+' narration clips.');
+
+for(const script of ['data','figures','voice']){
+  vm.runInNewContext(fs.readFileSync(new URL('js/year2-orchard-'+script+'.js',root),'utf8'),env);
+}
+const {OrchardData,OrchardVoice,orchardFigure}=env.window;
+assert.deepEqual(Object.keys(OrchardData),['0','2','3','4','5','6','7']);
+const lengths=OrchardVoice.files.map(name=>{
+  const bytes=fs.readFileSync(new URL('assets/year2-voice/'+name,root));
+  assert.ok(name.endsWith(createHash('sha256').update(bytes).digest('hex').slice(0,10)+'.mp3'));
+  return bytes.length/6;
+});
+const seen=new Set();
+for(const [lesson,topics] of Object.entries(OrchardData)){
+  assert.equal(topics.length,5);
+  topics.forEach(group=>assert.equal(group.length,3));
+  assert.equal(OrchardVoice.ids[lesson].length,topics.flat().length);
+  topics.flat().forEach((q,index)=>{
+    assert.ok(q.prompt && q.title && q.steps.length===3);
+    for(const worked of [true,false]){
+      const html=orchardFigure(q.visual,worked);
+      assert.ok(html && !/NaN|undefined/.test(html),q.prompt);
+    }
+    if(q.choices){
+      assert.equal(new Set(q.choices).size,q.choices.length);
+      assert.ok(q.choices.includes(q.answer));
+    }else assert.ok(Number.isInteger(q.answer));
+    const clips=OrchardVoice.ids[lesson][index];
+    assert.equal(clips.length,q.steps.length+1);
+    for(const id of clips){
+      const [file,start,duration]=OrchardVoice.tracks[id];
+      assert.ok(start>=0 && duration>200 && start+duration<=lengths[file], 'Missing audio for '+id);
+      seen.add(id);
+    }
+  });
+}
+assert.equal(seen.size,OrchardVoice.tracks.length);
+console.log('Passed 35 additional examples, 70 practice questions and '+seen.size+' narration clips.');

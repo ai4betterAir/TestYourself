@@ -33,8 +33,8 @@
       case 'back': {
         const first=plus?10-x:x, mid=plus?a+first:a-first;
         path=[a,mid,answer];
-        step('Split '+b,b+' = '+first+' + '+(b-first));
-        step(plus?'Reach the next ten':'Go back to a ten',a+' '+sign+' '+first+' = '+mid);
+        step('Split '+b+' into two parts',b+' = '+first+' + '+(b-first));
+        step(plus?'Reach the next ten':'Go back to '+mid,a+' '+sign+' '+first+' = '+mid);
         step(plus?'Add the rest':'Take away the rest',mid+' '+sign+' '+(b-first)+' = '+answer);
         break;
       }
