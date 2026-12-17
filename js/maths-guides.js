@@ -479,7 +479,9 @@
     return course.methods.map((key,g)=>Array.from({length:each},(_,j)=>{
       let fallback;
       for(let i=0;i<256;i++){
-        const q=build(y,key,g,rng,each===3&&j===0?course.op:null);
+        const worked=each===3&&j===0;
+        const q=y===0?window.KPictures.make(window.mathsPath('K').indexOf(course),key,g,rng,worked):
+          build(y,key,g,rng,worked?course.op:null);
         const id=signature(q);
         if(seen.has(id))continue;
         if(q.narration===q.key&&avoid.has(id)&&i<32){fallback=q;continue;}

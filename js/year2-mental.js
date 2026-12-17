@@ -17,7 +17,7 @@
     for(const [key,clips] of Object.entries(extra.ids))ids[key]=clips.map(i=>i+base.tracks.length);
     return {ids,files:[...base.files,...extra.files],tracks:[...base.tracks,...extra.tracks.map(([f,s,l])=>[f+base.files.length,s,l])]};
   }
-  const voice=upper?narration(narration(window.GuideVoice,window.SpiralVoice),window.PilotVoice):arithmetic?window.MentalVoice:window.OrchardVoice;
+  const voice=year==='K'?window.SproutsVoice:upper?narration(narration(window.GuideVoice,window.SpiralVoice),window.PilotVoice):arithmetic?window.MentalVoice:window.OrchardVoice;
   const feedback=(window.MentalVoice?.feedback||[]).map(shared=>({shared}));
   document.title=title+' · '+(year==='K'?'Kindergarten':'Year '+year)+' Maths | Acorn & Shine';
   const section=document.createElement('section');
@@ -107,6 +107,9 @@
     index:{learn:lessons[requested]?requested:0,practice:0}
   };
   let mode=['practice','test'].includes(params.get('mode'))?params.get('mode'):'learn';
+  const starter=year==='K'&&params.get('mode')==='check'?window.KPictures.startingCheck():null;
+  if(starter)mode='check';
+  let startAt=0;
   let test=[],at=0,running=false,review=false,deadline=0,timer,timed=false;
   let queue=[],auto=false,muted=false,context,source,version=0;
   const cache=new Map();
@@ -227,7 +230,50 @@
       '<div class="'+(q.visual?'mm-prompt':'mm-sum')+'">'+sum+'</div></div>';
     // Keep the child's count when a step appears or a voice clip replays.
     const counted=new Set();
-    function touchCounters(){
+    function touchCounters(stepIndex=worked&&mode!=='learn'?3:0){
+      if(year==='K'){
+        if(mode==='test'&&!review)return;
+        const figure=find('.mm-figure');
+        figure.querySelectorAll('.covered').forEach(cover=>{
+          if(mode==='check'){cover.disabled=true;return;}
+          cover.onclick=()=>{
+            const lifted=document.createElement('span');
+            lifted.className='kp-card start';
+            lifted.append(figure.querySelector('img').cloneNode());
+            cover.replaceWith(lifted);
+            figure.querySelector('.covered')?.focus({preventScroll:true});
+          };
+        });
+        if(q.activity){
+          const {label,frames,toggle}=q.activity;
+          let pos=Math.max(0,frames.indexOf(q.frames[stepIndex]));
+          const body=document.createElement('div');
+          body.className='kp-deal';
+          body.append(...figure.childNodes);
+          figure.append(body);
+          const action=button(figure,!toggle&&pos===frames.length-1?'Start again':label,'kp-action',()=>{
+            pos=(pos+1)%frames.length;
+            body.innerHTML=frames[pos];
+            if(toggle)bindCounterButtons(figure);
+            action.textContent=!toggle&&pos===frames.length-1?'Start again':label;
+          });
+        }
+        if(!['kCount','kMove','kJoin','kTen','kRows','kSort','kMeasure','kVote','kLead','kDifference','kCompare','kFewer'].includes(q.key))return;
+        bindCounterButtons(figure);
+        function bindCounterButtons(figure){
+          figure.querySelectorAll('.kp-card:has(img),.kp-card:has(svg),.kp-match .kp-card,.kp-blocks span').forEach((el,i)=>{
+            if(el.closest('.kp-pair')&&!el.closest('.kp-match'))return;
+            el.tabIndex=0;
+            el.setAttribute('role','button');
+            el.setAttribute('aria-label',(el.querySelector('img')?.alt||el.querySelector('svg')?.getAttribute('aria-label')||'Counter')+' '+(i+1));
+            const update=()=>el.setAttribute('aria-pressed',String(counted.has(i)));
+            el.onclick=()=>{if(counted.has(i))counted.delete(i);else counted.add(i);update();};
+            el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click();}};
+            update();
+          });
+        }
+        return;
+      }
       if(!upper||!['count','join','share','take'].includes(q.key))return;
       const pictures=find('.sg-pictures');
       if(!pictures)return;
@@ -251,6 +297,9 @@
       });
     }
     touchCounters();
+    if(year==='K'&&mode==='test'&&!review){
+      main.querySelectorAll('.covered').forEach(el=>el.disabled=true);
+    }
     if(worked){
       if(upper&&(q.narration!==q.key||q.focus===q.prompt)){
         find('.mm-prompt').dataset.clip=clips[0];
@@ -277,8 +326,8 @@
           show.hidden=count===q.steps.length;
           show.textContent='Show step '+(count+1)+' →';
         }
-        find('.mm-figure').innerHTML=count===q.steps.length?q.solved:q.visual;
-        touchCounters();
+        find('.mm-figure').innerHTML=q.frames?q.frames[count]:count===q.steps.length?q.solved:q.visual;
+        touchCounters(count);
       }
       if(upper&&mode==='learn'){
         const toggle=button(main,'Show step 1 →','mg-reveal',()=>{
@@ -306,6 +355,10 @@
   function button(parent,text,cls,fn){
     const b=document.createElement('button');
     b.type='button'; b.textContent=text; b.className=cls; b.onclick=fn;
+    if(year==='K'&&parent.classList.contains('yp-options')){
+      const symbol=window.KPictures.iconFor(String(text));
+      if(symbol)b.insertAdjacentHTML('afterbegin','<span aria-hidden="true">'+symbol+'</span>');
+    }
     parent.append(b);
     return b;
   }
@@ -339,6 +392,15 @@
       jump.className='sg-jump';
       jump.setAttribute('aria-label','Choose an example');
       unit.learn.forEach(({q},j)=>jump.add(new Option((j+1)+' · '+q.title,j)));
+      if(year==='K'){
+        const links={
+          kNext:24,kBack:25,kBefore:23,kCompare:26,kFewer:27,kDifference:28,kJoin:i<4?29:30,kHidden:33,
+          kTake:i<4?31:32,kGone:32,kShare:34,kRows:34,kLeft:34,kSolid:38,kSides:37,kPosition:39,kRoute:39,
+          kSort:49,kTriple:42,kPattern:i<5?40:41,kMeasure:47,kLonger:43,kMass:45,kDay:48,kVote:50,kLead:50
+        };
+        const picture=lesson===0?[11,2,3,4,22,7,9,10,14,21][i]:links[unit.learn[i].q.key];
+        find('.sg-extra').href=picture===1?'kindergarten-number-one.html':'kindergarten-maths.html?lesson='+picture;
+      }
       jump.value=String(i);
       jump.onchange=()=>move('learn',Number(jump.value));
       find('.mm-status').append(jump);
@@ -522,6 +584,31 @@
       });
     }
   }
+  function checkStart(){
+    find('.mm-topic').textContent='Where to start';
+    if(startAt===starter.length){
+      stage('All done',4,4);
+      const missed=starter.find(item=>item.picked!==item.q.answer);
+      line('mm-sum',missed?'Let’s try this together':'Ready for more!');
+      const route=missed?.url||window.mathsPath('K')[4].href+'&example=10';
+      const controls=line('yp-buttons');
+      button(controls,missed?.q.title||'Share nine apples','yp-next',()=>location.assign(route));
+      button(controls,'Start counting','',()=>move('learn',0));
+      return;
+    }
+    const item=starter[startAt];
+    stage('Question '+(startAt+1)+' of 4',startAt+1,4);
+    showQuestion(item,false);
+    const options=line('yp-options');
+    for(const value of shuffle(item.q.choices)){
+      button(options,value,'',()=>{
+        item.picked=value;
+        startAt++;
+        render();
+        status.focus({preventScroll:true});
+      });
+    }
+  }
   function render(speak=true){
     stop();
     main.replaceChildren();
@@ -533,9 +620,13 @@
       b.setAttribute('aria-pressed',String(mode===b.dataset.mode));
       b.disabled=running&&b.dataset.mode!=='test';
     }
-    if(mode==='learn')learn(unit);
+    if(starter&&mode!=='check')find('.mm-topic').textContent=title;
+    if(mode==='check')checkStart();
+    else if(mode==='learn')learn(unit);
     else if(mode==='practice')practice(unit);
     else assess();
+    if(year==='K'&&find('.yp-options')&&[...find('.yp-options').children].every(b=>/^\d+$/.test(b.textContent)))
+      find('.yp-options').classList.add('kp-numbers');
     const toggle=find('.mm-toggle');
     if(toggle)main.append(toggle);
     listen.hidden=!queue.length||!voice;

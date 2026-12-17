@@ -14,7 +14,7 @@ if(/^[2-6]$/.test(requestedYear))location.replace('play-and-learn.html?year='+re
 *{box-sizing:border-box}
 body{margin:0;background:#f6f7ed;color:#133f37;font: bold 17px 'Trebuchet MS',system-ui,sans-serif;text-align:center}
 header,main{width:min(760px,96%);margin:14px auto}
-header,nav,.bar,.actions{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+header,.year-choice,.bar,.actions{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
 a{color:#125650;text-decoration:none;padding:10px 0}
 button{cursor:pointer;touch-action:manipulation;border:0;border-radius:16px;padding:12px 16px;background:#e5f0e5;color:inherit;font:inherit;min-height:44px}
 button:active:enabled{transform:translateY(2px)}
@@ -59,7 +59,7 @@ main{margin-top:5px}.meadow{height:114px}
 </style>
 <link rel="stylesheet" href="css/acorn-tree.css?v=growth1">
 <link rel="stylesheet" href="css/k-games.css?v=auto1">
-<script defer src="js/k-games.js?v=2"></script>
+<script defer src="js/k-games.js?v=3"></script>
 <style>
 /* Keep the basket, its contents and the photograph in one coordinate system. */
 .kg .scene.stage {
@@ -141,7 +141,7 @@ main{margin-top:5px}.meadow{height:114px}
 <header>
 <a id="back" href="learning.html">← Acorn &amp; Shine</a>
 <a id="allGames" href="play-and-learn.html">All games</a>
-<a href="play-and-learn.html?year=2">Years 2–6</a><nav aria-label="Choose difficulty"><button id="kindy">Kindergarten</button><button id="one">Year 1</button></nav>
+<a href="play-and-learn.html?year=2">Years 2–6</a><div class="year-choice" role="group" aria-label="Choose your year"><button id="kindy">Kindergarten</button><button id="one">Year 1</button></div>
 </header>
 <main>
 <div class="bar"><span id="round"></span><span id="stars"></span><button id="listen">🔊 Listen</button></div>

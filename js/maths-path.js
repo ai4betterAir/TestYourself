@@ -13,14 +13,14 @@
       if(sequences[k])add(y,(y===2||y===3)&&k>=2?2:i,op,['Addition','Subtraction','Multiplication','Division'][k],sequences[k]);
     });
   }
-  add('K',0,'','Counting to 20','count count count count count count count count count count');
-  add('K',1,'','Order and compare','next before next before compare next before compare compare compare');
-  add('K',2,'add','Addition','join join join join join join join join gap gap');
-  add('K',2,'subtract','Subtraction','take take take take take take take take gap gap');
-  add('K',2,'share','Groups and sharing','groups groups groups groups share share share share share share');
-  add('K',3,'','Shapes and sides','sides sides sides sides sides sides sides sides sides sides');
-  add('K',4,'','Repeating patterns','repeat repeat repeat repeat repeat repeat repeat repeat repeat repeat');
-  add('K',5,'','Measurement and data','length length length longer longer longer votes votes votes votes');
+  add('K',0,'','Counting to 20','kCount kCount kCount kCount kMove kMove kCount kTen kTen kTen');
+  add('K',1,'','Order and compare','kNext kBefore kCompare kFewer kCompare kNext kBefore kBack kDifference kDifference');
+  add('K',2,'add','Addition','kJoin kJoin kJoin kJoin kJoin kJoin kJoin kJoin kHidden kHidden');
+  add('K',2,'subtract','Subtraction','kTake kTake kTake kTake kTake kTake kTake kTake kGone kGone');
+  add('K',2,'share','Groups and sharing','kRows kRows kRows kShare kShare kShare kShare kShare kShare kLeft');
+  add('K',3,'','Shapes and position','kSides kSides kSides kSides kSolid kSolid kSolid kPosition kRoute kRoute');
+  add('K',4,'','Sorting and patterns','kSort kSort kPattern kPattern kPattern kPattern kPattern kTriple kTriple kTriple');
+  add('K',5,'','Measurement and data','kMeasure kMeasure kLonger kLonger kMass kMass kDay kVote kVote kLead');
   add(1,0,'','Numbers to 120','count tens tens tens compare tens compare next before compare');
   add(1,1,'','Addition','join join join gap makeTen makeTen makeTen splitAdd splitAdd addNear');
   add(1,2,'','Subtraction','take take take gap bridge bridge bridge splitSub splitSub subNear');

@@ -7,3 +7,5 @@ The matching JS indexes contain the file number, start and duration in milliseco
 Run `node scripts/check-guided-learning.mjs` from the repository root after changing the lessons or their indexes.
 
 The K–6 Maths player also uses 216 method clips in `spiral-*.mp3` and 84 clips in `pilot-*.mp3`, made with the same authorised synthetic voice and settings. The pilot bank covers the twenty fixed Year 5 division and Year 6 percentage models and the general comparison of two packing offers. Keep the fixed data and spoken values aligned when editing these lessons.
+
+The Kindergarten topic player loads the sprouts bank on its own. Its 413 distinct clips cover 80 worked examples and 29 reusable methods. Repeated lines share a recording. The four clip IDs for a model follow the prompt, then steps one to three in `js/kindergarten-guides.js`. Retain the same picture inputs when updating spoken lines. The shared praise and retry cues remain in the Year 2 bank.

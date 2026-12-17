@@ -31,7 +31,7 @@
   home.textContent = "⌂ Home";
   document.body.classList.add("kg");
   const all = $("allGames") || $("games");
-  const originalNav = head.querySelector("nav");
+  const originalNav = head.querySelector(".year-choice, nav");
   head.replaceChildren(brand, select, home);
   if (feed) {
     originalNav.hidden = true;

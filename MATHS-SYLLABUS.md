@@ -56,11 +56,28 @@ Use this table with the method identifiers in the topic map. The last column des
 | chance, expected | Recognise equally likely outcomes | Calculate the fraction of favourable sectors and predict a long-run count. |
 | both, story | Choose operations from actions | Track two successive changes or combine equal groups before removing a quantity. |
 
-## Two lesson trials
+## Kindergarten lesson sequence
+
+The [four-question starting check](https://acornandshine.com/early-topic.html?year=K&subject=maths&lesson=0&mode=check) offers a starting point for the current visit. Ask the child to explain why spreading out five pictures keeps the total the same. A missed answer opens a suggested example for that skill. Four correct answers lead to sharing nine apples between two plates. Children may go straight to any lesson.
+
+| Topic | What the child can try | Independent evidence |
+| --- | --- | --- |
+| Counting | Start with an empty basket, touch pictures once, rearrange them, then fill ten-frames. | Recognise zero, explain why moving objects keeps the total unchanged, and see 13 as 10 and 3. |
+| Order and compare | Take one or two steps on a number track. Pair objects across two rows. | Find a missing number, equal sets and an unmatched difference. |
+| Addition | Join sets, double a group, then lift covers to check a missing part. | Identify the three hidden objects when six of nine are showing. Find another way to make nine with counters. |
+| Subtraction | Cross out objects, including an entire set. Find how many went away. | Explain which number is the starting amount and which is the remainder. |
+| Groups and sharing | Deal a round to every plate, then check for extras. | Show why nine cannot be split evenly between two plates and what one more would change. |
+| Shapes and position | Trace rotated polygons, identify solids and follow arrows. | Name a solid by its surfaces or give the destination after three moves. |
+| Sorting and patterns | Sort tilted squares by shape and repair a repeating group. | Describe the repeated part and choose a missing shape. |
+| Measurement and data | Align strips, compare balance pans, order the day and match votes. | Count extra units, identify the lower pan and explain the difference between two vote counts. |
+
+The [Kindergarten models](js/kindergarten-guides.js) define the exact words and values for all 80 worked examples. The [picture builders](js/kindergarten-pictures.js) draw each teaching step. A child can tap pictures and share objects during lessons and practice. The independent test keeps worked answers and revealing controls for review. Oral explanations above are prompts for an adult and child, without automatic scoring.
+
+## Two upper-primary lesson trials
 
 - [Year 5 division](https://acornandshine.com/early-topic.html?year=5&subject=maths&lesson=1&op=divide&example=8) moves from arrays to a quotient with a zero in the tens place. Packing 1,253 items in twelves leaves 5 after filling 104 boxes. Transporting everything takes 105 boxes. In the final problem, 100 boxes of 12 fall short by 53 and 90 boxes of 14 leave 7 spaces.
 - [Year 6 percentages](https://acornandshine.com/early-topic.html?year=6&subject=maths&lesson=1&op=percent&example=10) moves from half a quantity to recovering a price after a discount. A payment of $208 after 35% off represents 65%. One percent is $3.20 and the original price is $320.
-- Each of these twenty models has its own spoken question and three spoken steps. Other models and new questions use reusable method narration with the current numbers and working on the screen.
+- Each of these twenty models has its own spoken question and three spoken steps. Outside these trials and the 80 Kindergarten examples, models and new questions use reusable method narration with the current numbers and working on the screen.
 
 ## Curriculum references and boundaries
 

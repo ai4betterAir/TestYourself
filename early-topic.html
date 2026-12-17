@@ -76,15 +76,20 @@ if (lesson && subject==='maths' && !(year==='1' && pictureExtra)) {
   });
     style('css/year1-pictures.css?v=6');
     style('css/year2-mental.css?v=4');
+    if(year==='K')style('css/kindergarten-pictures.css?v=1');
+    const guides=year==='K'
+      ? ['maths-path','maths-guides','kindergarten-guides','kindergarten-pictures','sprouts-voice']
+      : ['maths-path','maths-methods','maths-coach','maths-guides','guide-voice','spiral-voice','pilot-voice'];
+    const versions={'maths-path':3,'maths-guides':4,'kindergarten-guides':1,'kindergarten-pictures':1,'sprouts-voice':1};
     window.topicLayoutReady = Promise.all([
       load('js/year2-mental-voice.js?v=1'),
-      !pictureExtra ? Promise.all(['maths-path','maths-methods','maths-coach','maths-guides','guide-voice','spiral-voice','pilot-voice'].map(name=>load('js/'+name+'.js?v='+(name==='maths-guides'?3:2)))) :
+      !pictureExtra ? Promise.all(guides.map(name=>load('js/'+name+'.js?v='+(versions[name]||2)))) :
       Number(params.get('lesson')) === 1 ? load('js/year2-mental-data.js?v=2') : Promise.all([
         load('js/year2-orchard-data.js?v=1'),
         load('js/year2-orchard-figures.js?v=1'),
         load('js/year2-orchard-voice.js?v=1')
       ])
-    ]).then(() => load('js/year2-mental.js?v=4'));
+    ]).then(() => load('js/year2-mental.js?v=5'));
 }
 </script>
 <script>
