@@ -83,7 +83,9 @@ if (lesson && subject==='maths' && !(year==='1' && pictureExtra)) {
     if(year==='4'||year==='5')style('css/year4-guides.css?v=1');
     if(year==='5')style('css/year5-guides.css?v=1');
     const columns=!pictureExtra && ['2','3','4','5'].includes(year) && Number(params.get('lesson'))===1;
-    if(columns)style('css/column-arithmetic.css?v=2');
+    const groups=!pictureExtra && Number(params.get('lesson'))===({K:2,1:8,2:2,3:2,4:1,5:1,6:2})[year];
+    if(groups)style('css/group-arithmetic.css?v=1');
+    if(columns||groups)style('css/column-arithmetic.css?v=2');
     const guides=year==='5'
       ? ['maths-path','maths-guides','year5-models','year5-guides','summit-voice','maths-methods','maths-coach','guide-voice','spiral-voice','pilot-voice']
       : year==='4'
@@ -97,18 +99,20 @@ if (lesson && subject==='maths' && !(year==='1' && pictureExtra)) {
       : year==='K'
       ? ['maths-path','maths-guides','kindergarten-guides','kindergarten-pictures','sprouts-voice']
       : ['maths-path','maths-methods','maths-coach','maths-guides','guide-voice','spiral-voice','pilot-voice'];
-    const versions={'maths-path':8,'maths-guides':9,'year5-models':1,'year5-guides':2,'summit-voice':1,'year4-models':1,'year4-guides':2,'ridge-voice':1,'year3-models':1,'year3-guides':2,'canopy-voice':1,'year2-models':1,'year2-guides':2,'grove-voice':1,'year1-models':2,'year1-guides':1,'branches-voice':2,'kindergarten-guides':1,'kindergarten-pictures':1,'sprouts-voice':1};
+    const versions={'maths-path':8,'maths-guides':10,'year5-models':1,'year5-guides':3,'summit-voice':1,'year4-models':1,'year4-guides':3,'ridge-voice':1,'year3-models':1,'year3-guides':3,'canopy-voice':1,'year2-models':1,'year2-guides':3,'grove-voice':1,'year1-models':2,'year1-guides':2,'branches-voice':2,'kindergarten-guides':1,'kindergarten-pictures':2,'sprouts-voice':1};
     window.topicLayoutReady = Promise.all([
       load('js/year2-mental-voice.js?v=1'),
       columns && load('js/column-arithmetic.js?v=2'),
-      columns && load('js/carry-voice.js?v=1'),
+      groups && load('js/group-arithmetic.js?v=1'),
+      groups && load('js/group-voice.js?v=1'),
+      (columns||groups) && load('js/carry-voice.js?v=1'),
       !pictureExtra ? Promise.all(guides.map(name=>load('js/'+name+'.js?v='+(versions[name]||2)))) :
       Number(params.get('lesson')) === 1 ? load('js/year2-mental-data.js?v=2') : Promise.all([
         load('js/year2-orchard-data.js?v=1'),
         load('js/year2-orchard-figures.js?v=1'),
         load('js/year2-orchard-voice.js?v=1')
       ])
-    ]).then(() => load('js/year2-mental.js?v=12'));
+    ]).then(() => load('js/year2-mental.js?v=13'));
 }
 </script>
 <script>

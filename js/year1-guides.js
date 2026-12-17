@@ -56,6 +56,7 @@
     const values=inputs||fixed?.[1];
     const pick=arr=>arr[rng(0,arr.length-1)];
     const take=(arr)=>arr.splice(rng(0,arr.length-1),1)[0];
+    let grouping;
     function task(answer,sums,draw,options={},story=''){
       const {choices,activity,unit='',errors=[]}=options;
       let answers=choices;
@@ -65,7 +66,7 @@
         answers=[answer,take(pool),take(pool)].map(x=>x+unit);
       }
       const frames=list(4,s=>(story?label(story):'')+draw(s));
-      return {key,g,title,prompt,focus:prompt,answer:String(answer)+unit,choices:answers.map(String),
+      return {key,g,title,grouping,prompt,focus:prompt,answer:String(answer)+unit,choices:answers.map(String),
         visual:frames[0],solved:frames[3],frames,activity,narration:fixed?'branch-'+topic+'-'+g:key,
         steps:labels.map((label,i)=>({label,sum:String(sums[i])}))};
     }
@@ -151,6 +152,7 @@
     if(['yRows','yPackets','ySkip','yMissingGroups','yShare','yHalf','yRemainder'].includes(key)){
       if(key==='ySkip'){
         const [step,count]=values||[g===3?2:g===5?5:10,rng(4,11)];
+        grouping={a:count,b:step};
         const n=count*step;
         return task(n,[step,(count-1)*step,(n-step)+' + '+step+' = '+n],s=>pair(...list(4,i=>cue(i===3&&s<3?'?':n-(3-i)*step,i===3?'gold':''))),{errors:[n+step,n-step]});
       }
@@ -160,6 +162,7 @@
         const rows=values?(missing?values[0]/size:values[0]):rng(2,g<3?7:6);
         const total=rows*size,ans=missing?rows:total;
         const symbol=fixed||missing||pack?'apple':pick(['apple','flower','star','ball']);
+        grouping={a:missing?total:rows,b:size,icon:symbol};
         const diagram=grid(size,repeat(total,i=>apple(Math.floor(i/size)%2?'gold':'',symbol)),'yf-array');
         return task(ans,[missing?size+' in each':rows+' groups',list(rows,i=>(i+1)*size).join(' · '),rows+' × '+size+' = '+total],
           s=>missing&&s<2?pair(cue(total+' apples'),label('÷'),cue(size+' each')):label((pack?rows+' bags':rows+' rows')+' · '+size+' each')+diagram);
@@ -168,6 +171,7 @@
       const n=values?.[0]??(plates*rng(g<3?2:3,Math.min(10,Math.floor(30/plates),g<3?6:10))+(left?rng(0,plates-1):0));
       const each=Math.floor(n/plates),spare=n%plates;
       const symbol=fixed||inputs?'apple':pick(['apple','flower','ball','star']);
+      grouping={a:n,b:plates,icon:symbol};
       function deal(k){
         const loose=n-k*plates;
         return (loose?fruit(loose,Math.min(10,Math.ceil(loose/2)+2),'',symbol):'')+

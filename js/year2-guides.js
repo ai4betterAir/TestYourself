@@ -43,6 +43,7 @@
     const [prompt,...labels]=fixed?fixed.slice(2):generic;
     const pick=arr=>arr[rng(0,arr.length-1)];
     const sample=arr=>arr.splice(rng(0,arr.length-1),1)[0];
+    let grouping;
     function task(answer,sums,draw,opts={}){
       const {choices,activity,errors=[],step=1}=opts;
       let options=choices;
@@ -51,7 +52,7 @@
         options=[answer,sample(pool),sample(pool)];
       }
       const frames=list(4,draw);
-      return {key,g,title,prompt,focus:prompt,column:opts.column,answer:String(answer),choices:options.map(String),
+      return {key,g,title,grouping,prompt,focus:prompt,column:opts.column,answer:String(answer),choices:options.map(String),
         frames,visual:frames[0],solved:frames[3],activity,narration:fixed?'grove-'+topic+'-'+g:key,
         steps:labels.map((label,i)=>({label,sum:String(sums[i])}))};
     }
@@ -154,6 +155,7 @@
       const b=data?.[1]??([2,5,10,3,4,pick([3,4,5]),pick([2,5,10]),pick([3,4]),pick([3,4,5]),pick([3,4,5])][g]);
       const a=data?(missing?data[0]/b:data[0]):rng(split?6:2,10),c=data?.[2]??(extra?rng(1,b-1):0);
       const n=a*b+c;
+      grouping={a:missing?n:a,b,c};
       const grid=(r,w,s)=>'<div class="zt-array" style="--w:'+w+'">'+repeat(r*w,i=>'<i class="'+(s&&(split?i>=5*w:double?i%4>=2:Math.floor(i/w)%2)?'amber':'')+'"></i>')+'</div>';
       const picture=s=>missing&&s<2?row(card(n+' tiles'),card(b+' per row')):
         label((extra?a+' trays':(rotate&&s?b:a)+' rows')+' · '+(rotate&&s?a:b)+' each')+
@@ -171,6 +173,7 @@
       const b=data?.[1]??(g===0?2:g===1?5:g===2?3:g===3?10:g===4?4:pick([2,3,4,5]));
       const a=data?.[0]??(b*rng(2,g===3?7:10)+(left||boxes?rng(1,b-1):0));
       const count=Math.floor(a/b),rest=a%b,n=left?rest:boxes?count+1:count;
+      grouping={a,b};
       const check=count+' × '+b+' = '+count*b;
       const dots=k=>repeat(k,()=>'<i class="zt-dot"></i>');
       const deal=k=>label(share?a+' counters · '+b+' mats':boxes?a+' cakes · '+b+' per box':a+' counters · '+b+' per group')+

@@ -53,6 +53,7 @@
     if(fixed&&key!==fixed[0])throw Error('Wrong lesson for '+key);
     const pick=arr=>arr[rng(0,arr.length-1)];
     const take=arr=>arr.splice(rng(0,arr.length-1),1)[0];
+    let grouping;
     function task(answer,sums,draw,options={}){
       let {choices,activity,step=1,errors=[]}=options;
       if(!choices){
@@ -60,7 +61,7 @@
         choices=[answer,take(pool),take(pool)];
       }
       const frames=list(4,draw);
-      return {key,g,title,prompt,focus:prompt,column:options.column,frames,visual:frames[0],solved:frames[3],activity,
+      return {key,g,title,grouping,prompt,focus:prompt,column:options.column,frames,visual:frames[0],solved:frames[3],activity,
         answer:String(answer),choices:choices.map(String),narration:fixed?'summit-'+topic+'-'+g:key,
         steps:labels.map((label,i)=>({label,sum:String(sums[i])}))};
     }
@@ -172,6 +173,7 @@
       const base=rng(4,17)*500;
       const [a,b,c]=data||(key==='vDouble'?[two*4,25]:key==='vNear'?[base-one,rng(23,89),base]:
         [g===0||g===3?three:g===4?one*100+rng(1,9):rng(110,921)*10+rng(1,9),g<=1?one:g===3?rng(12,19):rng(2,g<8?5:8)*10+one]);
+      grouping={a,b,c};
       if(key==='vDouble')return show(a*b,[mul(a/2,2*b),mul(a/4,4*b),mul(a,b)],equation(a,'×',b),{step:100});
       if(key==='vEstimate'){
         const x=Math.round(a/1000)*1000,y=Math.round(b/10)*10;

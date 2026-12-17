@@ -62,6 +62,7 @@
     const [prompt,...labels]=fixed?fixed.slice(2):generic;
     const pick=arr=>arr[rng(0,arr.length-1)];
     const take=arr=>arr.splice(rng(0,arr.length-1),1)[0];
+    let grouping;
     function task(answer,sums,draw,options={}){
       let {choices,activity,step=1,errors=[]}=options;
       if(!choices){
@@ -69,7 +70,7 @@
         choices=[answer,take(pool),take(pool)];
       }
       const frames=list(4,draw);
-      return {key,g,title,prompt,focus:prompt,column:options.column,frames,visual:frames[0],solved:frames[3],activity,
+      return {key,g,title,grouping,prompt,focus:prompt,column:options.column,frames,visual:frames[0],solved:frames[3],activity,
         answer:String(answer),choices:choices.map(String),narration:fixed?'canopy-'+topic+'-'+g:key,
         steps:labels.map((label,i)=>({label,sum:String(sums[i])}))};
     }
@@ -164,12 +165,14 @@
     if(topic===3){
       if(key==='tProduct'){
         const [a,b]=data||[g===6?rng(12,39):g===7?rng(41,98):g===8?rng(111,248):100*rng(2,8)+rng(1,9),rng(g===6?2:4,g===6?5:9)];
+        grouping={a,b};
         const p=expanded(a),n=a*b;
         return task(n,[p.join(' + '),p.map(v=>f(v*b)).join(' + '),f(n)],s=>label(a+' × '+b+' = '+(s===3?f(n):'?'))+
           row(...p.map(v=>card(v+' × '+b+(s>=2?'<small>'+f(v*b)+'</small>':''),s===2))),{errors:[n+10,n-10,n-b,n+b]});
       }
       const nine=key==='tNine',half=key==='tRows';
       const [a,b]=data||[nine?9:half?2*rng(2,5):rng(6,8),half?pick([2,3,4,5,10]):rng(2,9)];
+      grouping={a,b};
       const split=nine?10:half?a/2:5,n=a*b;
       const draw=s=>label(a+' × '+b+' = '+(s===3?n:'?'))+
         '<div class="tc-array" style="--w:'+b+'">'+repeat((nine&&s?10:a)*b,i=>'<i class="'+(s&&nine&&i>=9*b?'ghost':s&&i>=split*b?'tc-amber':'blue')+'"></i>')+'</div>';
@@ -182,16 +185,19 @@
       const b=data?.[1]??rng(g===0?2:4,g===0?5:9),count=rng(4,10);
       if(divide){
         const n=data?data[0]/b:count,a=b*n;
+        grouping={a,b};
         return task(n,[b+' × ? = '+a,n+' × '+b+' = '+a,a+' ÷ '+b+' = '+n],
           s=>label(a+' ÷ '+b+' = '+(s===3?n:'?'))+label(b+' × '+(s>=2?n:'?')+' = '+a));
       }
       if(share){
         const part=data?.[2]??b*(g<=3?10:g===4?20:100),a=data?.[0]??(part+b*rng(1,9)),n=a/b;
+        grouping={a,b,c:part};
         return task(n,[a+' = '+part+' + '+(a-part),part/b+' + '+(a-part)/b,n+' × '+b+' = '+a],
           s=>label(a+' shared among '+b+' teams')+(s?bar(a,part,a-part,part,a-part):'')+
             (s>=2?row(...list(b,()=>card(part/b+'<small>+ '+(a-part)/b+'</small>'))):''),{errors:[n-10,n+10]});
       }
       const a=data?.[0]??count*b+rng(1,b-1),q=Math.floor(a/b),r=a%b,n=left?r:full?q:q+1;
+      grouping={a,b};
       const noun=box?'pencils':left?'counters':'seedlings';
       const info=label(a+' '+noun+' · '+b+' per '+(box?'box':left?'group':'tray'));
       const dots=k=>repeat(k,()=>'<i></i>');

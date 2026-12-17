@@ -53,6 +53,7 @@
     if(fixed&&key!==fixed[0])throw Error('Wrong lesson for '+key);
     const pick=arr=>arr[rng(0,arr.length-1)];
     const take=arr=>arr.splice(rng(0,arr.length-1),1)[0];
+    let grouping;
     function task(answer,sums,draw,options={}){
       let {choices,activity,step=1,errors=[]}=options;
       if(!choices){
@@ -60,7 +61,7 @@
         choices=[answer,take(pool),take(pool)];
       }
       const frames=list(4,draw);
-      return {key,g,title,prompt,focus:prompt,column:options.column,frames,visual:frames[0],solved:frames[3],activity,
+      return {key,g,title,grouping,prompt,focus:prompt,column:options.column,frames,visual:frames[0],solved:frames[3],activity,
         answer:String(answer),choices:choices.map(String),narration:fixed?'ridge-'+topic+'-'+g:key,
         steps:labels.map((label,i)=>({label,sum:String(sums[i])}))};
     }
@@ -162,6 +163,7 @@
       const times=key==='rTimes',split=key==='rSplit',hall=key==='rSeat';
       const [a,b]=data||[times?rng(4,12):g===2?rng(2,8)*10+rng(1,9):g===3?rng(2,9)*100+rng(1,9):g===4?rng(110,723)*10+rng(1,9):
         g<=7?rng(12,34+15*(g-5)):rng(112,485),times?pick([8,9,11,12]):split?rng(3,9):rng(1,g<=5?1:g-3)*10+rng(2,9)];
+      grouping={a,b};
       const h=split?a-a%10:times?10:b-b%10,u=split?b:a,v=(split?a:b)-h;
       const n=a*b,part=u*h,rest=u*v;
       const sums=[(split?a:b)+' = '+f(h)+(v<0?' − ':' + ')+Math.abs(v),mul(u,h)+' · '+mul(u,Math.abs(v)),v<0?diff(part,-rest):sum(part,rest)];
@@ -189,6 +191,7 @@
       const count=g===0?rng(11,29):g===2?rng(1,3)*100+rng(2,9):g===3?rng(125,340):g===9?rng(1,3)*100+rng(1,9):rng(337,893);
       const [a,b,c]=data||[estimate?rng(2,9)*100+pick([-1,1])*rng(6,35):(adjust?guess-rng(2,5):count)*d+
         (bus||key==='rRem'||key==='rLeft'?rng(1,d-1):0),d,guess];
+      grouping={a,b,c};
       const q=Math.floor(a/b),r=a%b;
       if(estimate){
         const x=Math.round(a/100)*100;

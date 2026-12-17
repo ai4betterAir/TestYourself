@@ -44,6 +44,7 @@
     const data=inputs||fixed?.[1],words=fixed?fixed.slice(2):cues;
     const [prompt,...stepText]=words;
     const icon=fixed||inputs?'apple':choose(items);
+    let grouping;
     function question(value,sums,picture,choices,activity){
       const answer=String(value);
       if(!choices){
@@ -53,7 +54,7 @@
       }
       // The same picture may be used in more than one step.
       const frames=list(4,i=>picture(i));
-      return {key,g,title,prompt,focus:prompt,answer,choices:choices.map(String),
+      return {key,g,title,grouping,prompt,focus:prompt,answer,choices:choices.map(String),
         visual:frames[0],solved:frames[3],frames,activity,
         narration:fixed?'sprout-'+y+'-'+g:key,
         steps:stepText.map((label,i)=>({label,sum:String(sums[i])}))};
@@ -124,6 +125,7 @@
         return (loose?cells(Math.min(loose,6),images(loose),'kp-loose'):'')+
           '<div class="kp-plates" style="--plates:'+plates+'">'+copies(plates,()=>'<div class="kp-plate">'+images(n)+'</div>')+'</div>';
       }
+      grouping={a:rows?plates:total,b:rows?each:plates,icon};
       const answer=rows?total:left?spare:each;
       const sums=rows?[plates+' plates',each+' each',Array(plates).fill(each).join(' + ')+' = '+total]:
         left?[each+' each',total-spare+' shared',spare+' left']:[total,plates+' plates',each+' each'];

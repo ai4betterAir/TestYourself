@@ -126,8 +126,9 @@
 
   // A clip can be a fixed lesson recording, shared encouragement, or one
   // spoken calculation from the column diagram. Load only the files in use.
+  const clipBank=key=>key.startsWith('ga:')?window.GroupVoice:window.CarryVoice;
   function loadClip(id){
-    const bank=id.audioKey!==undefined?window.CarryVoice:id.shared!==undefined?window.MentalVoice:voice;
+    const bank=id.audioKey!==undefined?clipBank(id.audioKey):id.shared!==undefined?window.MentalVoice:voice;
     const index=id.audioKey!==undefined?bank.ids[id.audioKey]:id.shared??id;
     const [file,start,length]=bank.tracks[index];
     const src=(upper&&bank!==window.MentalVoice?'assets/guide-voice/':'assets/year2-voice/')+bank.files[file];
@@ -253,10 +254,11 @@
   }
   function showQuestion(item,worked){
     const q=item.q;
-    const column=q.column&&window.ColumnArithmetic?.create(q);
+    const grouping=worked&&q.grouping&&window.GroupArithmetic?.create(q);
+    const column=grouping||q.column&&window.ColumnArithmetic?.create(q);
     const clips=(upper?voice?.ids[q.narration]:arithmetic?voice?.ids[item.id]:voice?.ids[lesson][item.id])||[];
     const bank=window.CarryVoice;
-    const guided=column && bank && column.speech.every(group=>group.every(cue=>bank.ids[cue.audioKey]!==undefined));
+    const guided=column && bank && column.speech.every(group=>group.every(cue=>clipBank(cue.audioKey)?.ids[cue.audioKey]!==undefined));
     const prompt=guided&&q.key===q.narration&&bank.ids[column.promptKey]!==undefined?
       {audioKey:column.promptKey}:clips[0];
     const tracks=guided?[prompt,...column.speech.map(cues=>({cues}))]:clips;
@@ -264,24 +266,24 @@
     const sum=upper?q.prompt:q.visual?q.prompt+(worked?' <strong>'+q.answer+'</strong>':''):
       q.question.replace(/[?□]/,worked?'<strong>'+q.answer+'</strong>':'?');
     main.innerHTML='<div class="mm-showcase">'+
-      (worked?'<h2>'+q.title+'</h2>':'')+
+      (worked?'<h2>'+(grouping?.title||q.title)+'</h2>':'')+
       '<div class="mm-figure">'+(column?column.render(worked&&mode!=='learn'?3:0):model(q,worked))+'</div>'+
       (q.story?'<div class="mm-story">'+q.story+'</div>':'')+
       '<div class="'+(q.visual?'mm-prompt':'mm-sum')+'">'+sum+'</div></div>';
     if(column){
       find('.mm-showcase').classList.add('ca-lesson');
-      if(q.key!=='zLibrary')find('.mm-prompt').hidden=true;
+      if(grouping)find('.mm-showcase').classList.add('ga-lesson');
+      else if(q.key!=='zLibrary')find('.mm-prompt').hidden=true;
     }
     // Keep the child's count when a step appears or a voice clip replays.
     const counted=new Set();
-    function touchCounters(stepIndex=worked&&mode!=='learn'?3:0){
+    function touchCounters(stepIndex=worked&&mode!=='learn'?3:0,figure=find('.mm-figure')){
       if(coursePlayer?.mount){
-        coursePlayer.mount(find('.mm-figure'),q,stepIndex,review?'review':mode);
+        coursePlayer.mount(figure,q,stepIndex,review?'review':mode);
         return;
       }
       if(year==='K'){
         if(mode==='test'&&!review)return;
-        const figure=find('.mm-figure');
         figure.querySelectorAll('.covered').forEach(cover=>{
           if(mode==='check'){cover.disabled=true;return;}
           cover.onclick=()=>{
@@ -349,7 +351,7 @@
       main.querySelectorAll('.covered').forEach(el=>el.disabled=true);
     }
     if(worked){
-      if(upper&&(q.narration!==q.key||q.focus===q.prompt)){
+      if(upper&&(grouping||q.narration!==q.key||q.focus===q.prompt)){
         find('.mm-prompt').dataset.clip=clips[0];
       }else if(upper){
         const focus=line('mg-focus',q.focus);
@@ -365,7 +367,10 @@
         });
         row.dataset.clip=clips[i+1];
         row.innerHTML='<span>'+(i+1)+'</span>'+(column?'<b>'+column.steps[i]+'</b>':'<span>'+label+'</span><b>'+sum+'</b>');
-        const description=guided?column.speech[i].map(c=>bank.text[bank.ids[c.audioKey]]).join(' '):
+        const description=guided?column.speech[i].map(({audioKey})=>{
+          const clips=clipBank(audioKey);
+          return clips.text[clips.ids[audioKey]];
+        }).join(' '):
           label+'. '+(column?Array.from(row.lastElementChild.children,v=>v.textContent).join('. '):row.lastElementChild.textContent);
         row.setAttribute('aria-label','Listen to step '+(i+1)+'. '+description);
       });
@@ -377,11 +382,12 @@
         work.append(figure,rows);
         rows.reveal=reveal;
         // Keep the hands-on exchange activity available behind a separate control.
-        if(q.activity){
+        if(q.activity||grouping&&(year==='K'||coursePlayer?.mount)){
           const extra=document.createElement('details');
           extra.className='ca-extra';
-          extra.innerHTML='<summary>'+(year==='2'?'Explore blocks':'Explore exchanges')+'</summary><div>'+q.activity.frames[0]+'</div>';
-          coursePlayer.mount(extra.lastElementChild,q,0,review?'review':mode);
+          extra.innerHTML='<summary>'+(grouping?'Try the model':year==='2'?'Explore blocks':'Explore exchanges')+'</summary><div>'+(q.activity?.frames[0]||q.visual)+'</div>';
+          touchCounters(0,extra.lastElementChild);
+          if(!q.activity&&!extra.querySelector('button,[role=button]'))extra.hidden=true;
           main.append(extra);
         }
       }else main.append(rows);
@@ -393,12 +399,21 @@
           show.textContent='Show step '+(count+1)+' →';
         }
         if(column){
-          find('.mm-figure').innerHTML=column.render(active,cue);
+          const figure=find('.mm-figure');
+          const frame=String(cue?.frame??('step'+active));
+          if(!grouping||figure.dataset.frame!==frame){
+            figure.innerHTML=column.render(active,cue);
+            figure.dataset.frame=frame;
+          }
           rows.querySelectorAll('.mm-row').forEach((r,j)=>{
             const current=j+1===active;
             r.classList.toggle('ca-current',current);
             r.classList.toggle('ca-waiting',!!cue&&j+1>active);
             r.querySelectorAll('b span').forEach((formula,k)=>{
+              if(grouping){
+                formula.dataset.full??=formula.textContent;
+                formula.textContent=current&&cue?.line===k?grouping.partial(cue):formula.dataset.full;
+              }
               formula.classList.toggle('ca-reading',current&&cue?.line===k);
               formula.classList.toggle('ca-later',!!cue&&current&&k>Math.max(0,cue.line));
             });
@@ -478,7 +493,8 @@
       const jump=document.createElement('select');
       jump.className='sg-jump';
       jump.setAttribute('aria-label','Choose an example');
-      unit.learn.forEach(({q},j)=>jump.add(new Option((j+1)+' · '+q.title,j)));
+      unit.learn.forEach(({q},j)=>jump.add(new Option((j+1)+' · '+(q.grouping&&window.GroupArithmetic?
+        window.GroupArithmetic.titleFor(q):q.title),j)));
       if(year==='K'){
         const links={
           kNext:24,kBack:25,kBefore:23,kCompare:26,kFewer:27,kDifference:28,kJoin:i<4?29:30,kHidden:33,

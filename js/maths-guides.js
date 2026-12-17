@@ -66,6 +66,7 @@
     const sequence=(size,fn)=>Array.from({length:size},(_,i)=>fn(i));
     // Numeric distractors model place errors and off-by-one slips. Vary the
     // numerical rank as well as the button positions.
+    let grouping;
     function item(prompt,value,work,visual,solved=visual,options,unit=''){
       const answer=pretty(value)+unit;
       if(!options){
@@ -77,7 +78,7 @@
       }
       const choices=[...new Set(options.map(pretty))];
       if(choices.length!==3||!choices.includes(answer))throw Error('Bad options '+key+' '+choices+' '+answer);
-      return {key,g,title,focus,prompt,answer,choices,visual,solved,
+      return {key,g,title,grouping,focus,prompt,answer,choices,visual,solved,
         narration:division?'div5-'+g:percent?'pct6-'+g:key,
         steps:instructions.map((label,j)=>({label,sum:String(work[j])}))};
     }
@@ -228,6 +229,7 @@
         y===3?rand(3,9):g<=4?rand(4,9):rand(12,Math.min(99,20+level*15+4*g));
       const digits=y===3?(g<=6?2:3):y===4?(g<5?4:g<8?2:3):g<6?3:4;
       const z=dots?rand(6,y>=4?12:10):rand(10**(digits-1)+1,10**digits-1);
+      grouping={a:z,b:x};
       const m=dots?5:z-z%10**(digits-1);
       return item('What is '+fmt(z)+' × '+x+'?',x*z,[fmt(z)+' = '+fmt(m)+' + '+fmt(z-m),
         fmt(m)+' × '+x+' = '+fmt(x*m)+' and '+fmt(z-m)+' × '+x+' = '+fmt(x*(z-m)),
@@ -240,6 +242,7 @@
       const entries=first>=needed&&second>=needed?[[a,b],[a,b+2]]:[[a,b],[c,d]];
       if(!division&&rand(0,1))entries.reverse();
       const [[n,x],[m,z]]=entries,total=Math.max(n*x,m*z)-free,id=n*x>m*z?'A':'B';
+      grouping={a:n,b:x,c:m,d:z,total};
       const info=['A · '+n+' × '+x,'B · '+m+' × '+z];
       return item('Pack '+fmt(total)+' items. A offers '+n+' boxes of '+x+'. B offers '+m+' boxes of '+z+'. Use the only offer that fits. How many spaces stay empty?',free,
         ['A · '+n+' × '+x+' = '+fmt(n*x),'B · '+m+' × '+z+' = '+fmt(m*z),id+' · '+fmt(total+free)+' − '+fmt(total)+' = '+free],tiles(info),tiles(info,id==='A'?0:1));
@@ -252,6 +255,7 @@
       const left=extra?(division?division[2]:rand(1,d-1)):0,total=d*x+left;
       const unit=x>100&&x%100?100:10;
       const m=d*(x-x%unit);
+      grouping={a:total,b:d,c:m};
       if(extra){
         const pack=key==='pack';
         const noun=division?division[3]:pick(['books','pens','tiles','cards','seeds']);
@@ -482,9 +486,12 @@
       let fallback;
       for(let i=0;i<256;i++){
         const worked=each===3&&j===0;
+        // Repeated Year 2 array tasks can use up the original row counts.
+        // If that happens, allow a few more rows while retaining the five-row split.
         const q=y===0?window.KPictures.make(window.mathsPath('K').indexOf(course),key,g,rng,worked):
           y===1?window.YearOne.make(window.mathsPath('1').indexOf(course),key,g,rng,worked):
-          y===2?window.YearTwo.make(window.mathsPath('2').indexOf(course),key,g,rng,worked):
+          y===2?window.YearTwo.make(window.mathsPath('2').indexOf(course),key,g,rng,worked,
+            key==='zSplitTimes'&&i>=32?[rng(6,12),rng(2,5)]:null):
           y===3?window.YearThree.make(window.mathsPath('3').indexOf(course),key,g,rng,worked):
           y===4?window.YearFour.make(window.mathsPath('4').indexOf(course),key,g,rng,worked,
             each===3&&j===1&&i===0?window.YearFour.independent[key]:null):

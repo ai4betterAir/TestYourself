@@ -7,7 +7,7 @@ import vm from 'node:vm';
 const context = vm.createContext({window: {}});
 for (const name of ['design/year1', ...[
   'early-lessons', 'year23-lessons', 'year45-lessons', 'year6-lessons',
-  'column-arithmetic','carry-voice','year5-models','year5-guides','summit-voice',
+  'column-arithmetic','carry-voice','group-arithmetic','group-voice','year5-models','year5-guides','summit-voice',
   'year4-models','year4-guides','ridge-voice',
   'year3-models','year3-guides','canopy-voice',
   'year2-models','year2-guides','grove-voice',
@@ -17,11 +17,11 @@ for (const name of ['design/year1', ...[
 ].map(x => 'js/' + x)]) {
   vm.runInContext(readFileSync(name + '.js', 'utf8'), context);
 }
-const { CarryVoice, MathsGuide, mathsPath, GuideVoice, ReadersVoice, HintsVoice, LessonClues,
+const { GroupArithmetic, GroupVoice, CarryVoice, MathsGuide, mathsPath, GuideVoice, ReadersVoice, HintsVoice, LessonClues,
   EarlyVoice, SummitVoice, RidgeVoice, CanopyVoice, GroveVoice, BranchesVoice, SproutsVoice, SpiralVoice, PilotVoice, checkMathsEntry, kVoice } = context.window;
 const data = vm.runInContext('({K:kindergartenActivities,1:year1Topics,...year23Lessons,...year45Lessons,...year6Lessons})', context);
 let count = 0;
-for (const bank of [CarryVoice,GuideVoice, ReadersVoice, HintsVoice, EarlyVoice, SummitVoice, RidgeVoice, CanopyVoice, GroveVoice, BranchesVoice, SproutsVoice, SpiralVoice, PilotVoice]) {
+for (const bank of [GroupVoice,CarryVoice,GuideVoice, ReadersVoice, HintsVoice, EarlyVoice, SummitVoice, RidgeVoice, CanopyVoice, GroveVoice, BranchesVoice, SproutsVoice, SpiralVoice, PilotVoice]) {
   const durations = bank.files.map(name => {
     const bytes = readFileSync('assets/guide-voice/' + name);
     const hash = createHash('sha256').update(bytes).digest('hex').slice(0,10);
@@ -127,7 +127,36 @@ assert(CarryVoice.tracks[CarryVoice.ids[promptKey]]);
 assert.equal(speech.flat().map(c=>c.audioKey).join(' '),
   'place0 9+6 split0.5 write0.5 carry0 place1 4+3 include1 7+1 write1.8 place2 3+1 write2.4 answer485');
 assert.equal(acrossZero.speech.flat().filter(c=>c.transfer).map(c=>c.audioKey).join(' '),'trade1 trade0');
+function checkGroups(q,id){
+  const {result,steps,speech,render}=GroupArithmetic.create(q);
+  const tag=id+' '+q.key+' '+JSON.stringify(q.grouping);
+  assert.equal(result,Number(String(q.answer).replaceAll(',','')),tag);
+  assert.equal(render(0),q.visual,tag);
+  let frame=-1;
+  speech.forEach((cues,i)=>{
+    assert(cues.length && steps[i],tag);
+    for(const cue of cues){
+      const k=cue.audioKey,bank=k.startsWith('ga:')?GroupVoice:CarryVoice;
+      assert(bank.tracks[bank.ids[k]],tag+' missing '+k);
+      assert.equal(cue.stage,i+1,tag);
+      assert(cue.frame>=frame && cue.frame<=frame+1,tag);
+      if(frame!==cue.frame)assert(!/NaN|undefined|Infinity/.test(render(i+1,cue)),tag);
+      frame=cue.frame;
+    }
+  });
+}
+// A carry over a zero and a zero in the quotient must each get their own turn.
+const productWalk=GroupArithmetic.create(MathsGuide('5',1,'multiply').groups[4][0]);
+const productScript=productWalk.speech.flat().map(c=>c.audioKey).join(' ');
+assert(productScript.includes('ga:8x2 ga:digitpair 10 ga:plus 6 ga:digit6 ga:move1 ga:0x2 ga:extra1 0+1'));
+assert(productScript.includes('ga:tens ga:shift ga:by3'));
+const divisionWalk=GroupArithmetic.create(MathsGuide('4',1,'divide').groups[9][0]);
+const zeroStep=divisionWalk.speech[1].find(c=>c.audioKey==='ga:zeroQ');
+assert(divisionWalk.render(2,zeroStep).includes('14 ÷ 24 → 0'));
+assert(divisionWalk.speech[2].some(c=>c.audioKey==='ga:down4'));
+assert.equal(divisionWalk.result,306);
 function validate(q,id){
+  if(q.grouping)checkGroups(q,id);
   if(q.column)checkColumns(q);
   if('K12'.includes(id[0])){
     assert(!/^[-−]/.test(q.answer),id+' '+q.prompt);
@@ -439,6 +468,7 @@ for(const year of 'K123456'){
       assert.equal(group.length,3,id);
       for(const q of group){
         assert(q.key===methods[g] && q.g===g,id);
+        if(['multiply','divide','share'].includes(op))assert(q.grouping,id+' '+q.key);
         validate(q,id);
         assert(!taught.has(signature(q)),id);
         taught.add(signature(q));
@@ -451,6 +481,7 @@ for(const year of 'K123456'){
       assert.equal(test.length,20,id);
       test.forEach((q,n)=>{
         assert(q.key===methods[Math.floor(n/2)] && q.narration===q.key,id);
+        if(['multiply','divide','share'].includes(op))assert(q.grouping,id+' '+q.key);
         validate(q,id);
         assert(!seen.has(signature(q)),id);
         seen.add(signature(q));
