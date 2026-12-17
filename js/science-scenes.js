@@ -68,6 +68,27 @@
     const bg=rect(0,0,640,250,night?'url(#night)':'url(#air)',0);
     let art='';
     switch(key){
+      case 'planets': {
+        art=rect(0,0,640,250,'url(#night)',0)+list(4,i=>
+          pop(dot(95+i*150,112,(b?[56,47,32,31]:[17,38,40,22])[i],
+            (b?['#ebad71','#eec587','#70e8fa','#477bdb']:[slate,gold,blue,red])[i])+
+            text(95+i*150,205,(b?['Jupiter','Saturn','Uranus','Neptune']:['Mercury','Venus','Earth','Mars'])[i],23,white),i*.2));
+        break;
+      }
+      case 'satellite':case 'race': {
+        const moon=key==='satellite'&&!b;
+        art=rect(0,0,640,250,'url(#night)',0)+el(320,125,b?218:154,81,'none',white)+
+          (moon?earth(320,125,.7):sun(320,125,42))+pop(moon||!b?dot(474,125,20,slate):earth(538,125,.39));
+        break;
+      }
+      case 'alignment':case 'distinguish':case 'crossing':case 'coverage':case 'lunar': {
+        const lunar=key==='lunar'||key==='distinguish'||key==='alignment'&&b;
+        const miss=!b&&(key==='distinguish'||key==='crossing');
+        art=rect(0,0,640,250,'url(#night)',0)+sun(91,125,54)+arrow(182,125,235,125,gold)+
+          earth(lunar?301:489,125,.77)+pop(dot(lunar?489:301,miss?37:key==='lunar'&&!b?83:125,24,white))+
+          (key==='coverage'?dot(447,b?152:125,7,gold):'');
+        break;
+      }
       case 'seed':case 'sprout':
         if(title==='Wake up a bean'){
           const fibre=b?'#d9f5ff':'#fffef8';

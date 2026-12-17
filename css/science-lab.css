@@ -147,3 +147,96 @@ body.science-lab {background:linear-gradient(120deg,#fff6df,#eaf8ee 65%,#ddf4f2)
   @keyframes ex-nod {0%,40%{transform:rotate(-13deg)}20%,60%{transform:rotate(13deg)}}
   @keyframes ex-pulse {50%{opacity:.3}}
 }
+
+/* Science cinema uses the same controls and question state as the other labs. */
+.lab.space-topic {max-width:1330px;color:#091744;padding:12px 20px 32px}
+#lesson .space-topic .lab-head {
+  display:grid;grid-template-columns:1fr auto 1fr;width:100%;max-width:none;
+  padding:4px 22px;position:relative;min-height:64px;margin:0 auto 18px;background:white;
+  box-shadow:0 5px 18px #0a494516;border-radius:26px
+}
+#lesson .space-topic .lab-head>a {justify-self:start;padding:0;border-radius:0}
+.space-topic .lab-head img {width:clamp(150px,17vw,216px);height:59px}
+.space-topic .space-menu {min-width:0;width:auto;max-width:100%;justify-self:end;color:inherit;border:0;
+  border-radius:0;border-left:2px solid #bfd6dd;background:none;font-size:clamp(16px,1.6vw,21px);text-align:center;padding:4px 9px}
+.space-modes {display:flex;gap:9px}
+#lesson .lab-head .space-modes button {background:#edf8f6;color:inherit;font-size:clamp(16px,1.52vw,22px);padding:8px clamp(17px,2.2vw,36px)}
+#lesson .lab-head .space-modes button[aria-pressed=true],.space-topic .lab-next {color:white;background:linear-gradient(112deg,#007979,#008876)}
+.space-topic .lab-frame {background:#fff;border:none;padding:clamp(13px,1.6vw,23px);border-radius:28px}
+.space-lesson .lab-frame {display:grid;grid-template-columns:minmax(0,1fr) minmax(154px,20%) auto;column-gap:20px;align-items:center}
+.space-lesson .lab-content,.space-lesson .lab-note {grid-column:1/-1;min-width:0}
+.space-lesson .lab-top {display:contents}
+.space-lesson .lab-tag {grid-column:1;grid-row:1;text-transform:uppercase;font-size:clamp(15px,1.58vw,22px);letter-spacing:.04em;color:#007974}
+.space-lesson h1.space-title {color:#091744;text-align:left;grid-row:2;grid-column:1;justify-self:start;margin:4px 0 0;font-size:clamp(24px,3vw,40px);text-wrap:pretty}
+.space-lesson .lab-progress {position:relative;grid-row:1/3;grid-column:2;display:grid;grid-template-columns:1fr;gap:7px;
+  padding:5px 0 5px 20px;margin:0;border-left:2px solid #bad3d7;font-size:clamp(16px,1.5vw,21px);color:inherit;text-align:left}
+.space-lesson .lab-progress strong:after {content:"";display:inline-block;margin:0 0 .2em .6em;width:.38em;height:.38em;transform:rotate(45deg);border:solid currentColor;border-width:0 2px 2px 0}
+.space-lesson .lab-progress:focus-within {outline:3px solid #078575;border-radius:6px}
+.space-lesson .lab-progress progress {width:100%;height:9px}
+.space-lesson .lab-jump {position:absolute;inset:0;opacity:0;max-width:none;width:100%;height:100%}
+.space-lesson button.lab-listen {grid-row:1/3;grid-column:3;min-height:55px;padding:10px 23px;border-radius:30px;font-size:clamp(18px,1.6vw,23px)}
+.space-work {display:flex;flex-direction:column;gap:15px;margin-top:16px}
+.space-work .lab-art {display:block;width:100%;max-width:none;background:#061a3e}
+.space-screen canvas {display:block;width:100%;aspect-ratio:3.15;max-height:max(35vw,340px);min-height:255px}
+.space-transport {display:flex;align-items:center;padding:5px 18px;gap:13px;background:#051b41;border-top:1px solid #284366}
+.space-transport button,.space-transport select {display:grid;place-items:center;border-radius:40px;background:transparent;min-height:42px;min-width:42px;color:white;border:none;padding:0}
+.space-transport .space-toggle {background:#008c85}
+.space-transport svg {width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.space-transport select {padding:6px 10px;border:2px solid #05bdb5;background:#061d43;font-size:17px}
+.space-transport input {flex:1;min-width:0;cursor:pointer;appearance:none;height:40px;margin:0 1.5%;background:transparent}
+.space-transport input::-webkit-slider-runnable-track {background:linear-gradient(to right,#00c9bb var(--played),#506680 var(--played));height:8px;border-radius:12px}
+.space-transport input::-webkit-slider-thumb {appearance:none;background:#ffc41c;border-radius:50%;height:22px;width:22px;margin-top:-7px;border:2px solid #ffe67a}
+.space-transport input::-moz-range-track {background:linear-gradient(to right,#00c9bb var(--played),#506680 var(--played));height:8px;border-radius:12px}
+.space-transport input::-moz-range-thumb {background:#ffc41c;border-radius:50%;height:21px;width:21px;border:2px solid #ffe67a}
+.space-transport :focus-visible {outline:3px solid gold!important}
+.space-work .lab-steps {grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.space-work button.lab-step {padding:12px;gap:11px;min-height:75px;font-size:clamp(16px,1.45vw,21px);background:#d6f2ff;color:#091944;text-wrap:pretty}
+.space-work button.lab-step:nth-child(2) {background:#fff2be}
+.space-work button.lab-step:nth-child(3) {background:#d8faed}
+.space-work .lab-step.space-current {border-color:#eeab0b;box-shadow:0 0 0 1px #eeab0b;background:#fff0ad}
+.space-work .lab-index {color:white;background:#00858a}
+.space-work .lab-step:nth-child(3) .lab-index {background:#008459}
+.space-work .lab-step.space-current .lab-index {background:#ffbf04;color:#16234b}
+.space-topic .lab-controls {margin-top:17px;gap:16px}
+.space-topic .lab-controls button {font-size:clamp(17px,1.55vw,22px);min-width:145px;padding:11px 27px}
+.space-topic .lab-gold {background:linear-gradient(90deg,#ffc320,#ffcf27);border-color:#ffca23;color:#0d1643}
+@media(max-width:900px){
+  .lab.space-topic {padding:9px}
+  #lesson .space-topic .lab-head {padding-inline:11px;margin-bottom:11px}
+  .space-topic .lab-head a:last-child {display:block}
+  .space-screen canvas {aspect-ratio:2.45;max-height:none;min-height:0}
+  .space-work .lab-steps {gap:7px}
+  .space-work button.lab-step {padding:8px;gap:7px}
+  .space-lesson .lab-frame {column-gap:11px}
+}
+@media(max-width:740px){
+  #lesson .space-topic .lab-head {grid-template-columns:1fr 1fr;gap:0;border-radius:20px;padding:0 9px 7px}
+  .space-topic .lab-head img {max-width:100%;height:44px}
+  .space-topic .space-menu {grid-column:2;grid-row:1;padding:1px 3px;font-size:14px;border:0}
+  .space-modes {grid-column:1/-1;justify-content:center;gap:6px}
+  #lesson .lab-head .space-modes button {flex:1;padding:5px 6px;min-height:39px}
+  .space-topic .lab-frame {border-radius:18px;padding:11px}
+  .space-lesson .lab-frame {grid-template-columns:minmax(0,1fr) auto;gap:5px}
+  .space-lesson .lab-tag {font-size:13px}
+  .space-lesson .lab-progress {grid-column:1;grid-row:2;padding:0;border:none;display:flex;font-size:14px}
+  .space-lesson .lab-progress progress {flex:1;width:20px;height:6px}
+  .space-lesson button.lab-listen {grid-column:2;font-size:15px;padding:6px 10px;min-height:42px}
+  .space-lesson h1.space-title {grid-row:3;grid-column:1/-1;font-size:clamp(21px,5.7vw,29px)}
+  .space-work {gap:9px;margin-top:6px}
+  .space-work .lab-steps {grid-template-columns:1fr;gap:5px}
+  .space-work button.lab-step {min-height:44px;padding:6px 8px;font-size:16px}
+  .space-screen canvas {aspect-ratio:1.65}
+  .space-transport {gap:4px;padding:3px 5px}
+  .space-transport select {font-size:14px;padding:3px;min-height:36px}
+  .space-transport input {width:52px;margin:0 6px;flex:1}
+  .space-topic .lab-controls {gap:5px;margin-top:11px}
+  .space-topic .lab-controls button {padding:8px 10px;min-width:0;font-size:15px}
+}
+@media(max-width:390px){
+  .lab.space-topic {padding:5px}
+  .space-topic .lab-frame {padding:9px}
+  .space-topic .lab-controls button {font-size:14px;padding-inline:6px}
+}
+
+.lab-picture canvas {width:100%;aspect-ratio:2;display:block}
+.space-topic .lab-step.space-current .lab-index {color:#091744}

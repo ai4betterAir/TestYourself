@@ -9,7 +9,10 @@ for (const name of ['lessons','scenes','lab']) {
   const filename='js/science-'+name+'.js';
   vm.runInContext(readFileSync(filename,'utf8'),context,{filename});
 }
-const {ScienceLessons,ScienceScene,scienceQuestions}=context.window;
+for(const file of ['space-topics','space-data','space-scenes']){
+  vm.runInContext(readFileSync('js/'+file+'.js','utf8'),context);
+}
+const {SpaceScenes,SpaceTopics,ScienceLessons,ScienceScene,scienceQuestions}=context.window;
 const {years,lines,files,tracks}=ScienceLessons;
 assert.equal(tracks.length,lines.length);
 const durations=files.map(filename=>{
@@ -27,7 +30,9 @@ for(const [id,[file,start,length]] of tracks.entries()){
 assert.ok(ends.every(n=>n>0));
 assert.equal(Object.keys(years).length,7);
 for(const year of 'K123456'){
-  assert.equal(years[year].length,6);
+  assert.equal(years[year].length,SpaceTopics[year]?7:6);
+  const animated=years[year].flat().filter(SpaceScenes.has).length*2;
+  assert.ok(animated>=10);
   for(const topic of years[year]){
     assert.equal(topic.length,5);
     assert.equal(new Set(topic.map(p=>p[1])).size,5);
@@ -59,6 +64,6 @@ for(const year of 'K123456'){
     }
     assert.ok(variations.size>1);
   }
-  console.log(year+' passed · 60 examples, 120 practice questions and 30 test runs per topic');
+  console.log(year+' passed · '+animated+' space examples and 30 test runs per topic');
 }
 console.log(lines.length+' indexed voice lines in '+files.length+' verified audio files');

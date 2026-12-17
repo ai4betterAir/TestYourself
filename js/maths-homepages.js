@@ -102,10 +102,10 @@ function renderSubjectHomepage({year, topics, hrefFor, subject, route}) {
   const orchard = (subject==='maths') || books;
   if (orchard) document.body.classList.add('orchard-home');
   const cards = topics.map(([title, description], index) => {
-    const href = hrefFor(title, index)+(subject==='science'?'&v=lab1':'');
+    const href = hrefFor(title, index)+(subject==='science'?'&v=space1':'');
     const isReading = subject === 'english' && title === 'Reading';
     const artworkIndex = route?route[index].i:subject === 'english' || (orchard && !books && index > 1) ? index - 1 : index;
-    const artworkSrc = isReading
+    const artworkSrc = subject==='science'&&index===6 ? 'assets/space/topic.svg' : isReading
       ? `assets/exam-homepages/${Number(year) >= 5 ? 'naplan5' : 'naplan3'}-0.webp`
       : `assets/${assetFolder}/${year}-${artworkIndex}.webp`;
     const op=route?route[index].op:orchard&&!books?['','add','subtract'][index]:null;
@@ -174,7 +174,7 @@ function renderSubjectHomepage({year, topics, hrefFor, subject, route}) {
       button.setAttribute('aria-pressed',String(mode==='Learn'));
       button.onclick=()=>{
         for(const option of actions.querySelectorAll('button'))option.setAttribute('aria-pressed',String(option===button));
-        links.forEach((link,i)=>link.href=hrefFor(topics[i][0],i)+(subject==='science'?'&v=lab1':'')+'&mode='+mode.toLowerCase());
+        links.forEach((link,i)=>link.href=hrefFor(topics[i][0],i)+(subject==='science'?'&v=space1':'')+'&mode='+mode.toLowerCase());
         heading.textContent='Choose a topic to '+(mode==='Practice'?'practise':mode.toLowerCase());
         heading.tabIndex=-1;
         heading.focus({preventScroll:true});

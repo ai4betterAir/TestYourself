@@ -5,7 +5,14 @@ function earlyTopicPage(year, subject, index) {
   const esc = text => String(text).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const label = year==='K'?'Kindergarten':'Year '+year;
   const group = subject==='general-knowledge'?'gk':subject;
-  const rows = year==='K'?kindergartenActivities[subject]:year==='1'?year1Topics.filter(t=>t.id.startsWith(group+'-')):(year==='6'?year6Lessons:Number(year)<=3?year23Lessons:year45Lessons)[year]?.[subject];
+  let rows = year==='K'?kindergartenActivities[subject]:year==='1'?year1Topics.filter(t=>t.id.startsWith(group+'-')):(year==='6'?year6Lessons:Number(year)<=3?year23Lessons:year45Lessons)[year]?.[subject];
+  const extra=subject==='science'&&typeof window!=='undefined'&&window.SpaceTopics?.[year];
+  if(rows&&extra){
+    rows=rows.concat({title:extra[0],tag:extra[1],image:'space/topic.svg',
+      question:'Which object makes its own light?',answers:['Earth','The Sun','The Moon'],correct:1,
+      lesson:{model:'Our Sun is a star. Earth and the Moon reflect sunlight.'},
+      explain:'The Sun produces light. The Moon reflects it.'});
+  }
   if (!rows || !Number.isInteger(index) || !rows[index]) return null;
   const row=rows[index];
   let title, model, question, answers, correct, explanation, lead, image;
@@ -26,7 +33,8 @@ function earlyTopicPage(year, subject, index) {
   const id=slug(title);
   let more=''; let action='';
   if(subject==='maths'){more='practice.html?year='+year+'&topic='+id+'&mode=practice';action='Start maths practice';}
-  if(subject==='science'){more='science-practice.html?year='+year+'&topic='+encodeURIComponent(title);action='Open science practice';}
+  if(subject==='science'&&extra&&index===6){more='science-practice.html?year='+year;action='Mixed science practice';}
+  else if(subject==='science'){more='science-practice.html?year='+year+'&topic='+encodeURIComponent(title);action='Open science practice';}
   if(year==='1' && subject==='english'){
     const skill=({spelling:'spelling',writing:'writing'})[id]||'grammar';
     more='english-practice.html?grade=1&skill='+skill;action='More English practice';
@@ -56,7 +64,7 @@ function earlyTopicPage(year, subject, index) {
   const nextTitle=year==='K'?rows[nextIndex][0]:rows[nextIndex].title;
   function route(i) {
 
-    return 'early-topic.html?year='+year+'&subject='+subject+'&lesson='+i;
+    return 'early-topic.html?year='+year+'&subject='+subject+'&lesson='+i+(subject==='science'?'&v=space1':'');
   }
   const sectionLabel=subject==='reading'?'Read together':subject==='science'?'Look closely':subject==='maths'?'Work it out':'Explore together';
   const [tint,ink]=colours[subject];

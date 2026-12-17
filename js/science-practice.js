@@ -115,6 +115,24 @@ function reset(){
   $('testQuestionTotal').textContent=String(questions.length);
  }
 }
+// Offer related animated demonstrations only after the question has been marked.
+function spaceHelp(host,q){
+ const lessons={
+  K:[[/shadow/i,4,3],[/daylight|Sun gives/i,4,1]],
+  1:[[/shadow/i,4,6],[/day and night/i,4,1]],
+  2:[[/shadow/i,6,6]],
+  3:[[/shadow.*short|highest in the sky/i,3,6],[/shadow lengths/i,4,3],[/day and night|move across the sky/i,3,2],[/orbit the Sun/i,3,10],[/phase|change shape/i,3,8]],
+  5:[[/phases/i,3,6],[/path of a planet/i,3,2],[/orbits a planet/i,6,7]],
+  6:[[/eclipse/i,6,2],[/seasons/i,3,1],[/movement of the Sun/i,3,5]]
+ };
+ const match=lessons[year]?.find(([pattern])=>pattern.test(q.text));
+ if(!match)return;
+ const link=document.createElement('a');
+ link.href='early-topic.html?year='+year+'&subject=science&lesson='+match[1]+'&example='+match[2]+'&v=space1';
+ link.textContent='Watch the animation with Masrur';
+ link.target='_blank';link.rel='noopener';
+ host.append(' ',link);
+}
 function renderPractice(){
  const q=questions[index];if(!q)return;
  $('count').textContent=(index+1)+' / '+questions.length;
@@ -132,7 +150,7 @@ function renderPractice(){
   applyMarkClasses($('options'),q,previous.selected);
   $('feedback').textContent=previous.correct?'Correct — nicely observed!':'The correct answer is '+q.answer+'.';
   $('feedback').className=previous.correct?'feedback good':'feedback bad';
-  $('practiceExplanation').textContent=q.explanation;
+  $('practiceExplanation').textContent=q.explanation;spaceHelp($('practiceExplanation'),q);
   $('practiceExplanation').hidden=false;
  }
  $('check').disabled=!!previous;
@@ -157,7 +175,7 @@ function markPractice(){
  applyMarkClasses($('options'),q,selected);
  $('feedback').className=correct?'feedback good':'feedback bad';
  $('feedback').textContent=correct?'Correct! You spotted it.':'Not quite — the correct answer is '+q.answer+'.';
- $('practiceExplanation').textContent=q.explanation;$('practiceExplanation').hidden=false;
+ $('practiceExplanation').textContent=q.explanation;spaceHelp($('practiceExplanation'),q);$('practiceExplanation').hidden=false;
  $('score').textContent=score+' / '+reviewed.size;$('check').disabled=true;saveProgress();
 }
 function startTest(){
@@ -218,7 +236,7 @@ function finishTest(){
    image.src='data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(artwork.svg);
    figure.appendChild(image);details.appendChild(figure);
   }
-  details.appendChild(explanation);list.appendChild(details);
+  spaceHelp(explanation,q);details.appendChild(explanation);list.appendChild(details);
  });
  $('score').textContent=score+' / '+questions.length;
  saveProgress();

@@ -24,7 +24,8 @@ window.addEventListener('load',()=>document.documentElement.classList.remove('pr
 <script src="js/year6-lessons.js"></script>
 <link rel="stylesheet" href="css/lesson-toolbar.css?v=activities3">
 <script src="js/lesson-toolbar.js?v=activities3"></script>
-<script src="js/early-topic.js?v=tools1"></script>
+<script src="js/space-topics.js?v=1"></script>
+<script src="js/early-topic.js?v=space1"></script>
 <script>
 const params = new URLSearchParams(location.search);
 const year = params.get('year');
@@ -163,7 +164,7 @@ if (lesson && subject==='maths' && !(year==='1' && pictureExtra)) {
 if(lesson && subject==='science'){
   const css=document.createElement('link');
   css.rel='stylesheet';
-  css.href='css/science-lab.css?v=2';
+  css.href='css/science-lab.css?v=space1';
   document.head.append(css);
   const script=name=>new Promise(resolve=>{
     const el=document.createElement('script');
@@ -171,8 +172,14 @@ if(lesson && subject==='science'){
     el.onload=el.onerror=resolve;
     document.body.append(el);
   });
-  window.topicLayoutReady=Promise.all([script('js/science-lessons.js?v=1'),script('js/science-scenes.js?v=1')])
-    .then(()=>script('js/science-lab.js?v=2'));
+  window.topicLayoutReady=Promise.all([script('js/science-lessons.js?v=1'),script('js/science-scenes.js?v=space1')])
+    .then(()=>script('js/space-data.js?v=1'))
+    .then(()=> {
+      const topics=window.ScienceLessons?.years[year];
+      const current=topics?.[Number(params.get('lesson'))];
+      if(!current)return;
+      return Promise.all([script('js/space-scenes.js?v=1'),script('js/space-player.js?v=1')]);
+    }).then(()=>script('js/science-lab.js?v=space1'));
 }else if (lesson && subject !== 'maths' &&
     !(year==='K' && subject==='english') &&
     !(year==='1' && ['reading','english'].includes(subject))) {

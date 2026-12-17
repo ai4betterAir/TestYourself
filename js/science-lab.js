@@ -90,6 +90,9 @@
   };
   const line=id=>bank.lines[id];
   find('.lab-tag').textContent=lesson.title;
+  let player=null;
+  const previews=[];
+  const space=pair=>window.SpacePlayer&&window.SpaceScenes?.has(pair);
   let context,source,version=0,auto=false,muted=false,playlist=[];
   const buffers=new Map();
   const clip=id=>{
@@ -104,16 +107,17 @@
     return buffers.get(k).then(buffer=>({buffer,start,len}));
   };
   function stop(){
-    version++;
+    version++;player?.freeze();
     if(source){source.stop();source=null;}
     listen.lastElementChild.textContent='Listen';
     listen.setAttribute('aria-label','Listen to Masrur');
     content.querySelector('.lab-hold')?.classList.remove('lab-hold');
     content.querySelectorAll('.lab-speaking').forEach(el=>el.classList.remove('lab-speaking'));
   }
-  async function play(sequence){
+  async function play(sequence,offset=0){
     stop();
     const token=version;
+    if(sequence[0]?.at!=null)player?.prepare();
     note.textContent='';
     listen.lastElementChild.textContent='Stop';
     listen.setAttribute('aria-label','Stop narration');
@@ -131,9 +135,12 @@
         source=context.createBufferSource();source.buffer=buffer;source.connect(context.destination);
         await new Promise(resolve=>{
           source.onended=resolve;
-          source.start(context.currentTime+.08,start/1000,len/1000);
+          const when=context.currentTime+.06,from=j===0?Math.min(offset,len-1):0;
+          if(entry.at!=null)source.playbackRate.value=player.start(entry.at,context,when,from);
+          source.start(when,(start+from)/1000,(len-from)/1000);
         });
         if(token!==version)return;
+        if(entry.at!=null)player?.finish(entry.at);
         node?.classList.remove('lab-speaking');
         source=null;
       }
@@ -143,7 +150,7 @@
     }
   }
   listen.onclick=()=>{
-    if(listen.textContent.trim()==='Stop'){auto=false;muted=true;stop();return;}
+    if(listen.textContent.trim()==='Stop'){auto=false;muted=true;player?.mute();stop();return;}
     auto=true;muted=false;play(playlist);
   };
   window.addEventListener('pagehide',stop);
@@ -152,7 +159,19 @@
     btn.dataset.mode=m;
     return btn;
   });
-  window.lessonTools.mount(activity,modeButtons,lesson.links);
+  const hasSpace=topic.some(space);
+  if(hasSpace){
+    template.classList.add('space-topic');
+    const header=find('.lab-head'),menu=make('select','space-menu',null);
+    menu.setAttribute('aria-label','Choose a Science topic');
+    menu.add(new Option(label+' Science',''));
+    for(const link of lesson.links)menu.add(new Option(link.title,link.href));
+    menu.onchange=()=>{if(menu.value)location.href=menu.value;};
+    const modes=make('div','space-modes',null);
+    modes.append(...modeButtons);
+    header.replaceChildren(header.children[1],modes,menu);
+    header.classList.add('as-lesson-tools');
+  }else window.lessonTools.mount(activity,modeButtons,lesson.links);
   const start=(name,max)=>Math.min(max,Math.max(0,(parseInt(params.get(name),10)||1)-1));
   let example=start('example',9),exercise=start('question',19),at=0;
   let mode=['practice','test'].includes(params.get('mode'))?params.get('mode'):'learn';
@@ -172,7 +191,7 @@
       graphic.classList.toggle('lab-hold',hold===true);
       graphic.innerHTML=window.ScienceScene(pair[0],i%2,pair[1]);
     }
-    animate();
+    if(!space(pair))animate();
     const replay=button(scene,'',animate,'lab-replay');
     replay.innerHTML='<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg>';
     replay.setAttribute('aria-label','Replay the animation');
@@ -184,26 +203,46 @@
       node.setAttribute('aria-label','Listen to step '+(n+1)+'. '+line(id));
       return {id,node,show:n===2?null:next=>animate(n===0&&next===steps[1])};
     });
+    if(space(pair)){
+      body.classList.add('space-work');
+      player=window.SpacePlayer.create(scene,pair,i%2,entries,{
+        stop,speak:(items,from)=>{muted=false;play(items,from);},wait:auto
+      });
+    }
     playlist.push(...entries);
   }
   function learn(){
     stage('Example '+(example+1)+' of 10',example+1,10);
     const jump=make('select','lab-jump',null,find('.lab-progress'));
     jump.setAttribute('aria-label','Choose a demonstration');
-    topic.forEach(([,title],i)=>jump.add(new Option((i+1)+' · '+title,i)));
-    jump.value=Math.floor(example/2);
-    jump.onchange=()=>{example=2*Number(jump.value);render();};
-    const pair=topic[Math.floor(example/2)],offset=2+2*(example%2);
-    make('h1','',pair[1],content);
-    const tabs=make('div','lab-pair',null,content);
-    tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Change the example');
-    for(const n of [0,1]){
-      const pick=button(tabs,(n?'B':'A')+' · '+line(pair[2+n*2]),()=>{
-        example=2*Math.floor(example/2)+n;render(false);
-        find('.lab-pair [aria-pressed=true]').focus({preventScroll:true});
-      });
-      pick.setAttribute('aria-pressed',example%2===n);
+    const selected=topic[Math.floor(example/2)];
+    if(space(selected)){
+      template.classList.add('space-lesson');
+      for(let j=0;j<10;j++){
+        const p=topic[Math.floor(j/2)];
+        jump.add(new Option((j+1)+' · '+p[1]+' '+(j%2?'B':'A'),j));
+      }
+      jump.value=example;
+      jump.onchange=()=>{example=Number(jump.value);render();};
+      find('.lab-progress').append(jump);
+      make('h1','space-title',window.SpacePlayer.title(selected),find('.lab-top'));
+    }else{
+      topic.forEach(([,title],i)=>jump.add(new Option((i+1)+' · '+title,i)));
+      jump.value=Math.floor(example/2);
+      jump.onchange=()=>{example=2*Number(jump.value);render();};
+      const pair=selected;
+      make('h1','',pair[1],content);
+      const tabs=make('div','lab-pair',null,content);
+      tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Change the example');
+      for(const n of [0,1]){
+        const pick=button(tabs,(n?'B':'A')+' · '+line(pair[2+n*2]),()=>{
+          example=2*Math.floor(example/2)+n;render(false);
+          find('.lab-pair [aria-pressed=true]').focus({preventScroll:true});
+        });
+        pick.setAttribute('aria-pressed',example%2===n);
+      }
     }
+    const pair=selected,offset=2+2*(example%2);
     explain(example,content,[pair[offset],pair[offset+1],pair[6]]);
     const controls=make('div','lab-controls',null,content);
     if(example)button(controls,'← Back',()=>{example--;render();});
@@ -260,9 +299,17 @@
         const pair=topic[Math.floor(q.i/2)];
         const picture=make('span','lab-picture lab-drawing',null);
         picture.setAttribute('aria-hidden','true');
-        picture.innerHTML=window.ScienceScene(pair[0],id===pair[5]?1:0,pair[1])
-          .replaceAll('id="','id="choice'+id+'-').replaceAll('url(#','url(#choice'+id+'-');
+        const side=id===pair[5]?1:0;
         node.prepend(picture);
+        if(space(pair)){
+          const canvas=make('canvas','',null,picture);
+          const preview=window.SpaceScenes.mount(canvas,pair,side);
+          previews.push(preview);
+          preview.draw(1);
+        }else{
+          picture.innerHTML=window.ScienceScene(pair[0],side,pair[1])
+            .replaceAll('id="','id="choice'+id+'-').replaceAll('url(#','url(#choice'+id+'-');
+        }
         node.setAttribute('aria-label',line(id));
         choices.classList.add('lab-pictured');
       }
@@ -321,7 +368,13 @@
     }
   }
   function render(focus=true,speak=true){
-    stop();playlist=[];content.replaceChildren();note.textContent='';
+    stop();player?.dispose();player=null;
+    for(const preview of previews.splice(0))preview.dispose();
+    template.classList.remove('space-lesson');
+    find('.space-title')?.remove();
+    const menu=find('.space-menu');
+    if(menu)menu.disabled=taking;
+    playlist=[];content.replaceChildren();note.textContent='';
     find('.lab-jump')?.remove();
     modeButtons.forEach(btn=>{
       btn.setAttribute('aria-pressed',mode===btn.dataset.mode);
