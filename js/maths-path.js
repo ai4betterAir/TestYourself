@@ -6,7 +6,7 @@
     const methods=sequence.split(' ');
     if(methods.length!==10)throw Error(year+' '+title+' needs ten models');
     (plans[year]??=[]).push({i,op,topic:[title,'10 examples and 20 practice questions.'],methods,
-      href:'early-topic.html?year='+year+'&subject=maths&lesson='+i+(op?'&op='+op:'')});
+      href:'early-topic.html?year='+year+'&subject=maths&lesson='+i+(op?'&op='+op:'')+'&layout=compact'});
   }
   function operations(y,i,sequences){
     ['add','subtract','multiply','divide'].forEach((op,k)=>{
