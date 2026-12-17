@@ -197,6 +197,8 @@
       if(near)z=z-z%10+rand(8,9);
       else if(z%10===0)z+=rand(1,4);
       if(y===1&&plus&&near&&x+z>100)x=100-z;
+      // A subtraction by compensation should stay non-negative even at the round-ten step.
+      if(y===1&&!plus&&near&&x<Math.ceil(z/10)*10)x+=10;
       if(exchange){
         x=x-x%10+rand(0,4);
         if(g>=7&&x>=200)x=x-x%100+rand(0,4);

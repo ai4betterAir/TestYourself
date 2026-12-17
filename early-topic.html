@@ -78,7 +78,7 @@ if (lesson && subject==='maths' && !(year==='1' && pictureExtra)) {
     style('css/year2-mental.css?v=4');
     window.topicLayoutReady = Promise.all([
       load('js/year2-mental-voice.js?v=1'),
-      !pictureExtra ? Promise.all(['maths-path','maths-methods','maths-coach','maths-guides','guide-voice','spiral-voice','pilot-voice'].map(name=>load('js/'+name+'.js?v=2'))) :
+      !pictureExtra ? Promise.all(['maths-path','maths-methods','maths-coach','maths-guides','guide-voice','spiral-voice','pilot-voice'].map(name=>load('js/'+name+'.js?v='+(name==='maths-guides'?3:2)))) :
       Number(params.get('lesson')) === 1 ? load('js/year2-mental-data.js?v=2') : Promise.all([
         load('js/year2-orchard-data.js?v=1'),
         load('js/year2-orchard-figures.js?v=1'),

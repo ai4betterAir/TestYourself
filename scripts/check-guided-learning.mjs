@@ -65,6 +65,13 @@ for (const invalid of ['1/0','1,2','3..5','0x2','2+0','2.0001','1/2','',null]) {
 const signature=q=>q.prompt+'|'+q.visual;
 const banks=[GuideVoice,SpiralVoice,PilotVoice];
 function validate(q,id){
+  if('K12'.includes(id[0])){
+    assert(!/^[-−]/.test(q.answer),id+' '+q.prompt);
+    if(q.key==='subNear'){
+      const [x,z]=q.prompt.match(/[0-9]+/g).map(Number);
+      assert(x>=Math.ceil(z/10)*10,id+' '+q.prompt);
+    }
+  }
   assert(q.choices.includes(q.answer) && new Set(q.choices).size === 3, id);
   for (let i=0;i<3;i++) for(let j=i+1;j<3;j++){
     assert(!checkMathsEntry(q.choices[i],q.choices[j]),'Equivalent options '+id);
