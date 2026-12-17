@@ -90,7 +90,6 @@
         switchView(false);
       };
     }
-    activities.before(tabs);
     heading.classList.add('km-views');
     let frame;
     function switchView(singing) {
@@ -153,7 +152,10 @@
       }
       strip.append(link);
     });
-    document.querySelector('article').before(bar);
+    const toolbar = document.createElement('div');
+    toolbar.className = 'km-toolbar';
+    toolbar.append(tabs, bar);
+    lesson.before(toolbar);
     if (id < 21) {
       const collection = document.createElement('a');
       collection.href = url(22, mode);
@@ -172,7 +174,7 @@
         left.hidden = right.hidden = strip.scrollWidth <= strip.clientWidth;
       } else {
         // Show whole labels, including when the arrows take up space.
-        const fits = strip.clientWidth >= lessons.length * 118 - 4;
+        const fits = strip.clientWidth >= lessons.length * 110 - 4;
         left.hidden = right.hidden = fits;
         pageSize = fits ? lessons.length : Math.max(1, Math.floor((strip.clientWidth + 4) / 110));
         strip.style.setProperty('--label-width', ((strip.clientWidth + 4) / pageSize - 4) + 'px');

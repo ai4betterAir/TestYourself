@@ -1,17 +1,26 @@
-.km-bar {
+.km-toolbar {
   position: sticky;
   top: 0;
   z-index: 5;
   display: flex;
   align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 3px 0;
+}
+.km-toolbar .km-tabs { flex: none; }
+.km-bar {
+  display: flex;
+  align-items: center;
   gap: 4px;
   padding: 6px;
-  margin-bottom: 12px;
+  min-width: 0;
+  flex: 1;
   background: white;
   border-radius: 17px;
   box-shadow: 0 3px 12px #14296214;
 }
-.km-bar + article { scroll-margin-top: 60px; }
+.km-toolbar + article { scroll-margin-top: 78px; }
 .km-strip {
   display: flex;
   position: relative;
@@ -49,7 +58,7 @@
   font-size: 15px;
   line-height: 1.2;
 }
-.km-bar:has(.km-subtopics) + article { scroll-margin-top: 80px; }
+
 .km-bar button { flex: 0 0 34px; font-size: 28px; color: #3929b8; }
 .km-bar button[hidden] { display: none; }
 .km-bar button:disabled { opacity: .4; }
@@ -58,8 +67,8 @@
 .km-bar :focus-visible { outline: 3px solid #e69100; outline-offset: -3px; }
 .km-footer { flex-wrap: wrap; }
 @media (max-height: 480px) {
-  .km-bar { position: static; }
-  .km-bar + article, .km-bar:has(.km-subtopics) + article { scroll-margin-top: 0; }
+  .km-toolbar { position: static; }
+  .km-toolbar + article { scroll-margin-top: 0; }
 }
 
 .km-views { flex-wrap: wrap; gap: 10px; }
@@ -69,7 +78,7 @@
 .km-tabs button[aria-pressed="true"] { background:#006858; color:white; }
 .km-tabs .km-sing[aria-pressed="true"] { background:#3929b8; }
 .km-player { width:100%; height:650px; display:block; border:none; }
-.km-views nav a[hidden],.km-bar ~ article[hidden] { display:none; }
+.km-views nav a[hidden],.km-toolbar ~ article[hidden] { display:none; }
 .km-views nav a { padding:10px 14px; font-size:16px; min-height:44px; }
 @media(max-width:960px) {
  .km-views h1 { flex-basis:100%; text-align:center; }
@@ -80,4 +89,12 @@
  .km-views { flex-direction:row; gap:6px; }
  .km-views h1 { flex-basis:100%; }
  .km-tabs button,.km-views nav a { font-size:15px; padding:7px 10px; }
+}
+
+@media (max-width:740px) {
+  .km-toolbar { flex-direction:column; gap:6px; }
+  .km-toolbar .km-bar { width:100%; flex:auto; }
+}
+@media (max-width:740px) and (min-height:481px) {
+  .km-toolbar + article { scroll-margin-top:140px; }
 }
