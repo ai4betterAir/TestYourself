@@ -163,7 +163,7 @@ if (lesson && subject==='maths' && !(year==='1' && pictureExtra)) {
 if(lesson && subject==='science'){
   const css=document.createElement('link');
   css.rel='stylesheet';
-  css.href='css/science-lab.css?v=1';
+  css.href='css/science-lab.css?v=2';
   document.head.append(css);
   const script=name=>new Promise(resolve=>{
     const el=document.createElement('script');
@@ -172,7 +172,7 @@ if(lesson && subject==='science'){
     document.body.append(el);
   });
   window.topicLayoutReady=Promise.all([script('js/science-lessons.js?v=1'),script('js/science-scenes.js?v=1')])
-    .then(()=>script('js/science-lab.js?v=1'));
+    .then(()=>script('js/science-lab.js?v=2'));
 }else if (lesson && subject !== 'maths' &&
     !(year==='K' && subject==='english') &&
     !(year==='1' && ['reading','english'].includes(subject))) {

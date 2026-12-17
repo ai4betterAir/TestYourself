@@ -44,6 +44,13 @@
   const root=document.querySelector('#lesson');
   const links=root.querySelector('.early-next');
   if(year==='3'&&lesson.title==='Scientific investigations')links.children[1].href='science-practice.html?year=3&topic=Investigations';
+  // Draw chevrons independently of the device's available glyphs.
+  function direction(el,label){
+    if(label.startsWith('← '))el.classList.add('lab-back');
+    if(label.endsWith(' →'))el.classList.add('lab-forward');
+    el.textContent=label.replace(/^← | →$/g,'');
+  }
+  for(const link of links.children)direction(link,link.textContent);
   const template=document.createElement('main');
   template.className='lab';
   template.innerHTML=`
@@ -77,6 +84,7 @@
   };
   const button=(parent,label,fn,cls='')=>{
     const el=make('button',cls,label,parent);
+    if(parent?.classList.contains('lab-controls'))direction(el,label);
     el.type='button';el.onclick=fn;
     return el;
   };
