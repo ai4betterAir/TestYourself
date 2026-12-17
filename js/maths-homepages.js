@@ -138,7 +138,8 @@ function renderSubjectHomepage({year, topics, hrefFor, subject, route}) {
         <div class="maths-actions">
           ${year === 'K' && subject === 'maths' ? '<a class="maths-button maths-primary" href="early-topic.html?year=K&amp;subject=maths&amp;lesson=0&amp;mode=check">Try 4 questions</a><a class="maths-button maths-secondary" href="kindergarten-number-one.html">Start with number 1</a>' : ''}
           ${year === '1' && subject === 'maths' ? '<a class="maths-button maths-primary" href="early-topic.html?year=1&amp;subject=maths&amp;lesson=0&amp;mode=check">Try 4 questions</a>' : ''}
-          <a class="maths-button ${['K','1'].includes(year) && subject === 'maths' ? 'maths-secondary' : 'maths-primary'}" href="#topics">Choose a topic</a>
+          ${year === '2' && subject === 'maths' ? '<a class="maths-button maths-primary" href="early-topic.html?year=2&amp;subject=maths&amp;lesson=1&amp;op=add&amp;mode=check">Try 2 questions</a>' : ''}
+          <a class="maths-button ${['K','1','2'].includes(year) && subject === 'maths' ? 'maths-secondary' : 'maths-primary'}" href="#topics">Choose a topic</a>
           <a class="maths-button maths-secondary" href="learning.html?year=${year}">Back to year home</a>
         </div>
       </div>

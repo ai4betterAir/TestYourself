@@ -32,20 +32,20 @@
   add(1,6,'','Time','yClock yClock yClock yClock yClock yClock yLater yLater yLater yDuration');
   add(1,7,'','Data and graphs','yVotes yVotes yVoteTotal yVoteGap yVoteGap yBar yBarTotal yBarGap yVoteLost yVoteMore');
   add(1,8,'','Problem solving','yCollect yGive yFind yMore yStart yLost yPackets yShare yTwo yUndo');
-  add(2,0,'','Numbers to 1,000','tens tens compare tens place compare place pattern pattern compare');
+  add(2,0,'','Numbers to 1,000','zBuild zBuild zBuild zValue zGreater zRename zStep zStep zRename zStep');
   operations(2,1,[
-    'join makeTen add addNear splitAdd splitAdd splitAdd splitAdd splitAdd addNear',
-    'take bridge subtract subNear exchange splitSub splitSub exchange exchange splitSub',
-    'groups groups groups groups groups groups times times times times',
-    'share share share share divide divide divide divide divide divide'
+    'zAddParts zNextTen zNear zRoundAdd zAddParts zAddTrade zAddTrade zCarry zAddTrade zMissingAdd',
+    'zSubParts zBridge zCountUp zRoundSub zSubParts zBorrow zLibrary zHundred zBorrow zZero',
+    'zArray zArray zArray zArray zFour zRotate zSplitTimes zSplitTimes zMissingRows zExtraRow',
+    'zShare zPack zShare zPack zShare zPack zInverse zInverse zLeft zBoxes'
   ]);
-  add(2,3,'','Fractions','fraction fraction fraction fraction fraction fraction fraction fraction fraction fraction');
-  add(2,4,'','Measurement','length longer longer length longer units units units units units');
-  add(2,5,'','Time and money','clock clock clock coins coins elapsed elapsed money money money');
-  add(2,6,'','Geometry','sides sides sides sides sides repeat repeat repeat repeat repeat');
-  add(2,7,'','Data','votes votes votes votes graph graph graph graph graph graph');
-  add(2,7,'patterns','Number patterns','pattern pattern pattern pattern pattern pattern pattern pattern pattern pattern');
-  add(2,7,'stories','Problem solving','join take groups share both both both story story cost');
+  add(2,3,'','Fractions','zFraction zFraction zFraction zFraction zRest zSame zSame zPiece zPiece zWhole');
+  add(2,4,'','Measurement','zRuler zRuler zMetres zRibbon zMass zHeavy zPour zPour zEstimate zBottle');
+  add(2,5,'','Time and money','zClock zClock zClock zLater zWait zCoins zTarget zChange zBasket zDeal');
+  add(2,6,'','Geometry','zPolygon zPolygon zJoin zMirror zMirror zTurn zTurn zTurn zTurn zJoin');
+  add(2,7,'','Data','zRead zRead zTotal zGap zHowMany zReadBar zGapBar zTotalBar zHidden zMove');
+  add(2,7,'patterns','Number patterns','zSequence zSequence zSequence zSequence zSequence zGrowing zGrowing zAlternate zTile zTile');
+  add(2,7,'stories','Problem solving','zGain zLoss zStart zStartLoss zTwice zSpread zMore zTwo zBalance zUndo');
   for(const y of [3,4,5,6]){
     const last=y===6;
     add(y,0,'',last?'Whole numbers and decimals':y===3?'Place value':'Whole numbers',

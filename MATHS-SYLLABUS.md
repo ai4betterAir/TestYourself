@@ -93,11 +93,34 @@ The [four starting questions](https://acornandshine.com/early-topic.html?year=1&
 
 The [Year 1 course](https://acornandshine.com/subject.html?year=1&subject=maths) has 110 worked examples and 220 practice problems. Each worked example has a spoken prompt and three spoken steps. Practice and test review reuse spoken methods with the current values shown in the figures and equations. Keep the quantities in [the scripts](js/year1-models.js) aligned with [the pictures](js/year1-guides.js) and voice index.
 
+## Year 2 Maths
+
+The [two-question starting check](https://acornandshine.com/early-topic.html?year=2&subject=maths&lesson=1&op=add&mode=check) uses 13 + 12 and 29 + 4. The first missed question links to a worked model. If both are correct, try exchanging ten ones in 47 + 26.
+
+The [Year 2 course](https://acornandshine.com/subject.html?year=2&subject=maths) has 12 topics, 120 individually narrated models and 240 practice questions. For each topic the ten models follow the sequence below. Two practice questions use the method in each model. Tests follow that sequence with new values. Some facts and pictures can return across attempts.
+
+| Topic | What to look for |
+| --- | --- |
+| Numbers to 1,000 | Compare 307 and 370, rename a hundred as ten tens and count across a hundred in both directions. |
+| Addition | Partition 13 + 12, reach the next ten, adjust a rounded number, regroup ones and tens, then find a missing addend. |
+| Subtraction | Compare counting up with subtracting in parts. In the [library example](https://acornandshine.com/early-topic.html?year=2&subject=maths&lesson=1&op=subtract&example=7), 243 becomes 200 + 30 + 13. Subtract 128 to leave 115. Check 352 − 137 separately. Finally [exchange twice](https://acornandshine.com/early-topic.html?year=2&subject=maths&lesson=1&op=subtract&example=10) to show 402 = 300 + 90 + 12. |
+| Multiplication | Read rows of 2, 5 and 10, then 3 and 4. Rotate an array, split off five rows and recover a missing factor. |
+| Division | Contrast [six on each of four mats](https://acornandshine.com/early-topic.html?year=2&subject=maths&lesson=2&op=divide&example=5) with [six groups of four](https://acornandshine.com/early-topic.html?year=2&subject=maths&lesson=2&op=divide&example=6). Check by multiplying. Decide when leftover cakes need another box. |
+| Fractions | Align halves, quarters and eighths. Recover a whole ribbon from a known fractional length. |
+| Measurement | Measure from a non-zero mark. Compare lengths and masses, read a jug, estimate a total and subtract water poured from a litre. |
+| Time and money | Read quarter hours and five-minute intervals, cross the hour on a bus trip, make a dollar, count change and compare two offers. |
+| Geometry | Trace edges, combine squares, reflect a tile and turn an arrow in either direction. |
+| Data | Read a key of two, use a scale of five, recover missing votes and track votes that change sides. |
+| Number patterns | Continue rising and falling sequences, recognise changing jumps and predict the size of a later figure. |
+| Problem solving | Find a missing start, combine operations, balance an equation and reverse two changes. |
+
+The [spoken scripts](js/year2-models.js) share their quantities with the [diagram generator](js/year2-guides.js). The same generator supplies the practice and test review steps for the values a pupil actually saw.
+
 ## Two upper-primary lesson trials
 
 - [Year 5 division](https://acornandshine.com/early-topic.html?year=5&subject=maths&lesson=1&op=divide&example=8) moves from arrays to a quotient with a zero in the tens place. Packing 1,253 items in twelves leaves 5 after filling 104 boxes. Transporting everything takes 105 boxes. In the final problem, 100 boxes of 12 fall short by 53 and 90 boxes of 14 leave 7 spaces.
 - [Year 6 percentages](https://acornandshine.com/early-topic.html?year=6&subject=maths&lesson=1&op=percent&example=10) moves from half a quantity to recovering a price after a discount. A payment of $208 after 35% off represents 65%. One percent is $3.20 and the original price is $320.
-- Each of these twenty models has its own spoken question and three spoken steps. Outside these trials, the 80 Kindergarten examples and the 110 Year 1 examples, models and new questions use reusable method narration with the current numbers and working on the screen.
+- Each of these twenty models has its own spoken question and three spoken steps. Outside these trials, the 80 Kindergarten examples, the 110 Year 1 examples and the 120 Year 2 examples, models and new questions use reusable method narration with the current numbers and working on the screen.
 
 ## Curriculum references and boundaries
 
