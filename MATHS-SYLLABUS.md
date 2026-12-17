@@ -73,11 +73,31 @@ The [four-question starting check](https://acornandshine.com/early-topic.html?ye
 
 The [Kindergarten models](js/kindergarten-guides.js) define the exact words and values for all 80 worked examples. The [picture builders](js/kindergarten-pictures.js) draw each teaching step. A child can tap pictures and share objects during lessons and practice. The independent test keeps worked answers and revealing controls for review. Oral explanations above are prompts for an adult and child, without automatic scoring.
 
+## Year 1 Maths
+
+The [four starting questions](https://acornandshine.com/early-topic.html?year=1&subject=maths&lesson=0&mode=check) check the ones in 14, compare 41 with 14, then connect 9 + 6 with 15 − 6. A missed answer points to a relevant worked example. A child who answers all four can try [the gap from 38 to 52](https://acornandshine.com/early-topic.html?year=1&subject=maths&lesson=2&example=10).
+
+| Topic | Progression and evidence |
+| --- | --- |
+| Numbers to 120 | Build tens and ones, open a ten in 34 and put 102, 112 and 120 in order. |
+| Addition | Count on, use doubles, [move two apples in 8 + 7](https://acornandshine.com/early-topic.html?year=1&subject=maths&lesson=1&example=6), then hide the picture and explain why the total stays the same. Extend to 46 + 27. |
+| Subtraction | Match pairs, use a missing addend, bridge a ten and combine three jumps to find a difference. |
+| Equal groups | Make pairs, skip count in fives and tens, and recover the number of groups from a total. |
+| Sharing | Deal equal rounds, connect halves to two equal groups and explain why one apple stays outside four plates. |
+| Shapes and patterns | Trace tilted shapes, compare halves, repair a pattern and follow arrows on a map. |
+| Measurement | Count equal units, measure a pencil from mark 2 to mark 8, compare masses and track water across two jugs. |
+| Money | Count coins, add prices, count up for change and check a two-item purchase against a dollar. |
+| Time | Read both hands, cross the hour and count half hours between two clocks. |
+| Data and graphs | Compare picture rows, read bars, recover a missing vote count and update the total. |
+| Problem solving | Decide what changed, find an unknown starting amount and undo two changes in reverse order. |
+
+The [Year 1 course](https://acornandshine.com/subject.html?year=1&subject=maths) has 110 worked examples and 220 practice problems. Each worked example has a spoken prompt and three spoken steps. Practice and test review reuse spoken methods with the current values shown in the figures and equations. Keep the quantities in [the scripts](js/year1-models.js) aligned with [the pictures](js/year1-guides.js) and voice index.
+
 ## Two upper-primary lesson trials
 
 - [Year 5 division](https://acornandshine.com/early-topic.html?year=5&subject=maths&lesson=1&op=divide&example=8) moves from arrays to a quotient with a zero in the tens place. Packing 1,253 items in twelves leaves 5 after filling 104 boxes. Transporting everything takes 105 boxes. In the final problem, 100 boxes of 12 fall short by 53 and 90 boxes of 14 leave 7 spaces.
 - [Year 6 percentages](https://acornandshine.com/early-topic.html?year=6&subject=maths&lesson=1&op=percent&example=10) moves from half a quantity to recovering a price after a discount. A payment of $208 after 35% off represents 65%. One percent is $3.20 and the original price is $320.
-- Each of these twenty models has its own spoken question and three spoken steps. Outside these trials and the 80 Kindergarten examples, models and new questions use reusable method narration with the current numbers and working on the screen.
+- Each of these twenty models has its own spoken question and three spoken steps. Outside these trials, the 80 Kindergarten examples and the 110 Year 1 examples, models and new questions use reusable method narration with the current numbers and working on the screen.
 
 ## Curriculum references and boundaries
 

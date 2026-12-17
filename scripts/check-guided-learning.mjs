@@ -7,16 +7,17 @@ import vm from 'node:vm';
 const context = vm.createContext({window: {}});
 for (const name of ['design/year1', ...[
   'early-lessons', 'year23-lessons', 'year45-lessons', 'year6-lessons',
+  'year1-models','year1-guides','branches-voice',
   'kindergarten-guides','kindergarten-pictures','sprouts-voice','maths-methods', 'maths-path', 'maths-coach', 'spiral-voice', 'pilot-voice', 'maths-guides', 'lesson-clues', 'k-narration',
   'guide-voice', 'readers-voice', 'hints-voice', 'early-voice'
 ].map(x => 'js/' + x)]) {
   vm.runInContext(readFileSync(name + '.js', 'utf8'), context);
 }
 const { MathsGuide, mathsPath, GuideVoice, ReadersVoice, HintsVoice, LessonClues,
-  EarlyVoice, SproutsVoice, SpiralVoice, PilotVoice, checkMathsEntry, kVoice } = context.window;
+  EarlyVoice, BranchesVoice, SproutsVoice, SpiralVoice, PilotVoice, checkMathsEntry, kVoice } = context.window;
 const data = vm.runInContext('({K:kindergartenActivities,1:year1Topics,...year23Lessons,...year45Lessons,...year6Lessons})', context);
 let count = 0;
-for (const bank of [GuideVoice, ReadersVoice, HintsVoice, EarlyVoice, SproutsVoice, SpiralVoice, PilotVoice]) {
+for (const bank of [GuideVoice, ReadersVoice, HintsVoice, EarlyVoice, BranchesVoice, SproutsVoice, SpiralVoice, PilotVoice]) {
   const durations = bank.files.map(name => {
     const bytes = readFileSync('assets/guide-voice/' + name);
     const hash = createHash('sha256').update(bytes).digest('hex').slice(0,10);
@@ -63,7 +64,7 @@ for (const invalid of ['1/0','1,2','3..5','0x2','2+0','2.0001','1/2','',null]) {
   assert(!checkMathsEntry(invalid,'2'),String(invalid));
 }
 const signature=q=>q.prompt+'|'+q.visual;
-const banks=[SproutsVoice,GuideVoice,SpiralVoice,PilotVoice];
+const banks=[BranchesVoice,SproutsVoice,GuideVoice,SpiralVoice,PilotVoice];
 function validate(q,id){
   if('K12'.includes(id[0])){
     assert(!/^[-−]/.test(q.answer),id+' '+q.prompt);
@@ -114,6 +115,42 @@ mathsPath('K').forEach(({i,op,methods},topic)=>{
   });
 });
 assert.equal(KPictures.startingCheck().map(item=>item.q.answer).join(' '),'5 Apple 3 4');
+const yearOneAnswers=[
+  '12|24|4|14|41|67|89|100|110|112','6|9|3|12|15|15|17|54|44|73',
+  '5|6|3|4|8|9|37|35|41|14','4|6|8|12|15|25|30|60|20|6',
+  '3|4|3|6|3|8|5|10|6|1','3|4|6|B|C|Square|Circle|Apple|Star|Flower',
+  '4|7|2|4|6|8|3|2|5|7','10c|15c|35c|50c|85c|35c|15c|40c|30c|25c',
+  '3:00|8:00|12:00|2:30|7:30|11:30|4:30|7:00|12:30|90',
+  '3|4|7|2|5|7|14|6|6|19','8|5|5|13|8|14|25|6|18|28'
+];
+const {Y1Models,YearOne}=context.window;
+mathsPath('1').forEach(({i,op,methods},topic)=>{
+  const models=MathsGuide('1',i,op).groups.map(group=>group[0]);
+  assert.equal(models.map(q=>q.answer).join('|'),yearOneAnswers[topic]);
+  models.forEach((q,g)=>{
+    const [key,[a,b],prompt,...lines]=Y1Models[topic][g];
+    assert.equal(key,methods[g]);
+    assert.equal(q.prompt,prompt);
+    assert.equal(q.steps.map(s=>s.label).join('|'),lines.join('|'));
+    assert.equal(q.narration,'branch-'+topic+'-'+g);
+    assert.equal(q.frames.length,4);
+    assert.equal(q.visual,q.frames[0]);
+    assert.equal(q.solved,q.frames[3]);
+    if(q.activity){
+      q.activity.frames.forEach((frame,step)=>{
+        const count=(frame.match(/<img /g)||[]).length;
+        if(key==='yMake'){
+          assert.equal(count,a%10+b);
+          assert.equal(frame.split('yf-ten')[1].match(/<img /g).length,a%10+step);
+        }else{
+          assert.equal(count,a);
+          assert.equal((frame.split('yf-plates')[1].match(/<img /g)||[]).length,b*step);
+        }
+      });
+    }
+  });
+});
+assert.equal(YearOne.startingCheck().map(item=>item.q.answer).join(' '),'4 41 15 9');
 let sections=0;
 for(const year of 'K123456'){
   const route=mathsPath(year);

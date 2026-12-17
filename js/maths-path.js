@@ -21,17 +21,17 @@
   add('K',3,'','Shapes and position','kSides kSides kSides kSides kSolid kSolid kSolid kPosition kRoute kRoute');
   add('K',4,'','Sorting and patterns','kSort kSort kPattern kPattern kPattern kPattern kPattern kTriple kTriple kTriple');
   add('K',5,'','Measurement and data','kMeasure kMeasure kLonger kLonger kMass kMass kDay kVote kVote kLead');
-  add(1,0,'','Numbers to 120','count tens tens tens compare tens compare next before compare');
-  add(1,1,'','Addition','join join join gap makeTen makeTen makeTen splitAdd splitAdd addNear');
-  add(1,2,'','Subtraction','take take take gap bridge bridge bridge splitSub splitSub subNear');
-  add(1,8,'multiply','Equal groups','groups groups groups groups groups groups groups groups groups groups');
-  add(1,8,'divide','Sharing','share share share share share share share share share share');
-  add(1,3,'','Shapes and patterns','sides sides sides repeat repeat repeat repeat pattern pattern pattern');
-  add(1,4,'','Measurement','length length length length longer longer longer longer longer longer');
-  add(1,5,'','Money','coins coins coins coins coins coins coins coins coins coins');
-  add(1,6,'','Time','clock clock clock clock clock clock clock clock clock clock');
-  add(1,7,'','Data and graphs','votes votes votes votes votes votes votes graph graph graph');
-  add(1,8,'','Problem solving','join take gap join take groups share both both both');
+  add(1,0,'','Numbers to 120','yBuild yBuild yBreak yBreak yBigger yBuild yBigger yAfter yAfter yOrder');
+  add(1,1,'','Addition','yOn yOn yBond yDouble yNear yMake yMake yTens yMake yPlus');
+  add(1,2,'','Subtraction','yTake yTake yGap yCompare yBack yInverse yLess yBack yMinus yDistance');
+  add(1,8,'multiply','Equal groups','yRows yRows yRows ySkip yRows ySkip yRows ySkip yPackets yMissingGroups');
+  add(1,8,'divide','Sharing','yShare yHalf yShare yHalf yShare yHalf yShare yHalf yMissingGroups yRemainder');
+  add(1,3,'','Shapes and patterns','ySides ySides ySides yFold yFold yPattern yPattern yRoute yRoute yRoute');
+  add(1,4,'','Measurement','yLength yLength yLonger yLonger yRuler yMass yMassGap yCups yCups yCupsBoth');
+  add(1,5,'','Money','yCoins yCoins yCoins yCoins yCoins yBuy yChange yChange yPriceGap yShop');
+  add(1,6,'','Time','yClock yClock yClock yClock yClock yClock yLater yLater yLater yDuration');
+  add(1,7,'','Data and graphs','yVotes yVotes yVoteTotal yVoteGap yVoteGap yBar yBarTotal yBarGap yVoteLost yVoteMore');
+  add(1,8,'','Problem solving','yCollect yGive yFind yMore yStart yLost yPackets yShare yTwo yUndo');
   add(2,0,'','Numbers to 1,000','tens tens compare tens place compare place pattern pattern compare');
   operations(2,1,[
     'join makeTen add addNear splitAdd splitAdd splitAdd splitAdd splitAdd addNear',

@@ -17,7 +17,7 @@
     for(const [key,clips] of Object.entries(extra.ids))ids[key]=clips.map(i=>i+base.tracks.length);
     return {ids,files:[...base.files,...extra.files],tracks:[...base.tracks,...extra.tracks.map(([f,s,l])=>[f+base.files.length,s,l])]};
   }
-  const voice=year==='K'?window.SproutsVoice:upper?narration(narration(window.GuideVoice,window.SpiralVoice),window.PilotVoice):arithmetic?window.MentalVoice:window.OrchardVoice;
+  const voice=year==='K'?window.SproutsVoice:year==='1'?window.BranchesVoice:upper?narration(narration(window.GuideVoice,window.SpiralVoice),window.PilotVoice):arithmetic?window.MentalVoice:window.OrchardVoice;
   const feedback=(window.MentalVoice?.feedback||[]).map(shared=>({shared}));
   document.title=title+' · '+(year==='K'?'Kindergarten':'Year '+year)+' Maths | Acorn & Shine';
   const section=document.createElement('section');
@@ -107,7 +107,8 @@
     index:{learn:lessons[requested]?requested:0,practice:0}
   };
   let mode=['practice','test'].includes(params.get('mode'))?params.get('mode'):'learn';
-  const starter=year==='K'&&params.get('mode')==='check'?window.KPictures.startingCheck():null;
+  const starter=params.get('mode')==='check'?
+    (year==='K'?window.KPictures:year==='1'?window.YearOne:null)?.startingCheck():null;
   if(starter)mode='check';
   let startAt=0;
   let test=[],at=0,running=false,review=false,deadline=0,timer,timed=false;
@@ -231,6 +232,10 @@
     // Keep the child's count when a step appears or a voice clip replays.
     const counted=new Set();
     function touchCounters(stepIndex=worked&&mode!=='learn'?3:0){
+      if(year==='1'){
+        window.YearOne.mount(find('.mm-figure'),q,stepIndex,review?'review':mode);
+        return;
+      }
       if(year==='K'){
         if(mode==='test'&&!review)return;
         const figure=find('.mm-figure');
@@ -340,6 +345,13 @@
         rows.reveal=reveal;
         reveal(0);
       }
+      if(year==='1'&&mode==='learn'&&['yMake','yNear','yDouble','yDistance','yBack','yPlus','yMinus'].includes(q.key)){
+        const figure=find('.mm-figure');
+        const toggle=button(main,'Hide picture','yf-mental',()=>{
+          figure.hidden=!figure.hidden;
+          toggle.textContent=figure.hidden?'Show picture':'Hide picture';
+        });
+      }
       if(q.path || ['double','parts','take'].includes(q.name)){
         const figure=find('.mm-figure');
         const toggle=button(main,q.path?'Show number line':'Show blocks','mm-toggle',()=>{
@@ -355,8 +367,8 @@
   function button(parent,text,cls,fn){
     const b=document.createElement('button');
     b.type='button'; b.textContent=text; b.className=cls; b.onclick=fn;
-    if(year==='K'&&parent.classList.contains('yp-options')){
-      const symbol=window.KPictures.iconFor(String(text));
+    if(['K','1'].includes(year)&&parent.classList.contains('yp-options')){
+      const symbol=(year==='K'?window.KPictures:window.YearOne).iconFor(String(text));
       if(symbol)b.insertAdjacentHTML('afterbegin','<span aria-hidden="true">'+symbol+'</span>');
     }
     parent.append(b);
@@ -590,10 +602,10 @@
       stage('All done',4,4);
       const missed=starter.find(item=>item.picked!==item.q.answer);
       line('mm-sum',missed?'Let’s try this together':'Ready for more!');
-      const route=missed?.url||window.mathsPath('K')[4].href+'&example=10';
+      const route=missed?.url||window.mathsPath(year)[year==='1'?2:4].href+'&example=10';
       const controls=line('yp-buttons');
-      button(controls,missed?.q.title||'Share nine apples','yp-next',()=>location.assign(route));
-      button(controls,'Start counting','',()=>move('learn',0));
+      button(controls,missed?.q.title||(year==='1'?'Jump from 38 to 52':'Share nine apples'),'yp-next',()=>location.assign(route));
+      button(controls,year==='1'?'Build numbers':'Start counting','',()=>location.assign(window.mathsPath(year)[0].href));
       return;
     }
     const item=starter[startAt];
