@@ -110,7 +110,7 @@ function renderSubjectHomepage({year, topics, hrefFor, subject, route}) {
       : `assets/${assetFolder}/${year}-${artworkIndex}.webp`;
     const op=route?route[index].op:orchard&&!books?['','add','subtract'][index]:null;
     const v=year==='K'?1:Number(year);
-    const example=year==='4'&&['add','subtract','multiply','divide'].includes(op)?({add:['3,267','+',1548],subtract:['5,372','−',2856],multiply:[24,'×',16],divide:[672,'÷',24]})[op]:{add:[[0,5,13,127,607,2420,20500][v],'+',v===1?3:v===2?12:19],subtract:[v===1?8:v===2?43:114*v,'−',v===1?3:v===2?6:38],multiply:[v*2,'×',v===1?5:7],divide:[v*12,'÷',v===1?3:6]}[op];
+    const example=year==='5'&&['add','subtract','multiply','divide'].includes(op)?({add:['48,376','+',18745],subtract:['72,485','−',36928],multiply:['3,204','×',27],divide:['3,264','÷',24]})[op]:year==='4'&&['add','subtract','multiply','divide'].includes(op)?({add:['3,267','+',1548],subtract:['5,372','−',2856],multiply:[24,'×',16],divide:[672,'÷',24]})[op]:{add:[[0,5,13,127,607,2420,20500][v],'+',v===1?3:v===2?12:19],subtract:[v===1?8:v===2?43:114*v,'−',v===1?3:v===2?6:38],multiply:[v*2,'×',v===1?5:7],divide:[v*12,'÷',v===1?3:6]}[op];
     const symbol={patterns:'2, 4, 6, …',stories:'? + 8 = 19',ratio:'3 : 5',algebra:'3 × ? + 1',decimals:'0.35 + 0.6',factors:'3 × 4 = 12',percent:'25% of 80',integers:'−4, 0, 4',share:'8 ÷ 2'}[op];
     const artwork = symbol ? '<div class="orchard-operation" aria-hidden="true"><b>'+symbol+'</b></div>' : books
       ? `<div class="book-art" aria-hidden="true"><svg viewBox="0 0 64 64"><use href="assets/skillup-icons.svg#${subject==='reading'?'reading':'vocab'}"/></svg><b>0${index+1}</b></div>`
@@ -141,7 +141,8 @@ function renderSubjectHomepage({year, topics, hrefFor, subject, route}) {
           ${year === '2' && subject === 'maths' ? '<a class="maths-button maths-primary" href="early-topic.html?year=2&amp;subject=maths&amp;lesson=1&amp;op=add&amp;mode=check">Try 2 questions</a>' : ''}
           ${year === '3' && subject === 'maths' ? '<a class="maths-button maths-primary" href="early-topic.html?year=3&amp;subject=maths&amp;lesson=1&amp;op=subtract&amp;mode=check">Try 2 questions</a>' : ''}
           ${year === '4' && subject === 'maths' ? '<a class="maths-button maths-primary" href="early-topic.html?year=4&amp;subject=maths&amp;lesson=1&amp;op=multiply&amp;mode=check">Try 2 questions</a>' : ''}
-          <a class="maths-button ${['K','1','2','3','4'].includes(year) && subject === 'maths' ? 'maths-secondary' : 'maths-primary'}" href="#topics">Choose a topic</a>
+          ${year === '5' && subject === 'maths' ? '<a class="maths-button maths-primary" href="early-topic.html?year=5&amp;subject=maths&amp;lesson=2&amp;mode=check">Try 2 questions</a>' : ''}
+          <a class="maths-button ${['K','1','2','3','4','5'].includes(year) && subject === 'maths' ? 'maths-secondary' : 'maths-primary'}" href="#topics">Choose a topic</a>
           <a class="maths-button maths-secondary" href="learning.html?year=${year}">Back to year home</a>
         </div>
       </div>

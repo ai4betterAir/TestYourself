@@ -70,32 +70,36 @@
   add(4,5,'','Time and money','rClock rClock24 rElapsed rEnd rStart rSpend rChange rBill rBudget rLedger');
   add(4,6,'','Data and chance','rGraph rGraph rGap rGraphTotal rScale rMissing rChance rReplace rKeep rSwap');
   add(4,7,'','Problem solving','rDiff rPair rPacks rOrchard rReverse rUnknown rFractionLeft rRatio rTrip rSeats');
-  for(const y of [5,6]){
-    const last=y===6;
-    add(y,0,'',last?'Whole numbers and decimals':'Whole numbers',
-      'place compare place compare round round place compare place round');
-    operations(y,last?2:1,[
-      'add addNear splitAdd splitAdd addNear splitAdd splitAdd splitAdd addNear splitAdd',
-      'subtract subNear exchange splitSub exchange splitSub splitSub exchange subNear splitSub',
-      'times times times mult mult mult mult mult mult mult',
-      'divide divide splitDivide splitDivide splitDivide splitDivide remain remain pack offer'
-    ]);
-    add(y,0,'factors','Factors and multiples','factor factor multiple factor multiple factor multiple factor multiple multiple');
-    add(y,last?1:2,'','Fractions','equivalent fracSum common common mixed mixed fracTimes fracTimes '+(last?'fracDivide fracDivide':'common fracTimes'));
-    add(y,last?1:2,'decimals','Decimal operations','decimal decAdd decSub decAdd decSub decTimes decTimes decDivide decTimes decDivide');
-    add(y,last?1:3,last?'percent':'','Percentages','percent percent percent discount discount change change reverse reverse reverse');
-    add(y,last?1:3,'ratio','Ratio and rates','ratio ratio ratio rate rate rate speed speed ways ways');
-    add(y,last?3:7,last?'':'algebra','Patterns and algebra','pattern pattern order order rule rule unknown unknown unknown rule');
-    if(last)add(y,0,'integers','Integers and coordinates','integer integer integer integer integer signed signed signed signed signed');
-    add(y,4,'','Measurement',
-      'units perimeter area triArea triArea volume volume capacity capacity capacity');
-    add(y,5,'','Geometry',
-      y===5?'turn grid grid angle triangle triangle triArea triArea triangle triangle':
-      'grid signed angle triangle triangle triArea triArea circle circle circle');
-    add(y,6,'','Data and chance',
-      'graph range range mean mean chance chance expected expected average');
-    add(y,7,'','Problem solving',
-      'story cost scale scale rate speed pack ways ways '+(last?'reverse':'discount'));
-  }
+  add(5,0,'','Whole numbers','vBuild vValue vCompare vBuild vJump vRound vRound vValue vLow vJump');
+  add(5,1,'add','Addition','vAddPart vAddNear vAddCol vAddEstimate vAddCol vAddNear vAddCol vAddPair vAddMissing vAddLimit');
+  add(5,1,'subtract','Subtraction','vSubPart vSubNear vGap vSubCol vSubCol vSubNear vSubCol vSubCol vSubMissing vSubStart');
+  add(5,1,'multiply','Multiplication','vProduct vProduct vDouble vBlocks vBlocks vEstimate vBlocks vNear vBlocks vNear');
+  add(5,1,'divide','Division','divide divide splitDivide splitDivide splitDivide splitDivide remain remain pack offer');
+  add(5,0,'factors','Factors and multiples','vDivisible vPrime vSquare vPairs vPrime vHcf vLcm vHcf vLcm vTiling');
+  add(5,2,'','Fractions','vCompareFrac vImproper vPlus vMinus vPlus vTankPart vTankLitres vMixed vOf vTankWater');
+  add(5,2,'decimals','Decimal operations','vReadDec vReadDec vDecCompare vToDec vDecAdd vDecSub vScaleUp vScaleDown vMoneyDec vShareDec');
+  add(5,3,'','Percentages','vPercent vHalfPercent vQuarter vFifteen vPercentOf vDiscount vChange vCompareSale vReverse vTwice');
+  add(5,3,'ratio','Ratio and rates','vRatio vRatio vShare vShare vRate vRate vPrice vSpeed vSpeedMin vRateGap');
+  add(5,7,'algebra','Patterns and algebra','vPattern vPattern vOrder vBracket vRule vRule vSolve vSolve vBalance vIndex');
+  add(5,4,'','Measurement','vMetric vTime vTravel vPerimeter vTriangle vComposite vVolume vHeight vCapacity vRise');
+  add(5,5,'','Geometry','vMove vReflect vReadAngle vReadAngle vTriangleType vTriangleType vMissing vExterior vNet vSurface');
+  add(5,6,'','Data and chance','vGraph vRiseGraph vRange vMode vMean vSpread vMissingMean vPredict vObserve vNoReplace');
+  add(5,7,'','Problem solving','vTwoStep vOrchard vBooks vBudget vReading vLost vFence vJourney vTransfer vBest');
+  add(6,0,'','Whole numbers and decimals','place compare place compare round round place compare place round');
+  add(6,2,'add','Addition','add addNear splitAdd splitAdd addNear splitAdd splitAdd splitAdd addNear splitAdd');
+  add(6,2,'subtract','Subtraction','subtract subNear exchange splitSub exchange splitSub splitSub exchange subNear splitSub');
+  add(6,2,'multiply','Multiplication','times times times mult mult mult mult mult mult mult');
+  add(6,2,'divide','Division','divide divide splitDivide splitDivide splitDivide splitDivide remain remain pack offer');
+  add(6,0,'factors','Factors and multiples','factor factor multiple factor multiple factor multiple factor multiple multiple');
+  add(6,1,'','Fractions','equivalent fracSum common common mixed mixed fracTimes fracTimes fracDivide fracDivide');
+  add(6,1,'decimals','Decimal operations','decimal decAdd decSub decAdd decSub decTimes decTimes decDivide decTimes decDivide');
+  add(6,1,'percent','Percentages','percent percent percent discount discount change change reverse reverse reverse');
+  add(6,1,'ratio','Ratio and rates','ratio ratio ratio rate rate rate speed speed ways ways');
+  add(6,3,'','Patterns and algebra','pattern pattern order order rule rule unknown unknown unknown rule');
+  add(6,0,'integers','Integers and coordinates','integer integer integer integer integer signed signed signed signed signed');
+  add(6,4,'','Measurement','units perimeter area triArea triArea volume volume capacity capacity capacity');
+  add(6,5,'','Geometry','grid signed angle triangle triangle triArea triArea circle circle circle');
+  add(6,6,'','Data and chance','graph range range mean mean chance chance expected expected average');
+  add(6,7,'','Problem solving','story cost scale scale rate speed pack ways ways reverse');
   window.mathsPath=year=>plans[year]||[];
 })();

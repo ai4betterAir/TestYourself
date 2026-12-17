@@ -1,0 +1,37 @@
+/* Shared orchard stage, exchange columns and diagrams. */
+.mental.upper[data-year="5"] .mm-showcase {padding:0;gap:clamp(10px,1.5cqw,20px)}
+.mental.upper[data-year="5"] .mm-figure {gap:10px;color:#103557;font-weight:900}
+.mental.upper[data-year="5"] .mm-prompt {max-width:36em;text-wrap:balance}
+.mental.upper[data-year="5"] .mm-row {text-wrap:pretty}
+.tc-digitline,.tc-scores,.tc-tilepattern,.sf-rate {
+  font:900 clamp(18px,3cqw,34px)/1.25 Nunito,Arial,sans-serif;color:#113456;
+}
+.tc-digitline,.tc-scores {display:flex;align-items:center;justify-content:center;gap:clamp(3px,.8cqw,12px);max-width:100%}
+.tc-digitline .tc-card,.tc-scores .tc-card {padding:.28em .42em}
+.tc-digitline strong {align-self:flex-end;color:#a54510}
+.tc-scores {flex-wrap:wrap}
+.sf-rate {width:min(100%,540px);border-collapse:separate;border-spacing:4px;text-align:center;margin:0 auto}
+.sf-rate :is(th,td) {background:#e1f3fe;padding:.34em;border-radius:8px;border:1px solid #a3c8db;color:#103456}
+.sf-rate tr:last-child :is(th,td) {background:#e2f7e9}
+.sf-rate td:last-child {background:#fff2c6;border-color:#ebbf70}
+.tc-tilepattern {display:grid;gap:8px;width:min(98%,480px)}
+.tc-tilepattern>div {display:flex;gap:5px;align-items:center}
+.tc-tilepattern b {flex:none;width:1.25em}
+.tc-tilepattern span {display:grid;grid-template-columns:repeat(3,1fr);flex:1;max-width:24%;gap:3px}
+.tc-tilepattern i {aspect-ratio:1;border:1px solid #156185;border-radius:4px;background:#91d6f2;max-width:24px}
+.tc-tilepattern .sf-fixed i {background:#ffcf66;border-color:#986011}
+.tc-action {color:#14563d;border-color:#75b69f;background:#def5e9}
+.tc-action:hover {background:#c8ebdd}
+.mm-figure .tc-label,.tc-bar strong {overflow-wrap:anywhere}
+.rf-band:first-child b {font-size:clamp(10px,1.85cqw,18px)}
+@container (max-width:540px){
+  .tc-digitline,.tc-scores,.sf-rate {font-size:clamp(15px,5cqw,21px)}
+  .tc-digitline .tc-card,.tc-scores .tc-card {padding:.28em .31em}
+  .tc-bar {font-size:clamp(14px,4.4cqw,21px)}
+  .rf-band {gap:2px}
+  .rf-band:first-child b {font-size:clamp(10px,3cqw,15px)}
+  .tc-label {font-size:clamp(16px,4.7cqw,21px)}
+  .tc-table {font-size:clamp(18px,5.3cqw,26px)}
+}
+.sf-remainder {width:min(100%,660px);display:flex;justify-content:flex-end}
+.sf-remainder .tc-strip {width:var(--unread)}

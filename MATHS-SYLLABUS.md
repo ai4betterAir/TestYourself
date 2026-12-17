@@ -160,11 +160,39 @@ The [Year 4 course](https://acornandshine.com/subject.html?year=4&subject=maths)
 
 Keep the [spoken scripts](js/year4-models.js), [diagrams and calculations](js/year4-guides.js) and audio index aligned. The two-digit divisors, longer products and multi-step applications extend the main progression.
 
+## Year 5 Maths
+
+The [Year 5 course](https://acornandshine.com/subject.html?year=5&subject=maths) has 15 topics, 150 worked examples, 300 practice tasks and repeatable 20-question tests per topic. Most numerical test answers are typed. The [starting check](https://acornandshine.com/early-topic.html?year=5&subject=maths&lesson=2&mode=check) compares 3/4 with 5/8 and estimates 3,204 × 27 as 3,000 × 30. Ask why 90,000 is sensible. The first missed question recommends a model. Two correct responses lead to the tank.
+
+| Topic | What to look for |
+| --- | --- |
+| Whole numbers | Read groups of three digits, cross a million, round in both directions and reach ten million. |
+| Addition | Estimate the sum, combine compatible parts, exchange up to a million and check a spending limit. |
+| Subtraction | Count the gap, use a nearby multiple and exchange through the zeros in 1,000,000. |
+| Multiplication | Halve and double, split a multiplier and check the estimate against 86,508. |
+| Division | Partition a dividend, estimate the quotient using a nearby multiple, handle a zero digit, and decide between a remainder, another box or a different offer. Practice 7 and 8 divide four digits by one digit. |
+| Factors and multiples | Test divisibility, distinguish prime from composite, count factor pairs, plan equal kits and find common intervals. |
+| Fractions | Compare the same whole. Combine related and unrelated denominators. Exchange a whole, multiply by a fraction and change the reference amount. |
+| Decimal operations | Work in thousandths. Align decimal places and convert fractions, prices and volumes. |
+| Percentages | Combine 10% and 5%, compare offers, recover an original price and apply two discounts in order. |
+| Ratio and rates | Scale a ratio, compare unit prices, convert part of an hour and recover totals from a difference. |
+| Patterns and algebra | Compare expressions with and without brackets. Work from position to tile count and back. Balance an equation with an unknown on both sides. |
+| Measurement | Cross midnight, calculate triangle area, stack layers and find a change in water volume. |
+| Geometry | Reflect coordinates, read a protractor, classify triangles and match a net to a solid. |
+| Data and chance | Compare changes on a line graph, distinguish mode from mean, compare spreads and repeat a draw experiment. |
+| Problem solving | Discard extra information. Use a fraction of a remainder, equalise two groups and compare costs after a discount. |
+
+For [the first tank](https://acornandshine.com/early-topic.html?year=5&subject=maths&lesson=2&example=7), 3/4 of 240 litres gives 180 litres. Removing 1/8 of the capacity removes 30 litres and leaves 150. In [the second version](https://acornandshine.com/early-topic.html?year=5&subject=maths&lesson=2&example=10), the measuring line spans the starting water. Removing 1/8 of 180 leaves 157.5 litres. Ask the child to point to the whole in each drawing.
+
+Choose **Your turn** after [the exchange example](https://acornandshine.com/early-topic.html?year=5&subject=maths&lesson=2&example=8) for 2 1/4 − 5/8. Accept 1 5/8 or 13/8. After [the 15% example](https://acornandshine.com/early-topic.html?year=5&subject=maths&lesson=3&example=4), the independent question asks for 15% of 360. Adding 36 and 18 gives 54.
+
+Keep the [spoken scripts](js/year5-models.js) aligned with the [calculations and diagrams](js/year5-guides.js). The division examples retain the existing pilot recordings.
+
 ## Two upper-primary lesson trials
 
 - [Year 5 division](https://acornandshine.com/early-topic.html?year=5&subject=maths&lesson=1&op=divide&example=8) moves from arrays to a quotient with a zero in the tens place. Packing 1,253 items in twelves leaves 5 after filling 104 boxes. Transporting everything takes 105 boxes. In the final problem, 100 boxes of 12 fall short by 53 and 90 boxes of 14 leave 7 spaces.
 - [Year 6 percentages](https://acornandshine.com/early-topic.html?year=6&subject=maths&lesson=1&op=percent&example=10) moves from half a quantity to recovering a price after a discount. A payment of $208 after 35% off represents 65%. One percent is $3.20 and the original price is $320.
-- Each of these twenty models has its own spoken question and three spoken steps. Outside these trials, the 80 Kindergarten examples, the 110 Year 1 examples, the 120 Year 2 examples, the 110 Year 3 examples and the 130 Year 4 examples, models and new questions use reusable method narration with the current numbers and working on the screen.
+- Each model from Kindergarten through Year 5 and each Year 6 percentage model has a spoken question and three spoken steps. The other Year 6 models and changing questions use reusable method narration with the numbers and working on screen.
 
 ## Curriculum references and boundaries
 

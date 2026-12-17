@@ -246,8 +246,9 @@
     }
     if(['divide','splitDivide','remain','pack'].includes(key)){
       const small=key==='divide',extra=key==='remain'||key==='pack';
-      const d=division?division[0]:y===2?pick([2,3,4,5,10]):small?rand(2,9):y>=5&&g>=4?rand(12,y===5?32:79):y===4&&g===9?rand(11,19):rand(3,9);
-      const x=division?division[1]:small?rand(2,y===2?10:12):rand(11,Math.min(y===3?99:y===4?250:120+50*level,Math.floor((9999-d)/d)));
+      const fourByOne=y===5&&!division&&key==='splitDivide'&&g===3;
+      const d=division?division[0]:fourByOne?rand(4,9):y===2?pick([2,3,4,5,10]):small?rand(2,9):y>=5&&g>=4?rand(12,y===5?32:79):y===4&&g===9?rand(11,19):rand(3,9);
+      const x=division?division[1]:fourByOne?rand(3,9)*100+rand(11,98):small?rand(2,y===2?10:12):rand(11,Math.min(y===3?99:y===4?250:120+50*level,Math.floor((9999-d)/d)));
       const left=extra?(division?division[2]:rand(1,d-1)):0,total=d*x+left;
       const unit=x>100&&x%100?100:10;
       const m=d*(x-x%unit);
@@ -259,10 +260,11 @@
           [fmt(total)+' ÷ '+d+' gives '+x+' full boxes',x+' × '+d+' = '+fmt(x*d),fmt(total)+' − '+fmt(x*d)+' = '+left],
           tiles([fmt(total),'÷',d]),tiles([x,'×',d,'+',left],4));
       }
-      return item('Share '+fmt(total)+' equally among '+d+' groups. How many in each?',x,
+      const question=item('Share '+fmt(total)+' equally among '+d+' groups. How many in each?',x,
         small?[total+' ÷ '+d,d+' × ? = '+total,d+' × '+x+' = '+total]:
         [fmt(total)+' = '+fmt(m)+' + '+(total-m),fmt(m)+' ÷ '+d+' = '+(m/d)+' and '+(total-m)+' ÷ '+d+' = '+(x%unit),m/d+' + '+x%unit+' = '+x],
         tiles([fmt(total),'÷',d]),small?blocks(d,x):tiles([fmt(m),'+',total-m],2));
+      return y===5&&!small?window.YearFive.splitDivision(question,total,d,m):question;
     }
     if(key==='both'){
       const n=rand(6,y===1?14:y===2?55:172),a=rand(2,n-1),b=rand(1,Math.min(n,10));
@@ -486,6 +488,8 @@
           y===3?window.YearThree.make(window.mathsPath('3').indexOf(course),key,g,rng,worked):
           y===4?window.YearFour.make(window.mathsPath('4').indexOf(course),key,g,rng,worked,
             each===3&&j===1&&i===0?window.YearFour.independent[key]:null):
+          y===5&&course.op!=='divide'?window.YearFive.make(window.mathsPath('5').indexOf(course),key,g,rng,worked,
+            each===3&&j===1&&i===0?window.YearFive.independent[key]:null):
           build(y,key,g,rng,worked?course.op:null);
         const id=signature(q);
         if(seen.has(id))continue;
