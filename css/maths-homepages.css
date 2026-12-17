@@ -204,8 +204,8 @@ body.maths-homepage.orchard-home[data-maths-year="2"] {--maths-accent:#006859;--
 @media(max-width:760px){.orchard-welcome {display:none}.orchard-home .maths-hero {grid-template-columns:1fr}}
 
 .orchard-home .maths-practice {background:#006859}
-.orchard-home .maths-practice button {font-family:inherit;cursor:pointer;background:transparent}
-.orchard-home .maths-practice button[aria-pressed=true] {color:#092552;background:#ffdf7b}
+:is(.orchard-home,body[data-subject="science"]) .maths-practice button {font-family:inherit;cursor:pointer;background:transparent}
+:is(.orchard-home,body[data-subject="science"]) .maths-practice button[aria-pressed=true] {color:#092552;background:#ffdf7b}
 .orchard-home .book-art {display:flex;align-items:center;justify-content:space-evenly;aspect-ratio:3.3;background:linear-gradient(125deg,#fff7e4,#e0f7ee);color:#08675a}
 .orchard-home .book-art svg {width:22%;aspect-ratio:1}
 .orchard-home .book-art b {font-size:clamp(32px,4vw,60px)}

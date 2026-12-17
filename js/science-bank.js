@@ -251,7 +251,7 @@ q("Scientific inquiry","A plant grows 2, 3 and 4 cm in three repeated trials. Wh
       "Repeated dated observations show changes over time."
     ],
     [
-      "Earth & sky",
+      "Earth & weather",
       "Why is a shadow usually shorter when the Sun is higher in the sky?",
       "Light reaches the ground at a steeper angle",
       [

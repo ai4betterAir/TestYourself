@@ -84,7 +84,7 @@ function renderSubjectHomepage({year, topics, hrefFor, subject, route}) {
   const escape = value => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   const stylesheet = document.createElement('link');
   stylesheet.rel = 'stylesheet';
-  stylesheet.href = 'css/maths-homepages.css?v=guided2';
+  stylesheet.href = 'css/maths-homepages.css?v=guided3';
   document.head.append(stylesheet);
   document.body.classList.add('maths-homepage');
   document.body.dataset.mathsYear = year;
@@ -102,7 +102,7 @@ function renderSubjectHomepage({year, topics, hrefFor, subject, route}) {
   const orchard = (subject==='maths') || books;
   if (orchard) document.body.classList.add('orchard-home');
   const cards = topics.map(([title, description], index) => {
-    const href = hrefFor(title, index);
+    const href = hrefFor(title, index)+(subject==='science'?'&v=lab1':'');
     const isReading = subject === 'english' && title === 'Reading';
     const artworkIndex = route?route[index].i:subject === 'english' || (orchard && !books && index > 1) ? index - 1 : index;
     const artworkSrc = isReading
@@ -160,9 +160,10 @@ function renderSubjectHomepage({year, topics, hrefFor, subject, route}) {
         </div>
       </aside>
     </section>`;
-  if (orchard && !books) {
+  if ((orchard && !books) || subject==='science') {
     const actions=main.querySelector('.maths-practice .maths-actions');
     const heading=main.querySelector('.maths-library h2');
+    const extras=subject==='science'?actions.querySelector('a'):null;
     actions.replaceChildren();
     const modes=['Learn','Practice','Test'];
     const links=[...main.querySelectorAll('a.maths-topic')];
@@ -172,8 +173,8 @@ function renderSubjectHomepage({year, topics, hrefFor, subject, route}) {
       button.textContent=mode;
       button.setAttribute('aria-pressed',String(mode==='Learn'));
       button.onclick=()=>{
-        for(const option of actions.children)option.setAttribute('aria-pressed',String(option===button));
-        links.forEach((link,i)=>link.href=hrefFor(topics[i][0],i)+'&mode='+mode.toLowerCase());
+        for(const option of actions.querySelectorAll('button'))option.setAttribute('aria-pressed',String(option===button));
+        links.forEach((link,i)=>link.href=hrefFor(topics[i][0],i)+(subject==='science'?'&v=lab1':'')+'&mode='+mode.toLowerCase());
         heading.textContent='Choose a topic to '+(mode==='Practice'?'practise':mode.toLowerCase());
         heading.tabIndex=-1;
         heading.focus({preventScroll:true});
@@ -181,14 +182,20 @@ function renderSubjectHomepage({year, topics, hrefFor, subject, route}) {
       };
       actions.append(button);
     }
+    if(extras){
+      extras.textContent='Extra practice';
+      actions.append(extras);
+    }
     main.querySelector('.maths-practice h2').textContent='Choose an activity';
   }
-  if (subject==='maths') {
+  if (subject==='maths'||subject==='science') {
     const note=document.createElement('p');
     note.className='sg-course-note';
-    note.textContent='10 worked examples  ·  20 practice questions  ·  Take a new test any time';
+    note.textContent=subject==='science'
+      ? '10 animated examples per topic  ·  20 practice questions  ·  Repeat the test any time'
+      : '10 worked examples  ·  20 practice questions  ·  Take a new test any time';
     main.querySelector('.maths-library h2').after(note);
-    if(year==='K'&&/^#unit-[0-5]$/.test(location.hash)){
+    if(subject==='maths'&&year==='K'&&/^#unit-[0-5]$/.test(location.hash)){
       location.replace(window.KMaths.url([1,23,29,35,40,43][Number(location.hash.at(-1))]));
     }
   }

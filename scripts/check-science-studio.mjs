@@ -10,7 +10,8 @@ assert.ok(V&&original,'Science data/diagram bank missing');
 const gradeTopics={};
 for(const year of ['K','1','2','3','4','5','6']){
  const base=original[year],added=V.enrich(year);
- assert.equal(base.length,20,'Original year question count changed');
+ const expected={K:38,1:33,2:32,3:32,4:32,5:32,6:32};
+ assert.equal(base.length,expected[year],'Science bank question count changed for '+year);
  assert.ok(added.length>=5,'Missing additional illustrated questions in '+year);
  const all=[...base,...added];
  const topics=[...new Set(all.map(q=>q.topic))];

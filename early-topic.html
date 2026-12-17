@@ -160,7 +160,20 @@ if (lesson && subject==='maths' && !(year==='1' && pictureExtra)) {
 })();
 </script>
 <script>
-if (lesson && subject !== 'maths' &&
+if(lesson && subject==='science'){
+  const css=document.createElement('link');
+  css.rel='stylesheet';
+  css.href='css/science-lab.css?v=1';
+  document.head.append(css);
+  const script=name=>new Promise(resolve=>{
+    const el=document.createElement('script');
+    el.src=name;
+    el.onload=el.onerror=resolve;
+    document.body.append(el);
+  });
+  window.topicLayoutReady=Promise.all([script('js/science-lessons.js?v=1'),script('js/science-scenes.js?v=1')])
+    .then(()=>script('js/science-lab.js?v=1'));
+}else if (lesson && subject !== 'maths' &&
     !(year==='K' && subject==='english') &&
     !(year==='1' && ['reading','english'].includes(subject))) {
   const css=document.createElement('link');

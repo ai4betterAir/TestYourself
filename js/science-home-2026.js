@@ -13,6 +13,7 @@ $('heroTitle').innerHTML='';
 $('heroTitle').append(document.createTextNode(label+' '));
 const span=document.createElement('span');span.textContent='Science Studio';$('heroTitle').append(span);
 $('heroCopy').textContent='Explore real science topics for '+label+' through original illustrations, practice and discovery.';
+if($('scienceLessons'))$('scienceLessons').href='early-topic.html?year='+encodeURIComponent(year)+'&subject=science&lesson=0';
 $('hubBack').href='learning.html?year='+encodeURIComponent(year);
 $('learningBack').href='learning.html?year='+encodeURIComponent(year);
 document.title=label+' Science Topics | Acorn & Shine';
