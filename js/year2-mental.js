@@ -141,7 +141,15 @@
     }
     return cache.get(src).then(buffer=>({buffer,start,length}));
   }
-  let finishStep;
+  let finishStep,showWords=false;
+  function readAlong(on){
+    const work=find('.visual-work');
+    if(!work)return;
+    work.classList.toggle('with-words',on);
+    const toggle=find('.step-words');
+    toggle.setAttribute('aria-pressed',String(on));
+    toggle.textContent=on?'Hide words':'Show words';
+  }
   function stop(){
     version++;
     finishStep?.();
@@ -199,7 +207,7 @@
       }
       if(token===version)stop();
     }catch{
-      if(token===version){stop();label.textContent='Audio could not load. Tap Listen to try again.';}
+      if(token===version){stop();readAlong(true);label.textContent='Audio could not load. Tap Listen to try again.';}
     }
   }
   listen.onclick=()=>{
@@ -390,12 +398,28 @@
           if(!q.activity&&!extra.querySelector('button,[role=button]'))extra.hidden=true;
           main.append(extra);
         }
+      }else if(q.steps.every((step,i)=>step.sum!=null && String(step.sum).trim() &&
+          Number.isInteger(tracks[i+1]) && voice?.tracks[tracks[i+1]])){
+        const figure=find('.mm-figure');
+        const work=document.createElement('div');
+        work.className='visual-work';
+        if(q.key==='yClock')work.classList.add('clock-work');
+        figure.before(work);
+        work.append(figure,rows);
+        const toggle=button(main,'Show words','step-words',()=>{
+          showWords=!work.classList.contains('with-words');
+          readAlong(showWords);
+        });
+        toggle.setAttribute('aria-label','Show explanation words');
+        readAlong(showWords);
       }else main.append(rows);
       function reveal(count,active=count,cue=null){
         rows.querySelectorAll('.mm-row').forEach((r,j)=>r.hidden=j>=count);
         const show=find('.mg-reveal');
         if(show){
           show.hidden=count===q.steps.length;
+          const words=find('.step-words');
+          if(words)words.hidden=!count;
           show.textContent='Show step '+(count+1)+' →';
         }
         if(column){
@@ -420,7 +444,7 @@
           });
           return;
         }
-        find('.mm-figure').innerHTML=q.frames?q.frames[count]:count===q.steps.length?q.solved:q.visual;
+        find('.mm-figure').innerHTML=q.frames?q.frames[active]:count===q.steps.length?q.solved:q.visual;
         touchCounters(count);
       }
       if(upper&&mode==='learn'){

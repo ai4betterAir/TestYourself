@@ -115,7 +115,7 @@ if (lesson && subject==='maths' && !(year==='1' && pictureExtra)) {
         load('js/year2-orchard-figures.js?v=1'),
         load('js/year2-orchard-voice.js?v=1')
       ])
-    ]).then(() => load('js/year2-mental.js?v=tools1'));
+    ]).then(() => load('js/year2-mental.js?v=visual1'));
 }
 </script>
 <script>
@@ -169,7 +169,7 @@ if (lesson && subject !== 'maths' &&
   document.head.append(css);
   const loadReader=name=>new Promise(resolve=>{
     const script=document.createElement('script');
-    script.src='js/'+name+'.js?v=1';
+    script.src='js/'+name+'.js?v='+(name==='lesson-reader'?'visual1':'1');
     script.onload=script.onerror=resolve;
     document.body.append(script);
   });
@@ -177,6 +177,7 @@ if (lesson && subject !== 'maths' &&
 }
 </script>
 <link rel="stylesheet" href="css/first-steps.css?v=1">
+<link rel="stylesheet" href="css/visual-lessons.css?v=1">
 <script defer src="js/fraction-display.js?v=20261118"></script>
 <script>
 (function(){

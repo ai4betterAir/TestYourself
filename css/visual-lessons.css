@@ -1,0 +1,105 @@
+/* Keep the picture, short cues and question in one lesson card. */
+#lesson .yp-scene, #lesson .guide-frame::before, #lesson .ke-room .ke-demo {
+  background-color:#fffaf1;
+  border:2px solid #efbf64;
+  border-radius:clamp(18px,3vw,40px);
+}
+#lesson .ke-demo .ke-bar {border-color:#cae5da}
+#lesson .ke-demo .ke-bar progress::-webkit-progress-value {background:#009b89}
+#lesson .ke-demo .ke-bar progress::-moz-progress-bar {background:#009b89}
+#lesson :is(.ke-demo .ke-speak,.yp-listen,.guide-play) {
+  background:#cff9e4;color:#006758;border-color:transparent;box-shadow:none;
+}
+#lesson :is(.guide .forward,.ke-demo .ke-next,.yp-buttons .yp-next) {
+  background:#006859;color:white;border-color:#006859;
+}
+#lesson :is(.guide .clue-button,.yp-buttons .yp-help) {
+  background:#ffefae;color:#092d56;border-color:#f5ae16;
+}
+#lesson .mm-showcase:has(.visual-work) {padding:0;gap:10px}
+#lesson .mm-showcase:has(.visual-work)::before,
+#lesson .mm-showcase:has(.visual-work)::after {display:none}
+.visual-work,.guide-pair {
+  display:grid;width:100%;min-width:0;align-items:center;
+  grid-template-columns:minmax(0,1fr);gap:12px;
+}
+.visual-work .mm-figure {min-width:0;justify-self:center}
+#lesson .visual-work .mm-steps {min-width:0;gap:8px}
+#lesson .visual-work .mm-row:not([hidden]) {
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;
+  min-height:clamp(52px,7.4cqw,92px);padding:9px 12px;
+  gap:5px;min-width:0;width:100%;border-radius:18px;
+}
+#lesson .visual-work .mm-row[hidden],
+#lesson .visual-work .mm-row > span:first-child,
+#lesson .visual-work:not(.with-words) .mm-row > span {display:none}
+#lesson .visual-work .mm-row b {
+  text-align:center;font:900 clamp(18px,2.4cqw,30px)/1.2 Nunito,Arial,sans-serif;
+  color:#092d56;white-space:normal;overflow-wrap:anywhere;
+}
+#lesson .visual-work.with-words .mm-row > span {
+  width:100%;font-size:clamp(16px,1.65cqw,21px);line-height:1.3;text-align:center;
+}
+#lesson .visual-work .mm-row.speaking {box-shadow:inset 0 0 0 3px #006859}
+#lesson .mm-main .step-words {
+  justify-self:center;padding:5px 14px;min-height:38px;font-size:16px;
+  color:#006859;background:transparent;box-shadow:none;border:0;text-decoration:underline;
+}
+#lesson .step-words[hidden] {display:none}
+#lesson .guide-pair .guide-scene {padding:0;min-height:0}
+#lesson .guide-pair .guide-scene::before,#lesson .guide-pair .guide-scene::after {display:none}
+#lesson .guide-pair .guide-tip {background:#cfe9ff;color:#092d56;font-weight:800}
+@container (min-width:680px) {
+  .visual-work:has(.mm-row:not([hidden])):not(:has(.mm-figure[hidden])) {
+    grid-template-columns:minmax(0,1fr) 29%;
+  }
+  .visual-work.clock-work:not(.with-words):has(.mm-row:not([hidden])) {
+    grid-template-columns:23% minmax(0,1fr) 23%;gap:1%;
+  }
+  .clock-work:not(.with-words):has(.mm-row:not([hidden])) .mm-figure {grid-column:2}
+}
+@container (max-width:679px) {
+  #lesson .visual-work:not(.with-words) .mm-steps:has(.mm-row:not([hidden])) {
+    display:flex;flex-wrap:wrap;gap:6px;
+  }
+  #lesson .visual-work:not(.with-words) .mm-row:not([hidden]) {
+    flex:1 1 max-content;width:auto;min-width:min(28%,110px);max-width:100%;
+    padding:8px;border-radius:13px;
+  }
+}
+@media(min-width:800px){
+  .guide-pair {grid-template-columns:minmax(0,1.8fr) minmax(0,1fr)}
+}
+/* The alphabet picker stays outside the illustrated card. */
+#lesson .ke-room .ke-panel .ke-demo, main article:has(> #work) {
+  --rim:clamp(7px,1.7vw,23px);
+  box-sizing:border-box;
+  border:var(--rim) solid transparent;
+  background:linear-gradient(#fffaf1,#fffaf1) padding-box,
+    url(../assets/k-games/orchard.webp) center/cover border-box;
+  box-shadow:inset 0 0 0 2px #efbf64;
+  border-radius:calc(21px + var(--rim));
+}
+main article:has(> #work) #listen {background:#cff9e4;color:#006758}
+main article:has(> #work) #actions .primary {background:#006859;color:white}
+main article:has(> #work) .bar {border-color:#cae5da}
+main article:has(> #work) progress::-webkit-progress-value {background:#009b89}
+main article:has(> #work) progress::-moz-progress-bar {background:#009b89}
+@media(min-width:850px){
+  main:has(.km-tabs button:first-child[aria-pressed=true]) article:has(> #work):has(> #cue:not(:empty)):not([hidden]):not(:has(.review,.answers,.dropzone,canvas)) {
+    display:grid;align-items:center;grid-template-columns:minmax(0,1fr) 26%;gap:12px;
+  }
+  main article:has(> #work) > :not(#work,#cue) {grid-column:1/-1}
+  main article:has(> #work) #cue:not(:empty) {
+    background:#cfe9ff;color:#103557;padding:1em .6em;border-radius:18px;
+    font-size:clamp(18px,2vw,26px);text-wrap:balance;overflow-wrap:anywhere;
+  }
+  main article:has(> #work) #cue:not(:empty)::before,
+  main article:has(> #work) #cue:not(:empty)::after {display:none}
+  #lesson .yp-scene:has(.yp-model) {
+    display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:center;
+  }
+  #lesson .yp-scene:has(.yp-model) .yp-bar {grid-column:1/-1}
+  #lesson .yp-scene:has(.yp-model) .yp-picture {width:100%}
+  #lesson .yp-scene:has(.yp-model) .yp-model + p {padding:.6em;background:#cfe9ff;border-radius:16px}
+}

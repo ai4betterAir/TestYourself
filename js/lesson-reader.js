@@ -126,6 +126,10 @@
     playlist=n===2&&!ok?[]:[[0,copy]];
     const scaffold=()=>{
       const tip=make(board,'div','guide-tip',hint);
+      if(n===0){
+        const pair=make(board,'div','guide-pair');
+        pair.append(scene,tip);
+      }
       playlist.push([key,tip]);
     };
     if(n===0){
