@@ -83,7 +83,7 @@ if (lesson && subject==='maths' && !(year==='1' && pictureExtra)) {
       : year==='K'
       ? ['maths-path','maths-guides','kindergarten-guides','kindergarten-pictures','sprouts-voice']
       : ['maths-path','maths-methods','maths-coach','maths-guides','guide-voice','spiral-voice','pilot-voice'];
-    const versions={'maths-path':4,'maths-guides':5,'year1-models':1,'year1-guides':1,'branches-voice':1,'kindergarten-guides':1,'kindergarten-pictures':1,'sprouts-voice':1};
+    const versions={'maths-path':4,'maths-guides':5,'year1-models':2,'year1-guides':1,'branches-voice':2,'kindergarten-guides':1,'kindergarten-pictures':1,'sprouts-voice':1};
     window.topicLayoutReady = Promise.all([
       load('js/year2-mental-voice.js?v=1'),
       !pictureExtra ? Promise.all(guides.map(name=>load('js/'+name+'.js?v='+(versions[name]||2)))) :

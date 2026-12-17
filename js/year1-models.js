@@ -112,7 +112,7 @@ window.Y1Models=[
   [
     ['yVotes',[3,5,0],'How many votes did apples get?','Find the apple row.','Each dot is one vote.','Three dots mean three votes.'],
     ['yVotes',[6,4,1],'How many votes did stars get?','Find the row with a star.','Count the dots one at a time.','There are four votes for stars.'],
-    ['yVoteTotal',[4,3],'How many votes were cast?','Apples got four votes.','Stars got three votes.','Four plus three gives seven votes.'],
+    ['yVoteTotal',[4,3],'How many votes were cast?','The apples have four votes.','Stars got three votes.','Four plus three gives seven votes.'],
     ['yVoteGap',[7,5],'How many more votes did apples get?','Match each star vote with one apple vote.','Five votes match.','Two more votes went to apples.'],
     ['yVoteGap',[8,3],'By how many votes did apples lead?','Read eight votes for apples.','Match the three star votes.','Five votes remain unmatched.'],
     ['yBar',[5,7,1],'How many children chose stars?','Each space up the graph means one child.','Follow the star bar to its top.','The bar reaches seven.'],
