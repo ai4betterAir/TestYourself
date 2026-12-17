@@ -279,6 +279,7 @@ async function init() {
     supabase.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||(session?.user?.id&&session.user.id!==user.id))lockTeacherAccess();});
   }
   if (new URLSearchParams(location.search).get('section') === 'people') showSection('people', $('peopleNav').textContent);
+  if (new URLSearchParams(location.search).get("section") === "progress") showSection("progress", "Progress");
 }
 
 async function loadRoleData() {

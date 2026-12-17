@@ -17,43 +17,6 @@ window.addEventListener('load',()=>document.documentElement.classList.remove('pr
 <link rel="stylesheet" href="css/home.css?v=20260925-redesign">
 <link rel="stylesheet" href="css/learn-hub.css?v=20261115-width"><link rel="stylesheet" href="css/learn-library-polish.css?v=20260926b">
 <link rel="stylesheet" href="css/year-cards.css?v=20261114a">
-<script>
-/* Only load the artwork stylesheet for the requested early-learning year.
-   Insert at the original cascade position, before the following style block. */
-(function(){
-  const year=new URLSearchParams(location.search).get('year');
-  const href=year==='K'?'css/kindy-reference.css':year==='1'?'css/year-one-reference.css':null;
-  if(!href)return;
-  const link=document.createElement('link');
-  link.rel='stylesheet';
-  link.href=href;
-  document.currentScript.before(link);
-})();
-</script>
-<style>
-@media (min-width: 960px) {
-  body[data-year] .nav-shell {height:76px}
-  #year-hub .year-hero {padding-block:22px}
-  #year-hub .year-graphic {min-height:0}
-  #year-hub .year5-dashboard {width:100%;padding:18px 22px}
-  #year-hub .y5-dashboard-head {margin-bottom:8px}
-  #year-hub .y5-task-list {gap:6px}
-  #year-hub .y5-task {padding:6px 12px}
-  #year-hub .y5-task-icon {width:38px;height:38px}
-  #year-hub .y5-dashboard-foot {margin-top:8px}
-  #year-hub .value-strip {margin-block:8px}
-  #year-hub .value-strip>div {padding-block:8px}
-  #year-hub #subjects {padding-block:14px}
-  #year-hub #subjects .section-head {margin-bottom:14px}
-  #year-hub .hub-subject-grid a::before {max-height:clamp(100px,7vw,140px)}
-}
-@media (min-width:1150px) {
-  #year-hub .year-hero-grid {grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:clamp(20px,3vw,68px)}
-  #year-hub .year-copy {display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-content:center;padding:0}
-  #year-hub .year-copy>* {grid-column:1;max-width:100%;min-width:0}
-  #year-hub .year-copy::after {position:static;grid-column:2;grid-row:1 / span 6;align-self:center;width:100%;height:clamp(230px,19vw,370px);aspect-ratio:auto}
-}
-</style>
 <link rel="stylesheet" href="css/site-viewport.css?v=20261115-subjects">
 <link rel="stylesheet" href="css/account-menu.css"><style>.skip-link{position:absolute;left:1rem;top:1rem;z-index:10000;padding:.75rem 1rem;background:#005E64;color:#fff;border-radius:.4rem;transform:translateY(-200%)}.skip-link:focus{transform:none;outline:3px solid #D79A00;outline-offset:3px}</style>
 <link rel="canonical" href="https://acornandshine.com/learning.html">
@@ -70,7 +33,7 @@ window.addEventListener('load',()=>document.documentElement.classList.remove('pr
 <link rel="manifest" href="site.webmanifest">
 <link rel="apple-touch-icon" href="assets/acorn-and-shine-icon-192.png">
 <meta name="apple-mobile-web-app-title" content="Acorn Shine">
-<link rel="stylesheet" href="css/mobile-navigation.css?v=20261212"><script defer src="js/mobile-navigation.js?v=20261212"></script>
+<link rel="stylesheet" href="css/mobile-navigation.css?v=20261212"><link rel="stylesheet" href="css/year-home-refresh.css?v=adventure1">
 <meta property="og:image:alt" content="Acorn &amp; Shine primary learning platform">
 <meta name="twitter:title" content="Learning Hub | Acorn &amp; Shine">
 <meta name="twitter:description" content="Choose a school year and explore Acorn &amp; Shine learning pathways across Maths, English, Vocabulary, Science and General Knowledge.">
@@ -161,61 +124,7 @@ window.addEventListener('load',()=>document.documentElement.classList.remove('pr
   </div>
 </section>
 
-<section id="year-hub" class="year-hub" hidden>
-<div class="year-hero"><div class="shell year-hero-grid"><div class="year-copy"><nav class="breadcrumb" aria-label="Learning breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">•</span><a href="learning.html">Change year</a><span aria-hidden="true">•</span><b id="crumb-year" aria-current="page">Year 1</b></nav><span class="eyebrow">Your learning space</span><h1><span id="hub-year">Year 1</span><br><em>Learning Hub</em></h1><h2 id="hub-tagline">Explore. Practice. Grow.</h2><p id="hub-copy">Build strong foundations with clear, age-appropriate learning pathways.</p><div class="hero-actions"><a class="btn primary" href="#subjects">Choose a subject</a><a class="btn secondary" href="index.html">Back to home</a><a class="btn secondary" id="yearVideoLessons" href="video-lessons.html">Video lessons</a><a class="btn secondary" id="yearInternational" href="international-learning.html">International learning</a></div></div><div class="year-graphic">
-  <img class="default-year-art" src="assets/year-hub-hero.svg" alt="Learning books on a bright landscape" width="760" height="500">
-  <div class="year5-dashboard" id="year5Dashboard" aria-label="Example learning dashboard">
-    <p class="y5-dashboard-sample-note">Example dashboard · sample learner data</p>
-    <div class="y5-dashboard-head">
-      <div><span>Your learning flow</span><h3>Your next 30 minutes</h3></div>
-      <div class="y5-score"><b>72</b><small>weekly score</small></div>
-    </div>
-    <div class="y5-task-list">
-      <a class="y5-task is-active" data-plan="maths" href="#">
-        <span class="y5-task-icon maths"><svg aria-hidden="true" focusable="false"><use href="assets/skillup-icons.svg#maths"/></svg></span>
-        <div><small>MATHS</small><b>Fractions &amp; decimals</b><em>12 min</em></div>
-        <i>01</i>
-      </a>
-      <a class="y5-task" data-plan="english" href="#">
-        <span class="y5-task-icon english"><svg aria-hidden="true" focusable="false"><use href="assets/skillup-icons.svg#english"/></svg></span>
-        <div><small>ENGLISH</small><b>Persuasive writing</b><em>10 min</em></div>
-        <i>02</i>
-      </a>
-      <a class="y5-task" data-plan="challenge" href="#">
-        <span class="y5-task-icon thinking"><svg aria-hidden="true" focusable="false"><use href="assets/skillup-icons.svg#thinking"/></svg></span>
-        <div><small>THINKING</small><b>Patterns &amp; logic</b><em>8 min</em></div>
-        <i>03</i>
-      </a>
-    </div>
-    <div class="y5-dashboard-foot">
-      <div><span>Weekly goal</span><b>80% complete</b></div>
-      <div class="y5-goal"><i></i></div>
-    </div>
-  </div>
-</div></div></div>
-
-<div class="shell value-strip"><div><span>✓</span><b>Curriculum aligned</b></div><div><span>1·2·3</span><b>Step-by-step practice</b></div><div><span>★</span><b>Fun and engaging</b></div><div><span>↗</span><b>Build confidence</b></div></div>
-<div class="shell" id="squirrel-entry" hidden>
-  <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 18px;margin-top:20px;background:#ecf8e9;border:1px solid #b1dabb;border-radius:20px;color:#154939;font:800 17px Nunito,system-ui">
-    <span aria-hidden="true" style="font-size:34px">🎈</span>
-    <span>Play &amp; Learn<small style="display:block;color:#226151">28 games to explore</small></span>
-    <a href="play-and-learn.html" style="margin-left:auto;background:#00615d;color:white;border-radius:22px;padding:10px 15px;text-decoration:none">All games →</a>
-    <a href="feed-the-squirrel.html" style="color:#154939;padding:10px 0">🐿️ Feed the Squirrel</a>
-  </div>
-</div>
-<section class="shell hub-section" id="subjects"><div class="section-head"><div><span class="eyebrow">Subjects</span><h2>Choose a subject</h2></div><p>Pick one area and continue at your own pace.</p></div>
-<div class="hub-subject-grid">
-<a class="maths" data-subject="maths" href="#"><span class="subject-status">CORE</span><svg aria-hidden="true" focusable="false"><use href="assets/skillup-icons.svg#maths"/></svg><h3>Maths</h3><p>Number, operations, measurement and problem solving.</p></a>
-<a class="english" data-subject="english" href="#"><span class="subject-status">READ &amp; WRITE</span><svg aria-hidden="true" focusable="false"><use href="assets/skillup-icons.svg#english"/></svg><h3>English</h3><p>Reading, writing, grammar and spelling.</p></a>
-<a class="vocab" data-subject="vocabulary" href="#"><span class="subject-status">WORDS</span><svg aria-hidden="true" focusable="false"><use href="assets/skillup-icons.svg#vocab"/></svg><h3>Vocabulary</h3><p>Word meaning, spelling and confident use.</p></a>
-<a class="science" data-subject="science" href="#"><span class="subject-status">EXPLORE</span><svg aria-hidden="true" focusable="false"><use href="assets/skillup-icons.svg#science"/></svg><h3>Science</h3><p>Living things, Earth, materials and everyday science.</p></a>
-<a class="gk" data-subject="general-knowledge" href="#"><span class="subject-status">WORLD</span><svg aria-hidden="true" focusable="false"><use href="assets/skillup-icons.svg#gk"/></svg><h3>General Knowledge</h3><p>Australia, places, nature and the wider world.</p></a>
-</div></section>
-
-<section class="shell hub-section tools"><div class="section-head"><div><span class="eyebrow">Assessment &amp; progress</span><h2>Practice with purpose.</h2></div><p>Focused practice, progress checks and challenge activities.</p></div><div class="tool-grid"><article><svg aria-hidden="true" focusable="false"><use href="assets/skillup-icons.svg#naplan"/></svg><div><b>Practice questions</b><p>Try focused questions at your own pace.</p></div></article><article><svg aria-hidden="true" focusable="false"><use href="assets/skillup-icons.svg#progress"/></svg><div><b>Track progress</b><p>See improvement and revisit weaker areas.</p></div></article><article><svg aria-hidden="true" focusable="false"><use href="assets/skillup-icons.svg#selective"/></svg><div><b>Topic tests</b><p>Check what you know after practice.</p></div></article><article><svg aria-hidden="true" focusable="false"><use href="assets/skillup-icons.svg#shield"/></svg><div><b>Focused learning</b><p>Simple navigation without unnecessary distractions.</p></div></article></div></section>
-
-<section class="shell hub-section"><div class="motivation"><div><span class="eyebrow light">Small steps, brighter futures</span><h2>Great learners grow one step at a time.</h2><p>Choose a subject, practice a little, and keep moving forward.</p></div><a class="btn" href="#subjects">Choose a subject</a></div></section>
-</section>
+<section id="year-hub" class="adventure" hidden></section>
 </main>
 
 <footer class="as-public-footer">
@@ -271,159 +180,7 @@ window.addEventListener('load',()=>document.documentElement.classList.remove('pr
   }
 })();
 </script>
-<script>
-(function(){
- const q=new URLSearchParams(location.search);const y=q.get('year');const valid=['K','1','2','3','4','5','6'];
- const selector=document.getElementById('year-selector'),hub=document.getElementById('year-hub');
- if(!valid.includes(y)){selector.hidden=false;hub.hidden=true;document.getElementById('library-overview').hidden=false;return}
- document.querySelector('link[rel="canonical"]').href='https://acornandshine.com/learning.html?year='+encodeURIComponent(y);
- if(valid.includes(y)){
-   const game=document.getElementById('squirrel-entry');
-   game.querySelectorAll('a').forEach(link=>link.href+='?year='+y);
-   if(Number(y)>=2)game.querySelector('a:last-child').href='play-and-learn.html?year='+y+'&game=squirrel';
-   game.hidden=false;
- }
- selector.hidden=true;hub.hidden=false;document.getElementById('library-overview').hidden=true;try{localStorage.setItem('skillupYear',y);}catch{/* Storage may be disabled; navigation must still work. */}
- const label=y==='K'?'Kindy':'Year '+y;
- const text={
- K:['Explore. Play. Discover.','Build early confidence with simple, playful learning experiences.'],
- '1':['Explore. Practice. Grow.','Build strong foundations with clear, age-appropriate learning pathways.'],
- '2':['Build. Practice. Strengthen.','Grow core skills with structured practice and clear explanations.'],
- '3':['Understand. Apply. Progress.','Take on new challenges and build confidence across every subject.'],
- '4':['Learn. Think. Become independent.','Develop stronger skills, reasoning and independent learning habits.'],
- '5':['Think bigger. Learn smarter.','Build strong Year 5 skills across maths, English, reading and reasoning — with clear pathways and focused practice.'],
- '6':['Consolidate. Extend. Prepare.','Build confidence for the transition to secondary school and key assessments.']
- };
- document.getElementById('hub-year').textContent=label;document.getElementById('crumb-year').textContent=label;document.getElementById('hub-tagline').textContent=text[y][0];document.getElementById('hub-copy').textContent=text[y][1];
- document.body.dataset.year=y;
- document.getElementById('yearVideoLessons').href='video-lessons.html?year='+encodeURIComponent(y);
- document.getElementById('yearInternational').href='international-learning.html?year='+encodeURIComponent(y);
-
- const pathwayLinks = [
-   {label: 'Selective', href: 'selective.html', years: ['5', '6']},
-   {label: 'NAPLAN', href: 'naplan.html', years: ['3', '5']},
-   {label: 'OC', href: 'oc.html', years: ['4']}
- ];
- const navigation = document.querySelector('.site-header .main-nav');
- for (const pathway of pathwayLinks) {
-   if (pathway.years.includes(y)) {
-     const link = document.createElement('a');
-     link.href = pathway.label === 'NAPLAN' ? pathway.href + '?year=' + encodeURIComponent(y) : pathway.href;
-     link.textContent = pathway.label;
-     navigation.append(link);
-   }
- }
- const yearPlans={
-   K:{hero:'discover & grow.',words:['discover & grow.','play with ideas.','build confidence.','keep exploring.'],maths:'Counting & numbers',english:'Letters & sounds',challenge:'Story skills',challengeSubject:'english',score:'64',goal:'3 of 5 sessions'},
-   '1':{hero:'learn with confidence.',words:['learn with confidence.','build foundations.','try new ideas.','keep growing.'],maths:'Addition basics',english:'Strong sentences',challenge:'Reading practice',challengeSubject:'english',score:'68',goal:'3 of 5 sessions'},
-   '2':{hero:'build strong skills.',words:['build strong skills.','practice smarter.','grow confidence.','keep moving.'],maths:'Multiplication ideas',english:'Spelling patterns',challenge:'Reading fluency',challengeSubject:'english',score:'70',goal:'4 of 5 sessions'},
-   '3':{hero:'think and progress.',words:['think and progress.','solve with confidence.','write with purpose.','keep improving.'],maths:'Fractions',english:'Paragraph writing',challenge:'Reading comprehension',challengeSubject:'english',score:'71',goal:'4 of 5 sessions'},
-   '4':{hero:'learn independently.',words:['learn independently.','think more deeply.','build accuracy.','keep progressing.'],maths:'Fractions & decimals',english:'Grammar & writing',challenge:'Logic challenge',challengeSubject:'selective',score:'72',goal:'4 of 5 sessions'},
-   '5':{hero:'learn smarter.',words:['learn smarter.','build confidence.','think bigger.','keep growing.'],maths:'Fractions & decimals',english:'Persuasive writing',challenge:'Patterns & logic',challengeSubject:'selective',score:'72',goal:'4 of 5 sessions'},
-   '6':{hero:'get ready for next.',words:['get ready for next.','extend your thinking.','master key skills.','finish strong.'],maths:'Percentages & algebra',english:'Writing & grammar',challenge:'Selective thinking',challengeSubject:'selective',score:'76',goal:'4 of 5 sessions'}
- };
- const plan=yearPlans[y];
- document.title=label+' Learning Hub | Acorn & Shine';
- document.querySelector('.year-copy .eyebrow').textContent='For '+label+' learners';
- document.getElementById('hub-tagline').textContent='One focused space for stronger '+label+' learning.';
- document.getElementById('hub-copy').textContent=(y==='K'?'Build early confidence across Maths, English, Vocabulary, Science and General Knowledge — with playful, clear next steps.':'Build confidence across Maths, English, Vocabulary, Science and General Knowledge — with clear next steps and focused practice.');
- const em=document.querySelector('.year-copy h1 em');
- if(em){em.id='yearDynamicWord';em.textContent=plan.hero;}
- const primary=document.querySelector('.hero-actions .primary');
- if(primary) primary.textContent='Start learning';
- const secondary=document.querySelector('.hero-actions .secondary');
- if(secondary) secondary.textContent='Back to Acorn & Shine';
- const sectionTitle=document.querySelector('#subjects .section-head h2');
- if(sectionTitle) sectionTitle.innerHTML='Five ways to <span class="y5-accent">level up.</span>';
- const sectionCopy=document.querySelector('#subjects .section-head>p');
- if(sectionCopy) sectionCopy.textContent='Choose a subject and jump straight into the right '+label+' practice.';
- const hubDesigns = {
-   '1': {heading:'Learn with confidence.', copy:'Build strong skills in numbers, sentences and stories. Choose a subject and practise at your own pace.'},
-   '2': {heading:'Build on what you know.', copy:'Explore equal groups, practise spelling patterns and read stories with confidence.', stylesheet:'css/year-two-reference.css'},
-   '3': {heading:'Explore bigger ideas.', copy:'Discover fractions, build strong paragraphs and find clues in what you read.', stylesheet:'css/year-three-reference.css'},
-   '4': {heading:'Think independently.', copy:'Investigate shapes, sharpen your grammar and use clues to solve logic challenges.', stylesheet:'css/year-four-reference.css'},
-   '5': {heading:'Think bigger.', copy:'Explore fractions and decimals, build a persuasive argument and solve logic puzzles.', stylesheet:'css/year-five-reference.css'},
-   '6': {heading:'Ready for what’s next.', copy:'Work with percentages and algebra, develop your writing and sharpen your reasoning.', stylesheet:'css/year-six-reference.css'}
- };
- const illustratedHub = hubDesigns[y];
- if(illustratedHub){
-   if(illustratedHub.stylesheet){
-     const stylesheet=document.createElement('link');
-     stylesheet.rel='stylesheet';
-     stylesheet.href=illustratedHub.stylesheet;
-     document.head.appendChild(stylesheet);
-   }
-   em.textContent=illustratedHub.heading;
-   document.getElementById('hub-copy').textContent=illustratedHub.copy;
-   secondary.textContent='Back to home';
-   sectionTitle.innerHTML='Choose your <span class="y5-accent">subject</span>';
-   sectionCopy.textContent='Pick a subject below and start learning at your own pace.';
-   document.querySelector('.y5-dashboard-sample-note').textContent='Sample learning plan';
- }
- const toolsCopy=document.querySelector('.tools .section-head>p');
- if(toolsCopy) toolsCopy.textContent='Focused practice, progress checks and challenge activities for '+label+'.';
-
- const score=document.querySelector('.y5-score b');
- if(score) score.textContent=plan.score;
- const goal=document.querySelector('.y5-dashboard-foot b');
- if(goal) goal.textContent=plan.goal;
-
- const taskMaths=document.querySelector('[data-plan="maths"]');
- const taskEnglish=document.querySelector('[data-plan="english"]');
- const taskChallenge=document.querySelector('[data-plan="challenge"]');
- if(taskMaths){
-   taskMaths.href='subject.html?year='+encodeURIComponent(y)+'&subject=maths';
-   taskMaths.querySelector('b').textContent=plan.maths;
- }
- if(taskEnglish){
-   taskEnglish.href='subject.html?year='+encodeURIComponent(y)+'&subject=english';
-   taskEnglish.querySelector('b').textContent=plan.english;
- }
- if(taskChallenge){
-   taskChallenge.href=plan.challengeSubject==='selective'?'selective.html':'subject.html?year='+encodeURIComponent(y)+'&subject='+plan.challengeSubject+(plan.challengeSubject==='english'?'#english-reading':'');
-   taskChallenge.querySelector('small').textContent=plan.challengeSubject==='selective'?'THINKING SKILLS':'READING';
-   taskChallenge.querySelector('b').textContent=plan.challenge;
-   const use=taskChallenge.querySelector('use');
-   if(use) use.setAttribute('href','assets/skillup-icons.svg#'+(plan.challengeSubject==='selective'?'thinking':'reading'));
- }
-
- const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
- let wordIndex=0;
- if(em&&!illustratedHub&&y!=='K'&&!reduced){
-   setInterval(()=>{
-     em.classList.add('is-changing');
-     setTimeout(()=>{
-       wordIndex=(wordIndex+1)%plan.words.length;
-       em.textContent=plan.words[wordIndex];
-       em.classList.remove('is-changing');
-     },220);
-   },2800);
- }
- const tasks=[...document.querySelectorAll('.y5-task')];
- if(tasks.length&&!reduced){
-   let active=0;
-   setInterval(()=>{
-     tasks.forEach(t=>t.classList.remove('is-active'));
-     active=(active+1)%tasks.length;
-     tasks[active].classList.add('is-active');
-   },2500);
- }
-
- const subjectCards=[...document.querySelectorAll('.hub-subject-grid [data-subject]')];
- if(subjectCards.length&&!illustratedHub&&y!=='K'&&!reduced){
-   let featured=0;
-   subjectCards[featured].classList.add('auto-featured');
-   setInterval(()=>{
-     subjectCards.forEach(card=>card.classList.remove('auto-featured'));
-     featured=(featured+1)%subjectCards.length;
-     subjectCards[featured].classList.add('auto-featured');
-   },2200);
- }
-
- document.querySelectorAll('[data-subject]').forEach(a=>a.href='subject.html?year='+encodeURIComponent(y)+'&subject='+encodeURIComponent(a.dataset.subject));
-})();
-</script>
-<script src="js/year-home-refresh.js?v=k6"></script>
+<script src="js/year-home-refresh.js?v=adventure1"></script>
 <script src="js/supabase-config.js"></script><script src="js/site-shell.js?v=education-region-20261213"></script>
 <script defer src="js/fraction-display.js?v=20261118"></script>
 <script>
