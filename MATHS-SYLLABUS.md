@@ -116,11 +116,33 @@ The [Year 2 course](https://acornandshine.com/subject.html?year=2&subject=maths)
 
 The [spoken scripts](js/year2-models.js) share their quantities with the [diagram generator](js/year2-guides.js). The same generator supplies the practice and test review steps for the values a pupil actually saw.
 
+## Year 3 Maths
+
+The [starting check](https://acornandshine.com/early-topic.html?year=3&subject=maths&lesson=1&op=subtract&mode=check) uses 302 − 157 and 6 × 7. The first missed answer points to exchanging across a zero or splitting an array into five rows and one more. With both correct, the first recommendation is the seedling investigation. Ask children to explain each choice, since a correct response alone cannot establish their method.
+
+The [Year 3 course](https://acornandshine.com/subject.html?year=3&subject=maths) has 110 individually narrated models and 220 related practice problems across 11 topics.
+
+| Topic | Progression and evidence |
+| --- | --- |
+| Place value | Trade a thousand for ten hundreds, order numbers across 9,999, round to tens and hundreds and find the smallest number that rounds to a target. |
+| Addition | Partition, bridge ten and compensate for rounding. Exchange in successive columns, add four-digit numbers and recover a missing addend. |
+| Subtraction | Count up, adjust and subtract in parts. Follow each exchange in [4,002 − 1,768](https://acornandshine.com/early-topic.html?year=3&subject=maths&lesson=1&op=subtract&example=9) and check by adding back. |
+| Multiplication | Use doubles, five rows or a missing tenth row. Multiply two and three digits by one digit, including a zero in 306 × 8. |
+| Division | Share in useful multiples. Compare [eight full trays](https://acornandshine.com/early-topic.html?year=3&subject=maths&lesson=2&op=divide&example=8) with [nine trays to carry everything](https://acornandshine.com/early-topic.html?year=3&subject=maths&lesson=2&op=divide&example=9). With 74 pencils in eights, ask for nine full boxes, two loose pencils and ten boxes in use. |
+| Fractions | Count intervals on a number line. Compare the same whole, match equivalent lengths, combine like parts, find a fraction of a set and recover the whole. |
+| Measurement | Use centimetres and grams. Contrast the 24 square centimetres inside a 6 by 4 rectangle with its 20 centimetre perimeter. Find missing sides and remove a corner. |
+| Geometry | Compare angles with a right angle. Turn a compass, read coordinates and undo a route in reverse order. |
+| Time and money | Read minutes, cross hours, find a start time, estimate purchases, calculate change and stay within a budget. |
+| Data and chance | Read scales of 2, 5 and 10, infer missing data and compare draws with replacement. Repeat ten draws and explain why counts can differ even when the bag stays the same. |
+| Problem solving | Use bars to separate a difference from a total. Work backwards through a sale. For 74 pencils at $3 per pack of eight, justify the $30 minimum and the six spares. |
+
+Keep [the narration scripts](js/year3-models.js) aligned with [the diagrams and solution steps](js/year3-guides.js). In numerical tests pupils type answers. The checker accepts equivalent fractions. Clock readings, coordinates, colours and directions use choices. Diagrams reveal the method after submission.
+
 ## Two upper-primary lesson trials
 
 - [Year 5 division](https://acornandshine.com/early-topic.html?year=5&subject=maths&lesson=1&op=divide&example=8) moves from arrays to a quotient with a zero in the tens place. Packing 1,253 items in twelves leaves 5 after filling 104 boxes. Transporting everything takes 105 boxes. In the final problem, 100 boxes of 12 fall short by 53 and 90 boxes of 14 leave 7 spaces.
 - [Year 6 percentages](https://acornandshine.com/early-topic.html?year=6&subject=maths&lesson=1&op=percent&example=10) moves from half a quantity to recovering a price after a discount. A payment of $208 after 35% off represents 65%. One percent is $3.20 and the original price is $320.
-- Each of these twenty models has its own spoken question and three spoken steps. Outside these trials, the 80 Kindergarten examples, the 110 Year 1 examples and the 120 Year 2 examples, models and new questions use reusable method narration with the current numbers and working on the screen.
+- Each of these twenty models has its own spoken question and three spoken steps. Outside these trials, the 80 Kindergarten examples, the 110 Year 1 examples, the 120 Year 2 examples and the 110 Year 3 examples, models and new questions use reusable method narration with the current numbers and working on the screen.
 
 ## Curriculum references and boundaries
 

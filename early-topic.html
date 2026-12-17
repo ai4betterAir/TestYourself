@@ -79,14 +79,17 @@ if (lesson && subject==='maths' && !(year==='1' && pictureExtra)) {
     if(year==='K')style('css/kindergarten-pictures.css?v=1');
     if(year==='1'&&!pictureExtra)style('css/year1-guides.css?v=1');
     if(year==='2'&&!pictureExtra)style('css/year2-guides.css?v=1');
-    const guides=year==='2'
+    if(year==='3')style('css/year3-guides.css?v=1');
+    const guides=year==='3'
+      ? ['maths-path','maths-guides','year3-models','year3-guides','canopy-voice']
+      : year==='2'
       ? ['maths-path','maths-guides','year2-models','year2-guides','grove-voice']
       : year==='1'
       ? ['maths-path','maths-guides','year1-models','year1-guides','branches-voice']
       : year==='K'
       ? ['maths-path','maths-guides','kindergarten-guides','kindergarten-pictures','sprouts-voice']
       : ['maths-path','maths-methods','maths-coach','maths-guides','guide-voice','spiral-voice','pilot-voice'];
-    const versions={'maths-path':5,'maths-guides':6,'year2-models':1,'year2-guides':1,'grove-voice':1,'year1-models':2,'year1-guides':1,'branches-voice':2,'kindergarten-guides':1,'kindergarten-pictures':1,'sprouts-voice':1};
+    const versions={'maths-path':6,'maths-guides':7,'year3-models':1,'year3-guides':1,'canopy-voice':1,'year2-models':1,'year2-guides':1,'grove-voice':1,'year1-models':2,'year1-guides':1,'branches-voice':2,'kindergarten-guides':1,'kindergarten-pictures':1,'sprouts-voice':1};
     window.topicLayoutReady = Promise.all([
       load('js/year2-mental-voice.js?v=1'),
       !pictureExtra ? Promise.all(guides.map(name=>load('js/'+name+'.js?v='+(versions[name]||2)))) :
@@ -95,7 +98,7 @@ if (lesson && subject==='maths' && !(year==='1' && pictureExtra)) {
         load('js/year2-orchard-figures.js?v=1'),
         load('js/year2-orchard-voice.js?v=1')
       ])
-    ]).then(() => load('js/year2-mental.js?v=7'));
+    ]).then(() => load('js/year2-mental.js?v=8'));
 }
 </script>
 <script>

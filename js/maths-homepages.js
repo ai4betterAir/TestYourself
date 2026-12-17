@@ -4,7 +4,7 @@ function renderSubjectHomepage({year, topics, hrefFor, subject, route}) {
     K: 'Count to 20, join groups, share fairly and spot patterns in pictures.',
     '1': 'Explore numbers to 120. Make a ten, share in groups and tell the time.',
     '2': 'Build numbers to 1,000. Add and subtract in parts, then use arrays to multiply and divide.',
-    '3': 'Work with thousands, use multiplication facts and decide what to do with a remainder.',
+    '3': 'Order numbers beyond 10,000, solve four-digit problems and decide what to do with a remainder.',
     '4': 'Explore factors, multiply by two digits and connect fractions with decimals.',
     '5': 'Calculate with large numbers, fractions and percentages. Compare rates and solve for missing values.',
     '6': 'Explore numbers to ten million, divide fractions and use ratios and algebra to solve problems.'
@@ -139,7 +139,8 @@ function renderSubjectHomepage({year, topics, hrefFor, subject, route}) {
           ${year === 'K' && subject === 'maths' ? '<a class="maths-button maths-primary" href="early-topic.html?year=K&amp;subject=maths&amp;lesson=0&amp;mode=check">Try 4 questions</a><a class="maths-button maths-secondary" href="kindergarten-number-one.html">Start with number 1</a>' : ''}
           ${year === '1' && subject === 'maths' ? '<a class="maths-button maths-primary" href="early-topic.html?year=1&amp;subject=maths&amp;lesson=0&amp;mode=check">Try 4 questions</a>' : ''}
           ${year === '2' && subject === 'maths' ? '<a class="maths-button maths-primary" href="early-topic.html?year=2&amp;subject=maths&amp;lesson=1&amp;op=add&amp;mode=check">Try 2 questions</a>' : ''}
-          <a class="maths-button ${['K','1','2'].includes(year) && subject === 'maths' ? 'maths-secondary' : 'maths-primary'}" href="#topics">Choose a topic</a>
+          ${year === '3' && subject === 'maths' ? '<a class="maths-button maths-primary" href="early-topic.html?year=3&amp;subject=maths&amp;lesson=1&amp;op=subtract&amp;mode=check">Try 2 questions</a>' : ''}
+          <a class="maths-button ${['K','1','2','3'].includes(year) && subject === 'maths' ? 'maths-secondary' : 'maths-primary'}" href="#topics">Choose a topic</a>
           <a class="maths-button maths-secondary" href="learning.html?year=${year}">Back to year home</a>
         </div>
       </div>

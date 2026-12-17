@@ -7,6 +7,7 @@ import vm from 'node:vm';
 const context = vm.createContext({window: {}});
 for (const name of ['design/year1', ...[
   'early-lessons', 'year23-lessons', 'year45-lessons', 'year6-lessons',
+  'year3-models','year3-guides','canopy-voice',
   'year2-models','year2-guides','grove-voice',
   'year1-models','year1-guides','branches-voice',
   'kindergarten-guides','kindergarten-pictures','sprouts-voice','maths-methods', 'maths-path', 'maths-coach', 'spiral-voice', 'pilot-voice', 'maths-guides', 'lesson-clues', 'k-narration',
@@ -15,10 +16,10 @@ for (const name of ['design/year1', ...[
   vm.runInContext(readFileSync(name + '.js', 'utf8'), context);
 }
 const { MathsGuide, mathsPath, GuideVoice, ReadersVoice, HintsVoice, LessonClues,
-  EarlyVoice, GroveVoice, BranchesVoice, SproutsVoice, SpiralVoice, PilotVoice, checkMathsEntry, kVoice } = context.window;
+  EarlyVoice, CanopyVoice, GroveVoice, BranchesVoice, SproutsVoice, SpiralVoice, PilotVoice, checkMathsEntry, kVoice } = context.window;
 const data = vm.runInContext('({K:kindergartenActivities,1:year1Topics,...year23Lessons,...year45Lessons,...year6Lessons})', context);
 let count = 0;
-for (const bank of [GuideVoice, ReadersVoice, HintsVoice, EarlyVoice, GroveVoice, BranchesVoice, SproutsVoice, SpiralVoice, PilotVoice]) {
+for (const bank of [GuideVoice, ReadersVoice, HintsVoice, EarlyVoice, CanopyVoice, GroveVoice, BranchesVoice, SproutsVoice, SpiralVoice, PilotVoice]) {
   const durations = bank.files.map(name => {
     const bytes = readFileSync('assets/guide-voice/' + name);
     const hash = createHash('sha256').update(bytes).digest('hex').slice(0,10);
@@ -65,7 +66,7 @@ for (const invalid of ['1/0','1,2','3..5','0x2','2+0','2.0001','1/2','',null]) {
   assert(!checkMathsEntry(invalid,'2'),String(invalid));
 }
 const signature=q=>q.prompt+'|'+q.visual;
-const banks=[GroveVoice,BranchesVoice,SproutsVoice,GuideVoice,SpiralVoice,PilotVoice];
+const banks=[CanopyVoice,GroveVoice,BranchesVoice,SproutsVoice,GuideVoice,SpiralVoice,PilotVoice];
 function validate(q,id){
   if('K12'.includes(id[0])){
     assert(!/^[-−]/.test(q.answer),id+' '+q.prompt);
@@ -192,6 +193,52 @@ mathsPath('2').forEach(({i,op,methods},topic)=>{
   });
 });
 assert.equal(YearTwo.startingCheck().map(item=>item.q.answer).join(' '),'25 33');
+const yearThreeAnswers=[
+  '642|3057|800|12|4092|10002|360|1800|10000|4550',
+  '88|113|345|577|383|625|1133|3963|6244|2235',
+  '52|16|264|423|316|354|145|2325|2234|4600',
+  '20|24|80|42|48|72|69|322|496|2448',
+  '6|8|21|32|26|108|3|8|9|10',
+  '1/4|3/5|7/8|1/3|5/8|4|5/8|4/10|27|40',
+  '345|2350|145|1270|24|20|84|6|6|68',
+  'Acute|Right|Obtuse|East|West|East|(2, 3)|(4, 4)|(2, 2)|(2, 4)',
+  '8:25|10:47|40|12:30|97|3:25|6|$3.55|$7.00|4',
+  '8|25|25|140|40|Blue|Blue|10|4|9','48|77|290|371|110|20|276|38|30|6'
+];
+const {Y3Models,YearThree}=context.window;
+mathsPath('3').forEach(({i,op,methods},topic)=>{
+  const groups=MathsGuide('3',i,op).groups;
+  assert.equal(groups.map(group=>group[0].answer).join('|'),yearThreeAnswers[topic]);
+  groups.forEach(([q,...practice],g)=>{
+    const [key,[a,b],prompt,...labels]=Y3Models[topic][g];
+    assert.equal(key,methods[g]);
+    assert.equal(q.narration,'canopy-'+topic+'-'+g);
+    assert.equal(q.prompt,prompt);
+    assert.equal(q.steps.map(s=>s.label).join('|'),labels.join('|'));
+    for(const item of [q,...practice]){
+      assert.equal(item.frames.length,4);
+      assert.equal(item.visual,item.frames[0]);
+      assert.equal(item.solved,item.frames[3]);
+    }
+    for(const frame of q.activity?.frames||[]){
+      if(topic===4)assert.equal(frame.match(/<i>/g).length,a);
+      if(['tAddColumn','tSubColumn','tZero'].includes(key)){
+        const band=frame.split('class="tc-band"')[topic===1?4:2];
+        const value=[...band.matchAll(/<b [^>]+>([0-9]*)<\/b>/g)].reduce((n,m)=>10*n+Number(m[1]),0);
+        assert.equal(value,topic===1?a+b:a,'Exchange changed the total for '+key);
+      }
+    }
+    if(topic===4 && (g===7||g===8)){
+      assert.equal(q.solved.match(/class="tc-tray[ "]/g).length,g===7?8:9);
+      assert.equal(q.solved.includes('tc-loose'),g===7);
+    }
+    if(q.activity?.trial){
+      assert.equal(q.visual.match(/<i class=/g).length,20);
+      assert.equal(q.visual.match(/>B<\/i>/g).length,a+b);
+    }
+  });
+});
+assert.equal(YearThree.startingCheck().map(item=>item.q.answer).join(' '),'145 42');
 let sections=0;
 for(const year of 'K123456'){
   const route=mathsPath(year);

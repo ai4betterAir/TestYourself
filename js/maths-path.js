@@ -46,9 +46,20 @@
   add(2,7,'','Data','zRead zRead zTotal zGap zHowMany zReadBar zGapBar zTotalBar zHidden zMove');
   add(2,7,'patterns','Number patterns','zSequence zSequence zSequence zSequence zSequence zGrowing zGrowing zAlternate zTile zTile');
   add(2,7,'stories','Problem solving','zGain zLoss zStart zStartLoss zTwice zSpread zMore zTwo zBalance zUndo');
-  for(const y of [3,4,5,6]){
+  add(3,0,'','Place value','tCompose tCompose tValue tRename tCompare tOrder tRound tRound tRound tBoundary');
+  add(3,1,'add','Addition','tAddSplit tBridge tAdjust tAddSplit tAddColumn tAddColumn tAddColumn tAddColumn tAddColumn tMissing');
+  add(3,1,'subtract','Subtraction','tSubtract tUp tAdjustSub tSubtract tSubColumn tSubColumn tZero tSubColumn tZero tStart');
+  add(3,2,'multiply','Multiplication','tRows tRows tRows tFive tFive tNine tProduct tProduct tProduct tProduct');
+  add(3,2,'divide','Division','tDivide tDivide tShare tShare tShare tShare tLeft tFull tCarry tPencils');
+  add(3,3,'','Fractions','tLine tLine tLine tCompareFrac tCompareFrac tEquivalent tFracSum tFracDiff tOf tRebuild');
+  add(3,4,'','Measurement','tLength tMass tLengthGap tMassGap tArea tPerimeter tArea tSide tFence tCut');
+  add(3,6,'','Geometry','tAngle tAngle tAngle tTurn tTurn tTurn tGrid tRoute tRoute tBackRoute');
+  add(3,5,'','Time and money','tClock tClock tElapsed tFinish tElapsed tBegin tEstimate tSpend tCopies tBudget');
+  add(3,7,'','Data and chance','tBar tBar tBarGap tBarSum tBarMissing tChance tLeast tTrial tTrialGap tTrialRest');
+  add(3,7,'stories','Problem solving','tLost tBefore tBoth tFewer tSell tTeam tUndo tPair tBuyPacks tSurplus');
+  for(const y of [4,5,6]){
     const last=y===6;
-    add(y,0,'',last?'Whole numbers and decimals':y===3?'Place value':'Whole numbers',
+    add(y,0,'',last?'Whole numbers and decimals':'Whole numbers',
       'place compare place compare round round place compare place round');
     operations(y,last?2:1,[
       'add addNear splitAdd splitAdd addNear splitAdd splitAdd splitAdd addNear splitAdd',
@@ -57,7 +68,6 @@
       'divide divide splitDivide splitDivide splitDivide splitDivide remain remain pack '+(y>=5?'offer':'pack')
     ]);
     if(y>=4)add(y,0,'factors','Factors and multiples','factor factor multiple factor multiple factor multiple factor multiple multiple');
-    if(y===3)add(y,3,'','Fractions','fraction fraction fraction equivalent equivalent fraction equivalent fraction fracSum fracSum');
     if(y===4)add(y,2,'','Fractions and decimals','fraction equivalent equivalent fracSum fracSum decimal decimal decimal decAdd decSub');
     if(y>=5){
       add(y,last?1:2,'','Fractions','equivalent fracSum common common mixed mixed fracTimes fracTimes '+(last?'fracDivide fracDivide':'common fracTimes'));
@@ -69,14 +79,14 @@
     if(last)add(y,0,'integers','Integers and coordinates','integer integer integer integer integer signed signed signed signed signed');
     add(y,y===4?3:4,'','Measurement',y<5?'units units perimeter area perimeter area units perimeter area area':
       'units perimeter area triArea triArea volume volume capacity capacity capacity');
-    add(y,y===3?6:y===4?4:5,'','Geometry',y===3?'sides sides grid grid grid turn turn turn grid grid':
+    add(y,y===4?4:5,'','Geometry',
       y===4?'grid grid turn turn turn angle angle angle triangle triangle':
       y===5?'turn grid grid angle triangle triangle triArea triArea triangle triangle':
       'grid signed angle triangle triangle triArea triArea circle circle circle');
     if(y<=4)add(y,5,'','Time and money','clock elapsed elapsed time time coins money money cost cost');
-    add(y,y===3?7:6,'','Data and chance',y<5?'votes graph graph graph graph chance chance graph chance chance':
+    add(y,6,'','Data and chance',y<5?'votes graph graph graph graph chance chance graph chance chance':
       'graph range range mean mean chance chance expected expected average');
-    add(y,7,y===3?'stories':'','Problem solving',y<=4?'both both story cost story cost remain pack cost pack':
+    add(y,7,'','Problem solving',y<=4?'both both story cost story cost remain pack cost pack':
       'story cost scale scale rate speed pack ways ways '+(last?'reverse':'discount'));
   }
   window.mathsPath=year=>plans[year]||[];

@@ -483,6 +483,7 @@
         const q=y===0?window.KPictures.make(window.mathsPath('K').indexOf(course),key,g,rng,worked):
           y===1?window.YearOne.make(window.mathsPath('1').indexOf(course),key,g,rng,worked):
           y===2?window.YearTwo.make(window.mathsPath('2').indexOf(course),key,g,rng,worked):
+          y===3?window.YearThree.make(window.mathsPath('3').indexOf(course),key,g,rng,worked):
           build(y,key,g,rng,worked?course.op:null);
         const id=signature(q);
         if(seen.has(id))continue;
