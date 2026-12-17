@@ -1,0 +1,42 @@
+{
+  "title": "Tick, Tock, What’s the Time?",
+  "topic": "Measurement and data",
+  "tip": "Point one arm straight up. Move the other to show the hour.",
+  "lines": [
+    "Tick, tock, what’s the time?",
+    "Two hands move as the bells chime.",
+    "The long hand points to twelve up high.",
+    "Find the short hand with your eye.",
+    "Long hand up, short hand on three.",
+    "Three o’clock! Clap three with me!",
+    "Tick, tock, round we go.",
+    "The long hand’s up, the short hand’s low.",
+    "The short hand points to six below.",
+    "Six o’clock! Six taps in a row!",
+    "One, two, three, four, five, six.",
+    "Tap your knees for six little ticks!",
+    "Long hand on twelve, short hand on nine.",
+    "What’s the time? What’s the time?",
+    "Nine o’clock! The bells all chime.",
+    "Tick, tock, now you know the time!"
+  ],
+  "beat": 3.8,
+  "lengths": [
+    2.422,
+    3.224,
+    3.139,
+    2.164,
+    2.896,
+    2.785,
+    2.013,
+    3.238,
+    2.724,
+    3.192,
+    3.227,
+    3.172,
+    3.241,
+    2.16,
+    3.233,
+    2.824
+  ]
+}

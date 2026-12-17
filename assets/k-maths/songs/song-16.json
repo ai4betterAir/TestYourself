@@ -1,0 +1,38 @@
+{
+  "title": "Sort It, Count It, Sing It!",
+  "topic": "Measurement and data",
+  "tip": "Point to each picture in the graph. Each picture is one vote.",
+  "lines": [
+    "Red and blue squares, red circles too,",
+    "Sort by shape. What will you do?",
+    "Squares with squares, round with round.",
+    "Look at all the shapes we’ve found!",
+    "Mix them up. A new rule for you!",
+    "Red with red and blue with blue!",
+    "Choose a star, an apple or a ball.",
+    "One vote each. Let’s count them all!",
+    "One little picture for every vote.",
+    "Sing each row, note by note!",
+    "Four stars, two apples, three balls in a line.",
+    "Count all the votes. There are nine!",
+    "Most votes? Stars! Give a cheer!",
+    "Fewest? Apples! Two right here!"
+  ],
+  "beat": 4.3,
+  "lengths": [
+    3.371,
+    2.384,
+    3.683,
+    2.251,
+    3.136,
+    3.587,
+    3.688,
+    3.061,
+    3.112,
+    2.998,
+    3.658,
+    3.375,
+    3.048,
+    3.709
+  ]
+}

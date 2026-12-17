@@ -1,0 +1,42 @@
+{
+  "title": "Who’s Hiding in the Line?",
+  "topic": "Order and compare",
+  "tip": "Whisper the missing number, then sing it out loud.",
+  "lines": [
+    "One, two, three, four, five.",
+    "Five little stars come alive!",
+    "Stand on four. Look back with me.",
+    "What comes just before it? Three!",
+    "One step back, one step ahead.",
+    "Sing the numbers we just said!",
+    "Stand on four. Take one step more.",
+    "Who comes knocking at the door?",
+    "Five, five! Give a high five!",
+    "Four comes first, then here comes five!",
+    "Six, seven … nine, ten.",
+    "Who’s hiding? Sing it again!",
+    "Six, seven, eight, nine, ten.",
+    "Eight’s back in the line again!",
+    "One step back, one step ahead.",
+    "Sing the numbers we just said!"
+  ],
+  "beat": 3.8,
+  "lengths": [
+    3.225,
+    3.015,
+    2.878,
+    3.227,
+    2.743,
+    3.001,
+    3.22,
+    3.218,
+    3.231,
+    2.927,
+    3.22,
+    3.216,
+    2.951,
+    2.817,
+    2.604,
+    3.001
+  ]
+}

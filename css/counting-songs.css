@@ -57,3 +57,17 @@ footer a:last-child { text-align: right; }
   .bounce { animation: pop .28s ease-out; }
   @keyframes pop { from { transform: scale(.84); } 60% { transform: scale(1.04); } }
 }
+body.embedded {background:transparent;}
+.embedded header,.embedded footer,nav[hidden] {display:none;}
+.embedded main {width:100%;margin:0 auto;padding:4px 3px 12px;}
+.embedded article {box-shadow:none;}
+nav {flex-wrap:wrap;}
+nav a {min-width:114px; padding:10px 8px; font-size:16px;}
+#scene.story { display:block; padding:0; height:auto; aspect-ratio:680/298; overflow:hidden; }
+#scene svg {display:block;width:100%;height:100%;font-family:Nunito,Arial,sans-serif;}
+@media(max-width:560px) {
+  #scene.story {height:196px;aspect-ratio:auto}
+  nav a {min-width:104px;font-size:14px;}
+  #lyric {font-size:20px;min-height:3.5em;}
+  h1 {font-size:22px}
+}

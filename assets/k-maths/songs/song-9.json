@@ -1,0 +1,42 @@
+{
+  "title": "One for You, One for Me",
+  "topic": "Add, take away and share",
+  "tip": "Share six counters between two plates, then three plates.",
+  "lines": [
+    "Six red apples in a tree,",
+    "Six for you to share with me.",
+    "Two little plates beneath the sun,",
+    "Pass the apples one by one.",
+    "One for you and one for me,",
+    "One for you and one for me,",
+    "One for you and one for me.",
+    "Count your apples. Three and three!",
+    "Put them back. A friend comes by.",
+    "Three plates now. Let’s have a try!",
+    "One for you, one for me,",
+    "One for our friend beneath the tree.",
+    "One for you, one for me,",
+    "One for our friend beneath the tree.",
+    "Two on each plate. None to spare.",
+    "The same for each. That’s how we share!"
+  ],
+  "beat": 3.8,
+  "lengths": [
+    2.243,
+    2.18,
+    3.042,
+    3.218,
+    2.647,
+    2.647,
+    2.66,
+    2.857,
+    3.227,
+    2.856,
+    3.154,
+    2.92,
+    2.882,
+    2.814,
+    3.225,
+    3.122
+  ]
+}

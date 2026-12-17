@@ -1,0 +1,42 @@
+{
+  "title": "Down Goes the Apple",
+  "topic": "Measurement and data",
+  "tip": "Move your hands like a balance, then pretend to pour water.",
+  "lines": [
+    "An apple here, a feather there,",
+    "A little balance in the air.",
+    "Down goes the apple, up goes the feather.",
+    "Watch the two pans move together!",
+    "Heavier down, lighter up.",
+    "Now let’s fill a little cup!",
+    "A straight-sided cup, not one drop.",
+    "Pour to the middle. Wait there. Stop!",
+    "Half full now. Pour some more.",
+    "Full to the top. No spills on the floor!",
+    "Full, half full, empty too.",
+    "Show me what your hands can do!",
+    "Pour half out. What do we see?",
+    "Half a cup for you and me.",
+    "Pour the rest into the sink.",
+    "Empty again. Not a drop to drink!"
+  ],
+  "beat": 3.8,
+  "lengths": [
+    2.046,
+    2.671,
+    3.225,
+    2.886,
+    2.284,
+    2.666,
+    3.241,
+    2.661,
+    2.624,
+    3.079,
+    2.19,
+    3.06,
+    3.228,
+    3.076,
+    2.231,
+    3.218
+  ]
+}

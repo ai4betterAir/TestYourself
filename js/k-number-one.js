@@ -116,6 +116,7 @@
     sound.onerror = failed;
     sound.play().catch(failed);
   }
+  window.addEventListener('km-song-open', stop);
   window.addEventListener('pagehide', stop);
   function button(parent, label, style, action) {
     const b = document.createElement('button');

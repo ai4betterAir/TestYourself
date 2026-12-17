@@ -793,9 +793,12 @@
     render(true);
   }
   function advance() {
-    if (learn && step === steps.length - 1 && [10, 21, 22].includes(id)) {
+    if (learn && step === steps.length - 1) {
       const sing = document.querySelector('.km-sing');
-      if (sing) actions.append(sing.cloneNode(true));
+      if (sing) button('♫ Sing & Learn', () => {
+        sing.click();
+        sing.scrollIntoView({block: 'start'});
+      }, 'back');
     }
     button(step < steps.length - 1 ? 'Next →' : learn ? 'Practice →' : 'See results', next);
   }
@@ -1136,6 +1139,7 @@
   forward.href = id === 50 ? 'subject.html?year=K&subject=maths#topics' : url(id + 1);
   forward.textContent = id === 50 ? 'Finish →' : titles[id + 1] + ' →';
   $('#listen').onclick = listen;
+  window.addEventListener('km-song-open', stop);
   window.addEventListener('pagehide', stop);
   render(false);
 })();

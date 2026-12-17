@@ -1,0 +1,42 @@
+{
+  "title": "Ten Little Windows",
+  "topic": "Add, take away and share",
+  "tip": "Hold up ten fingers. Bend some down and count the rest.",
+  "lines": [
+    "Ten little windows on our street,",
+    "Count the lights and tap the beat.",
+    "Nine lights on, one window dark.",
+    "One more light makes ten! What a spark!",
+    "How many more to make ten?",
+    "Light them up and sing again!",
+    "Eight lights on. How many more?",
+    "Two! Now ten shine by the door.",
+    "Seven lights on. What do we need?",
+    "Three more lights! Yes, indeed!",
+    "How many more to make ten?",
+    "Light them up and sing again!",
+    "Six and four make ten lights glow.",
+    "Five and five make ten in a row.",
+    "Ten lights on, no more to light.",
+    "Ten and zero. Sleep tight, goodnight!"
+  ],
+  "beat": 3.8,
+  "lengths": [
+    2.622,
+    2.549,
+    3.225,
+    3.24,
+    3.089,
+    2.381,
+    2.441,
+    3.234,
+    2.945,
+    3.233,
+    3.089,
+    2.428,
+    2.975,
+    3.22,
+    2.91,
+    3.231
+  ]
+}

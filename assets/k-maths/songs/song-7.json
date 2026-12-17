@@ -1,0 +1,42 @@
+{
+  "title": "Away They Swim",
+  "topic": "Add, take away and share",
+  "tip": "Fold one finger down for each fish that swims away.",
+  "lines": [
+    "Five little fish swim close to me,",
+    "Two swim off to the deep blue sea.",
+    "Five, then four, then three stay near.",
+    "How many fish are still right here?",
+    "Five take away two leaves three.",
+    "Swish your tail and sing with me!",
+    "Eight little fish by a sunken boat,",
+    "Three swim past my yellow coat.",
+    "Start at eight and count back three.",
+    "Seven, six, five stay with me!",
+    "Eight take away three leaves five.",
+    "Swish your tail and take a dive!",
+    "Five little fish in the water below,",
+    "All five leave. How many? Zero!",
+    "Five take away five leaves none.",
+    "Wave goodbye to every one!"
+  ],
+  "beat": 3.8,
+  "lengths": [
+    2.81,
+    3.221,
+    3.232,
+    2.909,
+    3.217,
+    2.837,
+    2.928,
+    3.222,
+    2.605,
+    2.472,
+    3.101,
+    2.758,
+    2.978,
+    3.234,
+    3.221,
+    3.232
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "title": "Where Did the Ball Go?",
+  "topic": "Shapes and position",
+  "tip": "Move a ball above a box, below it and then inside it.",
+  "lines": [
+    "My ball is a sphere. Watch it roll,",
+    "Past my shoes and round a bowl.",
+    "My block is a cube. Come count with me.",
+    "Turn it round. Six squares to see!",
+    "Roll the ball. Where did it go?",
+    "Above, inside or down below?",
+    "A can is a cylinder. Stand it tall.",
+    "Tip it sideways. Roll it past the ball!",
+    "Two flat circles, one at each end.",
+    "Roll it gently to a friend.",
+    "Hold the box down by your toes.",
+    "High above it the ball goes!",
+    "Lift the box up past your knee.",
+    "The ball’s below it. Can you see?",
+    "Drop it in and close the lid.",
+    "Inside the box! That’s where it hid!"
+  ],
+  "beat": 3.8,
+  "lengths": [
+    3.238,
+    3.238,
+    3.236,
+    2.801,
+    3.213,
+    2.677,
+    3.127,
+    3.23,
+    2.817,
+    3.215,
+    3.14,
+    3.216,
+    2.968,
+    2.657,
+    2.636,
+    3.235
+  ]
+}

@@ -54,6 +54,8 @@
     openBookmark();
   }
 
+  const songStarts = [1, 12, 22, 23, 26, 29, 31, 33, 34, 35, 38, 40, 43, 45, 48, 49];
+  const songFor = id => songStarts.filter(first => id >= first).length;
   function lessonBar(source) {
     const params = new URLSearchParams(location.search);
     const id = source === '1' ? 1 : Number(params.get('lesson'));
@@ -65,16 +67,58 @@
       ? [11, ...Array.from({length: 20}, (_, i) => i < 10 ? i + 1 : i + 2)]
       : Array.from({length: (starts[unit + 1] ?? titles.length) - starts[unit]}, (_, i) => starts[unit] + i);
     const mode = ['practice', 'test'].includes(params.get('mode')) ? params.get('mode') : 'learn';
-    if (counting) {
-      const song = id === 22 ? 3 : id >= 12 ? 2 : 1;
-      const sing = document.createElement('a');
-      sing.className = 'km-sing';
-      sing.href = 'counting-songs.html?song=' + song + '&from=' + id + '&mode=' + mode;
-      sing.textContent = '♫ Sing along';
-      const heading = document.querySelector('.heading');
-      heading.classList.add('km-counting');
-      heading.querySelector('nav').before(sing);
+    // Both views share the same lesson and keep the child's place.
+    const song = songFor(id);
+    const heading = document.querySelector('.heading');
+    const tabs = document.createElement('div');
+    tabs.className = 'km-tabs';
+    tabs.setAttribute('role', 'group');
+    tabs.setAttribute('aria-label', 'Learning view');
+    tabs.innerHTML = '<button type="button" aria-pressed="true">Learn</button><button type="button" class="km-sing" aria-pressed="false">♫ Sing &amp; Learn</button>';
+    const [learn, sing] = tabs.children;
+    const lesson = document.querySelector('article');
+    const panel = document.createElement('div');
+    panel.hidden = true;
+    lesson.after(panel);
+    const activities = heading.querySelector('nav');
+    const learnLink = activities.querySelector('a');
+    learnLink.hidden = true;
+    if (mode !== 'learn') {
+      learn.setAttribute('aria-pressed','false');
+      activities.querySelector('a[href="?mode=' + mode + '"]').onclick = event => {
+        event.preventDefault();
+        switchView(false);
+      };
     }
+    activities.before(tabs);
+    heading.classList.add('km-views');
+    let frame;
+    function switchView(singing) {
+      if (singing && !frame) {
+        frame = document.createElement('iframe');
+        frame.className = 'km-player';
+        frame.title = 'Sing and learn maths';
+        frame.src = 'counting-songs.html?song=' + song + '&from=' + id + '&mode=' + mode + '&embed=1';
+        panel.append(frame);
+      }
+      if (singing) window.dispatchEvent(new Event('km-song-open'));
+      else frame?.contentDocument?.querySelector('audio')?.pause();
+      strip.querySelectorAll('a').forEach(link => {
+        const target = new URL(link.href);
+        if (singing) target.searchParams.set('view','song');
+        else target.searchParams.delete('view');
+        link.href = target.href;
+      });
+      panel.hidden = !singing;
+      lesson.hidden = singing;
+      learn.setAttribute('aria-pressed', String(!singing && mode === 'learn'));
+      sing.setAttribute('aria-pressed', String(singing));
+    }
+    learn.onclick = () => {
+      if (mode === 'learn') switchView(false);
+      else location.href = url(id);
+    };
+    sing.onclick = () => switchView(true);
     const bar = document.createElement('div');
     bar.className = 'km-bar';
     bar.setAttribute('role', 'navigation');
@@ -144,8 +188,9 @@
     window.addEventListener('resize', fit);
     fit();
     document.fonts?.ready.then(fit);
+    if (params.get('view') === 'song') switchView(true);
   }
   const source = document.currentScript?.dataset.lessonBar;
   if (source) lessonBar(source);
-  window.KMaths = { url, titles, directory };
+  window.KMaths = { url, titles, directory, songStarts, songFor };
 })();

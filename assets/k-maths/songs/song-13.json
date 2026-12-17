@@ -1,0 +1,42 @@
+{
+  "title": "Block by Block",
+  "topic": "Measurement and data",
+  "tip": "Use blocks of the same size. Line them up without gaps.",
+  "lines": [
+    "Two bright ribbons, red and blue.",
+    "Line up one end of the two.",
+    "The red one reaches past the blue.",
+    "Let’s measure both. I’ll count with you!",
+    "End to end, a tidy row.",
+    "No gaps between. Now off we go!",
+    "Red takes five blocks. Blue takes three.",
+    "Which is longer? Sing with me!",
+    "Longer red and shorter blue.",
+    "Five is more than three by two!",
+    "End to end, a tidy row.",
+    "No gaps between. Now up we go!",
+    "Build two towers on the floor.",
+    "Three blocks here, then five next door.",
+    "Which is taller? Count and see.",
+    "Five stands taller than three!"
+  ],
+  "beat": 3.8,
+  "lengths": [
+    2.326,
+    2.78,
+    3.225,
+    3.224,
+    2.85,
+    3.236,
+    3.241,
+    3.224,
+    3.231,
+    3.219,
+    2.85,
+    2.958,
+    2.753,
+    2.549,
+    3.026,
+    3.213
+  ]
+}

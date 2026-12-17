@@ -61,22 +61,23 @@
   .km-bar { position: static; }
   .km-bar + article, .km-bar:has(.km-subtopics) + article { scroll-margin-top: 0; }
 }
-.km-counting { flex-wrap: wrap; }
-.km-sing {
-  display: grid;
-  place-items: center;
-  min-height: 46px;
-  padding: 8px 16px;
-  border-radius: 28px;
-  background: #ffebad;
-  color: #634000;
-  font-size: 18px;
-  white-space: nowrap;
+
+.km-views { flex-wrap: wrap; gap: 10px; }
+.km-views h1 { font-size: clamp(21px, 3vw, 31px); }
+.km-tabs { display:flex; gap:4px; border-radius:32px; background:#fff; padding:4px; border:1px solid #bdddd6; }
+.km-tabs button { min-height:44px; background:transparent; border:none; color:#124953; padding:8px 15px; font-size:17px; }
+.km-tabs button[aria-pressed="true"] { background:#006858; color:white; }
+.km-tabs .km-sing[aria-pressed="true"] { background:#3929b8; }
+.km-player { width:100%; height:650px; display:block; border:none; }
+.km-views nav a[hidden],.km-bar ~ article[hidden] { display:none; }
+.km-views nav a { padding:10px 14px; font-size:16px; min-height:44px; }
+@media(max-width:960px) {
+ .km-views h1 { flex-basis:100%; text-align:center; }
+ .km-views { justify-content:center; }
+ .km-views nav { width:auto; }
 }
-.km-sing:hover { background: #ffdf7a; }
-@media (max-width: 880px) {
-  .km-counting { flex-direction: row; gap: 8px; }
-  .km-counting nav { width: 100%; }
-  .km-counting h1 { font-size: clamp(18px, 5.4vw, 28px); }
-  .km-sing { font-size: 15px; padding-inline: 10px; }
+@media(max-width:700px) {
+ .km-views { flex-direction:row; gap:6px; }
+ .km-views h1 { flex-basis:100%; }
+ .km-tabs button,.km-views nav a { font-size:15px; padding:7px 10px; }
 }

@@ -1,0 +1,42 @@
+{
+  "title": "Splash! How Many Fish?",
+  "topic": "Add, take away and share",
+  "tip": "Show the first group on one hand and add more on the other.",
+  "lines": [
+    "Two little fish in a pool of blue,",
+    "Three swim in to play there too.",
+    "Count the tails as they swish and dive.",
+    "One, two, three, four, five!",
+    "Splash, splash, swish, swish, swish!",
+    "Two plus three makes five little fish.",
+    "Five little fish by a sandy shore,",
+    "Here come three. Let’s count three more.",
+    "Start at five. Count on with me!",
+    "Six, seven, eight! That’s five plus three!",
+    "Splash, splash, through the gate!",
+    "Five plus three makes eight.",
+    "Eight little fish, then two swim in.",
+    "Count on two with a wiggle and spin.",
+    "Nine, ten! A pool full of friends!",
+    "Eight plus two makes ten!"
+  ],
+  "beat": 3.8,
+  "lengths": [
+    3.089,
+    3.082,
+    3.223,
+    3.234,
+    3.24,
+    3.227,
+    3.229,
+    3.221,
+    2.878,
+    3.24,
+    3.22,
+    2.914,
+    2.913,
+    3.236,
+    3.232,
+    2.648
+  ]
+}

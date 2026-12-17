@@ -1,0 +1,42 @@
+{
+  "title": "Trace It in the Air",
+  "topic": "Shapes and position",
+  "tip": "Draw each flat shape in the air. Tap once at each corner.",
+  "lines": [
+    "Round the rim of my cup I go.",
+    "A circle has no corners to show.",
+    "Round and round, then back to the start.",
+    "Draw a big circle with your arms apart!",
+    "Trace a side and tap a turn.",
+    "Count the corners at each turn.",
+    "A triangle roof on a house for me,",
+    "Three straight sides. Count one, two, three!",
+    "Three little corners. Tap each one.",
+    "Tap, tap, tap! Our roof is done.",
+    "A square little window, four sides the same.",
+    "Four square corners around the frame.",
+    "A tall rectangle makes our door.",
+    "Count its straight sides. There are four!",
+    "Four square corners on the door.",
+    "Tap, tap, tap, tap. That makes four!"
+  ],
+  "beat": 3.8,
+  "lengths": [
+    2.926,
+    3.166,
+    3.227,
+    3.231,
+    3.069,
+    2.627,
+    2.672,
+    3.234,
+    2.865,
+    3.227,
+    3.229,
+    2.108,
+    3.13,
+    3.227,
+    2.463,
+    3.234
+  ]
+}

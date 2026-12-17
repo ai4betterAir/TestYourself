@@ -1,7 +1,7 @@
 // Original melodies and lyrics. Synthetic Masrur vocals edited from Pocket TTS
 // https://huggingface.co/kyutai/pocket-tts (CC BY 4.0 https://creativecommons.org/licenses/by/4.0/)
 // and the site's existing Masrur number clips. Cues use seconds from the MP3 timeline.
-(() => {
+(async () => {
   const cues = [
     [
       [0.16, 1, "apple", "One little apple, shiny and red."],
@@ -129,29 +129,63 @@
     ]
   ];
   const params = new URLSearchParams(location.search);
-  const song = ['2', '3'].includes(params.get('song')) ? Number(params.get('song')) : 1;
+  const requested = Number(params.get('song'));
+  const song = Number.isInteger(requested) && requested >= 1 && requested <= 16 ? requested : 1;
   const id = Number(params.get('from'));
-  const from = Number.isInteger(id) && id >= 1 && id <= 22 ? id : 1;
+  const from = Number.isInteger(id) && id >= 1 && id <= 50 ? id : KMaths.songStarts[song - 1];
+  const embedded = params.get('embed') === '1' && window.parent !== window;
   const mode = ['practice','test'].includes(params.get('mode')) ? params.get('mode') : 'learn';
-  const rows = cues[song - 1];
   const $ = s => document.querySelector(s);
   const audio = $('audio'), play = $('#play'), seek = $('input');
   const number = $('#number'), pictures = $('#pictures'), notice = $('#notice');
-  const title = ["Let’s Count to Ten", 'Eleven to Twenty', 'Count With Me'][song - 1];
+  if (embedded) {
+    document.body.classList.add('embedded');
+    if (window.frameElement) {
+      new ResizeObserver(() => {
+        const h = Math.ceil($('main').getBoundingClientRect().height);
+        if (h) window.frameElement.style.height = (h + 6) + 'px';
+      }).observe($('main'));
+    }
+  }
+  const labels = ['1 to 10','11 to 20','Up & down','Number order','More & fewer','Add','Take away','Make 10','Share','Flat shapes','Solids & position','Patterns','Length & height','Weight & filling','Time','Sort & graph'];
+  const group = [[1,2,3],[4,5],[6,7,8,9],[10,11],[12],[13,14,15,16]].find(g => g.includes(song));
+  const songUrl = n => 'counting-songs.html?song=' + n + '&from=' + from + '&mode=' + mode + (embedded ? '&embed=1' : '');
+  const nav = $('nav');
+  nav.setAttribute('aria-label','Songs for this topic');
+  nav.replaceChildren();
+  nav.hidden = group.length === 1 || (embedded && song > 3);
+  group.forEach(n => {
+    const link = document.createElement('a');
+    link.href = songUrl(n);
+    link.textContent = labels[n-1];
+    if (song === n) link.setAttribute('aria-current','page');
+    nav.append(link);
+  });
+  $('#back').href = KMaths.url(from,mode);
+  $('#back').textContent = '← ' + KMaths.titles[from];
+  $('#next').href = song === 1 ? KMaths.url(12) : song === 2 ? songUrl(3) : KMaths.url(KMaths.songStarts[song-1]);
+  $('#next').textContent = ['Meet Number 11 →','Count With Me →','Count a collection →'][song - 1] || 'Go to lesson →';
+  let score;
+  if (song > 3) {
+    try {
+      const result = await fetch('assets/k-maths/songs/song-' + song + '.json');
+      if (!result.ok) throw Error();
+      score = await result.json();
+    } catch {
+      notice.textContent = 'Could not load the song. Please reload this page.';
+      return;
+    }
+    $('#scene').classList.add('story');
+    $('#scene').innerHTML = '<svg role="img" viewBox="0 0 680 298"></svg>';
+  }
+  const rows = cues[song-1];
+  const title = score?.title || ["Let’s Count to Ten", 'Eleven to Twenty', 'Count With Me'][song - 1];
   $('h1').textContent = title;
   document.title = title + ' · Acorn & Shine';
-  $('#back').href = KMaths.url(from, mode);
-  const songUrl = n => 'counting-songs.html?song=' + n + '&from=' + from + '&mode=' + mode;
-  document.querySelectorAll('nav a').forEach((link, i) => {
-    link.href = songUrl(i + 1);
-    if (song === i + 1) link.setAttribute('aria-current', 'page');
-  });
-  $('#next').href = song === 1 ? KMaths.url(12) : song === 2 ? songUrl(3) : KMaths.url(22);
-  $('#next').textContent = ['Meet Number 11 →','Count With Me →','Count a collection →'][song - 1];
   const clock = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
   const words = 'Zero One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve Thirteen Fourteen Fifteen Sixteen Seventeen Eighteen Nineteen Twenty'.split(' ');
   const art = {};
-  for (const [,, name] of rows) {
+  for (const [,, name] of rows || []) {
     if (name && !art[name]) {
       const img = new Image();
       img.alt = '';
@@ -162,9 +196,22 @@
   let last, frame, previousArt;
   function render() {
     const t = audio.currentTime;
-    const row = rows.findLast(r => r[0] <= t) || rows[0];
+
     seek.value = t;
     $('#time').textContent = clock(t);
+    if (score) {
+      const j = Math.min(Math.floor(t / score.beat),score.lines.length - 1);
+      const phase = Math.max(0,Math.min(1,(t - j * score.beat - .08) / score.lengths[j]));
+      const svg = $('#scene svg');
+      if (last !== j) {
+        $('#lyric').textContent = score.lines[j];
+        svg.setAttribute('aria-label',score.lines[j]);
+        last = j;
+      }
+      window.drawMathSong(svg,song,j,phase);
+      return;
+    }
+    const row = rows.findLast(r => r[0] <= t) || rows[0];
     if (row === last) return;
     last = row;
     const [, n, name, text] = row;
@@ -221,6 +268,7 @@
   };
   seek.oninput = () => { audio.currentTime = Number(seek.value); render(); };
   window.addEventListener('pagehide', () => audio.pause());
-  audio.src = 'assets/k-maths/songs/count-' + song + '.mp3';
+  audio.onseeked = render;
+  audio.src = 'assets/k-maths/songs/' + (score ? 'song-' : 'count-') + song + '.mp3';
   render();
 })();
