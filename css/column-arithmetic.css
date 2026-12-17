@@ -36,3 +36,6 @@
   @keyframes ca-draw {from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
   @keyframes ca-tip {from{opacity:0}to{opacity:1}}
 }
+.upper .ca-work .mm-row b span.ca-reading {color:#073c36;text-decoration:underline;text-decoration-color:#078475;text-decoration-thickness:.1em;text-underline-offset:.13em}
+.upper .ca-work .mm-row.ca-waiting {display:none}
+.ca-work .mm-row b span.ca-later {visibility:hidden;transition:none}

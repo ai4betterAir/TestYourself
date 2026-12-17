@@ -57,6 +57,7 @@
   currentUrl.searchParams.delete('pictures');
   currentUrl.searchParams.delete('mode');
   currentUrl.searchParams.delete('example');
+  currentUrl.searchParams.delete('question');
   currentUrl.hash='';
   if(year==='K'||year==='1'||year==='2'){
     const extra=document.createElement('a');
@@ -110,6 +111,10 @@
     practice:lessons.flatMap(g=>g.slice(1).map(record)),
     index:{learn:lessons[requested]?requested:0,practice:0}
   };
+  const question=Number(params.get('question'));
+  if(params.get('mode')==='practice'&&Number.isInteger(question)&&question>=1&&question<=unit.practice.length){
+    unit.index.practice=question-1;
+  }
   let mode=['practice','test'].includes(params.get('mode'))?params.get('mode'):'learn';
   const starter=params.get('mode')==='check'?
     coursePlayer?.startingCheck():null;
@@ -119,8 +124,27 @@
   let queue=[],auto=false,muted=false,context,source,version=0;
   const cache=new Map();
 
+  // A clip can be a fixed lesson recording, shared encouragement, or one
+  // spoken calculation from the column diagram. Load only the files in use.
+  function loadClip(id){
+    const bank=id.audioKey!==undefined?window.CarryVoice:id.shared!==undefined?window.MentalVoice:voice;
+    const index=id.audioKey!==undefined?bank.ids[id.audioKey]:id.shared??id;
+    const [file,start,length]=bank.tracks[index];
+    const src=(upper&&bank!==window.MentalVoice?'assets/guide-voice/':'assets/year2-voice/')+bank.files[file];
+    if(!cache.has(src)){
+      if(cache.size>=12)cache.delete(cache.keys().next().value);
+      cache.set(src,fetch(src)
+        .then(r=>{if(!r.ok)throw Error('Audio');return r.arrayBuffer();})
+        .then(b=>context.decodeAudioData(b))
+        .catch(e=>{cache.delete(src);throw e;}));
+    }
+    return cache.get(src).then(buffer=>({buffer,start,length}));
+  }
+  let finishStep;
   function stop(){
     version++;
+    finishStep?.();
+    finishStep=null;
     if(source){source.stop();source=null;}
     listen.querySelector('span').textContent='Listen';
     listen.setAttribute('aria-label','Listen to Masrur');
@@ -136,25 +160,29 @@
     try {
       context??=new (window.AudioContext||window.webkitAudioContext)();
       await context.resume();
-      for(const id of ids){
+      if(token!==version)return;
+      const sequence=ids.flatMap(id=>id.cues||[id]);
+      if(sequence.some(id=>id.stage)){
+        const rows=find('.ca-work .mm-steps');
+        const count=rows.querySelectorAll('.mm-row:not([hidden])').length;
+        if(!sequence[0].stage)rows.reveal(count,0,{focus:-1,worked:0,written:0,moved:0});
+        finishStep=()=>rows.reveal(count,count);
+      }
+      for(const [i,id] of sequence.entries()){
         if(token!==version)return;
-        // Feedback lives in the shared Masrur recording bank.
-        const bank=typeof id==='object'?window.MentalVoice:voice;
-        const [file,start,length]=bank.tracks[id.shared??id];
-        const src=(upper && bank===voice?'assets/guide-voice/':'assets/year2-voice/')+bank.files[file];
-        if(!cache.has(src)){
-          cache.set(src,fetch(src)
-            .then(r=>{if(!r.ok)throw Error('Audio');return r.arrayBuffer();})
-            .then(b=>context.decodeAudioData(b))
-            .catch(e=>{cache.delete(src);throw e;}));
-        }
-        const buffer=await cache.get(src);
+        const clip=loadClip(id);
+        // Warm the next few phrases while the current one plays.
+        for(const next of sequence.slice(i+1,i+4))loadClip(next).catch(()=>{});
+        const {buffer,start,length}=await clip;
         if(token!==version)return;
-        const row=typeof id==="number"?find('[data-clip="'+id+'"]'):null;
+        const row=id.stage?find('.ca-work .mm-steps').children[id.stage-1]:
+          typeof id==='number'?find('[data-clip="'+id+'"]'):null;
         if(row?.classList.contains('mm-row') && row.parentNode.reveal){
           const rows=row.parentNode;
           const step=[...rows.children].indexOf(row)+1;
-          rows.reveal(Math.max(step,rows.querySelectorAll('.mm-row:not([hidden])').length),step);
+          const count=Math.max(step,rows.querySelectorAll('.mm-row:not([hidden])').length);
+          rows.reveal(count,step,id.stage?id:null);
+          if(id.stage)finishStep=()=>rows.reveal(count,step);
         }
         row?.classList.add('speaking');
         source=context.createBufferSource();
@@ -162,7 +190,7 @@
         source.connect(context.destination);
         await new Promise(resolve=>{
           source.onended=resolve;
-          source.start(context.currentTime+.12,start/1000,length/1000);
+          source.start(context.currentTime+(id.audioKey!==undefined ? .025 : .12),start/1000,length/1000);
         });
         if(token!==version)return;
         row?.classList.remove('speaking');
@@ -227,7 +255,12 @@
     const q=item.q;
     const column=q.column&&window.ColumnArithmetic?.create(q);
     const clips=(upper?voice?.ids[q.narration]:arithmetic?voice?.ids[item.id]:voice?.ids[lesson][item.id])||[];
-    queue=worked?[...clips]:clips.slice(0,1);
+    const bank=window.CarryVoice;
+    const guided=column && bank && column.speech.every(group=>group.every(cue=>bank.ids[cue.audioKey]!==undefined));
+    const prompt=guided&&q.key===q.narration&&bank.ids[column.promptKey]!==undefined?
+      {audioKey:column.promptKey}:clips[0];
+    const tracks=guided?[prompt,...column.speech.map(cues=>({cues}))]:clips;
+    queue=worked?[...tracks]:tracks.slice(0,1);
     const sum=upper?q.prompt:q.visual?q.prompt+(worked?' <strong>'+q.answer+'</strong>':''):
       q.question.replace(/[?□]/,worked?'<strong>'+q.answer+'</strong>':'?');
     main.innerHTML='<div class="mm-showcase">'+
@@ -326,12 +359,15 @@
       rows.className='mm-steps';
       q.steps.forEach(({label,sum},i)=>{
         const row=button(rows,'','mm-row',()=>{
+          if(column)stop();
           if(column || upper && mode==='learn')reveal(Math.max(i+1,rows.querySelectorAll('.mm-row:not([hidden])').length),i+1);
-          play([clips[i+1]]);
+          play([tracks[i+1]]);
         });
         row.dataset.clip=clips[i+1];
         row.innerHTML='<span>'+(i+1)+'</span>'+(column?'<b>'+column.steps[i]+'</b>':'<span>'+label+'</span><b>'+sum+'</b>');
-        row.setAttribute('aria-label','Listen to step '+(i+1)+'. '+label+'. '+(column?Array.from(row.lastElementChild.children,v=>v.textContent).join('. '):row.lastElementChild.textContent));
+        const description=guided?column.speech[i].map(c=>bank.text[bank.ids[c.audioKey]]).join(' '):
+          label+'. '+(column?Array.from(row.lastElementChild.children,v=>v.textContent).join('. '):row.lastElementChild.textContent);
+        row.setAttribute('aria-label','Listen to step '+(i+1)+'. '+description);
       });
       if(column){
         const work=document.createElement('div');
@@ -349,7 +385,7 @@
           main.append(extra);
         }
       }else main.append(rows);
-      function reveal(count,active=count){
+      function reveal(count,active=count,cue=null){
         rows.querySelectorAll('.mm-row').forEach((r,j)=>r.hidden=j>=count);
         const show=find('.mg-reveal');
         if(show){
@@ -357,8 +393,16 @@
           show.textContent='Show step '+(count+1)+' →';
         }
         if(column){
-          find('.mm-figure').innerHTML=column.render(active);
-          rows.querySelectorAll('.mm-row').forEach((r,j)=>r.classList.toggle('ca-current',j+1===active));
+          find('.mm-figure').innerHTML=column.render(active,cue);
+          rows.querySelectorAll('.mm-row').forEach((r,j)=>{
+            const current=j+1===active;
+            r.classList.toggle('ca-current',current);
+            r.classList.toggle('ca-waiting',!!cue&&j+1>active);
+            r.querySelectorAll('b span').forEach((formula,k)=>{
+              formula.classList.toggle('ca-reading',current&&cue?.line===k);
+              formula.classList.toggle('ca-later',!!cue&&current&&k>Math.max(0,cue.line));
+            });
+          });
           return;
         }
         find('.mm-figure').innerHTML=q.frames?q.frames[count]:count===q.steps.length?q.solved:q.visual;
@@ -366,9 +410,10 @@
       }
       if(upper&&mode==='learn'){
         const toggle=button(main,'Show step 1 →','mg-reveal',()=>{
+          if(column)stop();
           const n=rows.querySelectorAll('.mm-row:not([hidden])').length+1;
           reveal(n);
-          if(auto)play([clips[n]]);
+          if(auto)play([tracks[n]]);
           if(n===q.steps.length)rows.lastElementChild.focus({preventScroll:true});
         });
         toggle.dataset.method=q.key;

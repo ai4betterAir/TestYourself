@@ -7,7 +7,7 @@ import vm from 'node:vm';
 const context = vm.createContext({window: {}});
 for (const name of ['design/year1', ...[
   'early-lessons', 'year23-lessons', 'year45-lessons', 'year6-lessons',
-  'column-arithmetic','year5-models','year5-guides','summit-voice',
+  'column-arithmetic','carry-voice','year5-models','year5-guides','summit-voice',
   'year4-models','year4-guides','ridge-voice',
   'year3-models','year3-guides','canopy-voice',
   'year2-models','year2-guides','grove-voice',
@@ -17,11 +17,11 @@ for (const name of ['design/year1', ...[
 ].map(x => 'js/' + x)]) {
   vm.runInContext(readFileSync(name + '.js', 'utf8'), context);
 }
-const { MathsGuide, mathsPath, GuideVoice, ReadersVoice, HintsVoice, LessonClues,
+const { CarryVoice, MathsGuide, mathsPath, GuideVoice, ReadersVoice, HintsVoice, LessonClues,
   EarlyVoice, SummitVoice, RidgeVoice, CanopyVoice, GroveVoice, BranchesVoice, SproutsVoice, SpiralVoice, PilotVoice, checkMathsEntry, kVoice } = context.window;
 const data = vm.runInContext('({K:kindergartenActivities,1:year1Topics,...year23Lessons,...year45Lessons,...year6Lessons})', context);
 let count = 0;
-for (const bank of [GuideVoice, ReadersVoice, HintsVoice, EarlyVoice, SummitVoice, RidgeVoice, CanopyVoice, GroveVoice, BranchesVoice, SproutsVoice, SpiralVoice, PilotVoice]) {
+for (const bank of [CarryVoice,GuideVoice, ReadersVoice, HintsVoice, EarlyVoice, SummitVoice, RidgeVoice, CanopyVoice, GroveVoice, BranchesVoice, SproutsVoice, SpiralVoice, PilotVoice]) {
   const durations = bank.files.map(name => {
     const bytes = readFileSync('assets/guide-voice/' + name);
     const hash = createHash('sha256').update(bytes).digest('hex').slice(0,10);
@@ -72,9 +72,27 @@ const banks=[SummitVoice,RidgeVoice,CanopyVoice,GroveVoice,BranchesVoice,Sprouts
 // Column diagrams use the same operands in Learn, Practice and Test review.
 function checkColumns(q){
   const {a,b,add}=q.column;
-  const {columns,exchanges,steps,render}=context.window.ColumnArithmetic.create(q);
+  const {columns,exchanges,steps,render,speech}=context.window.ColumnArithmetic.create(q);
   const total=add?a+b:a-b;
   assert.equal(Number(q.answer),total);
+  assert(speech.every(group=>group.length>0));
+  let written='',moved=0;
+  speech.forEach((group,i)=>{
+    for(const cue of group){
+      const k=cue.audioKey;
+      assert.equal(cue.stage,i+1);
+      assert(CarryVoice.tracks[CarryVoice.ids[k]],'Missing Masrur recording '+k);
+      if(cue.transfer)moved++;
+      assert.equal(cue.moved,moved);
+      if(k.startsWith('write'))written=k.split('.')[1]+written;
+      const view=render(cue.stage,cue);
+      assert.equal((view.match(/class="ca-transfer/g)||[]).length,moved);
+      if(!cue.complete)assert(view.includes(' = ?</div>'));
+    }
+  });
+  assert.equal(written,String(total));
+  assert.equal(moved,exchanges.length);
+
   assert.equal(columns.reduce((v,c,i)=>v+c.total%10*10**i,0),total);
   assert.equal(steps.length,3);
   assert(steps.every(s=>s && !/[a-z]/i.test(s.replace(/<[^>]+>/g,''))),q.key);
@@ -101,6 +119,14 @@ assert.equal(sketch.steps[1].replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim(),
 assert.equal(sketch.exchanges.length,1);
 const acrossZero=context.window.ColumnArithmetic.create(MathsGuide('3',1,'subtract').groups[6][0]);
 assert.equal(acrossZero.exchanges.map(e=>e.from+'→'+e.to).join(' '),'2→1 1→0');
+// Practice question 10 must name both addends and the carried ten.
+const practiceTen=MathsGuide('3',1,'add').groups[4][2];
+const {speech,promptKey}=context.window.ColumnArithmetic.create(practiceTen);
+assert.equal(promptKey,'ask349+136');
+assert(CarryVoice.tracks[CarryVoice.ids[promptKey]]);
+assert.equal(speech.flat().map(c=>c.audioKey).join(' '),
+  'place0 9+6 split0.5 write0.5 carry0 place1 4+3 include1 7+1 write1.8 place2 3+1 write2.4 answer485');
+assert.equal(acrossZero.speech.flat().filter(c=>c.transfer).map(c=>c.audioKey).join(' '),'trade1 trade0');
 function validate(q,id){
   if(q.column)checkColumns(q);
   if('K12'.includes(id[0])){
