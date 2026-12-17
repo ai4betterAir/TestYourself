@@ -205,7 +205,6 @@
   section.setAttribute('aria-label','Year 1 picture lesson');
   section.innerHTML = `
     <div class="yp-top"><div></div><div class="yp-modes" aria-label="Choose an activity" role="group">
-      <button type="button" data-mode="lesson">Lesson</button>
       <button type="button" data-mode="learn">Learn</button>
       <button type="button" data-mode="practice">Practice</button>
       <button type="button" data-mode="test">Test</button>
@@ -380,16 +379,21 @@
     }
     return copy;
   };
-  const modes = ['lesson','learn','practice','test'];
+  // The picture sequence and its guided questions share one Learn position.
   const selected = params.get('mode');
-  let mode = modes.includes(selected)?selected:location.hash==='#activity'?'learn':'lesson';
+  let mode = ['practice','test'].includes(selected) ? selected : 'learn';
+  const learnSize = pages.length + 10;
   // Vary the starting character for each literacy skill without mixing topic pools.
   const rotation = subject==='maths'?0:(index*3+(subject==='reading'?2:0))%10;
-  const positions = {lesson:0, learn:0, practice:0, test:0};
+  const positions = {learn:0, practice:0, test:0};
   const records = () => unit.questions.map(q=>({choices:order(q.choices),answer:null,help:false}));
   let marks=records(), test=records(), testOrder=order([...test.keys()]);
   let started=false, submitted=false, deadline, timer;
-  const currentIndex = () => mode==='test'?testOrder[positions.test]:(positions[mode]+rotation)%10+(mode==='practice'?10:0);
+  function currentIndex() {
+    if (mode==='test') return testOrder[positions.test];
+    const offset = mode==='learn' ? positions.learn-pages.length : positions.practice;
+    return (offset+rotation)%10 + (mode==='practice'?10:0);
+  }
   const current = () => unit.questions[currentIndex()];
   function move(name, n=positions[name]) {
     if(subject==='maths' && (name==='practice'||name==='test')){
@@ -421,9 +425,9 @@
     find('.yp-progress div').style.width=(100*at/size)+'%';
   }
   function modelPage() {
-    const i = positions.lesson;
+    const i = positions.learn;
     const page = pages[i];
-    message('Picture lesson · '+(i+1)+' of 3',i+1,3);
+    message('Learn · '+(i+1)+' of '+learnSize,i+1,learnSize);
     draw(page.picture);
     if (key==='maths0' && i===0) countApples();
     const model = line(box,'','yp-model');
@@ -456,8 +460,7 @@
     playlist=[voice?.[0][i]];
     if (i) button(controls,'← Back','yp-back',()=>move(mode,i-1));
     button(controls,'Replay','yp-replay',()=>{render();if(!autoRead)play(playlist);});
-    if (i<2) button(controls,'Next →','yp-next',()=>move(mode,i+1));
-    else button(controls,'Let’s try →','yp-next',()=>move('learn'));
+    button(controls,i===pages.length-1?'Your turn →':'Next →','yp-next',()=>move('learn',i+1));
   }
 
 
@@ -469,7 +472,7 @@
     const finished=!exam&&record.answer===q.answer;
     const assisted=record.help&&!exam;
     const label={learn:'Learn',practice:'Practice',test:'Test'}[mode];
-    const size=exam?20:10;
+    const size=exam?20:mode==='learn'?learnSize:10;
     message(label+' · '+(n+1)+' of '+size,n+1,size);
     draw(questionScene(q,assisted),assisted);
     if (q.model) line(box,q.model,'yp-question-model');
@@ -524,15 +527,16 @@
       });
       if (assisted) button(controls,'Hear question','yp-hear',()=>play(prompt));
     } else {
-      button(controls,n===9?'Finish →':'Next →','yp-next',()=>move(mode,n+1));
+      button(controls,n===size-1?'Finish →':'Next →','yp-next',()=>move(mode,n+1));
     }
   }
   function complete() {
     const start=mode==='learn'?0:10;
     const helped=marks.slice(start,start+10).filter(r=>r.help).length;
-    message('All ten done!',10,10);
+    const total=mode==='learn'?learnSize:10;
+    message(mode==='learn'?'Learn complete!':'Practice complete!',total,total);
     draw(scene('orchard','Three gold stars',group('star',3)));
-    line(box,'10 of 10 completed','yp-question-model');
+    line(box,'10 of 10 questions completed','yp-question-model');
     line(box,(10-helped)+' on your own · '+helped+' with help','yp-question-line');
     playlist=[audio?.feedback[4]];
     button(controls,'Try again','yp-replay',()=>{
@@ -540,7 +544,7 @@
       move(mode,0);
     });
     if (mode==='learn') button(controls,'Practice →','yp-next',()=>move('practice'));
-    else button(controls,'Review lesson','yp-next',()=>move('lesson',0));
+    else button(controls,'Back to Learn','yp-next',()=>move('learn',0));
   }
   // Test uses both sets in a new order. Keep answers private until submission.
   function tick() {
@@ -608,9 +612,9 @@
       b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
       b.disabled=started&&b.dataset.mode!=='test';
     });
-    if (mode==='lesson') modelPage();
+    if (mode==='learn' && positions.learn<pages.length) modelPage();
     else if (mode==='test') assessment();
-    else if (positions[mode]===10) complete();
+    else if (positions[mode]===(mode==='learn'?learnSize:10)) complete();
     else question();
     listen.hidden=playlist.length===0;
     if (autoRead && speak && playlist.length) play(playlist);
