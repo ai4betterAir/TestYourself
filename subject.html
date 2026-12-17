@@ -66,9 +66,10 @@ window.addEventListener('load',()=>document.documentElement.classList.remove('pr
 </main>
 
 <footer class="as-public-footer"><div class="wrap footer-grid"><img src="assets/acorn-and-shine-logo-transparent.png?v=20261116-logo" alt="Acorn &amp; Shine"><nav><a href="index.html">Home</a><a href="learning.html">Learn</a><a href="selective.html">Selective</a><a href="about.html">About</a><a href="privacy.html">Privacy</a></nav></div></footer>
-<script src="js/maths-homepages.js?v=20261217-orchard"></script>
+<script src="js/maths-path.js?v=1"></script>
+<script src="js/maths-homepages.js?v=guided1"></script>
 <script src="js/k-path.js?v=songs1"></script>
-<script src="js/subject-hub.js?v=20261217-orchard"></script>
+<script src="js/subject-hub.js?v=guided1"></script>
 <script src="js/site-shell.js?v=20260927-account"></script>
 <script>
 (() => {
@@ -81,7 +82,7 @@ window.addEventListener('load',()=>document.documentElement.classList.remove('pr
   style.href = 'css/k-english.css?v=6';
   document.head.append(style);
   const course = document.createElement('script');
-  course.src = 'js/k-english.js?v=96ca666a7114';
+  course.src = 'js/k-english.js?v=guide1';
   window.topicLayoutReady = new Promise(resolve => {
     course.onload = course.onerror = resolve;
     document.body.append(course);
@@ -109,9 +110,10 @@ window.addEventListener('load',()=>document.documentElement.classList.remove('pr
     window.topicLayoutReady,
     load('js/year1-questions.js?v=2'),
     load('js/year1-voice.js?v=2')
-  ]).then(() => load('js/year1-pictures.js?v=5'));
+  ]).then(() => load('js/year1-pictures.js?v=6'));
 })();
 </script>
+<link rel="stylesheet" href="css/first-steps.css?v=1">
 <script defer src="js/fraction-display.js?v=20261118"></script>
 <script>
 (function(){

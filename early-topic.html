@@ -25,7 +25,8 @@ window.addEventListener('load',()=>document.documentElement.classList.remove('pr
 <script src="js/practice-working.js"></script><link rel="stylesheet" href="css/answer-results.css"><script type="module" src="js/accessibility-core.js"></script><script defer src="js/k-art.js"></script>
 </head>
 <body><div id="lesson"><main id="lesson-fallback"><h1>We couldn’t find that lesson</h1><p>Choose a topic from your year page or open the practice hub.</p><a id="lesson-return" href="learning.html">Choose your year</a> · <a href="practice.html">Practice hub</a></main></div>
-<script src="design/year1.js"></script>
+<script src="js/early-voice.js?v=1"></script>
+<script src="design/year1.js?v=guided1"></script>
 <script src="js/early-lessons.js"></script>
 <script src="js/year23-lessons.js"></script>
 <script src="js/year45-lessons.js"></script>
@@ -68,7 +69,7 @@ if (lesson) {
 <script src="js/topic-maths-config.js?v=20261118"></script>
 <script>
 if (window.TOPIC_MATHS && year !== '1') {
-  const mental = year === '2' && subject === 'maths';
+  const mental = Number(year)>=2 && subject === 'maths';
   const style = href => {
     const css = document.createElement('link');
     css.rel = 'stylesheet';
@@ -83,15 +84,16 @@ if (window.TOPIC_MATHS && year !== '1') {
   });
   if (mental) {
     style('css/year1-pictures.css?v=6');
-    style('css/year2-mental.css?v=2');
+    style('css/year2-mental.css?v=3');
     window.topicLayoutReady = Promise.all([
       load('js/year2-mental-voice.js?v=1'),
+      Number(year)>=3 ? Promise.all(['maths-path','maths-methods','maths-guides','guide-voice'].map(name=>load('js/'+name+'.js?v=1'))) :
       Number(params.get('lesson')) === 1 ? load('js/year2-mental-data.js?v=2') : Promise.all([
         load('js/year2-orchard-data.js?v=1'),
         load('js/year2-orchard-figures.js?v=1'),
         load('js/year2-orchard-voice.js?v=1')
       ])
-    ]).then(() => load('js/year2-mental.js?v=2'));
+    ]).then(() => load('js/year2-mental.js?v=3'));
   } else {
     style('css/topic-addsub.css?v=20261118');
     window.topicLayoutReady = load('js/topic-addsub.js?v=20261118');
@@ -102,14 +104,13 @@ if (window.TOPIC_MATHS && year !== '1') {
 (() => {
   const q = new URLSearchParams(location.search);
   const english = q.get('subject') === 'english';
-  const firstReading = q.get('subject') === 'reading' && q.get('lesson') === '0' && document.getElementById('lesson');
-  if (q.get('year') !== 'K' || !(english || firstReading)) return;
+  if(q.get('year')!=='K' || !english)return;
   const style = document.createElement('link');
   style.rel = 'stylesheet';
   style.href = 'css/k-english.css?v=6';
   document.head.append(style);
   const course = document.createElement('script');
-  course.src = 'js/k-english.js?v=96ca666a7114';
+  course.src = 'js/k-english.js?v=guide1';
   window.topicLayoutReady = new Promise(resolve => {
     course.onload = course.onerror = resolve;
     document.body.append(course);
@@ -137,9 +138,27 @@ if (window.TOPIC_MATHS && year !== '1') {
     window.topicLayoutReady,
     load('js/year1-questions.js?v=2'),
     load('js/year1-voice.js?v=2')
-  ]).then(() => load('js/year1-pictures.js?v=5'));
+  ]).then(() => load('js/year1-pictures.js?v=6'));
 })();
 </script>
+<script>
+if (lesson && subject !== 'maths' &&
+    !(year==='K' && subject==='english') &&
+    !(year==='1' && ['reading','english'].includes(subject))) {
+  const css=document.createElement('link');
+  css.rel='stylesheet';
+  css.href='css/lesson-reader.css?v=1';
+  document.head.append(css);
+  const loadReader=name=>new Promise(resolve=>{
+    const script=document.createElement('script');
+    script.src='js/'+name+'.js?v=1';
+    script.onload=script.onerror=resolve;
+    document.body.append(script);
+  });
+  window.topicLayoutReady=Promise.all(['lesson-clues','readers-voice','hints-voice'].map(loadReader)).then(()=>loadReader('lesson-reader'));
+}
+</script>
+<link rel="stylesheet" href="css/first-steps.css?v=1">
 <script defer src="js/fraction-display.js?v=20261118"></script>
 <script>
 (function(){

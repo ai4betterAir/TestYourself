@@ -1,0 +1,24 @@
+/* Keep the existing counters, tracing areas and phonics controls. */
+body:has(.km-bar) {background:linear-gradient(115deg,#fff6df,#e9f8ef);--blue:#006858;--lilac:#ddf6eb;--mint:#d9f3e7}
+body:has(.km-bar) article,.ke-panel.early-work,.yp-lesson:not(.mental) .yp-scene {
+  border:2px solid #f2c276;border-radius:24px;background:#fff9ec;
+  box-shadow:0 6px 20px #173f3317;
+}
+body:has(.km-bar) .bar {border-color:#c1e8dc}
+body:has(.km-bar) #section {border-color:#c1e8dc;color:#006558}
+body:has(.km-bar) #work .board {background:#e5f6ef;border-color:#b8e6d6}
+body:has(.km-bar) progress {accent-color:#007464}
+body:has(.km-bar) progress::-webkit-progress-value {background:#007464}
+.yp-lesson:not(.mental) .yp-book {padding:clamp(8px,1.8vw,24px)}
+.yp-lesson:not(.mental) .yp-scene {background:#fffaf0f7}
+.yp-lesson:not(.mental) .yp-buttons button {border-radius:40px}
+.yp-lesson:not(.mental) .yp-model button {box-shadow:0 4px 0 #579b83;background:#cdf8de;color:#103954;border-color:#a1e2bf}
+.yp-lesson:not(.mental) .yp-model button.yp-speaking {background:#ffe69d;box-shadow:0 4px 0 #c58915}
+.yp-check-model {display:inline-flex;justify-content:center;align-items:center;font-size:1em}
+.yp-model .yp-check-model button {font-size:clamp(18px,2vw,26px)}
+.yp-check-model output {color:#006858}
+.ke-panel.early-work {max-width:1150px;width:96%;margin:14px auto}
+@media (prefers-reduced-motion:no-preference){
+  body:has(.km-bar) #work>.board,.ke-panel .ke-model,.yp-lesson:not(.mental) .yp-model {animation:step-in .28s ease both}
+  @keyframes step-in {from {opacity:.4;transform:translateY(6px)}}
+}

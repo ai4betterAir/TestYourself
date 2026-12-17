@@ -423,7 +423,20 @@
     draw(page.picture);
     if (key==='maths0' && i===0) countApples();
     const model = line(box,'','yp-model');
-    if (subject==='maths') model.textContent=page.model;
+    if (subject==='maths') {
+      const pair=page.model.split(' = ');
+      if(pair.length===2){
+        model.append(pair[0]+' = ');
+        const reveal=line(model,'','yp-check-model');
+        const check=button(reveal,'Check my idea','',()=>{
+          reveal.replaceChildren();
+          const result=document.createElement('output');
+          result.textContent=pair[1];reveal.append(result);
+          play(playlist);
+        });
+        check.setAttribute('aria-label','Reveal the answer to '+pair[0]);
+      }else model.textContent=page.model;
+    }
     else page.model.split(' ').forEach((word,j)=>{
       const id=audio?.tiles[word.toLowerCase().replace(/[.,?!]/g,'')];
       const tile=button(model,word,'',()=>{

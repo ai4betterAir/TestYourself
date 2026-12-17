@@ -2,18 +2,22 @@
 (() => {
   const params=new URLSearchParams(location.search);
   const lesson=Number(params.get('lesson'));
-  const arithmetic=lesson===1;
+  const year=params.get('year');
+  const upper=Number(year)>=3;
+  const guide=upper?window.MathsGuide?.(year,lesson,params.get('op')):null;
+  const arithmetic=!upper && lesson===1;
   const subtract=arithmetic && params.get('op')==='subtract';
-  const groups=arithmetic?window.MentalMaths:window.OrchardData?.[lesson];
+  const groups=upper?guide?.groups:arithmetic?window.MentalMaths:window.OrchardData?.[lesson];
   const hero=document.querySelector('.early-hero');
-  if (!hero || !groups || (!arithmetic && !window.orchardFigure)) return;
-  const title=arithmetic?(subtract?'Subtraction':'Addition'):hero.querySelector('h1').textContent;
-  const voice=arithmetic?window.MentalVoice:window.OrchardVoice;
+  if (!hero || !groups || (!upper && !arithmetic && !window.orchardFigure)) return;
+  const title=upper?guide.title:arithmetic?(subtract?'Subtraction':'Addition'):hero.querySelector('h1').textContent;
+  const voice=upper?window.GuideVoice:arithmetic?window.MentalVoice:window.OrchardVoice;
   const feedback=(window.MentalVoice?.feedback||[]).map(shared=>({shared}));
-  document.title=title+' · Year 2 Maths | Acorn & Shine';
+  document.title=title+' · Year '+year+' Maths | Acorn & Shine';
   const section=document.createElement('section');
-  section.className='yp-lesson mental';
-  section.setAttribute('aria-label','Year 2 Maths');
+  section.className='yp-lesson mental'+(upper?' upper':'');
+  section.dataset.year=year;
+  section.setAttribute('aria-label','Year '+year+' Maths');
   section.innerHTML=`
     <div class="yp-top">
       <div></div>
@@ -41,7 +45,10 @@
   find('.yp-top > div').append(crumb);
   const links=document.querySelector('.early-next');
   const next=links.lastElementChild;
-  if(lesson===0 || (arithmetic && !subtract)){
+  if(upper){
+    next.href=guide.next.href;
+    next.textContent='Next · '+guide.next.topic[0]+' →';
+  }else if(lesson===0 || (arithmetic && !subtract)){
     next.href='early-topic.html?year=2&subject=maths&lesson=1&op='+(arithmetic?'subtract':'add');
     next.textContent='Next · '+(arithmetic?'Subtraction':'Addition')+' →';
   }
@@ -100,9 +107,9 @@
         // Feedback lives in the shared Masrur recording bank.
         const bank=typeof id==='object'?window.MentalVoice:voice;
         const [file,start,length]=bank.tracks[id.shared??id];
-        const src=bank.files[file];
+        const src=(upper && bank===voice?'assets/guide-voice/':'assets/year2-voice/')+bank.files[file];
         if(!cache.has(src)){
-          cache.set(src,fetch('assets/year2-voice/'+src)
+          cache.set(src,fetch(src)
             .then(r=>{if(!r.ok)throw Error('Audio');return r.arrayBuffer();})
             .then(b=>context.decodeAudioData(b))
             .catch(e=>{cache.delete(src);throw e;}));
@@ -110,6 +117,10 @@
         const buffer=await cache.get(src);
         if(token!==version)return;
         const row=typeof id==="number"?find('[data-clip="'+id+'"]'):null;
+        if(row?.classList.contains('mm-row') && row.parentNode.reveal){
+          const rows=row.parentNode;
+          rows.reveal(Math.max([...rows.children].indexOf(row)+1,rows.querySelectorAll('.mm-row:not([hidden])').length));
+        }
         row?.classList.add('speaking');
         source=context.createBufferSource();
         source.buffer=buffer;
@@ -167,6 +178,7 @@
     return '<div class="mm-pair">'+blocks(a,solve&&name==='exchange')+'<b>'+sign+'</b>'+blocks(b)+'</div>';
   }
   function model(q,worked){
+    if(upper)return worked?q.solved:q.visual;
     if(q.visual)return window.orchardFigure(q.visual,worked);
     if(!worked || (!q.path && q.name!=='double' && q.name!=='parts' && q.name!=='take'))return diagram(q,worked);
     const path=q.path;
@@ -178,9 +190,9 @@
   }
   function showQuestion(item,worked){
     const q=item.q;
-    const clips=(arithmetic?voice?.ids[item.id]:voice?.ids[lesson][item.id])||[];
+    const clips=(upper?voice?.ids[q.key]:arithmetic?voice?.ids[item.id]:voice?.ids[lesson][item.id])||[];
     queue=worked?[...clips]:clips.slice(0,1);
-    const sum=q.visual?q.prompt+(worked?' <strong>'+q.answer+'</strong>':''):
+    const sum=upper?q.prompt:q.visual?q.prompt+(worked?' <strong>'+q.answer+'</strong>':''):
       q.question.replace(/[?□]/,worked?'<strong>'+q.answer+'</strong>':'?');
     main.innerHTML='<div class="mm-showcase">'+
       (worked?'<h2>'+q.title+'</h2>':'')+
@@ -188,15 +200,42 @@
       (q.story?'<div class="mm-story">'+q.story+'</div>':'')+
       '<div class="'+(q.visual?'mm-prompt':'mm-sum')+'">'+sum+'</div></div>';
     if(worked){
+      if(upper){
+        const focus=line('mg-focus',q.focus);
+        focus.dataset.clip=clips[0];
+      }
       const rows=document.createElement('div');
       rows.className='mm-steps';
       q.steps.forEach(({label,sum},i)=>{
-        const row=button(rows,'','mm-row',()=>play([clips[i+1]]));
+        const row=button(rows,'','mm-row',()=>{
+          if(upper && mode==='learn')reveal(Math.max(i+1,rows.querySelectorAll('.mm-row:not([hidden])').length));
+          play([clips[i+1]]);
+        });
         row.dataset.clip=clips[i+1];
         row.innerHTML='<span>'+(i+1)+'</span><span>'+label+'</span><b>'+sum+'</b>';
-        row.setAttribute('aria-label','Listen to step '+(i+1)+'. '+label+'. '+sum);
+        row.setAttribute('aria-label','Listen to step '+(i+1)+'. '+label+'. '+row.lastElementChild.textContent);
       });
       main.append(rows);
+      function reveal(count){
+        rows.querySelectorAll('.mm-row').forEach((r,j)=>r.hidden=j>=count);
+        const show=find('.mg-reveal');
+        if(show){
+          show.hidden=count===q.steps.length;
+          show.textContent='Show step '+(count+1)+' →';
+        }
+        find('.mm-figure').innerHTML=count===q.steps.length?q.solved:q.visual;
+      }
+      if(upper&&mode==='learn'){
+        const toggle=button(main,'Show step 1 →','mg-reveal',()=>{
+          const n=rows.querySelectorAll('.mm-row:not([hidden])').length+1;
+          reveal(n);
+          if(auto)play([clips[n]]);
+          if(n===q.steps.length)rows.lastElementChild.focus({preventScroll:true});
+        });
+        toggle.dataset.method=q.key;
+        rows.reveal=reveal;
+        reveal(0);
+      }
       if(q.path || ['double','parts','take'].includes(q.name)){
         const figure=find('.mm-figure');
         const toggle=button(main,q.path?'Show number line':'Show blocks','mm-toggle',()=>{
@@ -314,13 +353,13 @@
   }
   function assess(){
     if(!running&&!review){
-      const count=unit.practice.length;
+      const count=upper?20:unit.practice.length;
       stage('Test',0,count);
       line('mm-sum',title);
       line('mm-story',count+' questions · '+count+' minutes');
       line('mm-story','Change any answer before you finish. Then explore the steps for each question.');
       button(line('yp-buttons'),'Start test','yp-next',()=>{
-        test=shuffle(unit.practice.map(r=>record(r.q)));
+        test=shuffle(upper?guide.test().map(record):unit.practice.map(r=>record(r.q)));
         running=true;
         deadline=Date.now()+count*60000;
         timer=setInterval(clock,1000);

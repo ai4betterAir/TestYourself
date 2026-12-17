@@ -701,11 +701,15 @@
       const parts = await Promise.all(
         plan.map(async (key) => {
           if (typeof key === 'number') return key;
-          const [file, start, length] = voice[key];
+          const voiceBank=window.EarlyVoice;
+          const track=voiceBank?.tracks[voiceBank.ids['km:'+key]];
+          const [file, start, length]=track?
+            ['assets/guide-voice/'+voiceBank.files[track[0]],track[1]/1000,track[2]/1000]:
+            ['assets/k-maths/'+voice[key][0]+'.mp3',voice[key][1],voice[key][2]];
           if (!buffers.has(file))
             buffers.set(
               file,
-              fetch('assets/k-maths/' + file + '.mp3')
+              fetch(file)
                 .then((r) => {
                   if (!r.ok) throw Error();
                   return r.arrayBuffer();

@@ -40,7 +40,10 @@ const maths={
  '6':[['Number & place value','Work flexibly with large numbers and decimals.'],['Fractions, decimals & percentages','Convert, compare and calculate.'],['Operations','Solve complex multi-step calculations.'],['Patterns & algebra','Describe patterns and unknown values.'],['Measurement','Area, volume, scale and unit conversions.'],['Geometry','Angles, coordinates and transformations.'],['Data & chance','Analyse data and probability.'],['Problem solving','Reason through unfamiliar real-world problems.']]
 };
 if (subject === 'maths') {
-  renderSubjectHomepage({year, topics: maths[year], hrefFor, subject});
+  if(Number(year)>=3){
+    const route=window.mathsPath(year,maths[year]);
+    renderSubjectHomepage({year,topics:route.map(u=>u.topic),hrefFor:(_,i)=>route[i].href,route,subject});
+  }else renderSubjectHomepage({year, topics: maths[year], hrefFor, subject});
   return;
 }
 
@@ -107,6 +110,10 @@ if (subject === 'general-knowledge') {
 
 const banks={maths,english,reading,vocabulary:vocab,science:scienceCommon,'general-knowledge':gkCommon};
 const topics=banks[subject][year]||banks[subject]['1'];
+if(subject==='reading'||subject==='vocabulary'){
+  renderSubjectHomepage({year,topics,hrefFor,subject});
+  return;
+}
 const topicTotal=document.getElementById('topic-total');
 if(topicTotal) topicTotal.textContent=topics.length;
 const dashboardTitle=document.getElementById('dashboard-title');

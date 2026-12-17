@@ -629,7 +629,32 @@
     clip.onerror = unavailable;
     clip.play().catch(unavailable);
   }
+  let teacherContext,teacherSource;
+  const teacherBuffers=new Map();
+  async function readStep(bank,track,id){
+    const [file,start,length]=track;
+    const src='assets/guide-voice/'+bank.files[file];
+    try{
+      teacherContext??=new (window.AudioContext||window.webkitAudioContext)();
+      await teacherContext.resume();
+      if(!teacherBuffers.has(src))teacherBuffers.set(src,fetch(src).then(r=>{
+        if(!r.ok)throw Error('Audio');
+        return r.arrayBuffer();
+      }).then(bytes=>teacherContext.decodeAudioData(bytes)));
+      const buffer=await teacherBuffers.get(src);
+      if(playId!==id)return;
+      teacherSource=teacherContext.createBufferSource();
+      teacherSource.buffer=buffer;
+      teacherSource.connect(teacherContext.destination);
+      teacherSource.start(teacherContext.currentTime+.05,start/1000,length/1000);
+    }catch{
+      teacherBuffers.delete(src);
+      const note=main.querySelector('.ke-notice');
+      if(note && playId===id)note.textContent='Tap Listen to try again.';
+    }
+  }
   function stopVoice() {
+    if(teacherSource){teacherSource.stop();teacherSource=null;}
     ++playId;
     if (activeClip) {
       activeClip.pause();
@@ -648,6 +673,9 @@
       if (note) note.textContent = '';
       return playGuided(track, id);
     }
+    const bank=window.EarlyVoice;
+    const clip=bank?.tracks[bank.ids['en:'+t]];
+    if(clip)return readStep(bank,clip,id);
     const prompt = prompts.get(t);
     const file = recordings.get(t);
     const entry = clips.get(t);

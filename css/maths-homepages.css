@@ -206,3 +206,11 @@ body.maths-homepage.orchard-home[data-maths-year="2"] {--maths-accent:#006859;--
 .orchard-home .maths-practice {background:#006859}
 .orchard-home .maths-practice button {font-family:inherit;cursor:pointer;background:transparent}
 .orchard-home .maths-practice button[aria-pressed=true] {color:#092552;background:#ffdf7b}
+.orchard-home .book-art {display:flex;align-items:center;justify-content:space-evenly;aspect-ratio:3.3;background:linear-gradient(125deg,#fff7e4,#e0f7ee);color:#08675a}
+.orchard-home .book-art svg {width:22%;aspect-ratio:1}
+.orchard-home .book-art b {font-size:clamp(32px,4vw,60px)}
+.orchard-home[data-subject=vocabulary] .book-art {color:#824515;background:linear-gradient(125deg,#ffedc1,#fff9ee)}
+.orchard-home[data-subject=reading],.orchard-home[data-subject=vocabulary] {--maths-tone:#fff7e9;--maths-accent:#006859}
+.orchard-home .orchard-welcome {background:#fff7e9}
+.orchard-home:not([data-maths-year="2"],[data-subject=reading],[data-subject=vocabulary]) .orchard-welcome {background:var(--maths-tone)}
+.orchard-home .orchard-operation b {font-size:12cqw}

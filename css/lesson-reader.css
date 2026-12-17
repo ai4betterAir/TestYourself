@@ -1,0 +1,72 @@
+.guide {--ink:#0c2553;--accent:#006a5b;--soft:#c9f5df;--photo:url(../assets/k-games/orchard.webp);color:var(--ink);background:linear-gradient(112deg,#fff6df,#e7f7ee);padding:10px 2vw 28px;font-weight:800}
+.guide[data-subject=english] {--accent:#604096;--soft:#ece3ff;--photo:url(../assets/k-games/desk.webp)}
+.guide[data-subject=reading] {--accent:#225b90;--soft:#d4ebff;--photo:url(../assets/k-games/story.webp)}
+.guide[data-subject=vocabulary] {--accent:#8d4715;--soft:#ffe7bd;--photo:url(../assets/k-games/nook.webp)}
+.guide[data-subject=science] {--photo:url(../assets/k-games/garden.webp)}
+.guide[data-subject=general-knowledge] {--accent:#215184;--soft:#d9ecff;--photo:url(../assets/k-games/forest.webp)}
+.guide-top,.guide-frame {max-width:1100px;margin:auto}
+.guide-top,.guide-pages,.guide-track,.guide-actions,.guide button,.guide .forward {display:flex;align-items:center;justify-content:center;gap:10px}
+.guide-top {justify-content:space-between;margin-bottom:9px;flex-wrap:wrap}
+.guide-pages {background:white;border-radius:18px;border:1px solid #d5e3dd;padding:4px;gap:3px}
+.guide button,.guide .forward {color:var(--ink);font:900 clamp(16px,1.4vw,21px)/1.24 Nunito,Arial,sans-serif;background:white;cursor:pointer;min-height:46px;padding:10px 19px;border:2px solid #b3d2e1;border-radius:22px;box-shadow:0 3px #25486622}
+.guide .guide-pages button {border:0;box-shadow:none;border-radius:14px}
+.guide button[aria-pressed=true],.guide .forward {background:var(--accent);border-color:var(--accent);color:#fff}
+.guide-frame {position:relative;isolation:isolate;padding:clamp(18px,4.5vw,54px);padding-top:clamp(10px,2.6vw,30px);border-radius:28px;background:var(--photo) center/cover;box-shadow:0 10px 24px #1739231a;container-type:inline-size}
+.guide-frame::before {content:"";position:absolute;inset:clamp(7px,2vw,22px);z-index:-1;border:2px solid #eebe63;border-radius:28px;background:#fff9ee}
+.guide-toolbar {display:grid;grid-template-columns:1fr 34% 1fr;align-items:center;gap:8px}
+.guide-toolbar img {display:block;width:100%}
+.guide-toolbar>span,.guide .guide-play {font-size:clamp(15px,2.1cqw,23px);border:0;box-shadow:none;background:var(--accent);color:white;padding:.5em 1em;border-radius:2em;justify-self:start;text-align:center;font-weight:900}
+.guide .guide-play {justify-self:end;background:var(--soft);color:var(--accent)}
+.guide-track {font-size:clamp(15px,1.85cqw,21px);color:var(--accent);font-weight:900;margin:5px 0}
+.guide-track progress {flex:1;min-width:1px;height:10px;border:0;border-radius:1em;overflow:hidden;background:#cce4de;accent-color:var(--accent)}
+.guide-track progress::-webkit-progress-bar {background:#d9e9e3}
+.guide-track progress::-webkit-progress-value {background:var(--accent);border-radius:1em}
+.guide-frame h1 {font-size:clamp(25px,4cqw,46px);line-height:1.1;letter-spacing:-.025em;text-align:center;margin:.45em 0 .35em}
+.guide-content {display:grid;gap:clamp(13px,1.8cqw,22px);text-align:center;grid-template-columns:minmax(0,1fr)}
+.guide-scene {display:grid;place-items:center;position:relative;min-height:13cqw}
+.guide .passage {font-size:clamp(20px,2.75cqw,32px);line-height:1.45;margin:0;text-wrap:balance;max-width:44em;padding:.35em;border-radius:15px}
+.guide[data-level=early] .guide-scene {min-height:21cqw;padding:0 22%}
+.guide[data-level=early] .guide-scene::before,.guide[data-level=early] .guide-scene::after {content:"";width:22%;aspect-ratio:390/332;position:absolute;background:url(../assets/year2-orchard.webp) 3.85% 32.6%/406.6667% auto;left:-1%;mask-image:radial-gradient(ellipse 70% 70%,black 65%,transparent 81%)}
+.guide[data-level=early] .guide-scene::after {left:auto;right:-1%;background-position:95.4% 34%}
+.guide mark {background:transparent;color:inherit;border-radius:6px}
+.guide mark.marked {background:#ffdf74;box-shadow:0 0 0 2px #ffdf74}
+.guide .ask {font-size:clamp(19px,2.5cqw,30px);margin:0;color:var(--accent);text-wrap:balance}
+.guide-options {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:12px}
+.guide-options button {border-radius:16px;font-size:clamp(17px,2cqw,24px);padding:14px;overflow-wrap:anywhere}
+.guide-options .correct,.guide-why,.guide-tip {color:#074e48;background:#d2f7de;border-color:#15836f}
+.guide-options .correct::before {content:"✓"}
+.guide-options .retry,.guide .clue-button {background:#ffedac;border-color:#ecb137}
+.guide-options .retry::before {content:"↺"}
+.guide-why,.guide-tip,.guide-again,.guide-status {padding:.75em 1em;border-radius:16px;font-size:clamp(17px,2.1cqw,24px);text-align:center;text-wrap:balance}
+.guide-again {color:#774200;padding:0}
+.guide-tip {background:var(--soft);color:var(--ink)}
+.guide-response:empty,.guide-status:empty {display:none}
+.guide-actions {flex-wrap:wrap;margin:3px 0}
+.guide-actions button,.guide-actions .forward {font-size:clamp(16px,2.2cqw,26px)}
+.guide button:enabled:hover,.guide .forward:hover {filter:brightness(.95)}
+.guide button:disabled {cursor:default}
+.guide .reading {outline:3px solid #db9712;outline-offset:3px;border-radius:10px}
+@media(prefers-reduced-motion:no-preference){
+  .guide .marked,.guide .guide-why,.guide-tip {animation:guide-enter .25s ease both}
+  .guide-options button:enabled:active {transform:translateY(2px)}
+  @keyframes guide-enter {from {opacity:.3;transform:translateY(5px)}}
+}
+@media(max-width:690px){
+  .guide-top {justify-content:center}
+  .guide-pages {width:100%}
+  .guide-pages button {flex:1;padding-inline:5px}
+  .guide-frame {padding-bottom:28px}
+  .guide-frame::before {border-radius:19px}
+  .guide .guide-toolbar {grid-template-columns:36% 40% auto;gap:1%}
+  .guide-toolbar>span {padding:6px;font-size:14px;overflow-wrap:anywhere}
+  .guide .guide-play {padding:10px;min-width:44px}
+  .guide-play span {display:none}
+  .guide-play[aria-label="Stop narration"] svg {display:none}
+  .guide-play[aria-label="Stop narration"]::before {content:"■"}
+  .guide[data-level=early] .guide-scene {padding:0}
+  .guide[data-level=early] .guide-scene::before,.guide[data-level=early] .guide-scene::after {display:none}
+  .guide-frame h1 {margin-top:.7em}
+  .guide-options button {padding:10px}
+  .guide-actions button,.guide-actions .forward {padding:9px 12px}
+  .guide .crumb {font-size:14px}
+}

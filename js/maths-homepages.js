@@ -1,4 +1,4 @@
-function renderSubjectHomepage({year, topics, hrefFor, subject}) {
+function renderSubjectHomepage({year, topics, hrefFor, subject, route}) {
   const label = year === 'K' ? 'Kindergarten' : 'Year ' + year;
   const mathsCopy = {
     K: 'Build a strong start in maths through fun, hands-on learning.',
@@ -66,14 +66,25 @@ function renderSubjectHomepage({year, topics, hrefFor, subject}) {
     topicHeading: 'Choose a topic to explore', callout: 'A world of discovery',
     practiceHref: '#topics', practiceLabel: 'Explore topics'
   };
+  const books=subject==='reading'||subject==='vocabulary';
+  if(books){
+    const reading=subject==='reading';
+    const label=reading?'Reading':'Vocabulary';
+    const copy=reading?'Listen to the text, find a clue and explain your answer.':'Explore words in short passages. Find the clue, then try the missing word.';
+    presentations[subject]={label,copy:{[year]:copy},topicHeading:'Choose a '+label+' topic',
+      callout:'Keep exploring',practiceLabel:reading?'More reading':'More vocabulary',
+      practiceHref:year==='K'?'subject.html?year=K&subject=english':reading?
+        (Number(year)<3?'english-year'+year+'-reading.html':'english-practice.html?grade='+grade+'&skill=reading'):
+        'vocabulary-year'+year+(year==='1'?'-stories':'')+'.html'};
+  }
   const presentation = presentations[subject];
   const subjectLabel = presentation.label;
   const copy = presentation.copy;
-  const assetFolder = subject + '-homepages';
+  const assetFolder = (books?'english':subject) + '-homepages';
   const escape = value => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   const stylesheet = document.createElement('link');
   stylesheet.rel = 'stylesheet';
-  stylesheet.href = 'css/maths-homepages.css?v=20261217-orchard';
+  stylesheet.href = 'css/maths-homepages.css?v=guided1';
   document.head.append(stylesheet);
   document.body.classList.add('maths-homepage');
   document.body.dataset.mathsYear = year;
@@ -88,17 +99,21 @@ function renderSubjectHomepage({year, topics, hrefFor, subject}) {
       <a href="learning.html?year=${year}">Learn</a>
       <a class="maths-signin" href="sign-in.html">Sign In</a>
     </nav>`;
-  const orchard = year === '2' && subject === 'maths';
+  const orchard = (Number(year)>=2 && subject==='maths') || books;
   if (orchard) document.body.classList.add('orchard-home');
   const cards = topics.map(([title, description], index) => {
     const href = hrefFor(title, index);
     const isReading = subject === 'english' && title === 'Reading';
-    const artworkIndex = subject === 'english' || (orchard && index > 1) ? index - 1 : index;
+    const artworkIndex = route?route[index].i:subject === 'english' || (orchard && !books && index > 1) ? index - 1 : index;
     const artworkSrc = isReading
       ? `assets/exam-homepages/${Number(year) >= 5 ? 'naplan5' : 'naplan3'}-0.webp`
       : `assets/${assetFolder}/${year}-${artworkIndex}.webp`;
-    const artwork = orchard && (index === 1 || index === 2)
-      ? `<div class="orchard-operation" aria-hidden="true"><b>${index===1?'13':'43'}</b>${index===1?'+':'−'}<b>${index===1?'12':'6'}</b></div>`
+    const op=route?route[index].op:orchard&&!books?['','add','subtract'][index]:null;
+    const v=Number(year);
+    const example={add:[v===2?13:113*v,'+',v===2?12:19],subtract:[v===2?43:114*v,'−',v===2?6:38],multiply:[v*2,'×',7],divide:[v*12,'÷',6]}[op];
+    const artwork = books
+      ? `<div class="book-art" aria-hidden="true"><svg viewBox="0 0 64 64"><use href="assets/skillup-icons.svg#${subject==='reading'?'reading':'vocab'}"/></svg><b>0${index+1}</b></div>`
+      : example ? `<div class="orchard-operation" aria-hidden="true"><b>${example[0]}</b>${example[1]}<b>${example[2]}</b></div>`
       : `<img src="${artworkSrc}" alt="" width="480" height="132">`;
     const heading = `<h3>${escape(title)}</h3><span aria-hidden="true">→</span>`;
     if (href === '#') {
@@ -125,7 +140,7 @@ function renderSubjectHomepage({year, topics, hrefFor, subject}) {
           <a class="maths-button maths-secondary" href="learning.html?year=${year}">Back to year home</a>
         </div>
       </div>
-      ${orchard ? '<div class="orchard-welcome" aria-hidden="true"><i></i><b>1</b><b>2</b><b>3</b><i></i></div>' :
+      ${orchard ? `<div class="orchard-welcome" aria-hidden="true"><i></i>${books?'<b>A</b><b>B</b><b>C</b>':'<b>1</b><b>2</b><b>3</b>'}<i></i></div>` :
         `<img class="maths-hero-image" src="assets/${assetFolder}/${year}-hero.webp" alt="" width="856" height="367">`}
     </section>
     <section class="maths-library" id="topics">
@@ -139,7 +154,7 @@ function renderSubjectHomepage({year, topics, hrefFor, subject}) {
         </div>
       </aside>
     </section>`;
-  if (orchard) {
+  if (orchard && !books) {
     const actions=main.querySelector('.maths-practice .maths-actions');
     const heading=main.querySelector('.maths-library h2');
     actions.replaceChildren();

@@ -1227,7 +1227,7 @@ const year1Topics = [
     "title": "Australia",
     "subject": "General Knowledge",
     "year": "Year 1",
-    "tag": "Discover Australian places and symbols.",
+    "tag": "Meet animals native to Australia.",
     "desc": "Let’s explore australia. Look at an example, try a question and talk about your answer.",
     "color": "#007d94",
     "pale": "#e3f4f7",
@@ -1252,9 +1252,9 @@ const year1Topics = [
     "layout": "Year 1 topic lesson",
     "group": "General Knowledge",
     "lesson": {
-      "heading": "Discover Australian places and symbols.",
-      "model": "Australia has six states and two mainland territories.",
-      "tip": "Look at a simple map of Australia. Notice the states and territories."
+      "heading": "Meet animals native to Australia.",
+      "model": "A native animal lives naturally in a place. Kangaroos are native to Australia.",
+      "tip": "Which animal lives naturally in Australia?"
     },
     "nextTip": "Make up another example with a grown-up. Say how you worked it out."
   },
