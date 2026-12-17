@@ -153,7 +153,8 @@
         const row=typeof id==="number"?find('[data-clip="'+id+'"]'):null;
         if(row?.classList.contains('mm-row') && row.parentNode.reveal){
           const rows=row.parentNode;
-          rows.reveal(Math.max([...rows.children].indexOf(row)+1,rows.querySelectorAll('.mm-row:not([hidden])').length));
+          const step=[...rows.children].indexOf(row)+1;
+          rows.reveal(Math.max(step,rows.querySelectorAll('.mm-row:not([hidden])').length),step);
         }
         row?.classList.add('speaking');
         source=context.createBufferSource();
@@ -224,15 +225,20 @@
   }
   function showQuestion(item,worked){
     const q=item.q;
+    const column=q.column&&window.ColumnArithmetic?.create(q);
     const clips=(upper?voice?.ids[q.narration]:arithmetic?voice?.ids[item.id]:voice?.ids[lesson][item.id])||[];
     queue=worked?[...clips]:clips.slice(0,1);
     const sum=upper?q.prompt:q.visual?q.prompt+(worked?' <strong>'+q.answer+'</strong>':''):
       q.question.replace(/[?□]/,worked?'<strong>'+q.answer+'</strong>':'?');
     main.innerHTML='<div class="mm-showcase">'+
       (worked?'<h2>'+q.title+'</h2>':'')+
-      '<div class="mm-figure">'+model(q,worked)+'</div>'+
+      '<div class="mm-figure">'+(column?column.render(worked&&mode!=='learn'?3:0):model(q,worked))+'</div>'+
       (q.story?'<div class="mm-story">'+q.story+'</div>':'')+
       '<div class="'+(q.visual?'mm-prompt':'mm-sum')+'">'+sum+'</div></div>';
+    if(column){
+      find('.mm-showcase').classList.add('ca-lesson');
+      if(q.key!=='zLibrary')find('.mm-prompt').hidden=true;
+    }
     // Keep the child's count when a step appears or a voice clip replays.
     const counted=new Set();
     function touchCounters(stepIndex=worked&&mode!=='learn'?3:0){
@@ -305,7 +311,7 @@
         };
       });
     }
-    touchCounters();
+    if(!column)touchCounters();
     if(year==='K'&&mode==='test'&&!review){
       main.querySelectorAll('.covered').forEach(el=>el.disabled=true);
     }
@@ -320,20 +326,40 @@
       rows.className='mm-steps';
       q.steps.forEach(({label,sum},i)=>{
         const row=button(rows,'','mm-row',()=>{
-          if(upper && mode==='learn')reveal(Math.max(i+1,rows.querySelectorAll('.mm-row:not([hidden])').length));
+          if(column || upper && mode==='learn')reveal(Math.max(i+1,rows.querySelectorAll('.mm-row:not([hidden])').length),i+1);
           play([clips[i+1]]);
         });
         row.dataset.clip=clips[i+1];
-        row.innerHTML='<span>'+(i+1)+'</span><span>'+label+'</span><b>'+sum+'</b>';
-        row.setAttribute('aria-label','Listen to step '+(i+1)+'. '+label+'. '+row.lastElementChild.textContent);
+        row.innerHTML='<span>'+(i+1)+'</span>'+(column?'<b>'+column.steps[i]+'</b>':'<span>'+label+'</span><b>'+sum+'</b>');
+        row.setAttribute('aria-label','Listen to step '+(i+1)+'. '+label+'. '+(column?Array.from(row.lastElementChild.children,v=>v.textContent).join('. '):row.lastElementChild.textContent));
       });
-      main.append(rows);
-      function reveal(count){
+      if(column){
+        const work=document.createElement('div');
+        work.className='ca-work';
+        const figure=find('.mm-figure');
+        figure.before(work);
+        work.append(figure,rows);
+        rows.reveal=reveal;
+        // Keep the hands-on exchange activity available behind a separate control.
+        if(q.activity){
+          const extra=document.createElement('details');
+          extra.className='ca-extra';
+          extra.innerHTML='<summary>'+(year==='2'?'Explore blocks':'Explore exchanges')+'</summary><div>'+q.activity.frames[0]+'</div>';
+          coursePlayer.mount(extra.lastElementChild,q,0,review?'review':mode);
+          main.append(extra);
+        }
+      }else main.append(rows);
+      function reveal(count,active=count){
         rows.querySelectorAll('.mm-row').forEach((r,j)=>r.hidden=j>=count);
         const show=find('.mg-reveal');
         if(show){
           show.hidden=count===q.steps.length;
           show.textContent='Show step '+(count+1)+' →';
+        }
+        if(column){
+          find('.mm-figure').innerHTML=column.render(active);
+          rows.querySelectorAll('.mm-row').forEach((r,j)=>r.classList.toggle('ca-current',j+1===active));
+          return;
         }
         find('.mm-figure').innerHTML=q.frames?q.frames[count]:count===q.steps.length?q.solved:q.visual;
         touchCounters(count);

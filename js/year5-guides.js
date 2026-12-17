@@ -60,7 +60,7 @@
         choices=[answer,take(pool),take(pool)];
       }
       const frames=list(4,draw);
-      return {key,g,title,prompt,focus:prompt,frames,visual:frames[0],solved:frames[3],activity,
+      return {key,g,title,prompt,focus:prompt,column:options.column,frames,visual:frames[0],solved:frames[3],activity,
         answer:String(answer),choices:choices.map(String),narration:fixed?'summit-'+topic+'-'+g:key,
         steps:labels.map((label,i)=>({label,sum:String(sums[i])}))};
     }
@@ -142,7 +142,7 @@
         const last=trades.length-1;
         return task(n,[add?sum(a%10,b%10):f(a),trades[last].join(' · '),add?sum(a,b):diff(a,b)],
           s=>s===3?equation(a,add?'+':'−',b)+row(card(f(n),true)):draw(s===0&&add?-1:s===2?last:Math.min(s,last)),
-          {activity:last?activity(i=>draw(add?i-1:i),'Exchange one group',last+(add?2:1)):null,errors:[n+10,n-100]});
+          {column:{a,b,add},activity:last?activity(i=>draw(add?i-1:i),'Exchange one group',last+(add?2:1)):null,errors:[n+10,n-100]});
       }
       if(key==='vAddEstimate'){
         const [a,b,d]=vars(three*1000+two,rng(117000,398997),10000);

@@ -60,7 +60,7 @@
         choices=[answer,take(pool),take(pool)];
       }
       const frames=list(4,draw);
-      return {key,g,title,prompt,focus:prompt,frames,visual:frames[0],solved:frames[3],activity,
+      return {key,g,title,prompt,focus:prompt,column:options.column,frames,visual:frames[0],solved:frames[3],activity,
         answer:String(answer),choices:choices.map(String),narration:fixed?'ridge-'+topic+'-'+g:key,
         steps:labels.map((label,i)=>({label,sum:String(sums[i])}))};
     }
@@ -122,7 +122,7 @@
         const index=Math.max(0,trades.length-1);
         return task(n,[add?sum(a%10,b%10):f(a),trades[index].join(' · '),add?sum(a,b):diff(a,b)],
           s=>s===3?equation(a,add?'+':'−',b)+row(card(f(n),true)):draw(s===0&&add?-1:s===2?index:Math.min(s,index)),
-          {activity:index?activity(i=>draw(add?i-1:i),'Exchange one group',index+(add?2:1)):null,errors:[n+10,n-100]});
+          {column:{a,b,add},activity:index?activity(i=>draw(add?i-1:i),'Exchange one group',index+(add?2:1)):null,errors:[n+10,n-100]});
       }
       if(key==='rAddPart'||key==='rSubPart'){
         const [a,b]=data||[g?rng(1221,8536)*10:rng(54,78)*100,g?rng(13,89)*10:rng(12,43)*100];

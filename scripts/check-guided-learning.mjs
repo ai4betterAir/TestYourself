@@ -7,7 +7,7 @@ import vm from 'node:vm';
 const context = vm.createContext({window: {}});
 for (const name of ['design/year1', ...[
   'early-lessons', 'year23-lessons', 'year45-lessons', 'year6-lessons',
-  'year5-models','year5-guides','summit-voice',
+  'column-arithmetic','year5-models','year5-guides','summit-voice',
   'year4-models','year4-guides','ridge-voice',
   'year3-models','year3-guides','canopy-voice',
   'year2-models','year2-guides','grove-voice',
@@ -69,7 +69,40 @@ for (const invalid of ['1/0','1,2','3..5','0x2','2+0','2.0001','1/2','',null]) {
 }
 const signature=q=>q.prompt+'|'+q.visual;
 const banks=[SummitVoice,RidgeVoice,CanopyVoice,GroveVoice,BranchesVoice,SproutsVoice,GuideVoice,SpiralVoice,PilotVoice];
+// Column diagrams use the same operands in Learn, Practice and Test review.
+function checkColumns(q){
+  const {a,b,add}=q.column;
+  const {columns,exchanges,steps,render}=context.window.ColumnArithmetic.create(q);
+  const total=add?a+b:a-b;
+  assert.equal(Number(q.answer),total);
+  assert.equal(columns.reduce((v,c,i)=>v+c.total%10*10**i,0),total);
+  assert.equal(steps.length,3);
+  assert(steps.every(s=>s && !/[a-z]/i.test(s.replace(/<[^>]+>/g,''))),q.key);
+  const work=columns.map(c=>c.x+(add?c.y:0));
+  const value=()=>work.reduce((sum,v,i)=>sum+v*10**i,0);
+  for(const {from,to} of exchanges){
+    assert.equal(to-from,add?1:-1);
+    assert(work[from]>=(add?10:1));
+    work[from]-=add?10:1;
+    work[to]+=add?1:10;
+    assert.equal(value(),add?total:a);
+  }
+  columns.forEach((c,i)=>assert.equal(work[i]-(add?0:c.y),c.total%10));
+  for(let phase=0;phase<=3;phase++){
+    const svg=render(phase);
+    assert(!/NaN|undefined|Infinity/.test(svg));
+    assert.equal((svg.match(/class="ca-transfer/g)||[]).length,exchanges.filter(e=>e.stage<=phase).length);
+    if(!phase)assert(svg.includes(' = ?</div>')&&!svg.includes('<circle'));
+    if(phase===3)assert(svg.includes(' = '+total.toLocaleString('en-AU')+'</div>'));
+  }
+}
+const sketch=context.window.ColumnArithmetic.create(MathsGuide('3',1,'add').groups[4][0]);
+assert.equal(sketch.steps[1].replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim(),'3 + 4 = 7 7 + 1 = 8');
+assert.equal(sketch.exchanges.length,1);
+const acrossZero=context.window.ColumnArithmetic.create(MathsGuide('3',1,'subtract').groups[6][0]);
+assert.equal(acrossZero.exchanges.map(e=>e.from+'→'+e.to).join(' '),'2→1 1→0');
 function validate(q,id){
+  if(q.column)checkColumns(q);
   if('K12'.includes(id[0])){
     assert(!/^[-−]/.test(q.answer),id+' '+q.prompt);
     if(q.key==='subNear'){

@@ -69,7 +69,7 @@
         choices=[answer,take(pool),take(pool)];
       }
       const frames=list(4,draw);
-      return {key,g,title,prompt,focus:prompt,frames,visual:frames[0],solved:frames[3],activity,
+      return {key,g,title,prompt,focus:prompt,column:options.column,frames,visual:frames[0],solved:frames[3],activity,
         answer:String(answer),choices:choices.map(String),narration:fixed?'canopy-'+topic+'-'+g:key,
         steps:labels.map((label,i)=>({label,sum:String(sums[i])}))};
     }
@@ -151,7 +151,7 @@
           [final.at(-1)+' − '+bottom.at(-1)+' = '+n%10,final.at(-2)+' − '+bottom.at(-2)+' = '+Math.floor(n/10)%10,f(a)+' − '+f(b)+' = '+f(n)];
         return task(n,sums,s=>s===3?head(3)+table([['',plus?visible(top):final],[op,visible(bottom)],['=',visible(digits(n,w))]])+
           (plus?'':label(f(n)+' + '+f(b)+' = '+f(a))):draw(s===2?last:s),
-          {errors,activity:{label:plus?'Regroup ten':'Exchange one place',frames:trades.map((_,i)=>draw(i))}});
+          {column:{a,b,add:plus},errors,activity:{label:plus?'Regroup ten':'Exchange one place',frames:trades.map((_,i)=>draw(i))}});
       }
       const adjust=key==='tAdjust'||key==='tAdjustSub',bridge=key==='tBridge';
       const part=adjust?Math.ceil(b/100)*100:bridge?10-a%10:b-b%10;

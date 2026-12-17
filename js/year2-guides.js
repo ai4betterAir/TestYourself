@@ -51,7 +51,7 @@
         options=[answer,sample(pool),sample(pool)];
       }
       const frames=list(4,draw);
-      return {key,g,title,prompt,focus:prompt,answer:String(answer),choices:options.map(String),
+      return {key,g,title,prompt,focus:prompt,column:opts.column,answer:String(answer),choices:options.map(String),
         frames,visual:frames[0],solved:frames[3],activity,narration:fixed?'grove-'+topic+'-'+g:key,
         steps:labels.map((label,i)=>({label,sum:String(sums[i])}))};
     }
@@ -147,7 +147,7 @@
         g===8?[(u+10)+' − '+U+' = '+(u+10-U),(t-1)+' − '+T+' = '+(t-1-T),n+' + '+b+' = '+a]:
         [u+' < '+U,a+' = '+[100*h,10*(t-1),u+10].filter(Boolean).join(' + '),end];
       return task(n,sums,s=>draw(Math.min(states.length-1,zero||g===8?s:Math.max(0,s-1)),s),
-        {errors:[n-10,n+10,n-100],activity:{label:'Exchange blocks',frames:states.map((_,i)=>draw(i,0))}});
+        {column:{a,b,add:plus},errors:[n-10,n+10,n-100],activity:{label:'Exchange blocks',frames:states.map((_,i)=>draw(i,0))}});
     }
     if(topic===3){
       const missing=key==='zMissingRows',extra=key==='zExtraRow',split=key==='zSplitTimes',rotate=key==='zRotate',double=key==='zFour';
