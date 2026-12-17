@@ -862,14 +862,18 @@
     "<h3>Introduction</h3><p>Stretch up high, as tall as a tree.<br>Crouch down low, as small as a pea.<br>Big or small, we have a name.<br>Come and play the matching game!</p><h3>Verse 1   A to H</h3><p>Capital A, where are you?<br>Small a, I’m here with you!<br>B and b, C and c,<br>D and d, come dance with me!<br><br>E and e, F and f,<br>G and g, who’s left?<br>H and h, take a bow.<br>We’ve found all eight of you now!</p><h3>Chorus</h3><p>Big one, small one, find your two.<br>Hold them up so I can see you!<br>Do they have the same name?<br>Yes, they do! Let’s play again!</p><h3>Verse 2   I to P</h3><p>I and i, J and j,<br>K and k, come out to play!<br>L and l, M and m,<br>Can we find the two of them?</p><h3>Verse 2 continued</h3><p>N and n, O and o,<br>Round and round the O’s go!<br>P and p, look what I see,<br>A little p beside my knee!</p><h3>Chorus</h3><p>Big one, small one, find your two.<br>Hold them up so I can see you!<br>Do they have the same name?<br>Yes, they do! Let’s play again!</p><h3>Verse 3   Q to Z</h3><p>Q and q, R and r,<br>S and s, there you are!<br>T and t, U and u,<br>V and v, we see you too!<br><br>W and w, wave hello!<br>X and x, cross arms just so.<br>Y and y, Z and z,<br>Now we’ve matched from A to Z!</p><h3>Final chorus</h3><p>Big one, small one, side by side,<br>Some are tall and some are wide.<br>Same name, two ways to write.<br>Little acorns, shining bright!</p>",
     "<h3>Introduction</h3><p>Open the book. What can you see?<br>A little cat looking up at me.<br>Start on the left. Here we go!<br>Read with me, nice and slow.</p><h3>Verse 1   On the mat</h3><p>I see a cat.<br>I see a cat.<br>The cat can sit.<br>The cat can sit.<br>Where does she sit? Look at that!<br>The cat sits on the mat.</p><h3>Chorus</h3><p>Point to a word and move along.<br>Read it softly, sing it strong.<br>One more word and what do I see?<br>A little dot! Stop here with me.</p><h3>Verse 2   A visitor</h3><p>I see a dog.<br>I see a dog.<br>The dog can run.<br>The dog can run.<br>He runs to the mat. What will he do?<br>He sits on the mat too.</p><h3>Chorus</h3><p>Point to a word and move along.<br>Read it softly, sing it strong.<br>One more word and what do I see?<br>A little dot! Stop here with me.</p><h3>Verse 3   A little surprise</h3><p>I see a mouse.<br>I see a mouse.<br>The mouse is small.<br>The mouse is small.<br>Is there room for one more friend?<br>Yes! Come sit at the end.</p><h3>Read it together</h3><p>The cat sits.<br>The cat sits.<br>The dog sits.<br>The dog sits.<br>The mouse sits too.<br>Can I sit with you?</p><h3>Final chorus</h3><p>Point to a word and move along.<br>Now I can read our little song!<br>Close the book and smile at me.<br>I can read! Come read with me!</p>"
 ];
-  const song = {sounds:0, z:1, blend8:2, pairs:3, read:4}[unit.id];
-  if (mode === 'learn' && song !== undefined) {
-    const lyrics = document.createElement('details');
-    lyrics.className = 'ke-lyrics';
-    const names = ['The ABC Song','The Phonics Song','Let’s Make Words','Big and Small Letters','I Can Read'];
-    lyrics.innerHTML = '<summary>♫ Sing together · ' + names[song] + '</summary>' + songs[song];
-    panel.after(lyrics);
-  }
+  const song = unit.id === 'abc' ? 0 :
+    unit.id === 'pairs' ? 3 :
+    unit.id === 'sounds' || unit.id.length === 1 ? 1 :
+    blendIds.includes(unit.id) ? 2 :
+    readingSets.some(([id]) => id === unit.id) ? 4 : undefined;
+  const songNames = ['The ABC Song','The Phonics Song','Let’s Make Words','Big and Small Letters','I Can Read'];
+  const related = units.filter(u => topicFor(u) === topicFor(unit));
+  const choices = (related.length > 1 ? related : units.filter(u => u.group === unit.group))
+    .map(u => ({ title: u.id.length === 1 ? u.id.toUpperCase() : u.title,
+      href: url(u, mode), active: u === unit }));
+  const tools = window.lessonTools.mount(panel, [main.querySelector('.ke-head nav a')], choices,
+    song === undefined ? null : { title:songNames[song], lyrics:songs[song], stop:stopVoice });
   const find = (s) => panel.querySelector(s);
   const button = (label, cls) => '<button type="button" class="' + cls + '">' + label + '</button>';
   const card = (n, total, label, model, body, voice) => {
@@ -1074,7 +1078,7 @@
           }, 420 * j),
         );
         setTimeout(() => {
-          if (!target.isConnected) return;
+          if (!target.isConnected || panel.hidden) return;
           target.textContent = w;
           speak(w);
         }, 420 * tiles.length);
@@ -1085,11 +1089,10 @@
     if (i === unit.steps.length - 1 && song !== undefined) {
       const sing = document.createElement('button');
       sing.type = 'button';
-      sing.textContent = '♫ Sing together';
+      sing.textContent = '♫ Sing & Learn';
       sing.onclick = () => {
-        const lyrics = main.querySelector('.ke-lyrics');
-        lyrics.open = true;
-        lyrics.scrollIntoView({block:'start'});
+        tools.open();
+        tools.bar.scrollIntoView({block:'start'});
       };
       find('.ke-controls').append(sing);
     }

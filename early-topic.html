@@ -22,7 +22,9 @@ window.addEventListener('load',()=>document.documentElement.classList.remove('pr
 <script src="js/year23-lessons.js"></script>
 <script src="js/year45-lessons.js"></script>
 <script src="js/year6-lessons.js"></script>
-<script src="js/early-topic.js?v=year6"></script>
+<link rel="stylesheet" href="css/lesson-toolbar.css?v=1">
+<script src="js/lesson-toolbar.js?v=1"></script>
+<script src="js/early-topic.js?v=tools1"></script>
 <script>
 const params = new URLSearchParams(location.search);
 const year = params.get('year');
@@ -101,6 +103,7 @@ if (lesson && subject==='maths' && !(year==='1' && pictureExtra)) {
       : ['maths-path','maths-methods','maths-coach','maths-guides','guide-voice','spiral-voice','pilot-voice'];
     const versions={'maths-path':8,'maths-guides':10,'year5-models':1,'year5-guides':3,'summit-voice':1,'year4-models':1,'year4-guides':3,'ridge-voice':1,'year3-models':1,'year3-guides':3,'canopy-voice':1,'year2-models':1,'year2-guides':3,'grove-voice':1,'year1-models':2,'year1-guides':2,'branches-voice':2,'kindergarten-guides':1,'kindergarten-pictures':2,'sprouts-voice':1};
     window.topicLayoutReady = Promise.all([
+      year==='K' && load('js/k-path.js?v=toolbar1'),
       load('js/year2-mental-voice.js?v=1'),
       columns && load('js/column-arithmetic.js?v=2'),
       groups && load('js/group-arithmetic.js?v=1'),
@@ -112,7 +115,7 @@ if (lesson && subject==='maths' && !(year==='1' && pictureExtra)) {
         load('js/year2-orchard-figures.js?v=1'),
         load('js/year2-orchard-voice.js?v=1')
       ])
-    ]).then(() => load('js/year2-mental.js?v=13'));
+    ]).then(() => load('js/year2-mental.js?v=tools1'));
 }
 </script>
 <script>
@@ -125,7 +128,7 @@ if (lesson && subject==='maths' && !(year==='1' && pictureExtra)) {
   style.href = 'css/k-english.css?v=6';
   document.head.append(style);
   const course = document.createElement('script');
-  course.src = 'js/k-english.js?v=guide1';
+  course.src = 'js/k-english.js?v=tools1';
   window.topicLayoutReady = new Promise(resolve => {
     course.onload = course.onerror = resolve;
     document.body.append(course);
@@ -183,7 +186,9 @@ if (lesson && subject !== 'maths' &&
     link.addEventListener('load',resolve,{once:true});
     link.addEventListener('error',resolve,{once:true});
   }));
-  if(window.topicLayoutReady)waiting.push(window.topicLayoutReady);
+  waiting.push(Promise.resolve(window.topicLayoutReady).then(() => {
+    window.lessonTools?.install(lesson);
+  }).catch(error => console.error('Lesson navigation failed',error)));
   Promise.all(waiting).then(()=>root.classList.remove('preparing-section'));
 })();
 </script></body></html>

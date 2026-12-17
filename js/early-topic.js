@@ -64,7 +64,10 @@ function earlyTopicPage(year, subject, index) {
   const html=header+`<main style="--tint:${tint};--ink:${ink}"><section class="early-hero"><div><nav class="crumb" aria-label="Breadcrumb"><a href="learning.html?year=${year}">${label}</a> / ${subject==='reading'?'<a href="subject.html?year='+year+'&amp;subject=english">English</a> / ':''}<a href="${esc(subjectUrl)}">${subjects[subject]}</a></nav><h1>${esc(title)}</h1><p>${esc(lead)}</p><a class="action" href="#activity">Try the activity</a></div><img src="assets/${esc(image)}" alt=""></section>
   <section class="early-work" id="activity"><article><h2>${sectionLabel}</h2><p>${esc(model)}</p></article><form data-key="${correct}"><fieldset><legend>${esc(question)}</legend>${answers.map((v,i)=>'<label><input required type="radio" name="choice" value="'+i+'"><span>'+esc(v)+'</span></label>').join('')}</fieldset><button class="action">Check answer</button><output aria-live="polite"></output></form></section>
   <nav class="early-next" aria-label="Continue learning"><a href="${esc(subjectUrl)}">← All ${subjects[subject]} topics</a>${more?'<a href="'+esc(more)+'">'+action+' →</a>':''}<a href="${esc(route(nextIndex))}">Next · ${esc(nextTitle)} →</a></nav></main>`;
-  return {title,html,explanation};
+  const links=rows.map((item,i)=>({
+    title:year==='K'?item[0]:item.title, href:route(i), active:i===index
+  }));
+  return {title,html,explanation,links};
 }
 const kindergartenLeads={
  maths:['Count a group of objects.','Find the missing number.','Join two groups together.','Recognise shapes by their features.','Spot the part that repeats.','Compare lengths using equal units.'],

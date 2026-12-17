@@ -1,0 +1,51 @@
+#lesson .as-lesson-tools {
+  display:flex; align-items:center; gap:10px; position:sticky; top:0; z-index:8;
+  max-width:1100px; width:100%; margin:0 auto 12px; padding:4px 0;
+}
+#lesson .ke-room .as-lesson-tools, #lesson main > .as-lesson-tools {width:94%}
+#lesson .as-lesson-tools [hidden], #lesson .as-song-panel[hidden], #lesson #activity[hidden] {display:none!important}
+#lesson .as-view-switch, #lesson .as-topics {
+  display:flex; align-items:center; gap:4px; padding:5px; background:white;
+  border-radius:30px; border:1px solid #bcded6; box-shadow:0 2px 9px #173f330b;
+}
+#lesson .as-view-switch {flex:none; justify-content:center}
+#lesson .as-topics {flex:1; min-width:0; border-radius:18px; border-color:#e1e8f3}
+#lesson .as-topic-strip {
+  position:relative; display:flex; flex:1; gap:5px; min-width:0;
+  overflow-x:auto; scrollbar-width:none; scroll-snap-type:x proximity;
+}
+#lesson .as-topic-strip::-webkit-scrollbar {display:none}
+#lesson .as-lesson-tools :is(a,button) {
+  display:grid; place-items:center; box-sizing:border-box; padding:7px 13px; background:white;
+  width:auto; min-width:0; min-height:44px; margin:0; border:0; border-radius:28px; box-shadow:none;
+  color:#104b49; font:900 16px/1.16 Nunito,Arial,sans-serif; text-decoration:none;
+  text-align:center; white-space:nowrap; cursor:pointer;
+}
+#lesson .as-topic-strip a {
+  background:#eff3ff; color:#142c5c; padding:6px 10px; border-radius:12px;
+  flex:1 0 auto; max-width:min(196px,100%); white-space:normal;
+  text-wrap:balance; overflow-wrap:anywhere; font-size:15px; scroll-snap-align:start;
+}
+#lesson .as-lesson-tools :is(a,button):hover {background:#dbf6ee}
+#lesson .as-lesson-tools :is([aria-current=page],[aria-pressed=true]) {background:#006b5b;color:white}
+#lesson .as-view-switch.as-singing > :not(.as-sing) {background:white;color:#104b49}
+#lesson .as-view-switch .as-sing[aria-pressed=true] {background:#3929b8;color:white}
+#lesson .as-topics .as-slide {flex:0 0 34px;padding:0;background:#eff3ff;font-size:26px;color:#3929b8;border-radius:12px}
+#lesson .as-lesson-tools button:disabled {opacity:.42;cursor:default}
+#lesson .as-lesson-tools :focus-visible {outline:3px solid #e49100;outline-offset:-3px}
+#lesson .as-lesson-tools + #activity {scroll-margin-top:90px}
+#lesson .as-song-panel {width:100%;max-width:980px;margin:auto;text-align:center; color:#132955}
+#lesson .as-player {display:block;width:100%;height:640px;border:none}
+#lesson .ke-room .as-song-panel {width:94%;padding:20px;background:white;border-radius:20px;font:800 clamp(18px,2.2vw,25px)/1.6 Nunito,Arial,sans-serif}
+#lesson .ke-room .as-song-panel h3 {color:#006b5b;font-size:1em}
+#lesson .ke-room .as-song-panel>p {font-size:16px;color:#435c74}
+@media(max-width:740px){
+  #lesson .as-lesson-tools {flex-direction:column;gap:5px}
+  #lesson .as-topics {width:100%;box-sizing:border-box;flex:auto}
+  #lesson .as-view-switch :is(button,a) {font-size:15px;padding-inline:10px}
+  #lesson .as-lesson-tools + #activity {scroll-margin-top:150px}
+}
+@media(max-height:550px){
+  #lesson .as-lesson-tools {position:static}
+  #lesson .as-lesson-tools + #activity {scroll-margin-top:0}
+}

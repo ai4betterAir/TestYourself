@@ -746,6 +746,7 @@
   hero.replaceChildren(section);
   hero.classList.add('yp-host');
   render();
+  window.addEventListener('km-song-open',stop);
   window.addEventListener('pagehide',stop);
   window.addEventListener('pageshow',()=>{if(running&&timed)clock();});
   if(location.hash==='#activity')find('.yp-book').scrollIntoView();

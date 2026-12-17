@@ -148,12 +148,15 @@
     }
   }
   const labels = ['1 to 10','11 to 20','Up & down','Number order','More & fewer','Add','Take away','Make 10','Share','Flat shapes','Solids & position','Patterns','Length & height','Weight & filling','Time','Sort & graph'];
-  const group = [[1,2,3],[4,5],[6,7,8,9],[10,11],[12],[13,14,15,16]].find(g => g.includes(song));
-  const songUrl = n => 'counting-songs.html?song=' + n + '&from=' + from + '&mode=' + mode + (embedded ? '&embed=1' : '');
+  const guided = params.get('guided') === '1';
+  const sets = guided ? [[1,2,3],[4,5],[6,8],[7],[9],[10,11],[12],[13,14,15,16]]
+    : [[1,2,3],[4,5],[6,7,8,9],[10,11],[12],[13,14,15,16]];
+  const group = guided && params.get('topic') === '4' && [12,16].includes(song) ? [16,12] : sets.find(g => g.includes(song));
+  const songUrl = n => 'counting-songs.html?song=' + n + '&from=' + from + '&mode=' + mode + (embedded ? '&embed=1' : '') + (guided ? '&guided=1&topic=' + Number(params.get('topic')) : '');
   const nav = $('nav');
   nav.setAttribute('aria-label','Songs for this topic');
   nav.replaceChildren();
-  nav.hidden = group.length === 1 || (embedded && song > 3);
+  nav.hidden = group.length === 1 || (embedded && !guided && song > 3);
   group.forEach(n => {
     const link = document.createElement('a');
     link.href = songUrl(n);
