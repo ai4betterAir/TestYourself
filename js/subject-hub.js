@@ -30,23 +30,11 @@ document.getElementById('back-year').textContent='Back to '+label;
 document.getElementById('return-link').href='learning.html?year='+encodeURIComponent(year);
 document.querySelector('#hero-icon use').setAttribute('href','assets/skillup-icons.svg#'+meta.icon);
 
-const maths={
- K:[['Counting to 20','Meet the numbers from zero to twenty.'],['Order and compare','Find the missing number and compare groups.'],['Add, take away and share','Join groups, take away and share equally.'],['Shapes and position','Explore shapes and where things are.'],['Patterns','Copy and continue simple patterns.'],['Measurement and data','Explore size, time, sorting and picture graphs.']],
- '1':[['Number & place value','Count, read, write and compare numbers.'],['Addition','Add numbers with confidence.'],['Subtraction','Take away and find differences.'],['Shapes & patterns','Recognise shapes and continue patterns.'],['Measurement','Explore length, mass and capacity.'],['Money','Recognise and use Australian coins.'],['Time','Read clocks and understand days.'],['Data & graphs','Collect, sort and show information.'],['Problem solving','Use maths in everyday situations.']],
- '2':[['Numbers to 1000','Read, order and partition larger numbers.'],['Addition','Add tens and ones, make a ten and use doubles.'],['Subtraction','Take away tens and ones and find differences.'],['Multiplication','Build equal groups and arrays.'],['Fractions','Explore halves, quarters and eighths.'],['Measurement','Measure length, mass and capacity.'],['Time & money','Use clocks, calendars and Australian money.'],['Geometry','Explore shapes, position and transformations.'],['Data','Read and create simple displays.']],
- '3':[['Place value','Work confidently with larger whole numbers.'],['Addition & subtraction','Apply written and mental strategies.'],['Multiplication & division','Build facts and solve equal-group problems.'],['Fractions','Represent and compare common fractions.'],['Measurement','Length, area, mass and capacity.'],['Time & money','Solve practical time and money problems.'],['Geometry','Angles, shapes and location.'],['Data & chance','Read graphs and describe simple chance.']],
- '4':[['Whole numbers','Use place value with larger numbers.'],['Four operations','Solve multi-step calculation problems.'],['Fractions & decimals','Connect fractions and decimal notation.'],['Measurement','Perimeter, area, mass and capacity.'],['Geometry','Angles, symmetry and 2D/3D shapes.'],['Time & money','Solve real-world time and financial problems.'],['Data & chance','Interpret displays and simple probability.'],['Problem solving','Choose strategies for unfamiliar problems.']],
- '5':[['Whole numbers','Read, compare and calculate with large numbers.'],['Operations','Use efficient strategies for all four operations.'],['Fractions & decimals','Compare, add and represent fractions and decimals.'],['Percentages','Connect common fractions, decimals and percentages.'],['Measurement','Area, perimeter, volume and units.'],['Geometry','Angles, transformations and coordinates.'],['Data & chance','Interpret data and probability situations.'],['Problem solving','Apply maths in multi-step contexts.']],
- '6':[['Number & place value','Work flexibly with large numbers and decimals.'],['Fractions, decimals & percentages','Convert, compare and calculate.'],['Operations','Solve complex multi-step calculations.'],['Patterns & algebra','Describe patterns and unknown values.'],['Measurement','Area, volume, scale and unit conversions.'],['Geometry','Angles, coordinates and transformations.'],['Data & chance','Analyse data and probability.'],['Problem solving','Reason through unfamiliar real-world problems.']]
-};
 if (subject === 'maths') {
-  if(Number(year)>=3){
-    const route=window.mathsPath(year,maths[year]);
-    renderSubjectHomepage({year,topics:route.map(u=>u.topic),hrefFor:(_,i)=>route[i].href,route,subject});
-  }else renderSubjectHomepage({year, topics: maths[year], hrefFor, subject});
+  const route=window.mathsPath(year);
+  renderSubjectHomepage({year,topics:route.map(u=>u.topic),hrefFor:(_,i)=>route[i].href,route,subject});
   return;
 }
-
 const english={
  K:[['Letters & sounds','Recognise letters and common sounds.'],['Words','Build and read simple words.'],['Sentences','Understand what makes a sentence.'],['Capital letters','Use capitals for names and sentence starts.'],['Full stops','Know when a sentence ends.'],['Early writing','Write simple words and messages.']],
  '1':[['Sentences','Build complete simple sentences.'],['Grammar','Use nouns, verbs and simple sentence rules.'],['Spelling','Practise common words and sound patterns.'],['Writing','Plan and write short texts.'],['Phonics','Connect letters and sounds.'],['Punctuation','Use capitals, full stops and question marks.']],
@@ -108,7 +96,7 @@ if (subject === 'general-knowledge') {
   return;
 }
 
-const banks={maths,english,reading,vocabulary:vocab,science:scienceCommon,'general-knowledge':gkCommon};
+const banks={english,reading,vocabulary:vocab,science:scienceCommon,'general-knowledge':gkCommon};
 const topics=banks[subject][year]||banks[subject]['1'];
 if(subject==='reading'||subject==='vocabulary'){
   renderSubjectHomepage({year,topics,hrefFor,subject});
@@ -122,12 +110,6 @@ if(dashboardTitle) dashboardTitle.textContent='Start your '+meta.label+' journey
 if(dashboardKicker) dashboardKicker.textContent=label.toUpperCase()+' · '+meta.label.toUpperCase()+' FLOW';
 
 function hrefFor(title,index){
- if(year==='2' && subject==='maths'){
-   // Preserve bookmarked lesson numbers after the two operations get separate cards.
-   const operation=index===1?'&op=add':index===2?'&op=subtract':'';
-   return 'early-topic.html?year=2&subject=maths&lesson='+(index>1?index-1:index)+operation;
- }
- if(year==='K' && subject==='maths')return '#unit-'+index;
  const slug=title.toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
  if(['K','1','2','3','4','5','6'].includes(year)){
    if(subject==='english' && title==='Reading')return 'subject.html?year='+year+'&subject=reading';
@@ -135,7 +117,6 @@ function hrefFor(title,index){
    const lesson=(subject==='english'?index-1:index);
    return 'early-topic.html?year='+year+'&subject='+subject+'&lesson='+lesson;
  }
- if(subject==='maths')return 'practice.html?year='+encodeURIComponent(year)+'&topic='+encodeURIComponent(slug);
  if(subject==='reading'||(subject==='english'&&title==='Reading')){
    if(year==='1')return 'english-year1-reading.html';
    if(year==='2')return 'english-year2-reading.html';

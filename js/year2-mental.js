@@ -3,7 +3,7 @@
   const params=new URLSearchParams(location.search);
   const lesson=Number(params.get('lesson'));
   const year=params.get('year');
-  const upper=Number(year)>=3;
+  const upper=!!window.MathsGuide;
   const guide=upper?window.MathsGuide?.(year,lesson,params.get('op')):null;
   const arithmetic=!upper && lesson===1;
   const subtract=arithmetic && params.get('op')==='subtract';
@@ -11,9 +11,15 @@
   const hero=document.querySelector('.early-hero');
   if (!hero || !groups || (!upper && !arithmetic && !window.orchardFigure)) return;
   const title=upper?guide.title:arithmetic?(subtract?'Subtraction':'Addition'):hero.querySelector('h1').textContent;
-  const voice=upper?window.GuideVoice:arithmetic?window.MentalVoice:window.OrchardVoice;
+  function narration(base,extra){
+    if(!base||!extra)return null;
+    const ids={...base.ids};
+    for(const [key,clips] of Object.entries(extra.ids))ids[key]=clips.map(i=>i+base.tracks.length);
+    return {ids,files:[...base.files,...extra.files],tracks:[...base.tracks,...extra.tracks.map(([f,s,l])=>[f+base.files.length,s,l])]};
+  }
+  const voice=upper?narration(narration(window.GuideVoice,window.SpiralVoice),window.PilotVoice):arithmetic?window.MentalVoice:window.OrchardVoice;
   const feedback=(window.MentalVoice?.feedback||[]).map(shared=>({shared}));
-  document.title=title+' · Year '+year+' Maths | Acorn & Shine';
+  document.title=title+' · '+(year==='K'?'Kindergarten':'Year '+year)+' Maths | Acorn & Shine';
   const section=document.createElement('section');
   section.className='yp-lesson mental'+(upper?' upper':'');
   section.dataset.year=year;
@@ -43,6 +49,26 @@
   const crumb=hero.querySelector('.crumb');
   crumb.insertAdjacentHTML('afterbegin','<a href="index.html">Home</a> / ');
   find('.yp-top > div').append(crumb);
+  const currentUrl=new URL(location.href);
+  currentUrl.searchParams.delete('pictures');
+  currentUrl.searchParams.delete('mode');
+  currentUrl.searchParams.delete('example');
+  currentUrl.hash='';
+  if(year==='K'||year==='1'||year==='2'){
+    const extra=document.createElement('a');
+    if(year==='K'){
+      const start=params.get('op')==='subtract'?31:params.get('op')==='share'?34:[1,23,29,35,40,43][lesson];
+      extra.href=start===1?'kindergarten-number-one.html':'kindergarten-maths.html?lesson='+start;
+      extra.textContent='Picture lessons';
+    }else{
+      extra.href=currentUrl.href+(upper?'&pictures=1':'');
+      extra.textContent=upper?'Picture lessons':'Worked examples';
+    }
+    if(!upper||!['multiply','divide','patterns','stories'].includes(params.get('op'))){
+      find('.yp-modes').before(extra);
+      extra.className='sg-extra';
+    }
+  }
   const links=document.querySelector('.early-next');
   const next=links.lastElementChild;
   if(upper){
@@ -81,7 +107,7 @@
     index:{learn:lessons[requested]?requested:0,practice:0}
   };
   let mode=['practice','test'].includes(params.get('mode'))?params.get('mode'):'learn';
-  let test=[],at=0,running=false,review=false,deadline=0,timer;
+  let test=[],at=0,running=false,review=false,deadline=0,timer,timed=false;
   let queue=[],auto=false,muted=false,context,source,version=0;
   const cache=new Map();
 
@@ -190,7 +216,7 @@
   }
   function showQuestion(item,worked){
     const q=item.q;
-    const clips=(upper?voice?.ids[q.key]:arithmetic?voice?.ids[item.id]:voice?.ids[lesson][item.id])||[];
+    const clips=(upper?voice?.ids[q.narration]:arithmetic?voice?.ids[item.id]:voice?.ids[lesson][item.id])||[];
     queue=worked?[...clips]:clips.slice(0,1);
     const sum=upper?q.prompt:q.visual?q.prompt+(worked?' <strong>'+q.answer+'</strong>':''):
       q.question.replace(/[?□]/,worked?'<strong>'+q.answer+'</strong>':'?');
@@ -199,8 +225,36 @@
       '<div class="mm-figure">'+model(q,worked)+'</div>'+
       (q.story?'<div class="mm-story">'+q.story+'</div>':'')+
       '<div class="'+(q.visual?'mm-prompt':'mm-sum')+'">'+sum+'</div></div>';
+    // Keep the child's count when a step appears or a voice clip replays.
+    const counted=new Set();
+    function touchCounters(){
+      if(!upper||!['count','join','share','take'].includes(q.key))return;
+      const pictures=find('.sg-pictures');
+      if(!pictures)return;
+      pictures.setAttribute('role','group');
+      pictures.setAttribute('aria-label','Tap the pictures as you count');
+      [...pictures.children].forEach((el,i)=>{
+        if(el.classList.contains('removed'))return;
+        el.setAttribute('role','button');
+        el.setAttribute('aria-label','Picture '+(i+1));
+        el.tabIndex=0;
+        const refresh=()=>el.setAttribute('aria-pressed',String(counted.has(i)));
+        refresh();
+        el.onclick=()=>{
+          if(counted.has(i))counted.delete(i);
+          else counted.add(i);
+          refresh();
+        };
+        el.onkeydown=e=>{
+          if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click();}
+        };
+      });
+    }
+    touchCounters();
     if(worked){
-      if(upper){
+      if(upper&&(q.narration!==q.key||q.focus===q.prompt)){
+        find('.mm-prompt').dataset.clip=clips[0];
+      }else if(upper){
         const focus=line('mg-focus',q.focus);
         focus.dataset.clip=clips[0];
       }
@@ -224,6 +278,7 @@
           show.textContent='Show step '+(count+1)+' →';
         }
         find('.mm-figure').innerHTML=count===q.steps.length?q.solved:q.visual;
+        touchCounters();
       }
       if(upper&&mode==='learn'){
         const toggle=button(main,'Show step 1 →','mg-reveal',()=>{
@@ -262,6 +317,10 @@
     find('.yp-progress div').style.width=100*n/total+'%';
   }
   function move(to,index){
+    if(!upper && to!=='learn'){
+      location.assign(currentUrl.href+'&mode='+to);
+      return;
+    }
     mode=to;
     if(index!==undefined){
       if(mode==='test')at=index;
@@ -275,6 +334,15 @@
     const i=unit.index.learn;
     stage('Example '+(i+1)+' of '+unit.learn.length,i+1,unit.learn.length);
     showQuestion(unit.learn[i],true);
+    if(upper){
+      const jump=document.createElement('select');
+      jump.className='sg-jump';
+      jump.setAttribute('aria-label','Choose an example');
+      unit.learn.forEach(({q},j)=>jump.add(new Option((j+1)+' · '+q.title,j)));
+      jump.value=String(i);
+      jump.onchange=()=>move('learn',Number(jump.value));
+      find('.mm-status').append(jump);
+    }
     const controls=line('yp-buttons');
     if(i)button(controls,'← Back','',()=>move('learn',i-1));
     button(controls,'Your turn','yp-help',()=>{
@@ -351,18 +419,57 @@
     review=true;
     move('test',0);
   }
+  function inputSpec(answer){
+    const match=answer.match(/^(\$?)(-?[0-9,]+(?:[./]\d+)?)(%|°|°C| cm[²³]?| km)?$/);
+    return match&&{prefix:match[1],value:match[2].replaceAll(',',''),suffix:match[3]||''};
+  }
+  function correct(item){
+    if(!item.typed)return item.picked===item.q.answer;
+    if(item.q.key==='decimal'&&item.picked?.includes('/'))return false;
+    return window.checkMathsEntry(item.picked,inputSpec(item.q.answer).value);
+  }
+  function answerInput(item,spec){
+    const entry=line('sg-entry');
+    const input=document.createElement('input');
+    input.type='text';
+    input.autocomplete='off';
+    input.setAttribute('aria-label','Your answer '+spec.suffix);
+    input.inputMode=/[/-]/.test(spec.value)?'text':'decimal';
+    input.placeholder=spec.value.includes('/')?'e.g. 2/3':'Your answer';
+    input.maxLength=28;
+    input.value=item.picked??'';
+    item.typed=true;
+    input.oninput=()=>{
+      item.picked=input.value.trim()||null;
+      const dot=find('.mm-dots').children[at];
+      dot.classList.toggle('answered',item.picked!==null);
+      dot.setAttribute('aria-label','Question '+(at+1)+(item.picked===null?' unanswered':' answered'));
+    };
+    input.onkeydown=e=>{
+      if(e.key==='Enter'&&at+1<test.length){e.preventDefault();move('test',at+1);find('.sg-entry input')?.focus();}
+    };
+    entry.append(spec.prefix,input,spec.suffix);
+  }
   function assess(){
     if(!running&&!review){
-      const count=upper?20:unit.practice.length;
+      const count=20;
       stage('Test',0,count);
       line('mm-sum',title);
-      line('mm-story',count+' questions · '+count+' minutes');
+      line('mm-story',count+' questions · Try a new set whenever you like.');
+      const timing=line('sg-timer');
+      const timerLabel=document.createElement('label');
+      const checkbox=document.createElement('input');
+      checkbox.type='checkbox';
+      checkbox.checked=timed;
+      checkbox.onchange=()=>timed=checkbox.checked;
+      timerLabel.append(checkbox,' Use a 20-minute timer');
+      timing.append(timerLabel);
       line('mm-story','Change any answer before you finish. Then explore the steps for each question.');
       button(line('yp-buttons'),'Start test','yp-next',()=>{
-        test=shuffle(upper?guide.test().map(record):unit.practice.map(r=>record(r.q)));
+        test=guide.test().map(record);
         running=true;
         deadline=Date.now()+count*60000;
-        timer=setInterval(clock,1000);
+        if(timed)timer=setInterval(clock,1000);
         move('test',0);
       });
       return;
@@ -371,11 +478,14 @@
     stage((review?'Review':'Test')+' · '+(at+1)+' of '+test.length,at+1,test.length);
     showQuestion(item,review);
     if(review){
-      const score=test.filter(r=>r.q.answer===r.picked).length;
+      const score=test.filter(correct).length;
       line('yp-feedback','Score '+score+' of '+test.length+' · Your answer was '+(item.picked??'blank')+' · Correct answer '+item.q.answer);
     }else{
-      clock();
+      if(timed)clock();
       if(!running)return;
+      const field=Number(year)>=3 && inputSpec(item.q.answer);
+      if(field)answerInput(item,field);
+      else {
       const choices=line('yp-options');
       item.choices.forEach(v=>{
         const b=button(choices,v,'',()=>{
@@ -387,6 +497,7 @@
         });
         b.setAttribute('aria-pressed',String(item.picked===v));
       });
+      }
     }
     const dots=line('mm-dots');
     test.forEach((r,i)=>{
@@ -414,6 +525,7 @@
   function render(speak=true){
     stop();
     main.replaceChildren();
+    find('.sg-jump')?.remove();
     label.textContent='';
     queue=[];
     find('.mm-timer').textContent='';
@@ -436,6 +548,6 @@
   hero.classList.add('yp-host');
   render();
   window.addEventListener('pagehide',stop);
-  window.addEventListener('pageshow',()=>{if(running)clock();});
+  window.addEventListener('pageshow',()=>{if(running&&timed)clock();});
   if(location.hash==='#activity')find('.yp-book').scrollIntoView();
 })();

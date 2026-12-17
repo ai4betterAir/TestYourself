@@ -1,0 +1,74 @@
+# Acorn & Shine • K–6 Maths
+
+Singapore Primary Mathematics provides the main progression for Years 1–6. Kindergarten is a preparatory year. Year numbers identify pathways within Acorn & Shine. School entry ages and curriculum boundaries vary across countries.
+
+## What changes each year
+
+| Class | Starting point | Main targets and extensions | Evidence to look for |
+| --- | --- | --- | --- |
+| K | Match one object to one spoken number | Count to 20, compare groups, join and take away within 10, share, trace shapes, extend patterns and read one-symbol graphs | Count a rearranged collection once and say how many more make a whole. |
+| 1 | Compose and split small numbers | Read to 120, bridge ten, use two-digit mental methods, make equal rows, read half hours, combine coins and measure by repeated units | Show two ways to find a total and identify the same quantity after sharing. |
+| 2 | Ten ones make a ten | Read to 1,000, calculate with three digits, exchange a ten, link multiplication and division for 2, 3, 4, 5 and 10, find fractions of sets and read scaled displays | Explain a trade in subtraction and check equal sharing by multiplication. |
+| 3 | Know equal groups and simple facts | Four-digit addition and subtraction, wider tables, up to three digits by one, remainders, related fractions, rectangular area, time intervals and simple chance | Distinguish a leftover from a required extra box. Use a graph scale before comparing bars. |
+| 4 | Recall facts and split by place value | Read to 100,000, multiply up to three digits by two, explore two-digit divisors, common factors, hundredths, partial turns and missing angles | Justify the parts of a product and distinguish the boundary of a shape from its area. |
+| 5 | Link fractions, division and multiplication | Read to a million, multiply four digits by two, divide by two-digit numbers, regroup mixed numbers, multiply fractions, use percentages and rates, investigate volume and means | Compare two packing offers, find a sale price and reconstruct a missing score. |
+| 6 | Use equivalent fractions and unit rates | Compare to ten million, use signed coordinates, divide fractions and decimals, reverse a discount, solve ratio and unknown-value problems, use circumference and expected frequency | Identify the base of a percentage, defend a purchase using unit prices and check a missing input by substitution. |
+
+## How a topic works
+
+The [topic map](js/maths-path.js) records the ten methods in teaching order for every lesson. At each position, the [question generator](js/maths-guides.js) makes one worked model with a figure, three short steps and two practice tasks using the same method. For example, model 6 links to practice 11 and 12 and to independent items 11 and 12. Each test draws twenty questions afresh, two per position. The site shows progress by number only. Small sets of facts can recur across attempts.
+
+A wrong practice answer or **Show me how** opens the worked method for that exact problem. The child retries it. The practice summary separates independent answers from those using help in the current session. In tests, the optional timer runs for twenty minutes. Worked solutions appear after submission. Most numerical tests from Year 3 use entry, including all four whole-number operations. Pictures, clocks and coordinate pairs can still use choices. A decimal conversion asks for decimal notation. Equivalent numeric forms are accepted elsewhere.
+
+## Skills and prerequisites
+
+Use this table with the method identifiers in the topic map. The last column describes the independent mathematical result to check. Ask pupils to explain their approach orally when a typed or selected answer alone cannot demonstrate reasoning.
+
+| Methods | Prerequisite | Model and independent evidence |
+| --- | --- | --- |
+| count, next, before | Match one object to each number | Count a collection or locate a neighbour on a number track. |
+| join, take, gap | Count a set once | Combine pictures, cross out a part or find the missing part of a strip. |
+| groups, share | Recognise equal sets | Count equal rows or find how many belong in each group. |
+| tens, place, compare, round | Compose ten ones | Read groups, value a digit, identify the first unequal place or choose the nearest multiple. |
+| makeTen, bridge | Recall complements to ten | Split an amount to reach a ten, then use the rest. |
+| add, subtract, splitAdd, splitSub, exchange | Partition tens and ones | Combine separated parts or trade one ten for ten ones while preserving value. |
+| addNear, subNear | Recall the next multiple of ten | Round the second operand and compensate in the correct direction. |
+| times, mult | Count equal groups | Split an array or large factor and combine partial products. |
+| divide, splitDivide | Recall inverse facts | Share a total by decomposing it into divisible parts. |
+| remain, pack, offer | Link division and multiplication | Report the remainder, round up a container count or compare capacities and find spare spaces. |
+| factor, multiple | Make arrays and skip count | Find the greatest shared factor or the first time two cycles coincide. |
+| fraction, equivalent, fracSum | Share equally | Find a fraction of a collection, rescale both terms or combine equal parts. |
+| common, mixed, fracTimes, fracDivide | Recognise equivalent fractions | Find a common unit, rename a whole, take a fraction of a fraction or measure one length in terms of another. |
+| decimal, decAdd, decSub, decTimes, decDivide | Read tenths and hundredths | Connect a shaded model to decimal notation, align units or scale factors and divisors. |
+| percent, discount, change, reverse | Find a fraction of a set | Calculate a percentage, price after a discount, percentage increase or original amount. |
+| ratio, rate, speed, ways, scale | Use equal shares and unit values | Calculate a ratio share, scale a rate or distance and compare costs on an equal basis. |
+| repeat, pattern, rule | Recognise a repeated part or jump | Continue the sequence or predict a distant term. |
+| order, unknown | Use inverse operations | Evaluate a bracketed expression or undo steps in reverse order. |
+| length, longer, units | Repeat a consistent unit | Measure, compare aligned lengths and combine units after conversion. |
+| perimeter, area, triArea | Count edges and unit squares | Trace a boundary, count rectangular rows or halve a rectangle of equivalent base and height. |
+| volume, capacity | Calculate base area | Multiply equal layers or recover height from volume and base area. |
+| sides, turn, angle, triangle, circle | Trace a closed figure and recognise a full turn | Count sides, find a missing angle or calculate a circumference from a radius. |
+| grid, integer, signed | Use horizontal and vertical movement | Follow a translation and cross zero with temperatures or coordinates. |
+| clock, elapsed, time | Count by fives | Read the two hands, count intervals and cross the hour. |
+| coins, money, cost | Combine amounts and subtract | Total coins, count change or calculate the balance after multiple purchases. |
+| votes, graph | Match symbols to quantities | Read a symbol key or compare two values using the scale. |
+| range, mean, average | Order, add and divide scores | Calculate spread, distribute a total evenly or find an omitted value. |
+| chance, expected | Recognise equally likely outcomes | Calculate the fraction of favourable sectors and predict a long-run count. |
+| both, story | Choose operations from actions | Track two successive changes or combine equal groups before removing a quantity. |
+
+## Two lesson trials
+
+- [Year 5 division](https://acornandshine.com/early-topic.html?year=5&subject=maths&lesson=1&op=divide&example=8) moves from arrays to a quotient with a zero in the tens place. Packing 1,253 items in twelves leaves 5 after filling 104 boxes. Transporting everything takes 105 boxes. In the final problem, 100 boxes of 12 fall short by 53 and 90 boxes of 14 leave 7 spaces.
+- [Year 6 percentages](https://acornandshine.com/early-topic.html?year=6&subject=maths&lesson=1&op=percent&example=10) moves from half a quantity to recovering a price after a discount. A payment of $208 after 35% off represents 65%. One percent is $3.20 and the original price is $320.
+- Each of these twenty models has its own spoken question and three spoken steps. Other models and new questions use reusable method narration with the current numbers and working on the screen.
+
+## Curriculum references and boundaries
+
+- [Singapore MOE, Primary Mathematics P1–P6](https://www.moe.gov.sg/-/media/files/primary/2021-primary-mathematics-syllabus-p1-to-p6-updated-october-2025.pdf) guides the main number, fraction and problem-solving progression.
+- [Hong Kong Education Bureau](https://www.edb.gov.hk/attachment/en/curriculum-development/kla/ma/curr/pmc2017_e.pdf) informs the earlier encounter with two-digit divisors and work on speed.
+- [England, mathematics programmes of study](https://www.gov.uk/government/publications/national-curriculum-in-england-mathematics-programmes-of-study/national-curriculum-in-england-mathematics-programmes-of-study) informs extended multiplication facts and larger calculations. Expanded partial products prepare pupils for formal written algorithms.
+- [California Common Core mathematics](https://www.cde.ca.gov/BE/ST/SS/documents/ccssmathstandardaug2013.pdf) informs fraction division, signed coordinates and statistics.
+- [Australian Curriculum v9](https://www.qcaa.qld.edu.au/downloads/aciqv9/mathematics/curriculum/ac9_maths_prep-yr6_as_sequence.pdf) and [NSW Mathematics K–10](https://curriculum.nsw.edu.au/learning-areas/mathematics/mathematics-k-10-2022/outcomes) inform early number ranges, measurement, probability and mathematical reasoning.
+- [NCERT, Ganita Prakash](https://www.ncert.nic.in/textbook/pdf/fegp1ps.pdf) informs pattern investigations and prompts to compare methods.
+
+This is a teaching sequence for the main Maths topic pages. It carries no claim of complete coverage or endorsement by a national curriculum authority. Separate games, printables and exam banks follow their own structures. Future class reviews should check formal written layouts, open-ended proofs, retention after a week, learner feedback and individual syllabus outcomes. Run `node scripts/check-guided-learning.mjs` to check the models, practice links, sample tests and voice references.

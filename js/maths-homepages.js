@@ -1,13 +1,13 @@
 function renderSubjectHomepage({year, topics, hrefFor, subject, route}) {
   const label = year === 'K' ? 'Kindergarten' : 'Year ' + year;
   const mathsCopy = {
-    K: 'Build a strong start in maths through fun, hands-on learning.',
-    '1': 'Build strong Maths skills for everyday life.',
-    '2': 'Choose a topic and follow the pictures. Tap Listen to hear Masrur explain each step.',
-    '3': 'Build confidence in Maths with practical, hands-on learning.',
-    '4': 'Build confidence in Maths with real-world skills for Year 4.',
-    '5': 'Build strong mathematical thinking for upper primary.',
-    '6': 'Build confidence and fluency in upper primary Maths.'
+    K: 'Count to 20, join groups, share fairly and spot patterns in pictures.',
+    '1': 'Explore numbers to 120. Make a ten, share in groups and tell the time.',
+    '2': 'Build numbers to 1,000. Add and subtract in parts, then use arrays to multiply and divide.',
+    '3': 'Work with thousands, use multiplication facts and decide what to do with a remainder.',
+    '4': 'Explore factors, multiply by two digits and connect fractions with decimals.',
+    '5': 'Calculate with large numbers, fractions and percentages. Compare rates and solve for missing values.',
+    '6': 'Explore numbers to ten million, divide fractions and use ratios and algebra to solve problems.'
   };
   const englishCopy = {
     K: 'Discover letters, sounds and your first words.',
@@ -84,7 +84,7 @@ function renderSubjectHomepage({year, topics, hrefFor, subject, route}) {
   const escape = value => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   const stylesheet = document.createElement('link');
   stylesheet.rel = 'stylesheet';
-  stylesheet.href = 'css/maths-homepages.css?v=guided1';
+  stylesheet.href = 'css/maths-homepages.css?v=guided2';
   document.head.append(stylesheet);
   document.body.classList.add('maths-homepage');
   document.body.dataset.mathsYear = year;
@@ -99,7 +99,7 @@ function renderSubjectHomepage({year, topics, hrefFor, subject, route}) {
       <a href="learning.html?year=${year}">Learn</a>
       <a class="maths-signin" href="sign-in.html">Sign In</a>
     </nav>`;
-  const orchard = (Number(year)>=2 && subject==='maths') || books;
+  const orchard = (subject==='maths') || books;
   if (orchard) document.body.classList.add('orchard-home');
   const cards = topics.map(([title, description], index) => {
     const href = hrefFor(title, index);
@@ -109,9 +109,10 @@ function renderSubjectHomepage({year, topics, hrefFor, subject, route}) {
       ? `assets/exam-homepages/${Number(year) >= 5 ? 'naplan5' : 'naplan3'}-0.webp`
       : `assets/${assetFolder}/${year}-${artworkIndex}.webp`;
     const op=route?route[index].op:orchard&&!books?['','add','subtract'][index]:null;
-    const v=Number(year);
-    const example={add:[v===2?13:113*v,'+',v===2?12:19],subtract:[v===2?43:114*v,'−',v===2?6:38],multiply:[v*2,'×',7],divide:[v*12,'÷',6]}[op];
-    const artwork = books
+    const v=year==='K'?1:Number(year);
+    const example={add:[[0,5,13,127,607,2420,20500][v],'+',v===1?3:v===2?12:19],subtract:[v===1?8:v===2?43:114*v,'−',v===1?3:v===2?6:38],multiply:[v*2,'×',v===1?5:7],divide:[v*12,'÷',v===1?3:6]}[op];
+    const symbol={patterns:'2, 4, 6, …',stories:'? + 8 = 19',ratio:'3 : 5',algebra:'3 × ? + 1',decimals:'0.35 + 0.6',factors:'3 × 4 = 12',percent:'25% of 80',integers:'−4, 0, 4',share:'8 ÷ 2'}[op];
+    const artwork = symbol ? '<div class="orchard-operation" aria-hidden="true"><b>'+symbol+'</b></div>' : books
       ? `<div class="book-art" aria-hidden="true"><svg viewBox="0 0 64 64"><use href="assets/skillup-icons.svg#${subject==='reading'?'reading':'vocab'}"/></svg><b>0${index+1}</b></div>`
       : example ? `<div class="orchard-operation" aria-hidden="true"><b>${example[0]}</b>${example[1]}<b>${example[2]}</b></div>`
       : `<img src="${artworkSrc}" alt="" width="480" height="132">`;
@@ -177,7 +178,15 @@ function renderSubjectHomepage({year, topics, hrefFor, subject, route}) {
     }
     main.querySelector('.maths-practice h2').textContent='Choose an activity';
   }
-  if (year === 'K' && subject === 'maths') window.KMaths.directory(main, topics);
+  if (subject==='maths') {
+    const note=document.createElement('p');
+    note.className='sg-course-note';
+    note.textContent='10 worked examples  ·  20 practice questions  ·  Take a new test any time';
+    main.querySelector('.maths-library h2').after(note);
+    if(year==='K'&&/^#unit-[0-5]$/.test(location.hash)){
+      location.replace(window.KMaths.url([1,23,29,35,40,43][Number(location.hash.at(-1))]));
+    }
+  }
   const footer = document.querySelector('footer');
   footer.className = 'maths-footer';
   footer.innerHTML = `<a href="learning.html?year=${year}">All ${label} subjects</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="support.html">Support</a>`;

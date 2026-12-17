@@ -7,16 +7,16 @@ import vm from 'node:vm';
 const context = vm.createContext({window: {}});
 for (const name of ['design/year1', ...[
   'early-lessons', 'year23-lessons', 'year45-lessons', 'year6-lessons',
-  'maths-methods', 'maths-path', 'maths-guides', 'lesson-clues', 'k-narration',
+  'maths-methods', 'maths-path', 'maths-coach', 'spiral-voice', 'pilot-voice', 'maths-guides', 'lesson-clues', 'k-narration',
   'guide-voice', 'readers-voice', 'hints-voice', 'early-voice'
 ].map(x => 'js/' + x)]) {
   vm.runInContext(readFileSync(name + '.js', 'utf8'), context);
 }
 const { MathsGuide, mathsPath, GuideVoice, ReadersVoice, HintsVoice, LessonClues,
-  EarlyVoice, kVoice } = context.window;
+  EarlyVoice, SpiralVoice, PilotVoice, checkMathsEntry, kVoice } = context.window;
 const data = vm.runInContext('({K:kindergartenActivities,1:year1Topics,...year23Lessons,...year45Lessons,...year6Lessons})', context);
 let count = 0;
-for (const bank of [GuideVoice, ReadersVoice, HintsVoice, EarlyVoice]) {
+for (const bank of [GuideVoice, ReadersVoice, HintsVoice, EarlyVoice, SpiralVoice, PilotVoice]) {
   const durations = bank.files.map(name => {
     const bytes = readFileSync('assets/guide-voice/' + name);
     const hash = createHash('sha256').update(bytes).digest('hex').slice(0,10);
@@ -56,30 +56,71 @@ for (const year of 'K123456') {
     });
   }
 }
-let sections = 0;
-for (const year of '3456') {
-  const route = mathsPath(year, data[year].maths.map(q => [q.title]));
-  assert.equal(route.filter(s => s.op).length, 4);
-  for (const {i, op} of route) {
-    const unit = MathsGuide(year, i, op);
-    assert.equal(unit.groups.length, 5);
-    assert.equal(unit.test().length, 20);
-    for (const group of unit.groups) {
-      assert.equal(group.length, 3);
-      assert(group.every(q => q.key === group[0].key));
+for (const [input, answer] of [['3 / 4','.75'],['.75','6/8'],['2 1/4','2.25'],['21,003','21003'],['−5','-5']]) {
+  assert(checkMathsEntry(input,answer),input);
+}
+for (const invalid of ['1/0','1,2','3..5','0x2','2+0','2.0001','1/2','',null]) {
+  assert(!checkMathsEntry(invalid,'2'),String(invalid));
+}
+const signature=q=>q.prompt+'|'+q.visual;
+const banks=[GuideVoice,SpiralVoice,PilotVoice];
+function validate(q,id){
+  assert(q.choices.includes(q.answer) && new Set(q.choices).size === 3, id);
+  for (let i=0;i<3;i++) for(let j=i+1;j<3;j++){
+    assert(!checkMathsEntry(q.choices[i],q.choices[j]),'Equivalent options '+id);
+  }
+  assert(q.steps.length===3 && q.steps.every(s=>s.label && s.sum) && q.visual && q.solved,id);
+  const bank=banks.find(b=>b.ids[q.narration]);
+  assert(bank,q.narration);
+  const clips=bank.ids[q.narration];
+  assert(clips.length===4 && clips.every(j=>bank.tracks[j]),id);
+  assert(!/NaN|undefined|Infinity/.test(JSON.stringify(q)),id);
+}
+let sections=0;
+for(const year of 'K123456'){
+  const route=mathsPath(year);
+  assert.equal(route.length,[8,11,12,11,12,15,16]['K123456'.indexOf(year)]);
+  assert.equal(new Set(route.map(t=>t.href)).size,route.length);
+  if(Number(year)>=2)assert.equal(route.filter(s=>['add','subtract','multiply','divide'].includes(s.op)).length,4);
+  const taught=new Set();
+  for(const {i,op,methods,topic} of route){
+    const id=year+'/'+topic[0];
+    const unit=MathsGuide(year,i,op||null);
+    assert.equal(unit.title,topic[0],id);
+    assert.equal(unit.groups.length,10,id);
+    unit.groups.forEach((group,g)=>{
+      assert.equal(group.length,3,id);
+      for(const q of group){
+        assert(q.key===methods[g] && q.g===g,id);
+        validate(q,id);
+        assert(!taught.has(signature(q)),id);
+        taught.add(signature(q));
+      }
+    });
+    const attempts=new Set();
+    for(let attempt=0;attempt<4;attempt++){
+      const seen=new Set(unit.groups.flat().map(signature));
+      const test=unit.test();
+      assert.equal(test.length,20,id);
+      test.forEach((q,n)=>{
+        assert(q.key===methods[Math.floor(n/2)] && q.narration===q.key,id);
+        validate(q,id);
+        assert(!seen.has(signature(q)),id);
+        seen.add(signature(q));
+      });
+      attempts.add(test.map(signature).join('|'));
     }
-    const seen = new Set();
-    for (const q of [...unit.groups.flat(), ...unit.test()]) {
-      const key = [year, i, q.key, q.n].join('/');
-      assert(q.choices.includes(q.answer) && new Set(q.choices).size === 3, key);
-      assert(q.steps.length === 3 && q.steps.every(s => s.label && s.sum) && q.visual && q.solved, key);
-      const clips = GuideVoice.ids[q.key];
-      assert(clips.length === 4 && clips.every(j => GuideVoice.tracks[j]), key);
-      assert(!/NaN|undefined|Infinity/.test(JSON.stringify(q)), key);
-      assert(!seen.has(q.prompt + q.visual), key);
-      seen.add(q.prompt + q.visual);
-    }
+    assert.equal(attempts.size,4,id);
     sections++;
   }
 }
-console.log('Verified', lessons, 'guided lessons,', sections, 'maths sections and', count, 'voice clips.');
+for(const [y,i,op,expected] of [
+  ['5',1,'divide','8 12 123 117 104 136 7 5 105 7'],
+  ['6',1,'percent','20 20 84 54 67.5 25% 35% 80 180 320']
+]){
+  const models=MathsGuide(y,i,op).groups.map(group=>group[0]);
+  assert.equal(models.map(q=>q.answer).join(' '),expected);
+  assert(models.every(q=>PilotVoice.ids[q.narration]));
+}
+console.log('Verified',lessons,'guided lessons,',sections,'Maths sections,',sections*10,
+  'examples,',sections*20,'practice questions,',sections*80,'test questions and',count,'voice clips.');

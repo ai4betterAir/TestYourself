@@ -1,13 +1,83 @@
-// Keep published lesson numbers stable. Operations have their own links and banks.
-window.mathsPath=(year,topics)=>{
-  const index=year==='6'?2:1;
-  const ops=['add','subtract','multiply','divide'];
-  const titles={add:'Addition',subtract:'Subtraction',multiply:'Multiplication',divide:'Division'};
-  const result=[];
-  topics.forEach((topic,i)=>{
-    if(i===index || (year==='3'&&i===2)){
-      for(const op of (year==='3'?(i===1?ops.slice(0,2):ops.slice(2)):ops))result.push({topic:[titles[op],'Explore '+titles[op].toLowerCase()+' with worked examples.'],op,i});
-    }else result.push({topic,i});
-  });
-  return result.map(item=>({...item,href:'early-topic.html?year='+year+'&subject=maths&lesson='+item.i+(item.op?'&op='+item.op:'')}));
-};
+// Each row is one published lesson. Keep lesson numbers stable for bookmarks.
+// Each column after the title is one model with two related practice tasks.
+(() => {
+  const plans={};
+  function add(year,i,op,title,sequence){
+    const methods=sequence.split(' ');
+    if(methods.length!==10)throw Error(year+' '+title+' needs ten models');
+    (plans[year]??=[]).push({i,op,topic:[title,'10 examples and 20 practice questions.'],methods,
+      href:'early-topic.html?year='+year+'&subject=maths&lesson='+i+(op?'&op='+op:'')});
+  }
+  function operations(y,i,sequences){
+    ['add','subtract','multiply','divide'].forEach((op,k)=>{
+      if(sequences[k])add(y,(y===2||y===3)&&k>=2?2:i,op,['Addition','Subtraction','Multiplication','Division'][k],sequences[k]);
+    });
+  }
+  add('K',0,'','Counting to 20','count count count count count count count count count count');
+  add('K',1,'','Order and compare','next before next before compare next before compare compare compare');
+  add('K',2,'add','Addition','join join join join join join join join gap gap');
+  add('K',2,'subtract','Subtraction','take take take take take take take take gap gap');
+  add('K',2,'share','Groups and sharing','groups groups groups groups share share share share share share');
+  add('K',3,'','Shapes and sides','sides sides sides sides sides sides sides sides sides sides');
+  add('K',4,'','Repeating patterns','repeat repeat repeat repeat repeat repeat repeat repeat repeat repeat');
+  add('K',5,'','Measurement and data','length length length longer longer longer votes votes votes votes');
+  add(1,0,'','Numbers to 120','count tens tens tens compare tens compare next before compare');
+  add(1,1,'','Addition','join join join gap makeTen makeTen makeTen splitAdd splitAdd addNear');
+  add(1,2,'','Subtraction','take take take gap bridge bridge bridge splitSub splitSub subNear');
+  add(1,8,'multiply','Equal groups','groups groups groups groups groups groups groups groups groups groups');
+  add(1,8,'divide','Sharing','share share share share share share share share share share');
+  add(1,3,'','Shapes and patterns','sides sides sides repeat repeat repeat repeat pattern pattern pattern');
+  add(1,4,'','Measurement','length length length length longer longer longer longer longer longer');
+  add(1,5,'','Money','coins coins coins coins coins coins coins coins coins coins');
+  add(1,6,'','Time','clock clock clock clock clock clock clock clock clock clock');
+  add(1,7,'','Data and graphs','votes votes votes votes votes votes votes graph graph graph');
+  add(1,8,'','Problem solving','join take gap join take groups share both both both');
+  add(2,0,'','Numbers to 1,000','tens tens compare tens place compare place pattern pattern compare');
+  operations(2,1,[
+    'join makeTen add addNear splitAdd splitAdd splitAdd splitAdd splitAdd addNear',
+    'take bridge subtract subNear exchange splitSub splitSub exchange exchange splitSub',
+    'groups groups groups groups groups groups times times times times',
+    'share share share share divide divide divide divide divide divide'
+  ]);
+  add(2,3,'','Fractions','fraction fraction fraction fraction fraction fraction fraction fraction fraction fraction');
+  add(2,4,'','Measurement','length longer longer length longer units units units units units');
+  add(2,5,'','Time and money','clock clock clock coins coins elapsed elapsed money money money');
+  add(2,6,'','Geometry','sides sides sides sides sides repeat repeat repeat repeat repeat');
+  add(2,7,'','Data','votes votes votes votes graph graph graph graph graph graph');
+  add(2,7,'patterns','Number patterns','pattern pattern pattern pattern pattern pattern pattern pattern pattern pattern');
+  add(2,7,'stories','Problem solving','join take groups share both both both story story cost');
+  for(const y of [3,4,5,6]){
+    const last=y===6;
+    add(y,0,'',last?'Whole numbers and decimals':y===3?'Place value':'Whole numbers',
+      'place compare place compare round round place compare place round');
+    operations(y,last?2:1,[
+      'add addNear splitAdd splitAdd addNear splitAdd splitAdd splitAdd addNear splitAdd',
+      'subtract subNear exchange splitSub exchange splitSub splitSub exchange subNear splitSub',
+      'times times times mult mult mult mult mult mult mult',
+      'divide divide splitDivide splitDivide splitDivide splitDivide remain remain pack '+(y>=5?'offer':'pack')
+    ]);
+    if(y>=4)add(y,0,'factors','Factors and multiples','factor factor multiple factor multiple factor multiple factor multiple multiple');
+    if(y===3)add(y,3,'','Fractions','fraction fraction fraction equivalent equivalent fraction equivalent fraction fracSum fracSum');
+    if(y===4)add(y,2,'','Fractions and decimals','fraction equivalent equivalent fracSum fracSum decimal decimal decimal decAdd decSub');
+    if(y>=5){
+      add(y,last?1:2,'','Fractions','equivalent fracSum common common mixed mixed fracTimes fracTimes '+(last?'fracDivide fracDivide':'common fracTimes'));
+      add(y,last?1:2,'decimals','Decimal operations','decimal decAdd decSub decAdd decSub decTimes decTimes decDivide decTimes decDivide');
+      add(y,last?1:3,last?'percent':'','Percentages','percent percent percent discount discount change change reverse reverse reverse');
+      add(y,last?1:3,'ratio','Ratio and rates','ratio ratio ratio rate rate rate speed speed ways ways');
+      add(y,last?3:7,last?'':'algebra','Patterns and algebra','pattern pattern order order rule rule unknown unknown unknown rule');
+    }
+    if(last)add(y,0,'integers','Integers and coordinates','integer integer integer integer integer signed signed signed signed signed');
+    add(y,y===4?3:4,'','Measurement',y<5?'units units perimeter area perimeter area units perimeter area area':
+      'units perimeter area triArea triArea volume volume capacity capacity capacity');
+    add(y,y===3?6:y===4?4:5,'','Geometry',y===3?'sides sides grid grid grid turn turn turn grid grid':
+      y===4?'grid grid turn turn turn angle angle angle triangle triangle':
+      y===5?'turn grid grid angle triangle triangle triArea triArea triangle triangle':
+      'grid signed angle triangle triangle triArea triArea circle circle circle');
+    if(y<=4)add(y,5,'','Time and money','clock elapsed elapsed time time coins money money cost cost');
+    add(y,y===3?7:6,'','Data and chance',y<5?'votes graph graph graph graph chance chance graph chance chance':
+      'graph range range mean mean chance chance expected expected average');
+    add(y,7,y===3?'stories':'','Problem solving',y<=4?'both both story cost story cost remain pack cost pack':
+      'story cost scale scale rate speed pack ways ways '+(last?'reverse':'discount'));
+  }
+  window.mathsPath=year=>plans[year]||[];
+})();

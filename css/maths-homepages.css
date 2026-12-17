@@ -214,3 +214,4 @@ body.maths-homepage.orchard-home[data-maths-year="2"] {--maths-accent:#006859;--
 .orchard-home .orchard-welcome {background:#fff7e9}
 .orchard-home:not([data-maths-year="2"],[data-subject=reading],[data-subject=vocabulary]) .orchard-welcome {background:var(--maths-tone)}
 .orchard-home .orchard-operation b {font-size:12cqw}
+.sg-course-note {font:800 clamp(15px,1.5vw,19px)/1.5 Nunito,Arial,sans-serif;text-align:center;color:#075952;margin:-4px auto 18px}

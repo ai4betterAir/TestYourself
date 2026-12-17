@@ -392,6 +392,10 @@
   const currentIndex = () => mode==='test'?testOrder[positions.test]:(positions[mode]+rotation)%10+(mode==='practice'?10:0);
   const current = () => unit.questions[currentIndex()];
   function move(name, n=positions[name]) {
+    if(subject==='maths' && (name==='practice'||name==='test')){
+      location.assign('early-topic.html?year=1&subject=maths&lesson='+index+'&mode='+name);
+      return;
+    }
     positions[name]=n;
     mode=name;
     render();

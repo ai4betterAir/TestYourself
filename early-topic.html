@@ -5,15 +5,6 @@ html.preparing-section body{visibility:hidden!important}
 html.preparing-section::before{content:"Loading…";position:fixed;top:1.25rem;left:clamp(1rem,4vw,4rem);color:#355545;font:600 1rem system-ui}
 </style><script>
 document.documentElement.classList.add('preparing-section');
-(() => {
-  const q = new URLSearchParams(location.search);
-  if (q.get('year') !== 'K' || q.get('subject') !== 'maths' || !/^0*[0-5]$/.test(q.get('lesson'))) return;
-  const first = [1, 23, 29, 35, 40, 43][Number(q.get('lesson'))];
-  const target = new URL(first === 1 ? 'kindergarten-number-one.html' : 'kindergarten-maths.html?lesson=' + first, location.href);
-  const mode = q.get('mode');
-  if (['learn', 'practice', 'test'].includes(mode)) target.searchParams.set('mode', mode);
-  location.replace(target.href);
-})();
 window.addEventListener('load',()=>document.documentElement.classList.remove('preparing-section'),{once:true});
 </script>
 <meta charset="utf-8">
@@ -68,8 +59,9 @@ if (lesson) {
 <script src="js/kindy-bank.js?v=3"></script>
 <script src="js/topic-maths-config.js?v=20261118"></script>
 <script>
-if (window.TOPIC_MATHS && year !== '1') {
-  const mental = Number(year)>=2 && subject === 'maths';
+const pictureExtra = subject==='maths' && ['1','2'].includes(year) &&
+  params.get('pictures')==='1' && !['practice','test'].includes(params.get('mode'));
+if (lesson && subject==='maths' && !(year==='1' && pictureExtra)) {
   const style = href => {
     const css = document.createElement('link');
     css.rel = 'stylesheet';
@@ -82,22 +74,17 @@ if (window.TOPIC_MATHS && year !== '1') {
     js.onload = js.onerror = resolve;
     document.body.append(js);
   });
-  if (mental) {
     style('css/year1-pictures.css?v=6');
-    style('css/year2-mental.css?v=3');
+    style('css/year2-mental.css?v=4');
     window.topicLayoutReady = Promise.all([
       load('js/year2-mental-voice.js?v=1'),
-      Number(year)>=3 ? Promise.all(['maths-path','maths-methods','maths-guides','guide-voice'].map(name=>load('js/'+name+'.js?v=1'))) :
+      !pictureExtra ? Promise.all(['maths-path','maths-methods','maths-coach','maths-guides','guide-voice','spiral-voice','pilot-voice'].map(name=>load('js/'+name+'.js?v=2'))) :
       Number(params.get('lesson')) === 1 ? load('js/year2-mental-data.js?v=2') : Promise.all([
         load('js/year2-orchard-data.js?v=1'),
         load('js/year2-orchard-figures.js?v=1'),
         load('js/year2-orchard-voice.js?v=1')
       ])
-    ]).then(() => load('js/year2-mental.js?v=3'));
-  } else {
-    style('css/topic-addsub.css?v=20261118');
-    window.topicLayoutReady = load('js/topic-addsub.js?v=20261118');
-  }
+    ]).then(() => load('js/year2-mental.js?v=4'));
 }
 </script>
 <script>
@@ -123,7 +110,7 @@ if (window.TOPIC_MATHS && year !== '1') {
   const hub = !document.getElementById('lesson');
   const year = hub ? document.body.dataset.mathsYear : q.get('year');
   const subject = hub ? document.body.dataset.subject : q.get('subject');
-  if (year !== '1' || !['maths', 'english', 'reading'].includes(subject) || (hub && subject === 'reading')) return;
+  if ((subject==='maths'&&!pictureExtra) || year !== '1' || !['maths', 'english', 'reading'].includes(subject) || (hub && subject === 'reading')) return;
   const css = document.createElement('link');
   css.rel = 'stylesheet';
   css.href = 'css/year1-pictures.css?v=6';
@@ -138,7 +125,7 @@ if (window.TOPIC_MATHS && year !== '1') {
     window.topicLayoutReady,
     load('js/year1-questions.js?v=2'),
     load('js/year1-voice.js?v=2')
-  ]).then(() => load('js/year1-pictures.js?v=6'));
+  ]).then(() => load('js/year1-pictures.js?v=7'));
 })();
 </script>
 <script>

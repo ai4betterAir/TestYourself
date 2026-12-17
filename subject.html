@@ -66,10 +66,10 @@ window.addEventListener('load',()=>document.documentElement.classList.remove('pr
 </main>
 
 <footer class="as-public-footer"><div class="wrap footer-grid"><img src="assets/acorn-and-shine-logo-transparent.png?v=20261116-logo" alt="Acorn &amp; Shine"><nav><a href="index.html">Home</a><a href="learning.html">Learn</a><a href="selective.html">Selective</a><a href="about.html">About</a><a href="privacy.html">Privacy</a></nav></div></footer>
-<script src="js/maths-path.js?v=1"></script>
-<script src="js/maths-homepages.js?v=guided1"></script>
+<script src="js/maths-path.js?v=2"></script>
+<script src="js/maths-homepages.js?v=guided2"></script>
 <script src="js/k-path.js?v=songs1"></script>
-<script src="js/subject-hub.js?v=guided1"></script>
+<script src="js/subject-hub.js?v=guided2"></script>
 <script src="js/site-shell.js?v=20260927-account"></script>
 <script>
 (() => {
@@ -95,7 +95,7 @@ window.addEventListener('load',()=>document.documentElement.classList.remove('pr
   const hub = !document.getElementById('lesson');
   const year = hub ? document.body.dataset.mathsYear : q.get('year');
   const subject = hub ? document.body.dataset.subject : q.get('subject');
-  if (year !== '1' || !['maths', 'english', 'reading'].includes(subject) || (hub && subject === 'reading')) return;
+  if (year !== '1' || !['english', 'reading'].includes(subject) || (hub && subject === 'reading')) return;
   const css = document.createElement('link');
   css.rel = 'stylesheet';
   css.href = 'css/year1-pictures.css?v=6';
