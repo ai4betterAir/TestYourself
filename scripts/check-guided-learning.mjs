@@ -7,6 +7,7 @@ import vm from 'node:vm';
 const context = vm.createContext({window: {}});
 for (const name of ['design/year1', ...[
   'early-lessons', 'year23-lessons', 'year45-lessons', 'year6-lessons',
+  'year4-models','year4-guides','ridge-voice',
   'year3-models','year3-guides','canopy-voice',
   'year2-models','year2-guides','grove-voice',
   'year1-models','year1-guides','branches-voice',
@@ -16,10 +17,10 @@ for (const name of ['design/year1', ...[
   vm.runInContext(readFileSync(name + '.js', 'utf8'), context);
 }
 const { MathsGuide, mathsPath, GuideVoice, ReadersVoice, HintsVoice, LessonClues,
-  EarlyVoice, CanopyVoice, GroveVoice, BranchesVoice, SproutsVoice, SpiralVoice, PilotVoice, checkMathsEntry, kVoice } = context.window;
+  EarlyVoice, RidgeVoice, CanopyVoice, GroveVoice, BranchesVoice, SproutsVoice, SpiralVoice, PilotVoice, checkMathsEntry, kVoice } = context.window;
 const data = vm.runInContext('({K:kindergartenActivities,1:year1Topics,...year23Lessons,...year45Lessons,...year6Lessons})', context);
 let count = 0;
-for (const bank of [GuideVoice, ReadersVoice, HintsVoice, EarlyVoice, CanopyVoice, GroveVoice, BranchesVoice, SproutsVoice, SpiralVoice, PilotVoice]) {
+for (const bank of [GuideVoice, ReadersVoice, HintsVoice, EarlyVoice, RidgeVoice, CanopyVoice, GroveVoice, BranchesVoice, SproutsVoice, SpiralVoice, PilotVoice]) {
   const durations = bank.files.map(name => {
     const bytes = readFileSync('assets/guide-voice/' + name);
     const hash = createHash('sha256').update(bytes).digest('hex').slice(0,10);
@@ -66,7 +67,7 @@ for (const invalid of ['1/0','1,2','3..5','0x2','2+0','2.0001','1/2','',null]) {
   assert(!checkMathsEntry(invalid,'2'),String(invalid));
 }
 const signature=q=>q.prompt+'|'+q.visual;
-const banks=[CanopyVoice,GroveVoice,BranchesVoice,SproutsVoice,GuideVoice,SpiralVoice,PilotVoice];
+const banks=[RidgeVoice,CanopyVoice,GroveVoice,BranchesVoice,SproutsVoice,GuideVoice,SpiralVoice,PilotVoice];
 function validate(q,id){
   if('K12'.includes(id[0])){
     assert(!/^[-−]/.test(q.answer),id+' '+q.prompt);
@@ -239,10 +240,69 @@ mathsPath('3').forEach(({i,op,methods},topic)=>{
   });
 });
 assert.equal(YearThree.startingCheck().map(item=>item.q.answer).join(' '),'145 42');
+// Check the Year 4 models against worked answers independent of the generator.
+const yearFourAnswers=[
+  '32416|50602|60000|17|50890|26500|74000|100000|97500|99500',
+  '5900|12780|3455|9000|4815|22175|60000|24620|26424|325',
+  '4400|15120|4239|184|2516|7544|31725|53215|33250|47640',
+  '72|144|252|1248|9624|384|888|2380|2852|14688',
+  '24|100|108|216|527|5|169|28|13|306',
+  '6|42|8|Even|Yes · exact|5|12|24|12|2',
+  '3/5|6|7/4|2|13/5|8/7|8/8|3/4|45|70',
+  '0.40|0.37|0.06|0.50|0.05|2.80|1.77|6.43|2.33|2.65',
+  '245|3750|50|126|12|12|172|56|24|234',
+  '(6, 5)|(8, 4)|East|North|55|55|132|50|67|80',
+  '9:15|16:35|70|13:20|13:47|$7.85|$6.60|$14.50|6|$46.50',
+  '25|140|60|450|9|60|5/10|3/7|2/6|6/10',
+  '252|76|65|320|57|24|46|36|$288.75|583'
+];
+const {Y4Models,Y4Cues,YearFour}=context.window;
+assert.equal(YearFour.startingCheck().map(item=>item.q.answer).join(' '),'252 100');
+mathsPath('4').forEach(({i,op,methods},topic)=>{
+  const groups=MathsGuide('4',i,op).groups;
+  assert.equal(groups.map(group=>group[0].answer).join('|'),yearFourAnswers[topic]);
+  groups.forEach(([q,...practice],g)=>{
+    const [key,[a,b],prompt,...labels]=Y4Models[topic][g];
+    assert.equal(key,methods[g]);
+    assert.equal(q.narration,'ridge-'+topic+'-'+g);
+    assert.equal(q.prompt,prompt);
+    assert.equal(q.steps.map(s=>s.label).join('|'),labels.join('|'));
+    for(const item of [q,...practice]){
+      assert.equal(item.frames.length,4);
+      assert.equal(item.visual,item.frames[0]);
+      assert.equal(item.solved,item.frames[3]);
+      assert(RidgeVoice.ids[item.narration]);
+      if(item!==q){
+        const [,question,...steps]=Y4Cues[key];
+        assert.equal(item.prompt,question);
+        assert.equal(item.steps.map(s=>s.label).join('|'),steps.join('|'));
+      }
+    }
+    if(key==='rAddCol'||key==='rSubCol'){
+      const adding=key==='rAddCol';
+      const frames=q.activity.frames;
+      if(adding)assert(!q.visual.includes('<span>=</span>'));
+      for(const frame of frames.slice(adding?1:0)){
+        const band=frame.split('class="rf-band"')[adding?4:2];
+        const value=[...band.matchAll(/<b[^>]*>([0-9]+)<\/b>/g)].reduce((n,m)=>10*n+Number(m[1]),0);
+        assert.equal(value,adding?a+b:a,'An exchange changed the total');
+      }
+    }
+    if(key==='rSeat'&&g===5){
+      assert(q.solved.includes('240')&&q.solved.includes('144')&&q.solved.includes('384'));
+      assert(q.solved.includes('400 − 16'));
+    }
+    if(key==='rScale')assert(q.steps[2].label.startsWith('Nine books')&&q.solved.includes('9 per step'));
+    if(key==='rOrchard'){
+      assert.equal(practice[0].answer,'540');
+      assert(practice[0].solved.includes('576 − 36 = 540'));
+    }
+  });
+});
 let sections=0;
 for(const year of 'K123456'){
   const route=mathsPath(year);
-  assert.equal(route.length,[8,11,12,11,12,15,16]['K123456'.indexOf(year)]);
+  assert.equal(route.length,[8,11,12,11,13,15,16]['K123456'.indexOf(year)]);
   assert.equal(new Set(route.map(t=>t.href)).size,route.length);
   if(Number(year)>=2)assert.equal(route.filter(s=>['add','subtract','multiply','divide'].includes(s.op)).length,4);
   const taught=new Set();

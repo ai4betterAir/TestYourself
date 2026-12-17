@@ -1,0 +1,30 @@
+/* Year 4 uses the orchard stage, strips, controls and charts from year3-guides.css. */
+.mental.upper[data-year="4"] .mm-showcase {padding:0;gap:clamp(10px,1.5cqw,20px)}
+.mental.upper[data-year="4"] .mm-figure {gap:10px;color:#103557;font-weight:900}
+.mental.upper[data-year="4"] .mm-prompt {max-width:36em;text-wrap:balance}
+.mental.upper[data-year="4"] .mm-row {text-wrap:pretty}
+.rf-band {display:grid;align-items:stretch;grid-template-columns:.7em repeat(var(--w),minmax(0,1fr));gap:4px}
+.rf-band b {padding:.16em 0;border-radius:6px;background:#dceefc}
+.rf-band b:nth-child(even) {background:#d8f5e6}
+.rf-band:first-child b {font-size:.65em;color:#13527e}
+.rf-band b.rf-hot {background:#ffe09b;color:#713b00}
+.rf-band:nth-child(4) {border-top:3px solid #24425b;padding-top:5px}
+.tc-row:has(.tc-card:nth-child(5)) {font-size:clamp(15px,3.7cqw,29px);gap:1.2cqw}
+.tc-row:has(.tc-card:nth-child(5)) .tc-card {padding:.28em 0;flex:1}
+.tc-row:has(.tc-card:nth-child(5)) small {font-size:clamp(11px,2.8cqw,20px)}
+.tc-row>.tc-svg:only-child {max-width:clamp(158px,30cqw,262px)}
+.tc-card {max-width:100%;text-wrap:balance}
+.tc-row .tc-card:only-child {font-size:.93em}
+.tc-label:empty {display:none}
+.tc-label,.tc-table,.tc-strip,.tc-row,.tc-stage {min-width:0}
+.tc-draws {flex-wrap:wrap}
+.tc-draws i {flex:0 0 clamp(24px,4.3cqw,44px)}
+.tc-action {background:#e4f3ff;border-color:#8bbcd5;color:#124b76}
+.tc-action:hover {background:#cde9ff}
+@container (max-width:540px){
+  .tc-label {font-size:clamp(16px,4.7cqw,21px)}
+  .tc-table {font-size:clamp(18px,5.3cqw,26px)}
+  .tc-row:has(.tc-card:nth-child(3)) {font-size:clamp(14px,4cqw,20px)}
+  .tc-row .tc-card:nth-last-child(3),.tc-row .tc-card:nth-last-child(3)~.tc-card {padding:.3em .15em}
+  .tc-row:has(.tc-card:nth-child(5)) .tc-card {padding:.28em 0}
+}

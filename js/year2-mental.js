@@ -17,8 +17,8 @@
     for(const [key,clips] of Object.entries(extra.ids))ids[key]=clips.map(i=>i+base.tracks.length);
     return {ids,files:[...base.files,...extra.files],tracks:[...base.tracks,...extra.tracks.map(([f,s,l])=>[f+base.files.length,s,l])]};
   }
-  const coursePlayer=upper?({K:window.KPictures,1:window.YearOne,2:window.YearTwo,3:window.YearThree})[year]:null;
-  const bank=({K:window.SproutsVoice,1:window.BranchesVoice,2:window.GroveVoice,3:window.CanopyVoice})[year];
+  const coursePlayer=upper?({K:window.KPictures,1:window.YearOne,2:window.YearTwo,3:window.YearThree,4:window.YearFour})[year]:null;
+  const bank=({K:window.SproutsVoice,1:window.BranchesVoice,2:window.GroveVoice,3:window.CanopyVoice,4:window.RidgeVoice})[year];
   const voice=upper?(bank||narration(narration(window.GuideVoice,window.SpiralVoice),window.PilotVoice)):
     arithmetic?window.MentalVoice:window.OrchardVoice;
   const feedback=(window.MentalVoice?.feedback||[]).map(shared=>({shared}));
@@ -502,7 +502,7 @@
   }
   function correct(item){
     if(!item.typed)return item.picked===item.q.answer;
-    if(item.q.key==='decimal'&&item.picked?.includes('/'))return false;
+    if((item.q.key==='decimal'||item.q.key==='rDecimal')&&item.picked?.includes('/'))return false;
     return window.checkMathsEntry(item.picked,inputSpec(item.q.answer).value);
   }
   function answerInput(item,spec){
@@ -607,12 +607,12 @@
       line('mm-sum',missed?'Let’s try this together':'Ready for more!');
       const [topic,example,name]={
         K:[4,10,'Share nine apples'],1:[2,10,'Jump from 38 to 52'],
-        2:[1,6,'Exchange ten ones'],3:[4,8,'Pack the seedlings']
+        2:[1,6,'Exchange ten ones'],3:[4,8,'Pack the seedlings'],4:[3,6,'Count the seats']
       }[year];
       const route=missed?.url||window.mathsPath(year)[topic].href+'&example='+example;
       const controls=line('yp-buttons');
       button(controls,missed?.q.title||name,'yp-next',()=>location.assign(route));
-      button(controls,year==='K'?'Start counting':year==='3'?'Place value':'Build numbers','',()=>location.assign(window.mathsPath(year)[0].href));
+      button(controls,year==='K'?'Start counting':year==='3'||year==='4'?'Place value':'Build numbers','',()=>location.assign(window.mathsPath(year)[0].href));
       return;
     }
     const item=starter[startAt];

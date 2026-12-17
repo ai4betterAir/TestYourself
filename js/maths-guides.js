@@ -484,6 +484,8 @@
           y===1?window.YearOne.make(window.mathsPath('1').indexOf(course),key,g,rng,worked):
           y===2?window.YearTwo.make(window.mathsPath('2').indexOf(course),key,g,rng,worked):
           y===3?window.YearThree.make(window.mathsPath('3').indexOf(course),key,g,rng,worked):
+          y===4?window.YearFour.make(window.mathsPath('4').indexOf(course),key,g,rng,worked,
+            each===3&&j===1&&i===0?window.YearFour.independent[key]:null):
           build(y,key,g,rng,worked?course.op:null);
         const id=signature(q);
         if(seen.has(id))continue;

@@ -138,11 +138,33 @@ The [Year 3 course](https://acornandshine.com/subject.html?year=3&subject=maths)
 
 Keep [the narration scripts](js/year3-models.js) aligned with [the diagrams and solution steps](js/year3-guides.js). In numerical tests pupils type answers. The checker accepts equivalent fractions. Clock readings, coordinates, colours and directions use choices. Diagrams reveal the method after submission.
 
+## Year 4 Maths
+
+The [Year 4 course](https://acornandshine.com/subject.html?year=4&subject=maths) has 13 topics, 130 narrated examples and 260 practice tasks. Each test draws two questions per example in teaching order. The [starting check](https://acornandshine.com/early-topic.html?year=4&subject=maths&lesson=1&op=multiply&mode=check) asks for 36 × 7 and an estimate for 392 ÷ 4. Ask the learner to show a second way to make 252 and explain why the exact quotient is just below 100. The first missed response determines the suggested model. Two correct responses lead to the seating problem.
+
+| Topic | What to look for |
+| --- | --- |
+| Whole numbers | Build five-digit numbers with zeros. Cross 100,000 and find the lowest number that rounds to a target. |
+| Addition | Estimate first, exchange through columns and recover an unknown addend. |
+| Subtraction | Count up and compensate. Exchange through five places in 100,000 − 46,785 and check by adding back. |
+| Multiplication | Split both small and large products. In the [hall problem](https://acornandshine.com/early-topic.html?year=4&subject=maths&lesson=1&op=multiply&example=6), count six extra seats for each of 24 rows. Check 384 with 400 − 16. Extend to 306 × 48. |
+| Division | Keep a zero in the quotient. Distinguish complete groups from the vehicles needed. Compare 672 ÷ 24 and 685 ÷ 24 before sharing 7,344 by 24. |
+| Factors and multiples | Build arrays and test divisibility. Find a shared factor for kits or a shared multiple for events. |
+| Fractions | Count past one, change units on equal strips, combine parts and work backwards from a fraction to a whole. |
+| Decimals | Compare 0.5 with 0.45 using equal grids, round to tenths, add, exchange and find a missing amount. |
+| Measurement | Convert units. Cut a corner out of a rectangle and explain why its area changes while the perimeter stays the same. |
+| Geometry | Translate and reflect a point. Make turns and find missing angles in a line, a triangle and a full turn. |
+| Time and money | Use 24-hour times and calculate backwards. Include a single fee, keep within a budget and track a balance. |
+| Data and chance | Select a graph scale. Compare returning a counter with keeping it out of the bag. |
+| Problem solving | Draw equal parts, undo a sale and share costs. After [the row example](https://acornandshine.com/early-topic.html?year=4&subject=maths&lesson=7&example=4), select **Your turn** for 32 rows of 18 trees. Ask why 30 × 18 gives the same 540 as 576 − 36. |
+
+Keep the [spoken scripts](js/year4-models.js), [diagrams and calculations](js/year4-guides.js) and audio index aligned. The two-digit divisors, longer products and multi-step applications extend the main progression.
+
 ## Two upper-primary lesson trials
 
 - [Year 5 division](https://acornandshine.com/early-topic.html?year=5&subject=maths&lesson=1&op=divide&example=8) moves from arrays to a quotient with a zero in the tens place. Packing 1,253 items in twelves leaves 5 after filling 104 boxes. Transporting everything takes 105 boxes. In the final problem, 100 boxes of 12 fall short by 53 and 90 boxes of 14 leave 7 spaces.
 - [Year 6 percentages](https://acornandshine.com/early-topic.html?year=6&subject=maths&lesson=1&op=percent&example=10) moves from half a quantity to recovering a price after a discount. A payment of $208 after 35% off represents 65%. One percent is $3.20 and the original price is $320.
-- Each of these twenty models has its own spoken question and three spoken steps. Outside these trials, the 80 Kindergarten examples, the 110 Year 1 examples, the 120 Year 2 examples and the 110 Year 3 examples, models and new questions use reusable method narration with the current numbers and working on the screen.
+- Each of these twenty models has its own spoken question and three spoken steps. Outside these trials, the 80 Kindergarten examples, the 110 Year 1 examples, the 120 Year 2 examples, the 110 Year 3 examples and the 130 Year 4 examples, models and new questions use reusable method narration with the current numbers and working on the screen.
 
 ## Curriculum references and boundaries
 

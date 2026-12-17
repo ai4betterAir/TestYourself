@@ -57,7 +57,20 @@
   add(3,5,'','Time and money','tClock tClock tElapsed tFinish tElapsed tBegin tEstimate tSpend tCopies tBudget');
   add(3,7,'','Data and chance','tBar tBar tBarGap tBarSum tBarMissing tChance tLeast tTrial tTrialGap tTrialRest');
   add(3,7,'stories','Problem solving','tLost tBefore tBoth tFewer tSell tTeam tUndo tPair tBuyPacks tSurplus');
-  for(const y of [4,5,6]){
+  add(4,0,'','Whole numbers','rBuild rBuild rValue rRename rCompare rRound rRound rNext rLeast rBound');
+  add(4,1,'add','Addition','rAddPart rAddPart rAddNear rAddRound rAddCol rAddCol rAddCol rAddThree rAddMissing rAddLimit');
+  add(4,1,'subtract','Subtraction','rSubPart rSubPart rSubNear rSubGap rSubCol rSubCol rSubCol rSubCol rSubMissing rSubStart');
+  add(4,1,'multiply','Multiplication','rTimes rTimes rSplit rSplit rSplit rSeat rSeat rSeat rProduct rProduct');
+  add(4,1,'divide','Division','rDivide rEstimate rDivide rDivide rLong rRem rBus rAdjust rLeft rLong');
+  add(4,0,'factors','Factors and multiples','rFactor rMultiple rFactor rEven rRule rPairs rCommon rMeet rBundles rCycle');
+  add(4,2,'','Fractions','rLine rEqual rLine rWhole rMix rFracAdd rFracSub rGreater rOf rRecover');
+  add(4,2,'decimals','Decimals','rDecimal rDecimal rDecimal rDecCompare rDecPlace rDecRound rDecAdd rDecAdd rDecSub rDecGap');
+  add(4,3,'','Measurement','rMetres rKilos rPerim rArea rSide rWidth rCut rEdge rTiles rFence');
+  add(4,4,'','Geometry','rShift rMirror rTurn rTurn rAngle rStraight rStraight rTriangle rEqualAngle rAround');
+  add(4,5,'','Time and money','rClock rClock24 rElapsed rEnd rStart rSpend rChange rBill rBudget rLedger');
+  add(4,6,'','Data and chance','rGraph rGraph rGap rGraphTotal rScale rMissing rChance rReplace rKeep rSwap');
+  add(4,7,'','Problem solving','rDiff rPair rPacks rOrchard rReverse rUnknown rFractionLeft rRatio rTrip rSeats');
+  for(const y of [5,6]){
     const last=y===6;
     add(y,0,'',last?'Whole numbers and decimals':'Whole numbers',
       'place compare place compare round round place compare place round');
@@ -65,28 +78,23 @@
       'add addNear splitAdd splitAdd addNear splitAdd splitAdd splitAdd addNear splitAdd',
       'subtract subNear exchange splitSub exchange splitSub splitSub exchange subNear splitSub',
       'times times times mult mult mult mult mult mult mult',
-      'divide divide splitDivide splitDivide splitDivide splitDivide remain remain pack '+(y>=5?'offer':'pack')
+      'divide divide splitDivide splitDivide splitDivide splitDivide remain remain pack offer'
     ]);
-    if(y>=4)add(y,0,'factors','Factors and multiples','factor factor multiple factor multiple factor multiple factor multiple multiple');
-    if(y===4)add(y,2,'','Fractions and decimals','fraction equivalent equivalent fracSum fracSum decimal decimal decimal decAdd decSub');
-    if(y>=5){
-      add(y,last?1:2,'','Fractions','equivalent fracSum common common mixed mixed fracTimes fracTimes '+(last?'fracDivide fracDivide':'common fracTimes'));
-      add(y,last?1:2,'decimals','Decimal operations','decimal decAdd decSub decAdd decSub decTimes decTimes decDivide decTimes decDivide');
-      add(y,last?1:3,last?'percent':'','Percentages','percent percent percent discount discount change change reverse reverse reverse');
-      add(y,last?1:3,'ratio','Ratio and rates','ratio ratio ratio rate rate rate speed speed ways ways');
-      add(y,last?3:7,last?'':'algebra','Patterns and algebra','pattern pattern order order rule rule unknown unknown unknown rule');
-    }
+    add(y,0,'factors','Factors and multiples','factor factor multiple factor multiple factor multiple factor multiple multiple');
+    add(y,last?1:2,'','Fractions','equivalent fracSum common common mixed mixed fracTimes fracTimes '+(last?'fracDivide fracDivide':'common fracTimes'));
+    add(y,last?1:2,'decimals','Decimal operations','decimal decAdd decSub decAdd decSub decTimes decTimes decDivide decTimes decDivide');
+    add(y,last?1:3,last?'percent':'','Percentages','percent percent percent discount discount change change reverse reverse reverse');
+    add(y,last?1:3,'ratio','Ratio and rates','ratio ratio ratio rate rate rate speed speed ways ways');
+    add(y,last?3:7,last?'':'algebra','Patterns and algebra','pattern pattern order order rule rule unknown unknown unknown rule');
     if(last)add(y,0,'integers','Integers and coordinates','integer integer integer integer integer signed signed signed signed signed');
-    add(y,y===4?3:4,'','Measurement',y<5?'units units perimeter area perimeter area units perimeter area area':
+    add(y,4,'','Measurement',
       'units perimeter area triArea triArea volume volume capacity capacity capacity');
-    add(y,y===4?4:5,'','Geometry',
-      y===4?'grid grid turn turn turn angle angle angle triangle triangle':
+    add(y,5,'','Geometry',
       y===5?'turn grid grid angle triangle triangle triArea triArea triangle triangle':
       'grid signed angle triangle triangle triArea triArea circle circle circle');
-    if(y<=4)add(y,5,'','Time and money','clock elapsed elapsed time time coins money money cost cost');
-    add(y,6,'','Data and chance',y<5?'votes graph graph graph graph chance chance graph chance chance':
+    add(y,6,'','Data and chance',
       'graph range range mean mean chance chance expected expected average');
-    add(y,7,'','Problem solving',y<=4?'both both story cost story cost remain pack cost pack':
+    add(y,7,'','Problem solving',
       'story cost scale scale rate speed pack ways ways '+(last?'reverse':'discount'));
   }
   window.mathsPath=year=>plans[year]||[];
