@@ -1,0 +1,43 @@
+/* The worked-example disclosures share the Year 3 layout. Give the
+   prediction its own line so larger charts have room at tablet widths. */
+.exploring .xp .three-predict {
+  display:grid;grid-template-columns:minmax(0,1fr);gap:8px 24px;align-items:center;
+  margin:16px 0;padding:16px 20px 6px;border-left:5px solid #de951a;
+  border-radius:14px;background:#fff8e5;break-inside:avoid;
+}
+.exploring .xp .three-predict .think-body {min-width:0;grid-row:1}
+.exploring .xp .think-body strong {font-size:20px;margin:0}
+.exploring .xp .think-question {margin-top:10px;font-weight:850;overflow-wrap:anywhere}
+.exploring .xp .think-question .think-hint {margin-top:6px;font-size:16px;font-weight:650;color:#5d471c}
+.exploring .xp .three-predict .five-model {margin:0 auto;min-width:0;max-width:100%;padding:10px}
+.exploring .xp .three-predict .mg-tiles {margin:0;gap:4px;justify-content:center}
+.exploring .xp .three-predict .mg-tiles span {font-size:clamp(15px,4cqi,21px);padding:.24em .3em}
+.exploring .xp .three-predict .three-detail {grid-column:1/-1;border-top:1px solid #ecd59e;border-radius:0}
+.exploring .xp .three-predict .three-detail :is(span,b) {overflow-wrap:anywhere}
+.exploring .xp .three-predict .three-detail ol {margin:10px 0;gap:12px}
+.exploring .xp .three-predict .three-detail li {font-size:16px}
+.exploring .xp .three-detail li.xp-reading {outline-offset:0;outline:3px solid #bb6400;position:relative}
+.exploring .xp .three-detail li.xp-reading:before {background:#14395a;color:white}
+.exploring .xp :is(.xp-voice,.three-predict) button {min-height:44px}
+.exploring .xp article:has(.three-detail[open]) .xp-voice {margin-top:2px}
+@container(min-width:700px){
+  .exploring .xp .three-predict:has(.five-model) {grid-template-columns:minmax(0,1fr) minmax(0,1.12fr)}
+  .exploring .xp .three-predict:has(.five-model) .think-body {grid-column:2}
+  .exploring .xp .three-predict .five-model {grid-row:1;grid-column:1}
+}
+@container(max-width:670px){
+  .exploring .xp .three-predict {padding:12px 10px 4px}
+  .exploring .xp .three-predict .three-detail li {grid-template-columns:28px minmax(0,1fr);padding:10px;gap:6px}
+  .exploring .xp .three-predict li:before {grid-row:span 2;width:26px;height:26px}
+  .exploring .xp .three-predict .five-model .tc-row:has(.tc-card:nth-child(5)) {gap:2px}
+  .exploring .xp .three-predict .tc-card small {font-size:clamp(9px,2.8cqi,13px)}
+}
+@media print{
+  .exploring .xp .three-predict {margin:6px 0;padding:6px;gap:4px}
+  .exploring .xp .three-predict .five-model {padding:2px;max-width:300px}
+  .exploring .xp .three-predict .tc-svg {max-height:110px}
+  .exploring .xp .three-predict :is(.think-question,.think-question .think-hint,.think-body strong,.three-detail li) {font-size:10pt}
+  .exploring .xp .three-detail li.xp-reading {outline:none}
+}
+.exploring .xp .three-predict .think-accessible {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0}
+.exploring .xp .three-predict :is(.lit,.gold) {outline:2px solid #945800;outline-offset:0}

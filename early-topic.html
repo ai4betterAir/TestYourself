@@ -82,7 +82,8 @@ if (lesson && subject==='maths' && !(year==='1' && pictureExtra)) {
     if(['3','4','5','6'].includes(year))style('css/year6-explore.css?v=1');
     if(['3','4','5'].includes(year))style('css/year5-explore.css?v=1');
     if(year==='4')style('css/year4-explore.css?v=1');
-    if(year==='3')style('css/year3-explore.css?v=1');
+    if(['3','4','5','6'].includes(year))style('css/year3-explore.css?v=1');
+    if(['4','5','6'].includes(year))style('css/upper-explore.css?v=1');
     if(year==='K')style('css/kindergarten-pictures.css?v=1');
     if(year==='1'&&!pictureExtra)style('css/year1-guides.css?v=1');
     if(year==='2'&&!pictureExtra)style('css/year2-guides.css?v=1');
@@ -120,7 +121,7 @@ if (lesson && subject==='maths' && !(year==='1' && pictureExtra)) {
         load('js/year2-orchard-figures.js?v=1'),
         load('js/year2-orchard-voice.js?v=1')
       ])
-    ]).then(() => load('js/year2-mental.js?v=explore3456'));
+    ]).then(() => load('js/year2-mental.js?v=think456'));
 }
 </script>
 <script>

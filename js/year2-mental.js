@@ -201,14 +201,15 @@
           rows.reveal(count,step,id.stage?id:null);
           if(id.stage)finishStep=()=>rows.reveal(count,step);
         }
-        reading?.activate(i);
+        const startsAt=context.currentTime+(id.audioKey!==undefined ? .025 : .12);
+        reading?.activate(i,context,startsAt);
         row?.classList.add('speaking');
         source=context.createBufferSource();
         source.buffer=buffer;
         source.connect(context.destination);
         await new Promise(resolve=>{
           source.onended=resolve;
-          source.start(context.currentTime+(id.audioKey!==undefined ? .025 : .12),start/1000,length/1000);
+          source.start(startsAt,start/1000,length/1000);
         });
         if(token!==version)return;
         row?.classList.remove('speaking');
@@ -764,13 +765,17 @@
     panel.textContent='Loading Explore…';
     main.append(panel);
     try{
-      const {show}=await (year==='3'?import('./year3-explore.js?v=1')
-        :year==='4'?import('./year4-explore.js?v=1')
-        :year==='5'?import('./year5-explore.js?v=1'):import('./year6-explore.js?v=2'));
+      const [sheet,extra]=await Promise.all([
+        year==='3'?import('./year3-explore.js?v=1')
+          :year==='4'?import('./year4-explore.js?v=1')
+          :year==='5'?import('./year5-explore.js?v=1'):import('./year6-explore.js?v=2'),
+        year==='3'?null:import('./upper-explore.js?v=1')
+      ]);
       if(!panel.isConnected)return;
-      show({panel,title,topic:guide.route,voice,learn:currentUrl.href+'&mode=learn',play,stop,
+      sheet.show({panel,title,topic:guide.route,voice,learn:currentUrl.href+'&mode=learn',play,stop,
         question:key=>checkQuestion??=record(guide.explore(key)),
         onLearn:()=>move('learn')});
+      extra?.enhance({panel,guide,year,voice,play,stop,content:sheet.content});
     }catch(error){
       console.error(error);
       panel.textContent='Explore could not load. Select Explore to retry or open Learn.';
