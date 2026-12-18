@@ -25,6 +25,7 @@ export async function checkKnowledge(context,base){
      document.querySelector('#gk-writing').value='Notebook '+year;
      document.querySelector('[data-do=save]').click();
    },y);
+   await page.goto('about:blank'); // Leave the document so the next visit must restore the saved project.
    await visit(hub+'#project','#project');
    assert.equal(await page.inputValue('#gk-writing'),'Notebook '+y);
    const indices=await page.evaluate(()=>{
