@@ -13,7 +13,11 @@ function lessonTracks(t){
 }
 
 export function mount({topic,title,panel,models,esc,picture,listenButton,play,explain,learn}){
-  const lesson=topics[topic],area=lesson.scene==='room';
+  const local=models.explore;
+  const lessonId=local?.plans[topic][0]||topic;
+  const custom=local?.introductions[lessonId];
+  const lesson=custom||topics[lessonId],area=lesson.scene==='room';
+  const ruleFor=method=>local?.strategies[method]||rules[method];
   const methods=models.courses[topic].split(' ');
   const formula=text=>esc(text).replace(/\{([^;{}]+);([^{}]+)\}/g,
     '<span class="half"><span>$1</span><span>$2</span></span>');
@@ -21,9 +25,9 @@ export function mount({topic,title,panel,models,esc,picture,listenButton,play,ex
     perimeterarea:'What is area?',sel_perimeter_area:'Perimeter or area?',
     fractions:'What is a fraction?',angles:'Angles on a line and in a triangle',
     geometry:'How far has it turned?',sel_geometry:'Angles, perimeter and area'
-  }[topic]||'Explore '+title;
+  }[lessonId]||'Explore '+title;
   const card=method=>{
-    const r=rules[method];
+    const r=ruleFor(method);
     return `<article data-method="${method}">
       <h3>${esc(r.title)}</h3>
       <div class="xp-formula">${formula(r.formula)}</div>
@@ -63,7 +67,7 @@ export function mount({topic,title,panel,models,esc,picture,listenButton,play,ex
   get('.xp-print').onclick=()=>window.print();
   const controls=get('.xp-switch');
   function draw(i){
-    const f=figure(topic,lesson.scene,i);
+    const f=local?.interactive(lesson.scene,i)||figure(lessonId,lesson.scene,i);
     get('.xp-scene').innerHTML=`<svg class="xp-diagram" role="img" aria-label="${esc(f.description)}" viewBox="${f.viewBox}">${f.drawing}</svg>`;
     get('.xp-result').textContent=f.equation;
     if(!controls.childElementCount)f.choices.forEach((text,j)=>{
@@ -79,7 +83,7 @@ export function mount({topic,title,panel,models,esc,picture,listenButton,play,ex
       reset();targets[i].classList.add('xp-reading');
     },reset);
   }
-  narrate(get('.xp-intro'),lessonTracks(lesson),files,[get('.xp-lead'),get('.xp-story')]);
+  narrate(get('.xp-intro'),lessonTracks(lesson),custom?local.bank:files,[get('.xp-lead'),get('.xp-story')]);
   if(area)areaLab(get('.xp-content'));
   panel.querySelectorAll('.xp article').forEach((el,i)=>{
     el.insertAdjacentHTML('beforeend','<div class="xp-voice">'+listenButton()+'</div>');
@@ -87,7 +91,8 @@ export function mount({topic,title,panel,models,esc,picture,listenButton,play,ex
       const shape=topics[['rectShape','squareShape','triShape','circleShape'][i]];
       narrate(el,lessonTracks(shape),files,[el.querySelector('.formula'),el.querySelector('p')]);
     }else{
-      narrate(el,[examples[el.dataset.method]],recordings,[el.querySelector('.xp-example')]);
+      const example=local?.strategies[el.dataset.method]?.example;
+      narrate(el,[example||examples[el.dataset.method]],example?local.bank:recordings,[el.querySelector('.xp-example')]);
     }
   });
   if(area){
@@ -97,7 +102,7 @@ export function mount({topic,title,panel,models,esc,picture,listenButton,play,ex
 
   // Keep the question visible during retries. Use the same generator and
   // diagrams as Learn so every check belongs to the current topic.
-  const checkMethod={
+  const checkMethod=local?methods[0]:{
     number:'times',data:'chance',algebra:'solve',equations:'back',rate:'travel',
     geometry:'around',wordproblems:'pack',angles:'line',sel_estimation:'estimate',
     sel_fraction_sense:'equiv',sel_division:'pack',sel_factors:'prime',sel_percent:'profit',
@@ -109,7 +114,7 @@ export function mount({topic,title,panel,models,esc,picture,listenButton,play,ex
   const q=models.question(topic,checkMethod,37);
   explain(q,get('.xp-help'));
   const box=get('.challenge');
-  box.innerHTML=`<div class="label">Your turn · ${esc(rules[checkMethod].title)}</div>
+  box.innerHTML=`<div class="label">Your turn · ${esc(ruleFor(checkMethod).title)}</div>
     <h3>${esc(q.text)}</h3>${picture(q)}
     <div class="choices">${q.choices.map(a=>`<button aria-pressed="false">${esc(a)}</button>`).join('')}</div>
     <div id="reply" role="status"></div><div class="print">Answer &nbsp; ____________________</div>`;

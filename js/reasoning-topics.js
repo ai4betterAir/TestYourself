@@ -67,12 +67,12 @@ export const sections=[
 // match on a specific lesson more useful than a match on its section.
 const normalise=s=>s.toLowerCase().replace(/\b(and|the|of|in|a|to)\b/g,' ')
   .replace(/[^a-z0-9]+/g,' ').trim();
-export function catalogue(entries){
+export function catalogue(entries,groupsToUse=sections){
   const old=new Map(entries.map(([id,,name])=>[id,name]));
   old.set('sel_patterns','Patterns & Sequences');
   old.set('sel_probability','Probability problems');
   const index=new Map();
-  const groups=sections.map(([name,rows])=>({
+  const groups=groupsToUse.map(([name,rows])=>({
     name,rows:rows.map(([title,symbol,focus,keywords])=>{
       const lessons=Object.entries(focus).map(([id,label])=>({
         id,label,alias:normalise(old.get(id)||''),terms:normalise([label,old.get(id)].join(' '))

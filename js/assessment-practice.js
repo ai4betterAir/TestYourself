@@ -131,6 +131,21 @@ function qsa(sel){return [...document.querySelectorAll(sel)]}
 const requestedYear=new URLSearchParams(location.search).get('year')==='3'?'3':'5';
 const lockedMode=document.body.dataset.lockedMode==='naplan'?'naplan'+requestedYear:(document.body.dataset.lockedMode||'');
 if (lockedMode.startsWith('naplan')) document.querySelectorAll('.assessment-subject-strip a').forEach(a=>{const u=new URL(a.href,location.href);u.searchParams.set('year',requestedYear);a.href=u.href;});
+// Keep the Year 3, OC and standalone question banks on this runner.
+if(lockedMode==='naplan5'&&new URLSearchParams(location.search).get('bank')!=='original'){
+  const fallback=new URL(location.href);
+  fallback.searchParams.set('bank','original');
+  window.topicLayoutReady=Promise.all([
+    import('./naplan-five.js?v=1'),import('./reasoning-workspace.js?v=6')
+  ]).then(async ([course])=>{
+    document.querySelector('link[href*="assessment-practice.css"]')?.remove();
+    await window.openReasoning(buildPool('naplan5'),null,course);
+  }).catch(error=>{
+    console.error(error);
+    location.replace(fallback.href);
+  });
+  return;
+}
 const requestedView=new URLSearchParams(location.search).get('view')==='mock'?'mock':'practice';
 let mode=lockedMode||new URLSearchParams(location.search).get('mode')||'naplan';
 if(!configs[mode])mode=lockedMode||'naplan3';
