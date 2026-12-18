@@ -65,7 +65,7 @@ window.openReasoning=async function(entries,randomQuestion){
     find('aside p').hidden=!!find('a:not([hidden])',list);
   };
   try{
-    await Promise.all([loaded,import('./reasoning-models.js?v=1'),import('./reasoning-voice.js?v=1')]);
+    await Promise.all([loaded,import('./reasoning-models.js?v=2'),import('./reasoning-voice.js?v=1')]);
   }catch{
     panel.innerHTML='The lesson did not load. <a href="">Reload this page</a>';return;
   }
@@ -269,7 +269,7 @@ window.openReasoning=async function(entries,randomQuestion){
     // Retain the original mixed question banks alongside the new topic sets.
     for(let i=0;i<10;i++){
       const q=randomQuestion();
-      if(!q.text||!Array.isArray(q.choices))continue;
+      if(!q.text||q.image||!Array.isArray(q.choices))continue;
       const choices=[...new Set(q.choices.map(String))],answer=String(q.answer);
       if(choices.length!==4||!choices.includes(answer))continue;
       if(q.text.includes('first is on 10 March'))return models.question('sel_time','calendar',21);

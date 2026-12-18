@@ -57,6 +57,11 @@ for(const method of methods){
     assert.equal(new Set(q.choices.map(canonical)).size,4,JSON.stringify(q));
     assert.doesNotMatch(JSON.stringify(q),/undefined|Infinity|NaN|\d{6,}\.\d{8}/);
     if(q.diagram?.type==='bar')for(const [d,n] of q.diagram.rows)assert.ok(n>0&&n<=d);
+    if(method==='section'){
+      const [width,depth,height]=q.diagram.edges;
+      assert.ok(q.text.includes(`base ${width} cm by ${depth} cm and height ${height} cm`));
+      assert.equal(width*depth,+q.answer);
+    }
     if(method==='calendar'){
       const {start,gap}=q.diagram;
       let events=0;

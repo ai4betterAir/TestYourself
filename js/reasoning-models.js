@@ -317,7 +317,7 @@
         const l=-x,h=l+(a+b)*c;
         return [`A number line from ${l} to ${h} has ${a+b} equal intervals. Which number is ${a} intervals to the right of ${l}?`,l+a*c,`${h} − (${l}) = ${h-l}`,`${h-l} ÷ ${a+b} = ${c}`,`${l} + ${a} × ${c} = ${l+a*c}`];
       }
-      case 'section':return [`A rectangular prism has a base ${x} cm by ${c} cm and height ${a} cm. A slice is made parallel to the base. What is the cross-sectional area in cm²?`,x*c,'Base → rectangle',`${x} cm by ${c} cm`,`${x} × ${c} = ${x*c} cm²`];
+      case 'section':return [`A rectangular prism has a base ${x} cm by ${c} cm and height ${a} cm. A slice is made parallel to the base. What is the cross-sectional area in cm²?`,x*c,'Base → rectangle',`${x} cm by ${c} cm`,`${x} × ${c} = ${x*c} cm²`,{type:'prism',edges:[x,c,a]}];
       case 'paint':return [`A large cube is painted on all six sides, then cut into ${r**3} identical cubes, ${r} along each edge. How many small cubes have exactly two painted faces?`,12*(r-2),'12 edges, excluding corners',`${r} − 2 = ${r-2}`,`12 × ${r-2} = ${12*(r-2)}`];
       case 'binary':{
         const bits=x.toString(2),powers=seq(bits.length,i=>2**(bits.length-i-1));
@@ -335,7 +335,7 @@
     const [text,value,...rest]=build(method,n);
     const answer=String(value),steps=rest.slice(0,3),choices=options(answer,rest[4]);
     let diagram=rest[3];
-    if(['volume','surface','section','views','tank','paint'].includes(method)){
+    if(['volume','surface','views','tank','paint'].includes(method)){
       diagram={type:'prism',edges:method==='paint'?[5+n%17,5+n%17,5+n%17]:
         [12+n,n%9+2,n%7+3].map(k=>method==='tank'?10*k:k)};
     }
