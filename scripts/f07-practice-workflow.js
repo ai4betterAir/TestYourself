@@ -10,20 +10,22 @@ const browser=await engines[engine].launch({headless:true});
 const mock=`
 let owner=sessionStorage.getItem('f07-account')||'a';
 let role=sessionStorage.getItem('f07-role')==='denied'?null:'student';
-let listener;
+// The account menu and the practice hub subscribe to the same client.
+window.f07Clients=(window.f07Clients||0)+1;
+const listeners=new Set();
 const user=()=>owner?{id:owner}:null;
 window.f07CloudWrites=0;
 window.f07CloudReads=0;
 window.f07ChangeAccount=(value)=>{
  owner=value;sessionStorage.setItem('f07-account',value);
- listener?.(value?'SIGNED_IN':'SIGNED_OUT',value?{user:user()}:null);
+ for(const notify of listeners)notify(value?'SIGNED_IN':'SIGNED_OUT',value?{user:user()}:null);
 };
 window.f07Suspend=()=>{role=null;sessionStorage.setItem('f07-role','denied');window.dispatchEvent(new Event('focus'));};
 export const isSupabaseConfigured=true,showSetupNotice=()=>false,friendlyError=e=>e.message,formatDate=v=>String(v||'—');
 export const requireUser=async()=>user();
 export const getProfile=async id=>({id,role:'student',status:'active',full_name:id==='a'?'Sample Alpha':'Sample Beta',year_level:'2'});
 export const supabase={
- auth:{getUser:async()=>({data:{user:user()},error:null}),onAuthStateChange:fn=>{listener=fn;return {data:{subscription:{unsubscribe(){}}}};},signOut:async()=>{window.f07ChangeAccount('');return {error:null};}},
+ auth:{getUser:async()=>({data:{user:user()},error:null}),onAuthStateChange:fn=>{listeners.add(fn);return {data:{subscription:{unsubscribe(){listeners.delete(fn);}}}};},signOut:async()=>{window.f07ChangeAccount('');return {error:null};}},
  rpc:async(name)=>{if(name==='current_role')return {data:role,error:null};if(name==='practice_cloud_allowed')return {data:false,error:null};window.f07CloudWrites++;throw Error('Unexpected cloud write');},
  from:()=>{window.f07CloudReads++;throw Error('Unexpected cloud read');}
 };
@@ -75,6 +77,7 @@ try{
   await second.waitForFunction(()=>!localStorage.getItem('acorn-practice:a:session-a')&&!!localStorage.getItem('acorn-practice:b:session-b'));
   assert.equal(await first.locator('#practiceCheck').count(),0);
   await second.waitForFunction(()=>document.querySelector('#continuePractice')?.textContent.includes('Ready when you are'));
+  assert.equal(await second.evaluate(()=>window.f07Clients),1,'one account client per practice page');
   await second.evaluate(()=>window.f07ChangeAccount('b'));
   await second.waitForFunction(()=>document.querySelector('#practiceHub').hidden);
   await second.reload();

@@ -1,4 +1,4 @@
-import {supabase,getProfile} from './supabase-client.js?v=profile-setup-fix';
+import {supabase,getProfile} from './supabase-client.js?v=20260927';
 import {getHomeworkBank,subjects} from './homework-bank.js';
 import {practiceStore} from './student-practice-store.js?v=privacy-clear-20261213';
 import {progress,label,YEARS} from './student-practice-model.js';
