@@ -1,5 +1,7 @@
-"use strict";
+import { createTicOpponent, ticLine } from "./tic-strategy.js?v=1";
+
 (() => {
+  const ticOpponent = createTicOpponent();
   const $ = (id) => document.getElementById(id),
     query = new URLSearchParams(location.search);
   const year = /^[1-6]$/.test(query.get("year")) ? query.get("year") : "K";
@@ -756,10 +758,10 @@
       }
     }
   }
-  function local(m) {
+  function local(m, humanSide = 1) {
     reset();
     mode = m;
-    side = 1;
+    side = humanSide;
     let max = year === "K" || year === "1" ? 5 : Number(year) < 4 ? 10 : 30;
     deck = shuffle([1, 2, 3, 4, 5, 6, 1, 2, 3, 4, 5, 6]);
     state = {
@@ -775,8 +777,8 @@
     render();
   }
   function winner(b) {
-    const width = game === "tic" ? 3 : 7,
-      n = width === 3 ? 3 : 4;
+    if (game === "tic") return ticLine(b);
+    const width = 7, n = 4;
     for (let i = 0; i < b.length; i++)
       if (b[i])
         for (const [dx, dy] of [
@@ -796,6 +798,7 @@
   }
   function bot() {
     const { b, a, bNum } = state;
+    if (game === "tic") return ticOpponent(b, state.t);
     if (game === "race") return 0;
     if (game === "maths") return random(4) ? a + bNum : a + bNum + 1;
     const open = b
@@ -921,7 +924,7 @@
       table = $("table"),
       online = isOnline();
     const labels = ["Blue Rocket", "Orange Star"];
-    if (mode === "cpu") labels[1] = "Computer";
+    if (mode === "cpu") labels[2 - side] = "Computer";
     if (mode !== "local") labels[side - 1] = "You";
     $("kind").textContent = modes[mode];
     $("name").textContent = titles[game][0];
@@ -1024,9 +1027,15 @@
     $("after").replaceChildren();
     if (w) {
       if (online) button($("after"), "Play again", () => choose(game));
-      else button($("after"), "Play again", () => local(mode));
+      else if (game === "tic" && mode === "cpu") {
+        const nextSide = 3 - side;
+        $("help").textContent = nextSide === 1
+          ? "Next round, you start as X."
+          : "Next round, the computer starts. You play O.";
+        button($("after"), "Play again", () => local(mode, nextSide));
+      } else button($("after"), "Play again", () => local(mode));
       button($("after"), "All games", home);
-    } else if (mode === "cpu" && t === 2 && !s.miss)
+    } else if (mode === "cpu" && t !== side && !s.miss)
       timer = setTimeout(() => move(bot()), 850 + delay);
   }
   if (["race", "tic"].includes(query.get("game"))) choose(query.get("game"));
