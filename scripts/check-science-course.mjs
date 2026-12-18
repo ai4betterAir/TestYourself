@@ -95,6 +95,7 @@ export async function checkScience(context,base){
         el.dispatchEvent(new Event('change',{bubbles:true}));
         document.querySelector('[data-predict="1"]').click();
         document.querySelector('#sd-run').click();
+        if(!document.querySelector('#sd-result svg')||!document.querySelector('#sd-scene svg'))throw Error('Missing experiment drawing');
         if(!document.querySelector('#sd-result details')||document.querySelectorAll('.sd-track').length!==2)throw Error('Missing comparison');
         document.querySelector('#sd-result details').open=true;
       });
