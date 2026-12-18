@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 
 export async function checkScience(context,base){
+  const unique=new Set();
   const page=await context.newPage(),errors=[];
   page.setDefaultTimeout(8500);
   page.on('pageerror',e=>errors.push(e.message));
@@ -43,32 +44,33 @@ export async function checkScience(context,base){
         click('close');
       });
       await fit();
-    for(const mode of ['practice','test']){
-      await visit('science.html?year='+year+'&unit='+n+'&mode='+mode);
-      const size=await page.evaluate(test=>{
-        const click=k=>document.querySelector('[data-do="'+k+'"]').click();
-        const prompts=new Set();
-        for(let i=0;i<20;i++){
-          prompts.add(document.querySelector('#sc-lesson h2').textContent);
-          click('answer-1');
-          if(!!document.querySelector('.sc-result')===test)throw Error('Incorrect feedback timing');
-          if(!test&&document.querySelector('[data-do="retry"]')){
-            click('retry');click('answer-0');
-            if(document.querySelector('[data-do="retry"]'))throw Error('Retry failed');
+      for(const mode of ['practice','test']){
+        await visit('science.html?year='+year+'&unit='+n+'&mode='+mode);
+        const items=await page.evaluate(test=>{
+          const click=k=>document.querySelector('[data-do="'+k+'"]').click();
+          const prompts=new Set();
+          for(let i=0;i<20;i++){
+            prompts.add(document.querySelector('#sc-lesson h2').textContent);
+            click('answer-1');
+            if(!!document.querySelector('.sc-result')===test)throw Error('Incorrect feedback timing');
+            if(!test&&document.querySelector('[data-do="retry"]')){
+              click('retry');click('answer-0');
+              if(document.querySelector('[data-do="retry"]'))throw Error('Retry failed');
+            }
+            if(i===19)click('finish');
+            else {click('nextq');document.querySelector('[data-do="continue"]')?.click()}
           }
-          if(i===19)click('finish');
-          else {click('nextq');document.querySelector('[data-do="continue"]')?.click()}
-        }
-        click('q-0');
-        if(!document.querySelector('.sc-result'))throw Error('No feedback after submission');
-        return prompts.size;
-      },mode==='test');
-      if(mode==='practice')assert.equal(size,20);
-      await fit();
-    }
+          click('q-0');
+          if(!document.querySelector('.sc-result'))throw Error('No feedback after submission');
+          return [...prompts];
+        },mode==='test');
+        if(mode==='practice'){assert.equal(items.length,20);items.forEach(item=>unique.add(item))}
+        await fit();
+      }
     }
     console.log('Science '+year+' passed • eight units, 80 examples, printable guides, practice and test review');
   }
+  assert.equal(unique.size,1120,'Duplicate prompt in the K–6 practice bank');
   assert.deepEqual(errors,[]);
   await page.close();
 }

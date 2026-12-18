@@ -145,11 +145,21 @@ function diagram({p,side}){
 const extra=(window.SKILLUP_SCIENCE?.[year]||[]).concat(window.SKILLUP_SCIENCE_VISUALS?.enrich(year)||[])
   .filter(q=>window.ScienceRevision?.[year]?.[q.text]===number);
 const notebook=number+'.response';
+// Also retain the longer original investigations and the animated space player.
+const related={
+ '2-8':[5],'2-7':[6],'3-3':[1],'3-6':[2],'3-7':[3,4],'4-4':[1],'4-7':[3,6],
+ '4-8':[4],'5-1':[0],'5-5':[2],'5-6':[3,6],'6-6':[3,6],'K-3':[5]
+};
+const labLinks=(related[year+'-'+number]||[]).map(i=>link(
+  'early-topic.html?year='+year+'&subject=science&lesson='+i+'&v=studio1',
+  i===6?'Animated space lab →':'Original lab · '+bank.years[year][i][0][1]+' →'
+)).join('');
 function extension(){
   return '<details class="sc-card sc-extra" id="sc-extra"><summary>Try a challenge · '+(senior?'Explain your evidence':'Draw or tell')+'</summary>'+
     '<label for="sc-reason">'+html(unit.question)+'</label><textarea id="sc-reason" rows="3" maxlength="1400" placeholder="Write here or use your worksheet"></textarea>'+
     '<div class="sc-row">'+button('note','Save on this device')+'<span role="status" id="sc-status"></span></div>'+
     '<details class="sc-word"><summary>Compare with a sample answer</summary>'+html(unit.key)+'</details>'+
+    (labLinks?'<div class="sc-row">'+labLinks+'</div>':'')+
     (extra.length?'<h3>Extra revision · '+extra.length+'</h3><div id="sc-revision"></div>':'')+'</details>';
 }
 let revision=0,order=[],response=null;
@@ -171,6 +181,7 @@ if(mode!=='test'){
 }else $('[data-do="sheet"]').hidden=true;
 
 // Three settings per investigation. Preserve observed results as the child changes one condition.
+let workedOptions=[];
 let condition=0,idea=null,checked=false,revealed=false,record=new Set(),example=0,guess=null,shown=false;
 const key=year+'-'+number;
 const answer=i=>Number(unit.order[i]);
@@ -273,7 +284,7 @@ function meaning(){
   return '<details class="sc-word"><summary>Word check · What does '+html(unit.word.toLowerCase())+' mean?</summary>'+html(unit.meaning)+'</details>';
 }
 function learn(speak=true){
-  const ex=examples[example],p=ex.p,ids=ex.steps,choices=[p[3],p[5]];
+  const ex=examples[example],p=ex.p,ids=ex.steps,choices=workedOptions=shuffle([p[3],p[5]]);
   const reading=shown?[...ids]:[ids[0],0,...choices];
   show('<div class="sc-row"><small>LEARN · EXAMPLE '+(example+1)+' OF 10</small>'+(!senior?button('lab','Back to prediction'):'')+'</div>'+
     '<h2>'+html(p[1])+'</h2>'+voice(reading)+
@@ -285,7 +296,7 @@ function learn(speak=true){
     '<div class="sc-row sc-dots">'+array(10,i=>button('ex-'+i,String(i+1),'',choose(example,i)))+'</div>'+meaning(),speak);
 }
 
-// Each investigation supplies two predictions, a reverse question and a reasoning question.
+// Practise prediction, reverse inference, reasoning and checking claims.
 // A test mixes directions and challenges students to check one claim per investigation.
 function makeQuestions(test){
   const groups=pairs.map((p,i)=>{
@@ -300,7 +311,21 @@ function makeQuestions(test){
       ][kind];
       return {ex,kind,cue,correct,choices:shuffle([correct,wrong])};
     }
-    if(!test)return [make(a,0),make(b,0),make(a,1),make(b,2)];
+    if(!test){
+      // Revisit a shared example with a different reasoning task in later years.
+      const ref=unit.keys[i];
+      const prior=[...'K123456'].slice(0,'K123456'.indexOf(year))
+        .filter(y=>window.SciencePath[y].units.some(u=>u.keys.includes(ref))).length;
+      const claim=(ex,valid)=>{
+        const paired=valid?ex:ex===a?b:a;
+        return {...make(ex,3),cue:[ex.steps[0],paired.steps[1],3],correct:valid?4:5};
+      };
+      const both={...make(a,2),cue:[p[3],p[5],2]};
+      if(prior===2)return [claim(a,true),claim(b,false),both,{...make(b,2),cue:[p[2],p[3],p[4],p[5],2]}];
+      if(prior===1)return [claim(a,false),claim(b,true),make(b,1),make(a,2)];
+      const reverse=ref==='2g2'||ref==='5c1'?make(b,1):make(a,1);
+      return [make(a,0),make(b,0),reverse,make(b,2)];
+    }
     const mix=shuffle([a,a,b,b]);
     return mix.map(make);
   });
@@ -410,7 +435,7 @@ main.addEventListener('click',e=>{
     case 'previous':changeExample(example-1);break;
     case 'next':changeExample(example+1);break;
     case 'replay':changeExample(example);break;
-    case 'guess':guess=examples[example].p[i?5:3];shown=true;learn();break;
+    case 'guess':guess=workedOptions[i];shown=true;learn();break;
     case 'show':shown=true;learn();break;
     case 'answer':questions[at].pick=questions[at].choices[i];quiz(!testing);break;
     case 'prevq':at--;quiz();break;
