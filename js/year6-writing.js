@@ -292,7 +292,7 @@
     "Stay inside one character’s knowledge. Let an action show a feeling that the narrator never names.",
     "Choose what the girl notices first|Replay one exchange in her voice|End with her decision to return",
     "Keep the girl’s viewpoint|Echo two details from the story|Show a feeling through an action|Leave the discovery to the clerk",
-    "I folded the corners of the bag under my books. The paper inside could stay dry, even if the paper with all those little boxes had been no use at all.",
+    "I pulled the plastic bag over my schoolbag. In the rain, the ink on my hand was already running. I could still make out the first three letters of “oranges”.",
     "Make the reader understand why the clerk hesitated, even though the girl misreads the hesitation.");
 
   extend("Fiction and point of view", "Twin accounts", "Two seats, one promise", "two entries of 100–140 words", [18],
@@ -388,7 +388,7 @@
     "Lead with the consequence. Keep observations, official decisions and guesses separate.",
     "Choose the most newsworthy fact|Reconstruct the sequence|Finish with one unanswered question",
     "State the outcome early|Use both numbers accurately|Attribute the exact quotation|Avoid guessing who caused the problem",
-    "Eighty-four runners left the starting line on Saturday morning. By lunchtime the results sheet still had a blank space beside first place.",
+    "Officials declared no winner in the Harbour Fun Run after twelve of the eighty-four runners took a shorter route.",
     "Write a second opening for the runners’ newsletter. Explain one difference in emphasis.");
 
   extend("Journalism and public information", "Public notice", "Two doors to the same concert", "90–130 words", [],
@@ -532,7 +532,7 @@
     "Use timing, gesture and silence as evidence of a decision.",
     "Find the three looks|Stage a quick and a slow version|Compare the effect on both audiences",
     "Keep the order of the looks|Give playable directions|Distinguish the two audiences|Defend one interpretation",
-    "Kit reaches for the scissors, stops, then turns towards the jumping shadows. Hold the pause until one child laughs.",
+    "Kit studies the spot of light for two beats, glances at the scissors, then follows the dancing shadows with a slow turn of the head.",
     "Restage the moment with Kit’s back to the audience. Communicate the change through posture and sound.");
 
   extend("Scripts and staging", "Sports commentary", "A second take at the bend", "150–200 words plus a short note", [30],
@@ -552,7 +552,7 @@
     "Remove the most obvious clue. Strengthen the other two so that the solution is still fair.");
 
   extend("Scripts and staging", "Dramatic monologue", "Before the curtain rises", "170–230 words", [],
-    "A stage manager has just realised that the winning play used an idea suggested by someone whose name is missing from the programme. Write a monologue delivered in the minute before the prizes are announced. Let the speaker rehearse two possible actions and finally choose one.",
+    "A stage manager has just realised that the winning play used an idea suggested by someone whose name is missing from the programme. Write a monologue delivered in the two minutes before the prizes are announced. Let the speaker rehearse two possible actions and finally choose one.",
     "Use self-correction, a pause and a repeated phrase to show a mind changing.",
     "Give the speaker a reason to stay silent|Let an object prompt a memory|End with the first step of a decision",
     "Use one speaking voice|Show a genuine cost on each side|Make the deadline felt|End with an action the audience can recognise",
@@ -596,7 +596,7 @@
     "Organise paragraphs around shared ideas so the two texts stay in conversation.",
     "Define social risk in your own words|Pair two moments of public pressure|Weigh an objection before deciding",
     "Discuss both texts in each main paragraph|Use a short quotation from each|Explain one difference in narration|Respond to a rival judgement",
-    "The clerk can hear two boys laughing. Jo can already see the other teams at the finish. Both have an audience, even before anyone speaks.",
+    "The clerk hears two boys giggle. Jo can see the other teams at the finish. Both know that a small act of kindness could look ridiculous to someone watching.",
     "Remove the names from your opening paragraph. Make the contrast clear through actions alone, then restore the names where needed.");
 
   extend("Reasoning and synthesis", "Policy memo", "An award for a fair test", "260–340 words", [21, 23],
@@ -612,7 +612,7 @@
     "Order information by what a family needs to do first. Use punctuation to separate actions.",
     "Identify the two key times|Group time, place and equipment|Read the result as a busy parent",
     "Separate the two days|Retain both times and the gate|Correct spelling and sentence boundaries|Keep the spare towel optional",
-    "Please return the signed form by 3 pm on Wednesday. That gives us time to confirm the group before Friday’s swim.",
+    "Please return the signed form by 3 pm on Wednesday. On Friday, meet at the east gate at 8.20 am.",
     "Turn the edited notice into a 25-word reminder for families who have already returned their forms.",
     "The swimming groups is meeting at the east gate at 8.20 am on Friday bring goggles and a towel an extra towel is optional. Your signed form needs to be back by 3 pm on Wednesday before we go swimming on Friday and dont forget your water bottle.");
 

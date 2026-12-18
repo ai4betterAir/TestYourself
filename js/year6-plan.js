@@ -1,6 +1,6 @@
 import './year6-texts.js?v=1';
 import './year6-challenges.js?v=1';
-import './year6-writing.js?v=2';
+import './year6-writing.js?v=3';
 import './year6-language.js?v=1';
 import './year6-extension.js?v=1';
 import './year6-maths.js?v=1';
