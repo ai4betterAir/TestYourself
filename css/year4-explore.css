@@ -1,0 +1,11 @@
+/* Keep the Year 4 question legible on narrow screens and on the print sheet. */
+.exploring[data-year="4"] .five-model .tc-row {font-size:clamp(15px,3cqi,22px);flex-wrap:wrap}
+.exploring[data-year="4"] .five-model .tc-draws {width:100%;flex-wrap:wrap}
+.exploring[data-year="4"] .xp .choices button {min-height:44px}
+.exploring[data-year="4"] .xp .xp-switch button {min-height:44px}
+@media print{
+  .exploring[data-year="4"] .five-model {padding:4px;gap:4px;margin:4px auto}
+  .exploring[data-year="4"] .five-model .tc-svg {max-height:118px}
+  .exploring[data-year="4"] .five-model :is(.tc-label,.tc-row) {font-size:11pt}
+  .exploring[data-year="4"] .five-model .tc-draws i {flex-basis:24px}
+}

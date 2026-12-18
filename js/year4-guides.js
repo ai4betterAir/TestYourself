@@ -509,7 +509,7 @@
       }
       if(g===2){
         const packs=Math.ceil(a/b);
-        return show(packs*c,[mul(packs-1,b),mul(packs,b),mul(packs,c)],label('Need '+a+' pencils')+row(card(b+' per pack'),card('$'+c+' each')));
+        return show(packs*c,[mul(packs-1,b),mul(packs,b),mul(packs,c)],label('Need '+a+' pencils')+row(card(b+' pencils per pack'),card('$'+c+' per pack')));
       }
       if(g===3||g===9){
         const n=(a-c)*b-(e||0);

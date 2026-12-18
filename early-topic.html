@@ -79,8 +79,9 @@ if (lesson && subject==='maths' && !(year==='1' && pictureExtra)) {
   });
     style('css/year1-pictures.css?v=6');
     style('css/year2-mental.css?v=4');
-    if(year==='5'||year==='6')style('css/year6-explore.css?v=1');
-    if(year==='5')style('css/year5-explore.css?v=1');
+    if(['4','5','6'].includes(year))style('css/year6-explore.css?v=1');
+    if(year==='4'||year==='5')style('css/year5-explore.css?v=1');
+    if(year==='4')style('css/year4-explore.css?v=1');
     if(year==='K')style('css/kindergarten-pictures.css?v=1');
     if(year==='1'&&!pictureExtra)style('css/year1-guides.css?v=1');
     if(year==='2'&&!pictureExtra)style('css/year2-guides.css?v=1');
@@ -104,7 +105,7 @@ if (lesson && subject==='maths' && !(year==='1' && pictureExtra)) {
       : year==='K'
       ? ['maths-path','maths-guides','kindergarten-guides','kindergarten-pictures','sprouts-voice']
       : ['maths-path','maths-methods','maths-coach','maths-guides','guide-voice','spiral-voice','pilot-voice'];
-    const versions={'maths-path':9,'maths-guides':12,'year5-models':1,'year5-guides':3,'summit-voice':1,'year4-models':1,'year4-guides':3,'ridge-voice':1,'year3-models':1,'year3-guides':3,'canopy-voice':1,'year2-models':1,'year2-guides':3,'grove-voice':1,'year1-models':2,'year1-guides':2,'branches-voice':2,'kindergarten-guides':1,'kindergarten-pictures':2,'sprouts-voice':1};
+    const versions={'maths-path':9,'maths-guides':13,'year5-models':1,'year5-guides':3,'summit-voice':1,'year4-models':1,'year4-guides':4,'ridge-voice':1,'year3-models':1,'year3-guides':3,'canopy-voice':1,'year2-models':1,'year2-guides':3,'grove-voice':1,'year1-models':2,'year1-guides':2,'branches-voice':2,'kindergarten-guides':1,'kindergarten-pictures':2,'sprouts-voice':1};
     window.topicLayoutReady = Promise.all([
       year==='K' && load('js/k-path.js?v=toolbar1'),
       load('js/year2-mental-voice.js?v=1'),
@@ -118,7 +119,7 @@ if (lesson && subject==='maths' && !(year==='1' && pictureExtra)) {
         load('js/year2-orchard-figures.js?v=1'),
         load('js/year2-orchard-voice.js?v=1')
       ])
-    ]).then(() => load('js/year2-mental.js?v=explore56'));
+    ]).then(() => load('js/year2-mental.js?v=explore456'));
 }
 </script>
 <script>

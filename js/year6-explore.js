@@ -151,7 +151,8 @@ export function show({panel,title,topic,voice,learn,play,stop,question,onLearn},
   const {q,choices}=question(key);
   const models={
     courses:{[topic]:methods},
-    explore:{plans:course.plans,bank,introductions,strategies,interactive:(scene,i)=>course.interactive(scene,i,topic)},
+    explore:{plans:course.plans,...(course.content||{bank,introductions,strategies}),
+      interactive:(scene,i)=>course.interactive(scene,i,topic)},
     question:()=>({...q,text:q.prompt,choices,steps:q.steps.map(s=>s.sum)})
   };
   function narrate(host,tracks,files,activate,reset){
