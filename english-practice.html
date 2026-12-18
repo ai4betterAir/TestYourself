@@ -10,7 +10,19 @@
 <link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/english-course.css"><link rel="stylesheet" href="css/english-writing.css?v=w450">
 <link rel="manifest" href="site.webmanifest"><meta name="theme-color" content="#3767f0"><link rel="canonical" href="https://acornandshine.com/english-practice.html"><meta property="og:title" content="English Practice | Acorn &amp; Shine"><meta property="og:description" content="Acorn &amp; Shine English learning and practice for Years 1–6: reading, grammar, spelling and writing."><meta property="og:type" content="website"><link rel="apple-touch-icon" href="assets/acorn-and-shine-icon-192.png"><meta property="og:url" content="https://acornandshine.com/english-practice.html"><meta property="og:image" content="https://acornandshine.com/assets/homepage/hero.webp"><meta property="og:image:width" content="798"><meta property="og:image:height" content="388"><meta property="og:image:alt" content="Acorn &amp; Shine primary learning platform"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="English Practice | Acorn &amp; Shine"><meta name="twitter:description" content="Acorn &amp; Shine English learning and practice for Years 1–6: reading, grammar, spelling and writing."><meta name="twitter:image" content="https://acornandshine.com/assets/homepage/hero.webp"><link rel="stylesheet" href="css/site-viewport.css?v=1">
 <link rel="stylesheet" href="css/answer-results.css"><link rel="stylesheet" href="css/english-six.css"><link rel="stylesheet" href="css/mobile-navigation.css?v=20261212"><script defer src="js/mobile-navigation.js?v=20261212"></script>
-<style>#passageText,.passage-card p,#englishTestContext{white-space:pre-line}</style></head>
+<style>
+#lessonGrid {scroll-margin-top:90px}
+#writingSources details {margin:12px 0;background:#eef6ff;border-radius:14px;padding:16px}
+#writingSources summary {font-weight:900;color:#184876;cursor:pointer}
+#writingSources p,.passage-card .y6-passage,#englishTestContext.y6-passage {
+  white-space:pre-line;line-height:1.7;max-width:76ch;margin:1em auto;overflow-wrap:anywhere;
+}
+#englishTestContext.y6-passage {max-height:38vh;overflow:auto}
+.y6-table {border-collapse:collapse;width:100%;font-size:clamp(.8rem,2.5vw,1rem);margin:12px 0}
+.y6-table th,.y6-table td {padding:6px 3px;border:1px solid #c7d7e8;text-align:center}
+.y6-table th {background:#e0edf9;color:#1c4161}
+@media(max-width:540px){.english-workspace:has(#skillChoice) .workspace-head {flex-wrap:wrap}.english-workspace:has(#skillChoice) .workspace-head>div:first-child{flex-basis:100%}.passage-card:has(.y6-passage){padding:13px}}
+#passageText,.passage-card p,#englishTestContext{white-space:pre-line}</style></head>
 <body>
 <header class="course-header">
 <a class="course-logo" href="index.html"><img src="assets/acorn-and-shine-logo-transparent.png?v=20261116-logo" alt="Acorn &amp; Shine"></a>
@@ -44,7 +56,7 @@
 <div class="question-card"><div class="question-meta"><span id="quizCount"></span><b id="quizType"></b></div><h3 id="quizQuestion"></h3><div class="answers" id="quizAnswers"></div><div class="feedback" id="quizFeedback"></div><div class="coach"><b>💡 Acorn &amp; Shine Coach</b><p id="quizHint"></p></div><div class="actions"><button class="secondary" id="quizPrev">← Previous</button><button class="primary" id="quizNext">Next →</button></div></div>
 </div>
 <div id="writingActivity" hidden>
-<div class="writing-prompt writing-studio"><div class="writing-heading"><div><span id="writingType"></span><h3 id="writingTitle"></h3><p id="writingPrompt"></p></div><span class="writing-badge">Draft studio</span></div><div class="plan-grid" id="writingPlan"></div><details id="writingExample" hidden><summary>See an example</summary><p></p></details>
+<div class="writing-prompt writing-studio"><div class="writing-heading"><div><span id="writingType"></span><h3 id="writingTitle"></h3><p id="writingPrompt"></p></div><span class="writing-badge">Draft studio</span></div><div id="writingSources"></div><div class="plan-grid" id="writingPlan"></div><details id="writingExample" hidden><summary>See an example</summary><p></p></details>
 <div id="writingChallenge" hidden><b>Extra challenge</b><p></p></div>
 <div class="writing-editor-shell"><div class="editor-toolbar"><label class="writing-label" for="writingBox">Your draft</label><span><strong id="wordCount">0</strong> words <small id="wordGoal"></small></span></div><textarea id="writingBox" rows="14" placeholder="Start with your opening sentence…"></textarea><div class="writing-tools"><div><b>Editing checklist</b><div id="writingChecklist"></div></div><div class="writing-goal"><b>Writing goal</b><strong id="wordGoalCard">Writing target</strong><small>Use the plan above, then reread your work.</small></div></div></div><div class="writing-actions actions"><button class="secondary" id="clearWriting">Clear draft</button><button class="secondary" id="saveWriting">Save draft</button><button class="primary" id="sendWriting">Send to teacher and parent dashboard →</button></div><div class="writing-cloud-status" id="writingCloudStatus" aria-live="polite"></div><div class="feedback" id="writingFeedback"></div></div>
 </div>
@@ -53,7 +65,7 @@
 </section>
 </main>
 <footer><div class="footer-bottom"><span>© 2026 Acorn &amp; Shine</span><span>English · Learn · Practice · Improve</span></div></footer>
-<script src="js/english-data.js?v=e13-20261213"></script><script src="js/english-course.js?v=w250"></script><script src="js/english-course-expansion.js?v=e13-20261213"></script><script src="js/english4-topics.js?v=1"></script>
+<script src="js/english-data.js?v=e13-20261213"></script><script src="js/english-course.js?v=eng601"></script><script src="js/english-course-expansion.js?v=e13-20261213"></script><script src="js/english4-topics.js?v=1"></script>
 <script src="js/english2-topics.js?v=1"></script><script src="js/english4-bank.js?v=1"></script>
 <script src="js/english4-library.js?v=1"></script>
 <script src="js/english2-bank.js?v=1"></script>
@@ -61,8 +73,12 @@
 <script src="js/english2-library.js?v=1"></script>
 <script src="js/english4-writing.js?v=2"></script>
 <script src="js/english2-writing.js?v=1"></script>
-<script src="js/english-test.js?v=eng401"></script><script type="module" src="js/english-writing-save.js?v=w450"></script>
-<script src="js/english-six-question.js?v=e13-20261213"></script>
+<script src="js/year6-texts.js?v=1"></script>
+<script src="js/year6-writing.js?v=1"></script>
+<script src="js/year6-language.js?v=1"></script>
+<script src="js/year6-library.js?v=1"></script>
+<script src="js/english-test.js?v=eng601"></script><script type="module" src="js/english-writing-save.js?v=w450"></script>
+<script src="js/english-six-question.js?v=eng601"></script>
 <script>
 (() => {
   const link=document.createElement('a');
@@ -73,10 +89,10 @@
   link.style.cssText='font-weight:800;color:#134881;margin-bottom:12px';
   document.querySelector('.english-workspace').prepend(link,library);
   const sync=()=>{
-    link.hidden=!['2','4'].includes(grade);
+    link.hidden=!['2','4','6'].includes(grade);
     library.hidden=grade!=='2';
-    link.textContent='Year '+grade+' English · All 16 topics →';
-    link.href='subject.html?year='+encodeURIComponent(grade)+'&subject=english';
+    link.textContent=grade==='6'?'Year 6 · Weekly syllabus →':'Year '+grade+' English · All 16 topics →';
+    link.href='subject.html?year='+encodeURIComponent(grade)+'&subject=english'+(grade==='6'?'#year6-course':'');
   };
   document.querySelector('#gradeSelect').addEventListener('change',sync);
   sync();

@@ -7,14 +7,14 @@ export async function checkWritingStudio(localContext, base, year) {
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
     const url = base + '/english-practice.html?grade=' + year + '&skill=writing';
-    const firstNew = year === 2 ? 17 : 15;
+    const firstNew = {2:17,4:15,6:7}[year];
     await page.goto(url + '&activity=' + firstNew);
     assert.deepEqual(errors, []);
     const picker = page.locator('#writingChoice');
     assert.equal(await picker.count(), 1);
     assert.equal(await picker.inputValue(), String(firstNew - 1));
     assert.equal(await picker.locator('option').count(), 50);
-    assert.equal(await picker.locator('optgroup').count(), 7);
+    assert.equal(await picker.locator('optgroup').count(), year===6?10:7);
     for (const width of [360,768,1280]) {
       if (width !== 360) await page.goto(url);
       await page.setViewportSize({width,height:850});
@@ -34,8 +34,8 @@ export async function checkWritingStudio(localContext, base, year) {
           check(el('writingChecklist').children.length === 4, 'checklist ' + i);
           check(el('wordGoalCard').textContent === item.goal, 'goal ' + i);
           check(el('writingBox').dataset.lesson === String(i), 'draft key ' + i);
-          check(el('writingExample').hidden === (year === 4 && i < 14), 'example ' + i);
-          if (year === 2 || i >= 14) {
+          check(el('writingExample').hidden === (year === 4 && i < 14 || year === 6 && i < 6), 'example ' + i);
+          if (year === 2 || i >= (year===6?6:14)) {
             check(item.example && item.challenge && !el('writingChallenge').hidden, 'challenge ' + i);
             check(el('writingExample').querySelector('p').textContent === item.example, 'sample text ' + i);
             check(el('writingChallenge').querySelector('p').textContent === item.challenge, 'extension text ' + i);
@@ -69,12 +69,14 @@ export async function checkWritingStudio(localContext, base, year) {
     await page.click('[data-skill="reading"]');
     assert.equal(await picker.count(), 0);
     await page.click('[data-skill="writing"]');
+    await picker.selectOption('0');
     await draft.fill('Unsaved idea');
     await page.selectOption('#gradeSelect', year === 2 ? '4' : '2');
     assert.equal(await draft.inputValue(), '');
     assert.equal(await page.textContent('#completeCount'), '0/50');
     await draft.fill('Other year');
     await page.selectOption('#gradeSelect', String(year));
+    await picker.selectOption('0');
     assert.equal(await draft.inputValue(), 'Unsaved idea');
     await page.selectOption('#gradeSelect', '3');
     assert.equal(await picker.count(), 0);

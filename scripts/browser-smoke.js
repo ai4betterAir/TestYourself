@@ -39,7 +39,9 @@ async function visit(context, file) {
 const {checkEnglish2}=await import('./check-english2.mjs');
 await checkEnglish2(localContext,base);
 const {checkWritingStudio}=await import('./check-writing4.mjs');
-for (const year of [2,4]) await checkWritingStudio(localContext,base,year);
+for (const year of [2,4,6]) await checkWritingStudio(localContext,base,year);
+const {checkYear6}=await import('./check-year6-course.mjs');
+await checkYear6(localContext,base);
 
 const readingChecks=await localContext({viewport:{width:1280,height:880}});
 const {checkReading}=await import('./check-reading-explore.mjs');

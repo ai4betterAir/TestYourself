@@ -63,6 +63,13 @@
 
   function chooseQuestions(year) {
     const pools = questionPools(year);
+    if (String(year)==='6' && window.Year6Texts) {
+      // Keep each passage together. Reading eight unrelated texts would make the timer a speed test.
+      const reading = shuffle(window.Year6Texts).slice(0,2).flatMap(text =>
+        shuffle(pools.reading.filter(q=>q.context===text.p)).slice(0,4));
+      const language = shuffle([...shuffle(pools.grammar).slice(0,6), ...shuffle(pools.spelling).slice(0,6)]);
+      return [...reading,...language].map(q=>({...q,choices:shuffle(q.choices)}));
+    }
     return shuffle([
       ...shuffle(pools.reading).slice(0, 8),
       ...shuffle(pools.grammar).slice(0, 6),
@@ -87,6 +94,11 @@
     const context = element('englishTestContext');
     context.hidden = !question.context;
     context.textContent = question.context || '';
+    context.classList.remove('y6-passage');
+    if (String(grade)==='6' && question.context) {
+      window.renderYear6Text(context,question.context);
+      context.tabIndex=0;
+    }
     element('englishTestAnswers').innerHTML = question.choices.map((choice, choiceIndex) =>
       `<button type="button" data-choice="${choiceIndex}" class="${answers[index] === choiceIndex ? 'selected' : ''}">${safe(choice)}</button>`
     ).join('');

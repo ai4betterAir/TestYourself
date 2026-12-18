@@ -74,6 +74,15 @@ window.addEventListener('load',()=>document.documentElement.classList.remove('pr
 <script src="js/english4-topics.js?v=1"></script>
 <script src="js/english2-topics.js?v=1"></script>
 <script src="js/subject-hub.js?v=sc1"></script>
+<script>
+if (document.body.dataset.mathsYear==='6' && ['english','reading','maths'].includes(document.body.dataset.subject)) {
+  const planStyle=document.createElement('link');
+  planStyle.rel='stylesheet';
+  planStyle.href='css/year6-plan.css?v=1';
+  document.head.append(planStyle);
+  window.topicLayoutReady=import('./js/year6-plan.js?v=1');
+}
+</script>
 <script src="js/supabase-config.js"></script><script src="js/site-shell.js?v=shared46"></script>
 <script>
 (() => {

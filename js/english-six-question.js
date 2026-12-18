@@ -66,7 +66,8 @@
           if (correct) {
             score += 1;
             button.classList.add('correct');
-            feedback.textContent = type === 'reading' ? '✓ Correct — well read.' : '✓ Correct!';
+            feedback.textContent = grade==='6' && q.tip ? '✓ Correct! '+q.tip :
+              type === 'reading' ? '✓ Correct — well read.' : '✓ Correct!';
           } else {
             card.dataset.result='incorrect';
             button.classList.add('wrong');
@@ -113,6 +114,9 @@
     passage.innerHTML = `<span>YEAR ${grade} READING</span><h3></h3><p></p>`;
     passage.querySelector('h3').textContent = current.t;
     passage.querySelector('p').textContent = current.p;
+    if(grade==='6'&&current.group==='Close reading') {
+      window.renderYear6Text(passage.querySelector('p'),current.p);
+    }
     const help = document.createElement('p');
     help.className = 'batch-help';
     help.textContent = `Answer all ${current.qs.length} questions below. Select an answer, then press Check answer.`;
