@@ -16,7 +16,8 @@ window.ReasoningVoice={
     "reasoning-13-fc12ac5adc.mp3",
     "reasoning-14-c12d1fd64c.mp3",
     "reasoning-15-10e2d1de58.mp3",
-    "reasoning-16-e7cd0f58bd.mp3"
+    "reasoning-16-e7cd0f58bd.mp3",
+    "reasoning-17-decc1b1351.mp3"
   ],
   "methods": {
     "part": [
@@ -621,22 +622,22 @@ window.ReasoningVoice={
     ],
     "decimal": [
       [
-        "Line up the decimal points.",
-        4,
-        40414,
-        2074
+        "Write each decimal as a fraction with one hundred on the bottom.",
+        16,
+        46,
+        3183
       ],
       [
-        "Work in hundredths so every place matches.",
-        4,
-        42578,
-        2635
+        "Add the top numbers. Keep one hundred on the bottom.",
+        16,
+        3319,
+        3212
       ],
       [
-        "Change the total back to a decimal.",
-        4,
-        45303,
-        2177
+        "Divide the sum by one hundred to get the decimal answer.",
+        16,
+        6621,
+        3200
       ]
     ],
     "decsub": [
@@ -1957,6 +1958,29 @@ window.ReasoningVoice={
         15,
         48103,
         2795
+      ]
+    ]
+  },
+  "example": {
+    "question": "Calculate 5.37 + 0.61.",
+    "cues": [
+      [
+        "Five point three seven is five hundred and thirty-seven over one hundred. Zero point six one is sixty-one over one hundred.",
+        16,
+        9911,
+        6834
+      ],
+      [
+        "Add the top numbers. Five hundred and thirty-seven plus sixty-one equals five hundred and ninety-eight.",
+        16,
+        16836,
+        5478
+      ],
+      [
+        "Now divide the sum by one hundred. Move the decimal point two places to the left. We get five point nine eight.",
+        16,
+        22403,
+        6803
       ]
     ]
   }

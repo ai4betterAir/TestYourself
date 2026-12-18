@@ -33,7 +33,7 @@ window.openReasoning=async function(entries,randomQuestion){
   const crop=(rect,cls)=>`<svg class="${cls}" aria-hidden="true" viewBox="${rect}" preserveAspectRatio="xMidYMid slice" overflow="hidden"><image href="assets/exam-hubs/reasoning.webp" width="1536" height="1024"/></svg>`;
   const css=document.createElement('link');
   const loaded=new Promise(resolve=>{css.onload=css.onerror=resolve});
-  css.rel='stylesheet';css.href='css/reasoning.css?v=1';document.head.append(css);
+  css.rel='stylesheet';css.href='css/reasoning.css?v=3';document.head.append(css);
   document.title=title+' · Mathematical Reasoning | Acorn & Shine';
   document.body.classList.add('mr');
   const header=document.createElement('header'),main=document.createElement('main');
@@ -65,7 +65,7 @@ window.openReasoning=async function(entries,randomQuestion){
     find('aside p').hidden=!!find('a:not([hidden])',list);
   };
   try{
-    await Promise.all([loaded,import('./reasoning-models.js?v=2'),import('./reasoning-voice.js?v=1')]);
+    await Promise.all([loaded,import('./reasoning-models.js?v=2'),import('./reasoning-voice.js?v=3')]);
   }catch{
     panel.innerHTML='The lesson did not load. <a href="">Reload this page</a>';return;
   }
@@ -81,22 +81,20 @@ window.openReasoning=async function(entries,randomQuestion){
   }
   centre();side.ontoggle=()=>{if(side.open)centre()};
   const models=window.ReasoningModels,voice=window.ReasoningVoice;
-  const cues=q=>voice.methods[q.method];
+  const cues=q=>q.method==='decimal'&&q.text===voice.example.question?voice.example.cues:voice.methods[q.method];
+  const instructions=q=>voice.methods[q.method];
   const label=q=>names.get(q.id);
   let playing=null;
   const cache=new Map();
   function stop(){
+    const btn=playing?.button;
     playing=null;
-    const btn=find('.mr-listen');
     if(btn){btn.innerHTML=icon('listen')+' Listen';btn.setAttribute('aria-label','Listen to Masrur')}
   }
-  function highlight(i){
-
-    all('.mr-step').forEach((node,j)=>node.setAttribute('aria-pressed',String(i===j)));
-    all('.mr-strip').forEach((node,j,L)=>node.classList.toggle('emphasis',L.length===1||j===(i===0?0:1)));
-    const live=find('.mr-live');
-    if(live)live.textContent=all('.mr-eq')[i].textContent;
-    const bars=find('.mr-bars');
+  function highlight(host,i){
+    all('.mr-step',host).forEach((node,j)=>node.setAttribute('aria-pressed',String(i===j)));
+    all('.mr-strip',host).forEach((node,j,L)=>node.classList.toggle('emphasis',L.length===1||j===(i===0?0:1)));
+    const bars=find('.mr-bars',host);
     if(bars)bars.dataset.step=i;
   }
   // Decode the same-origin audio once, then schedule exact offsets. Abandon
@@ -106,15 +104,17 @@ window.openReasoning=async function(entries,randomQuestion){
     if(source){source.stop();source=null}
     stop();
   }
-  async function speak(q,from=0,one=false){
-    silence();const token={};playing=token;
-    const button=find('.mr-listen');
+  async function speak(q,host,from=0,one=false){
+    silence();
+    const button=find('.mr-listen',host);
+    const token={host,button};playing=token;
+    find('.mr-audio-note',host).textContent='';
     button.textContent='■  Stop';button.setAttribute('aria-label','Stop narration');
     try{
       context??=new AudioContext();await context.resume();
       for(let i=from;i<(one?from+1:3);i++){
         if(playing!==token)return;
-        highlight(i);
+        highlight(host,i);
         const [,file,start,duration]=cues(q)[i];
         if(!cache.has(file)){
           const response=await fetch('assets/guide-voice/'+voice.files[file]);
@@ -132,7 +132,7 @@ window.openReasoning=async function(entries,randomQuestion){
       }
       stop();
     }catch{
-      if(playing===token){silence();find('.mr-audio-note').textContent='Audio unavailable. Try Listen again.'}
+      if(playing===token){silence();find('.mr-audio-note',host).textContent='Audio unavailable. Try Listen again.'}
     }
   }
   window.addEventListener('pagehide',silence);
@@ -170,16 +170,29 @@ window.openReasoning=async function(entries,randomQuestion){
     if(type==='calendar'&&worked)return '<div class="mr-days">'+Array.from({length:Math.floor((31-start)/gap)+1},(_,i)=>`<b>${start+i*gap}</b>`).join('')+'</div>';
     return '';
   }
+  // The question stays in the DOM throughout playback. A single control
+  // pairs each calculation with its explanation, including on small screens.
   function teaching(q){
-    return `<div class="mr-model">${picture(q,true)}<div class="mr-live"></div></div>
-      <div class="mr-steps">${cues(q).map(([cue],i)=>`<button class="mr-step" aria-label="Play step ${i+1}. ${esc(cue)}"><b>${i+1}</b><span>${esc(cue)}</span><strong class="mr-eq">${esc(q.steps[i])}</strong></button>`).join('')}</div>
-      <div class="mr-result">Answer &nbsp; <strong>${esc(q.answer)}</strong></div>`;
+    const diagram=picture(q,true);
+    return `<div class="mr-solution">
+      <h3>${esc(q.text)}</h3>
+      ${diagram?`<div class="mr-model">${diagram}</div>`:''}
+      <div class="mr-steps">${instructions(q).map(([cue],i)=>`
+        <button type="button" class="mr-step" aria-label="Play step ${i+1}. ${esc(q.steps[i])}. ${esc(cue)}">
+          <span class="mr-workline"><span class="mr-arrow">${icon('next')}</span>
+            <strong class="mr-eq"><span>${esc(q.steps[i]).split('   ·   ').join('<br>')}</span></strong>
+          </span>
+          <span class="mr-instruction"><b>${i+1}</b><span>${esc(cue)}</span></span>
+        </button>`).join('')}</div>
+      <div class="mr-result">Answer &nbsp; <strong>${esc(q.answer)}</strong></div>
+    </div>`;
   }
   function listenButton(){return '<button class="mr-listen" aria-label="Listen to Masrur">'+icon('listen')+' Listen</button><small class="mr-audio-note" role="status"></small>'}
-  function bindSteps(q){
-    highlight(0);
-    find('.mr-listen').onclick=()=>playing?silence():speak(q);
-    all('.mr-step').forEach((btn,i)=>btn.onclick=()=>speak(q,i,true));
+  function bindSteps(q,host=panel){
+    highlight(host,0);
+    find('.mr-listen',host).onclick=()=>playing?.host===host?silence():speak(q,host);
+    all('.mr-step',host).forEach((btn,i)=>btn.onclick=()=>speak(q,host,i,true));
+    if(host.matches('details'))host.ontoggle=()=>{if(!host.open&&playing?.host===host)silence()};
   }
   function reset(){
     silence();extra.replaceChildren();panel.replaceChildren();
@@ -195,7 +208,7 @@ window.openReasoning=async function(entries,randomQuestion){
       reset();
       const q=examples[at];
       panel.innerHTML=`<div class="mr-row"><select aria-label="Worked example">${examples.map((_,i)=>`<option ${at===i?'selected':''}>Example ${i+1} of ${examples.length}</option>`).join('')}</select>${progress(at,examples.length)}${listenButton()}</div>
-        <h3>${esc(q.text)}</h3>${teaching(q)}`+
+        ${teaching(q)}`+
         actions(button('prev','Back'),`<a class="gold" href="${url(topic,'practice')}">Practise ${esc(title)}</a>`,button('next',at===examples.length-1?'Start again ↻':'Next example','navy'));
       find('select',panel).onchange=e=>{at=e.target.selectedIndex;show()};
       find('#prev').disabled=!at;find('#prev').onclick=()=>{at--;show()};
@@ -234,11 +247,13 @@ window.openReasoning=async function(entries,randomQuestion){
     silence();
     const dlg=document.createElement('dialog');dlg.className='mr-dialog';
     dlg.innerHTML='<button autofocus>Close</button><h2>Saved on this device</h2>'+
-      (saved.length?saved.map(q=>`<details><summary>${esc(label(q))} · ${esc(q.text)}</summary>${picture(q,true)}<p>${esc((q.steps||[q.reason]).join(' → '))}</p><strong>Answer &nbsp; ${esc(q.answer)}</strong><a href="${url(q.id,'learn')}">Learn this topic →</a><button>Remove</button></details>`).join(''):'<p>Use the bookmark beside a practice question to save it here.</p>');
-    document.body.append(dlg);dlg.onclose=()=>dlg.remove();find('button',dlg).onclick=()=>dlg.close();
-    all('details button',dlg).forEach((btn,i)=>{
-      const row=saved[i];
+      (saved.length?saved.map(q=>`<details><summary>${esc(label(q))} · ${esc(q.text)}</summary>${q.method?`<div class="mr-row">${listenButton()}</div>${teaching(q)}`:`<p>${esc(q.reason||'')}</p><strong>Answer &nbsp; ${esc(q.answer)}</strong>`}<a href="${url(q.id,'learn')}">Learn this topic →</a><button>Remove</button></details>`).join(''):'<p>Use the bookmark beside a practice question to save it here.</p>');
+    document.body.append(dlg);dlg.onclose=()=>{if(dlg.contains(playing?.button))silence();dlg.remove()};find('button',dlg).onclick=()=>dlg.close();
+    all('details',dlg).forEach((host,i)=>{
+      const row=saved[i],btn=find(':scope > button',host);
+      if(row.method)bindSteps(row,host);
       btn.onclick=()=>{
+        if(playing?.host===host)silence();
         if(find('#saveQ')&&current&&key(current)===key(row))find('#saveQ').click();
         else{
           saved=saved.filter(q=>key(q)!==key(row));
@@ -301,7 +316,7 @@ window.openReasoning=async function(entries,randomQuestion){
       bookmark(q);
       const check=find('#check'),next=find('#next'),feedback=find('.mr-feedback'),hint=find('#hint'),note=find('.mr-hint');
       next.disabled=!mixed;
-      note.textContent=q.method?cues(q)[0][0]:q.hint||'Identify the known amounts and the missing value.';
+      note.textContent=q.method?instructions(q)[0][0]:q.hint||'Identify the known amounts and the missing value.';
       hint.setAttribute('aria-expanded','false');
       hint.onclick=()=>{
         note.hidden=!note.hidden;hint.innerHTML=icon('hint')+(note.hidden?' Show hint':' Hide hint');
@@ -324,9 +339,13 @@ window.openReasoning=async function(entries,randomQuestion){
         const box=find('.mr-explain');
         if(q.method){
           box.innerHTML=`<div class="mr-row"><b>How it works</b>${listenButton()}</div>${teaching(q)}`;
-          bindSteps(q);if(!ok)speak(q);
+          bindSteps(q,box);
+          if(!ok){
+            box.scrollIntoView({block:box.offsetHeight>innerHeight?'start':'nearest'});
+            speak(q,box);
+          }
         }else box.textContent=q.reason||'';
-        if(!ok)feedback.scrollIntoView({block:'nearest'});
+        if(!ok&&!q.method)feedback.scrollIntoView({block:'nearest'});
       };
       next.onclick=()=>{
         if(!mixed&&++at===20){
@@ -388,8 +407,9 @@ window.openReasoning=async function(entries,randomQuestion){
       try{localStorage.setItem('skillup-selective-math-last',JSON.stringify({score,total:count,pct:Math.round(score/count*100),date:new Date().toISOString(),topic}))}catch{}
       panel.innerHTML=`<div class="mr-row"><b>${expired?'Time’s up · ':''}${score} of ${count} correct</b>${button('retryMock','Another test','navy')}</div>
         ${items.map((q,i)=>`<details class="mr-review"><summary>${i+1}. ${correct(q,i)?'Correct':picks[i]<0?'Unanswered':'Incorrect'} · ${esc(label(q))}</summary>
-        <h3>${esc(q.text)}</h3><p>Your answer &nbsp; ${esc(q.choices[picks[i]]??'—')}</p>${picture(q,true)}
-        ${q.steps.map((s,j)=>`<p>${esc(cues(q)[j][0])} <strong>${esc(s)}</strong></p>`).join('')}<strong>Answer &nbsp; ${esc(q.answer)}</strong></details>`).join('')}`;
+        <div class="mr-row"><b>Your answer &nbsp; ${esc(q.choices[picks[i]]??'—')}</b>${listenButton()}</div>
+        ${teaching(q)}</details>`).join('')}`;
+      all('.mr-review',panel).forEach((host,i)=>bindSteps(items[i],host));
       find('#retryMock').onclick=intro;
     }
     window.addEventListener('beforeunload',e=>{if(active){e.preventDefault();e.returnValue=''}});

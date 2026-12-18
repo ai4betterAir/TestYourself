@@ -23,6 +23,11 @@ const duration=voice.files.map(file=>{
   assert.ok(file.endsWith('-'+createHash('sha256').update(data).digest('hex').slice(0,10)+'.mp3'));
   return data.length/5;
 });
+const firstDecimal=models.set('decimals','learn')[0];
+assert.equal(firstDecimal.text,voice.example.question);
+assert.deepEqual([...firstDecimal.steps],['537/100 + 61/100','537 + 61 = 598','598 ÷ 100 = 5.98']);
+assert.equal(voice.example.cues.length,3);
+for(const [text,f,start,len] of voice.example.cues)assert.ok(text&&start>=0&&len>200&&start+len<duration[f],text);
 const methods=new Set();
 let total=0;
 const canonical=s=>{
