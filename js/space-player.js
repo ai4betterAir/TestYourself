@@ -12,7 +12,7 @@
     lunar:'How much of the Moon is in shadow?',distinguish:'Is it a phase or an eclipse?'
   };
   function title(pair){
-    return prompts[pair[0]]||pair[1];
+    return window.ScienceStudio?.title(pair)||prompts[pair[0]]||pair[1];
   }
   function create(scene,pair,side,entries,callbacks){
     const node=document.createElement('div');
@@ -30,7 +30,7 @@
     const get=s=>node.querySelector(s);
     const canvas=get('canvas'),slider=get('input'),toggle=get('.space-toggle'),speed=get('select');
     canvas.setAttribute('aria-label',entries.map(e=>e.node.innerText.replace(/^\d+\s*/,'')).join(' '));
-    const sceneView=window.SpaceScenes.mount(canvas,pair,side);
+    const sceneView=mount(canvas,pair,side);
     const lengths=entries.map(e=>window.ScienceLessons.tracks[e.id][2]);
     const marks=[0,lengths[0],lengths[0]+lengths[1],lengths.reduce((x,y)=>x+y)];
     const total=marks[3];
@@ -125,5 +125,9 @@
       dispose(){disposed=true;freeze();sceneView.dispose();}
     };
   }
-  window.SpacePlayer={title,create};
+  function renderer(pair){
+    return [window.ScienceStudio,window.SpaceScenes].find(view=>view?.has(pair));
+  }
+  function mount(canvas,pair,side){return renderer(pair).mount(canvas,pair,side);}
+  window.SpacePlayer={title,create,mount,supports:pair=>!!renderer(pair)};
 })();

@@ -92,7 +92,7 @@
   find('.lab-tag').textContent=lesson.title;
   let player=null;
   const previews=[];
-  const space=pair=>window.SpacePlayer&&window.SpaceScenes?.has(pair);
+  const space=pair=>window.SpacePlayer?.supports(pair);
   let context,source,version=0,auto=false,muted=false,playlist=[];
   const buffers=new Map();
   const clip=id=>{
@@ -303,7 +303,7 @@
         node.prepend(picture);
         if(space(pair)){
           const canvas=make('canvas','',null,picture);
-          const preview=window.SpaceScenes.mount(canvas,pair,side);
+          const preview=window.SpacePlayer.mount(canvas,pair,side);
           previews.push(preview);
           preview.draw(1);
         }else{

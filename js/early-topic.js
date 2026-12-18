@@ -64,7 +64,7 @@ function earlyTopicPage(year, subject, index) {
   const nextTitle=year==='K'?rows[nextIndex][0]:rows[nextIndex].title;
   function route(i) {
 
-    return 'early-topic.html?year='+year+'&subject='+subject+'&lesson='+i+(subject==='science'?'&v=space1':'');
+    return 'early-topic.html?year='+year+'&subject='+subject+'&lesson='+i+(subject==='science'?'&v=studio1':'');
   }
   const sectionLabel=subject==='reading'?'Read together':subject==='science'?'Look closely':subject==='maths'?'Work it out':'Explore together';
   const [tint,ink]=colours[subject];
