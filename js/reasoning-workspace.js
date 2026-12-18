@@ -126,7 +126,8 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
   }catch{
     panel.innerHTML='The lesson did not load. <a href="">Reload this page</a>';return;
   }
-  if(profile)await import('./mobile-navigation.js?v=numeracy5');
+  // This view replaces the original header, including its menu button.
+  await import('./mobile-navigation.js?v=numeracy5');
   function drawMenu(){
     const menu=find('.as-menu-trigger');
     if(menu && !menu.querySelector('svg'))menu.innerHTML=icon('menu');

@@ -118,5 +118,22 @@
     [7,'puzzles','Challenge problems','Use clues, draw bars and work backwards.']
   ].map(([i,op,title,description])=>({i,op,topic:[title,description],
     href:'early-topic.html?year=2&subject=maths&lesson='+i+'&op='+op+'&layout=compact'}));
+  window.year4Extra=[
+    [0,'notation','Number words and patterns','Round to 10, 100 or 1,000 and follow sequences.','≈ 48,000'],
+    [1,'strategies','Efficient calculations','Multiply four digits by one, scale by tens and check estimates.','2,405 × 7'],
+    [0,'rules','Equations and algorithms','Find missing numbers and run a rule with a decision.','? + 18 = 52'],
+    [2,'unlike','Fractions with different denominators','Rename parts, add, subtract and count beyond one.','½ + ⅓'],
+    [2,'places','Thousandths and rounding','Link fractions to decimals and round to a given place.','0.375'],
+    [2,'decimalops','Decimal multiplication and division','Scale up, calculate and put the decimal point back.','4.68 ÷ 3'],
+    [3,'scales','Scales and elapsed time','Read partial units, temperature, capacity and elapsed time.','24 °C'],
+    [4,'construct','Angles and construction','Name angles, use a protractor and draw rectangles.','∠ABC'],
+    [4,'symmetry','Grid maps and symmetry','Follow a grid route, reflect a shape and find its turn.','B3 → D5'],
+    [4,'nets','Solids and nets','Identify faces, fold nets and sketch solid objects.','▱ ◇ △'],
+    [6,'displays','Tables, line graphs and pie charts','Investigate data and choose a display.','▂ ▅ ▃ ▇'],
+    [6,'trials','Chance experiments','Compare likely outcomes and investigate repeated trials.','3 in 8'],
+    [7,'challenge4','Multi-step challenges','Solve puzzles with missing information, comparisons and constraints.','? × 4 + 7']
+  ].map(([i,op,title,description,symbol])=>({i,op,topic:[title,description],symbol,
+    href:'early-topic.html?year=4&subject=maths&lesson='+i+'&op='+op+'&layout=compact'}));
+  window.extraMaths=year=>year==='4'?window.year4Extra:year==='2'?window.year2Extra:[];
   window.mathsPath=year=>plans[year]||[];
 })();

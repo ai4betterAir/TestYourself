@@ -32,7 +32,7 @@ document.querySelector('#hero-icon use').setAttribute('href','assets/skillup-ico
 
 if (subject === 'maths') {
   const route=window.mathsPath(year).slice();
-  if(year==='2' && window.year2Extra)route.push(...window.year2Extra);
+  if(window.extraMaths)route.push(...window.extraMaths(year));
   renderSubjectHomepage({year,topics:route.map(u=>u.topic),hrefFor:(_,i)=>route[i].href,route,subject});
   return;
 }

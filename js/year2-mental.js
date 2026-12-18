@@ -4,8 +4,9 @@
   const lesson=Number(params.get('lesson'));
   const year=params.get('year');
   const upper=!!window.MathsGuide;
-  const extraSet=upper && year==='2' && window.year2Extra?.find(t=>t.i===lesson && t.op===params.get('op'));
-  if(extraSet && !window.Year2Extra){
+  const extension=year==='4'?window.Year4Extra:window.Year2Extra;
+  const extraSet=upper && window.extraMaths?.(year).find(t=>t.i===lesson && t.op===params.get('op'));
+  if(extraSet && !extension){
     const hero=document.querySelector('.early-hero');
     hero.querySelector('h1').textContent=extraSet.topic[0];
     hero.querySelector('p').textContent='This lesson could not load. Please try again.';
@@ -14,7 +15,7 @@
     document.querySelector('.early-work')?.remove();
     return;
   }
-  const guide=extraSet?window.Year2Extra.guide(extraSet):upper?window.MathsGuide?.(year,lesson,params.get('op')):null;
+  const guide=extraSet?extension.guide(extraSet):upper?window.MathsGuide?.(year,lesson,params.get('op')):null;
   const canExplore=!!guide?.explore;
   const arithmetic=!upper && lesson===1;
   const subtract=arithmetic && params.get('op')==='subtract';
@@ -91,6 +92,7 @@
   const next=links.lastElementChild;
   if(upper){
     if(year==='2' && params.get('op')==='stories' && window.year2Extra)guide.next=window.year2Extra[0];
+    if(year==='4' && lesson===7 && !extraSet && window.year4Extra)guide.next=window.year4Extra[0];
     next.href=guide.next.href;
     next.textContent='Next · '+guide.next.topic[0]+' →';
   }else if(lesson===0 || (arithmetic && !subtract)){
@@ -482,7 +484,7 @@
         rows.reveal=reveal;
         reveal(0);
       }
-      if(extraSet && mode==='learn')window.Year2Extra.activity(main,q);
+      if(extraSet && mode==='learn')extension.activity(main,q);
       if(year==='1'&&mode==='learn'&&['yMake','yNear','yDouble','yDistance','yBack','yPlus','yMinus'].includes(q.key)){
         const figure=find('.mm-figure');
         const toggle=button(main,'Hide picture','yf-mental',()=>{
@@ -645,7 +647,7 @@
   }
   function correct(item){
     if(!item.typed)return item.picked===item.q.answer;
-    if((item.q.key==='decimal'||['rDecimal','vReadDec','vToDec'].includes(item.q.key))&&item.picked?.includes('/'))return false;
+    if((item.q.decimal || item.q.key==='decimal'||['rDecimal','vReadDec','vToDec'].includes(item.q.key))&&item.picked?.includes('/'))return false;
     return window.checkMathsEntry(item.picked,inputSpec(item.q.answer).value);
   }
   function answerInput(item,spec){
@@ -777,6 +779,7 @@
   // replace a lesson if the student changes tabs during the download.
   let checkQuestion;
   async function explore(){
+    if(extraSet && extension.explore){extension.explore(main,guide,()=>move('learn',0));return;}
     const panel=document.createElement('div');
     panel.className='mr';
     panel.textContent='Loading Explore…';

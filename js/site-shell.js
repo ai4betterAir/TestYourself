@@ -77,11 +77,23 @@ import('./accessibility-core.js').catch(error => console.error('Accessibility se
     const moduleUrl = new URL(`${root}js/supabase-client.js?v=20260927`, location.href).href;
     import(moduleUrl).then(async client => {
       if (!client.supabase) return;
+      const {applyEducationPathways}=await import(new URL(root+'js/education-pathways.js?v=shared46',location.href).href);
+      let generation=0;
+      const display=user=>{
+        const free=!user || user.app_metadata?.plan==='free';
+        applyEducationPathways(user?.user_metadata,free);
+      };
+      client.supabase.auth.onAuthStateChange?.((event,current)=>{
+        if(['SIGNED_OUT','SIGNED_IN','USER_UPDATED'].includes(event)){
+          generation++;
+          display(current?.user);
+        }
+      });
+      const before=generation;
       const { data, error } = await client.supabase.auth.getUser();
       if (error || !data?.user) return;
       const session = {user:data.user};
-      const {applyEducationPathways}=await import(new URL(root+'js/education-pathways.js',location.href).href);
-      applyEducationPathways(session.user.user_metadata);
+      if(before===generation)display(session.user);
       const profile = await client.getProfile(session.user.id).catch(() => null);
       if (!profile || profile.status !== 'active') return;
       const isAdmin = ['admin','masteradmin'].includes(session.user.app_metadata?.role)

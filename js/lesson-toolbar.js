@@ -133,7 +133,7 @@
       if (!activity) return;
       let items=lesson.links;
       const base=subject==='maths' && window.mathsPath?.(year);
-      const math=base && year==='2' && window.year2Extra ? base.concat(window.year2Extra) : base;
+      const math=base && window.extraMaths ? base.concat(window.extraMaths(year)) : base;
       if (math) {
         const selected=math.find(u=>u.i===index && u.op===(params.get('op')||'')) || math.find(u=>u.i===index);
         items=math.map(u=>({title:u.topic[0],href:u.href,active:u===selected}));

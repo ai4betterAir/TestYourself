@@ -1,9 +1,11 @@
 import {readRegion} from './education-region.js';
 let observer;
 const isAustraliaLink=href=>{try{const url=new URL(href,location.href);return url.origin===location.origin&&(/^(?:selective|naplan|oc)(?:[-_.]|$)/i.test(url.pathname.split('/').pop())||((url.pathname.endsWith('/index.html')||url.pathname.endsWith('/'))&&url.hash==='#pathways'));}catch{return false;}};
-export function applyEducationPathways(metadata) {
- const {education_country:country}=readRegion(metadata);
- const allow=country==='AU';
+// Public sessions and explicit free plans have the full catalogue.
+// Country affects Australian exam discovery only. K–6 never changes.
+export function applyEducationPathways(metadata, free = metadata == null) {
+ const {education_country:country}=readRegion(metadata || {});
+ const allow=free || country==='AU';
  observer?.disconnect();
  let style=document.getElementById('education-pathway-style');
  if(!style){style=document.createElement('style');style.id='education-pathway-style';style.textContent='[data-education-hidden]{display:none!important}';document.head.append(style);}
@@ -22,8 +24,8 @@ export function applyEducationPathways(metadata) {
      }
      if(select.selectedOptions[0]?.disabled){select.value=select.querySelector('option:not([disabled])')?.value||'';select.dispatchEvent(new Event('change',{bubbles:true}));}
    }
-   if(country)document.getElementById('education-region-notice')?.remove();
-   if(!country&&!document.getElementById('education-region-notice')&&!document.getElementById('profileRegionForm')){
+   if(country||free)document.getElementById('education-region-notice')?.remove();
+   if(!free&&!country&&!document.getElementById('education-region-notice')&&!document.getElementById('profileRegionForm')){
      const main=document.querySelector('main');
      if(main){const p=document.createElement('p');p.id='education-region-notice';p.style.cssText='margin:1rem auto;padding:12px;max-width:1100px;background:#edf7f4;color:#173c40;border-radius:10px';p.append('Choose your country in ');const a=document.createElement('a');a.href='dashboard.html';a.textContent='dashboard settings';a.style.textDecoration='underline';p.append(a,' to see relevant assessment pathways.');main.prepend(p);}
    }

@@ -75,7 +75,7 @@
   const extras = [
     ['Video lessons','video-lessons.html?year='+year],['Resources','resources.html?year='+year],
     ['Feed the Squirrel', Number(year)>=2?'play-and-learn.html?game=squirrel&year='+year:'feed-the-squirrel.html?year='+year],
-    ['International learning','international-learning.html?year='+year],['Practice hub','practice.html?year='+year]
+    ['Practice hub','practice.html?year='+year]
   ];
   if (['3','5'].includes(year)) extras.push(['NAPLAN','naplan.html?year='+year]);
   if (year==='4') extras.push(['Opportunity Class','oc.html']);

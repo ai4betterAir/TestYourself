@@ -162,7 +162,7 @@ Keep [the narration scripts](js/year3-models.js) aligned with [the diagrams and 
 
 ## Year 4 Maths
 
-The [Year 4 course](https://acornandshine.com/subject.html?year=4&subject=maths) has 13 topics, 130 narrated examples and 260 practice tasks. Each test draws two questions per example in teaching order. The [starting check](https://acornandshine.com/early-topic.html?year=4&subject=maths&lesson=1&op=multiply&mode=check) asks for 36 × 7 and an estimate for 392 ÷ 4. Ask the learner to show a second way to make 252 and explain why the exact quotient is just below 100. The first missed response determines the suggested model. Two correct responses lead to the seating problem.
+The [Year 4 course](https://acornandshine.com/subject.html?year=4&subject=maths) has 26 topics, 260 worked examples and 520 practice tasks. The first 13 topics have recorded narration. Each test draws two questions per example in teaching order. The [starting check](https://acornandshine.com/early-topic.html?year=4&subject=maths&lesson=1&op=multiply&mode=check) asks for 36 × 7 and an estimate for 392 ÷ 4. Ask the learner to show a second way to make 252 and explain why the exact quotient is just below 100. The first missed response determines the suggested model. Two correct responses lead to the seating problem.
 
 | Topic | What to look for |
 | --- | --- |
@@ -181,6 +181,32 @@ The [Year 4 course](https://acornandshine.com/subject.html?year=4&subject=maths)
 | Problem solving | Draw equal parts, undo a sale and share costs. After [the row example](https://acornandshine.com/early-topic.html?year=4&subject=maths&lesson=7&example=4), select **Your turn** for 32 rows of 18 trees. Ask why 30 × 18 gives the same 540 as 576 − 36. |
 
 Keep the [spoken scripts](js/year4-models.js), [diagrams and calculations](js/year4-guides.js) and audio index aligned. The two-digit divisors, longer products and multi-step applications extend the main progression.
+
+### Year 4 review, 18 December 2026
+
+The [additional skills](https://acornandshine.com/subject.html?year=4&subject=maths#more-skills) use Explore, Learn, Practice and Test. Each set has an independent Explore check, ten worked models, twenty practice items and a repeatable twenty-question test. The new models have visual and written steps. The original 13 topics retain their recorded narration.
+
+This map uses the [Singapore Primary Four syllabus, pp. 37–40](https://www.moe.gov.sg/-/media/files/primary/2021-primary-mathematics-syllabus-p1-to-p6-updated-october-2025.pdf) and [Australian Curriculum v9 Year 4 content descriptions](https://www.qcaa.qld.edu.au/downloads/aciqv9/mathematics/curriculum/ac9_maths_yr4_as_cd_alignment.pdf). The Australian codes below follow AC9M4. All countries share the same K–6 lessons.
+
+| Additional set | Australian codes | Evidence alongside the original topics |
+| --- | --- | --- |
+| Number words and patterns | N07, N09 | Read numbers to 100,000, complete sequences, choose a rounding interval and use ≈. Negative temperatures provide extra practice. |
+| Efficient calculations | N05, N06, N07, A02 | Use related facts to 10 × 10, scale by powers of ten and their multiples, multiply four digits by one and estimate. The main course also covers three digits by two, division, factors, multiples and four operations. |
+| Equations and algorithms | N02, N09, A01 | Use a missing part, classify odds and evens, build a rule with decisions and compare sequences. |
+| Fractions with different denominators | N03, N04 | Count fractional units past one and calculate with two denominators up to 12. Discuss equivalent fractions, mixed numbers and fractions of sets in Fractions. |
+| Thousandths and rounding | N01, N03, N07 | Compare thousandths, connect hundredths with fractions, round to whole numbers, tenths and hundredths. |
+| Decimal multiplication and division | N01, N06 | Work in hundredths, multiply and divide by one digit, and round non-integer quotients. Decimals also covers addition and subtraction. |
+| Scales and elapsed time | M01, M03 | Interpret intervals for length, mass, volume, time and temperature, including times across noon. Follow up with real instruments. |
+| Angles and construction | M02, M04, SP01 | Name, measure, draw and classify angles. Find missing dimensions, sketch squares and rectangles, and check side properties. Use Measurement for composite area and perimeter. |
+| Grid maps and symmetry | SP02, SP03 | Follow a grid path, complete a reflected pattern and identify the least rotation. |
+| Solids and nets | SP01 | Match flat pieces to a solid and count edges. Sketch views and fold paper nets for a cube, cuboid, triangular prism and square pyramid. Compare cylinders and cones. |
+| Tables, line graphs and pie charts | ST01, ST02, ST03 | Complete missing frequencies, interpret change and shares, collect counts or categories and compare columns with scaled pictures. |
+| Chance experiments | P01, P02 | Order likelihoods, consider independent and dependent draws, repeat trials and explain variation. |
+| Multi-step challenges | N08, M02 | Use bar models, undo sales, calculate a border area and combine constraints for ticket prices. Time and money also covers budgets. |
+
+Examples of references used for topic selection include Primary Mathematics 4A, Singapore Mental Math Grade 4, White Rose Maths Practice Journal 4, Target Your Maths Year 4 and the Harcourt Grade 4 Challenge Workbook. Questions and diagrams are original. Some reference books cover other ages or older syllabuses. This review covers the main Year 4 Maths route. Drawing, survey design and explanations require observation in addition to auto-marked work.
+
+Run `node scripts/check-year4-extra.mjs` to check route uniqueness, separation of question sets and selected calculations. Run `node scripts/check-year4-explore.mjs` to check the original narrated Explore topics.
 
 ## Year 5 Maths
 
