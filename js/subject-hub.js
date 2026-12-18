@@ -79,6 +79,13 @@ const scienceCommon={
  '6':[['Living systems','Explore complex relationships in ecosystems.'],['Materials','Investigate reversible and irreversible change.'],['Energy & forces','Analyse electricity, energy and motion.'],['Earth & space','Study Earth systems and space science.'],['Science & society','Connect science with technology and decisions.'],['Scientific inquiry','Evaluate evidence and communicate conclusions.']]
 };
 if (subject === 'science') {
+  const course=window.SciencePath?.[year];
+  if(course && q.get('classic')!=='1'){
+    renderSubjectHomepage({year,subject,scienceUnits:course.units,
+      topics:course.units.map(unit=>[unit.title,unit.mission]),
+      hrefFor:(_,index)=>'science.html?year='+year+'&unit='+(index+1)});
+    return;
+  }
   if(window.SpaceTopics?.[year])scienceCommon[year].push(window.SpaceTopics[year]);
   renderSubjectHomepage({year, topics: scienceCommon[year], hrefFor, subject});
   return;

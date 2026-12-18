@@ -46,6 +46,11 @@ const {checkReading}=await import('./check-reading-explore.mjs');
 await checkReading(readingChecks,base);
 await readingChecks.close();
 
+const scienceChecks=await localContext({viewport:{width:1280,height:900}});
+const {checkScience}=await import('./check-science-course.mjs');
+await checkScience(scienceChecks,base);
+await scienceChecks.close();
+
 const desktop = await localContext({viewport: {width: 1280, height: 900}});
 const accessibilityReport = [];
 for (const file of pages) {

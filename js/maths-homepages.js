@@ -1,4 +1,4 @@
-function renderSubjectHomepage({year, topics, hrefFor, subject, route}) {
+function renderSubjectHomepage({year, topics, hrefFor, subject, route, scienceUnits}) {
   const label = year === 'K' ? 'Kindergarten' : 'Year ' + year;
   const mathsCopy = {
     K: 'Count to 20, join groups, share fairly and spot patterns in pictures.',
@@ -101,7 +101,7 @@ function renderSubjectHomepage({year, topics, hrefFor, subject, route}) {
     </nav>`;
   const orchard = (subject==='maths') || books;
   if (orchard) document.body.classList.add('orchard-home');
-  const explore = subject==='maths' && ['3','4','5','6'].includes(year);
+  const explore = (subject==='maths' || !!scienceUnits) && ['3','4','5','6'].includes(year);
   const expandedEnglish=subject==='english' && (year==='2'?window.English2Topics:year==='4' && window.English4Topics);
   if(expandedEnglish){
     const skin=document.createElement('link');
@@ -113,8 +113,8 @@ function renderSubjectHomepage({year, topics, hrefFor, subject, route}) {
   const cards = topics.map(([title, description], index) => {
     const href = hrefFor(title, index)+(explore?'&mode=explore':subject==='science'?'&v=studio1':'');
     const isReading = subject === 'english' && title === 'Reading';
-    const artworkIndex = route?route[index].i:subject === 'english' || (orchard && !books && index > 1) ? index - 1 : index;
-    const artworkSrc = subject==='science'&&index===6 ? 'assets/space/topic.svg' : isReading
+    const artworkIndex = scienceUnits ? scienceUnits[index].art : route?route[index].i:subject === 'english' || (orchard && !books && index > 1) ? index - 1 : index;
+    const artworkSrc = subject==='science'&&artworkIndex===6 ? 'assets/space/topic.svg' : isReading
       ? `assets/exam-homepages/${Number(year) >= 5 ? 'naplan5' : 'naplan3'}-0.webp`
       : `assets/${assetFolder}/${year}-${artworkIndex}.webp`;
     const op=route?route[index].op:orchard&&!books?['','add','subtract'][index]:null;
@@ -207,6 +207,13 @@ function renderSubjectHomepage({year, topics, hrefFor, subject, route}) {
     const actions=main.querySelector('.maths-practice .maths-actions');
     const heading=main.querySelector('.maths-library h2');
     const extras=subject==='science'?actions.querySelector('a'):null;
+    if(scienceUnits){
+      const hub=document.createElement('a');
+      hub.className='maths-button maths-secondary';
+      hub.href='science.html?year='+year+'#project';
+      hub.textContent='Year project';
+      main.querySelector('.maths-copy .maths-actions').append(hub);
+    }
     actions.replaceChildren();
     const modes=['Learn','Practice','Test'];
     if(explore){
@@ -239,7 +246,7 @@ function renderSubjectHomepage({year, topics, hrefFor, subject, route}) {
     const note=document.createElement('p');
     note.className='sg-course-note';
     note.textContent=subject==='science'
-      ? '10 animated examples per topic  ·  20 practice questions  ·  Repeat the test any time'
+      ? '10 illustrated examples per topic  ·  20 practice questions  ·  Repeat the test any time'
       : (explore?'Interactive figures  ·  ':'')+'10 worked examples  ·  20 practice questions  ·  Take a new test any time';
     main.querySelector('.maths-library h2').after(note);
     if(subject==='maths'&&year==='K'&&/^#unit-[0-5]$/.test(location.hash)){
