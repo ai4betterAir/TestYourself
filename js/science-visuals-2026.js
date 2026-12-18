@@ -17,6 +17,23 @@ const dots=(pts,col='#4b94ca')=>pts.map(([x,y])=>C(x,y,5,col)).join('');
 const card=(x,y,symbol,caption,col='#e6f6f8')=>R(x,y,136,123,col,17,'#d5e8ef')+T(x+68,y+63,symbol,39)+T(x+68,y+99,caption,15,'#55778c');
 function scene(key){
  switch(key){
+ case 'pull':return R(344,109,143,146,'#ffcf7c',9,'#976229')+L(164,185,344,185,'#95632a',7)+C(153,185,13,'#136257')+L(130,185,60,185,'#137362',8)+P('M80 165l-20 20 20 20','none','#137362',8);
+ case 'heat':return P('M212 122L229 282H385L401 122Z','#b3e0ee','#467898',4)+P('M220 185H394L385 281H229Z','#83cde6','#83cde6',1)+P('M379 51L302 226','none','#51687b',15)+C(297,232,19,'#51687b')+[0,1].map(i=>P('M'+(250+38*i)+' 147q-12 -14 0 -26t0 -26','none','#d3793e',5)).join('');
+ case 'motion':return L(50,265,570,265,'#427c82',7)+P('M209 180l42-63h104l52 63Z','#b6e2fa','#285577',5)+
+   R(156,178,310,62,'#168d80',18,'#146b63')+[225,395].map(x=>C(x,235,30,'#233956')+C(x,235,12,'#cbf0f5')).join('')+
+   L(55,203,135,203,'#c76824',10)+P('M119 188l18 15-18 15','none','#c76824',9);
+ case 'rolling':return P('M65 112L465 279H65Z','#dcad79','#876045',5)+L(50,280,574,280,'#427c82',6)+
+   C(219,123,48,'#efab33','#a25a2c',4)+P('M177 102Q227 110 249 160M191 161Q197 119 231 78','none','#a25a2c',4);
+ case 'ramp':return P('M60 80L540 290H60Z','#dcad79','#876045',5)+
+   '<g transform="translate(250 120) rotate(23)">'+R(-43,-43,86,86,'#7bcbab',9,'#377864')+'</g>';
+ case 'falling':return earth(310,285,56)+C(310,68,24,'#efab33','#a25a2c',3)+L(310,111,310,194,'#425c8e',7)+P('M290 174l20 21 20-21','none','#425c8e',7);
+ case 'surfaces':return R(45,207,224,56,'#abc7dc',7)+R(345,207,224,56,'#acdbb0',7)+
+   Array.from({length:12},(_,i)=>L(352+18*i,212,359+18*i,190,'#388157',6)).join('')+
+   [155,455].map((x,i)=>C(x,164-15*i,41,'#f6ad43','#a36922',4)).join('')+T(155,300,'Smooth',22)+T(455,300,'Rough',22);
+ case 'sound':return P('M145 72Q92 73 97 159L74 188H214L190 159Q196 72 145 72Z','#f2bd4c','#9b6527',5)+
+   C(145,199,12,'#9b6527')+[0,1,2].map(i=>P('M'+(264+i*68)+' '+(95-i*14)+'q'+(45+15*i)+' '+(51+i*14)+' 0 '+(102+28*i),'none','#187c8a',7)).join('')+T(286,296,'Sound',22);
+ case 'eclipse':return sun(86,174,45)+P('M286 126L568 139V209L286 222Z','#a3abbd','none',0)+earth(286,174,48)+C(474,174,21,'#955543')+
+   T(86,278,'Sun',20)+T(286,278,'Earth',20)+T(474,278,'Moon',20)+T(310,333,'Not to scale',14);
  case 'mixed':return sun(135,136,40)+plant(320,286,1.1,true)+C(482,148,59,'#e7f6ff','#66a5bb',3)+P('M458 122v39l-20 30h89l-19-30v-39','none','#1ca9a1',5)+P('M452 181h60q8 17 2 17h-61q-8-6-1-17','#6bdfc9','#3ac3aa',2)+T(305,339,'Nature  ·  Experiments  ·  Discovery',18);
 
  case 'daynight':return sun(126,154,45)+earth(439,153,76)+P('M330 102Q260 152 328 208','none','#21a6a7',4)+T(290,91,'ROTATION',18)+T(129,290,'Sun',23)+T(439,290,'Earth',23)+P('M443 51v-17l-12 10M443 34l12 10','none','#2d93ad',4);
@@ -45,8 +62,8 @@ const familyTopic={
  'mixed':'mixed','Patterns in nature':'daynight','Earth & space':'space','Earth & sky':'space','Earth & weather':'weather',
  'Earth systems':'water','Weather':'weather','Weather & seasons':'seasons',
  'Life cycles':'plant','Living things':'plant','Living world':'habitat','Living systems':'food',
- 'Habitats':'habitat','Our bodies & senses':'experiment','Movement':'shadow',
- 'Forces':'magnet','Forces & movement':'magnet','Forces & energy':'circuit','Energy & forces':'circuit','Physical world':'magnet',
+ 'Habitats':'habitat','Our bodies & senses':'experiment','Movement':'motion',
+ 'Forces':'motion','Forces & movement':'motion','Forces & energy':'circuit','Energy & forces':'circuit','Physical world':'magnet',
  'Material world':'matter','Materials':'matter','Materials & change':'matter',
  'Investigations':'experiment','Investigating':'experiment','Scientific inquiry':'graph',
  'Sustainability':'sustain','Science & society':'sustain'
@@ -61,12 +78,24 @@ const descriptions={
  sustain:'Learn how our choices affect the environment.'
 };
 function inferKey(q){
- if(q.diagramKey && scene(q.diagramKey))return q.diagramKey;
  const text=(q.text||'').toLowerCase();
- if(/moon|lunar eclipse/.test(text))return 'moon';
+ if(/magnet|iron filings|attract some metal/.test(text))return 'magnet';
+ if(/lunar eclipse/.test(text))return 'eclipse';
+ if(q.diagramKey==='tides')return 'tides';
+ if(/spoon in warm water|metal spoon/.test(text))return 'heat';
+ if(/torch|battery/.test(text))return 'circuit';
+ if(/action.*pull/.test(text))return 'pull';
+ if(/gravity|gravitational|towards earth/.test(text))return 'falling';
+ if(/friction|brakes|smooth|carpet|opposes motion|which surface/.test(text))return 'surfaces';
+ if(/ball rolls|rolling ball|rolls easily/.test(text))return 'rolling';
+ if(/ramp/.test(text))return 'ramp';
+ if(/toy car|toy rolls|push|pull|force change|acceleration/.test(text))return 'motion';
+ if(/sound|hear a bell/.test(text))return 'sound';
+ if(q.diagramKey && scene(q.diagramKey))return q.diagramKey;
+ if(/moon/.test(text))return 'moon';
  if(/plant|seed|flower|pollinat/.test(text))return 'plant';
  if(/water cycle|evaporat|condens|precipitat|rainfall/.test(text))return 'water';
- if(/magnet|friction|gravity|push|pull/.test(text))return 'magnet';
+
  if(/light|shadow|sunshine/.test(text))return 'shadow';
  if(/circuit|electric|lamp/.test(text))return 'circuit';
  if(/mixture|solid|liquid|gas|material|dissolv/.test(text))return 'matter';
@@ -141,7 +170,7 @@ const B={
 };
 function forTopic(year,topic){return (B[String(year)]||[]).filter(q=>q.topic===topic)}
 function enrich(year){return (B[String(year)]||[]).map(q=>({...q,options:[...q.options]}))}
-function illustrate(q){const key=inferKey(q);return {svg:svgFor(key),alt:'Original GoThriveUp science illustration about '+(q.topic||'science').toLowerCase()+'. '+({daynight:'The Sun and rotating Earth.',water:'Water, cloud and circular arrows.',seasons:'Four season panels.',plant:'Stages of a growing plant.',moon:'Five phases of the Moon.',shadow:'A Sun, object and its shadow.',animal:'Egg, caterpillar, pupa and adult butterfly.',tides:'The Moon and ocean water around Earth.',weather:'Sun, cloud and rain panels.',habitat:'Plants, sunshine and living habitats.',food:'Producer and consumer stages.',matter:'Particles in solid, liquid and gas.',magnet:'A horseshoe magnet and small metal objects.',circuit:'A battery, wires and lamp in a complete circuit.',earth:'Cross-section of Earth’s layers.',space:'The Sun and Earth in space.',experiment:'Three samples recorded for a fair test.',graph:'A three-column observation graph.',sustain:'The Earth with sustainability arrows.'}[key]||'A science diagram.')}}
+function illustrate(q){const key=inferKey(q);return {key,svg:svgFor(key),alt:'Acorn & Shine science illustration about '+(q.topic||'science').toLowerCase()+'. '+({heat:'A spoon with one end in a cup of warm water.',pull:'A block with a cord and an arrow pointing away from the block.',motion:'A toy car with a force arrow.',rolling:'A ball on a sloping track.',ramp:'A block resting on an inclined plane.',falling:'A ball above Earth with a downward arrow.',surfaces:'A pair of balls on smooth and rough surfaces.',sound:'A bell with lines showing sound spreading.',eclipse:'The Moon is inside the shadow that Earth casts.',daynight:'The Sun and rotating Earth.',water:'Water, cloud and circular arrows.',seasons:'Four season panels.',plant:'Stages of a growing plant.',moon:'Five phases of the Moon.',shadow:'A Sun, object and its shadow.',animal:'Egg, caterpillar, pupa and adult butterfly.',tides:'The Moon and ocean water around Earth.',weather:'Sun, cloud and rain panels.',habitat:'Plants, sunshine and living habitats.',food:'Producer and consumer stages.',matter:'Particles in solid, liquid and gas.',magnet:'A horseshoe magnet and small metal objects.',circuit:'A battery, wires and lamp in a complete circuit.',earth:'Cross-section of Earth’s layers.',space:'The Sun and Earth in space.',experiment:'Three samples recorded for a fair test.',graph:'A three-column observation graph.',sustain:'The Earth with sustainability arrows.'}[key]||'A science diagram.')}}
 function thumbnail(topic){return svgFor(familyTopic[topic]||'experiment')}
 function description(topic){return descriptions[familyTopic[topic]]||'Observe evidence, ask questions and explore scientific ideas.'}
 window.SKILLUP_SCIENCE_VISUALS={enrich,forTopic,illustrate,thumbnail,description,svgFor};
