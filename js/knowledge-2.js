@@ -78,6 +78,31 @@ window.KnowledgeYear = {
      "Melbourne",
      "Capital of Victoria",
      "City on the Yarra River near Port Phillip"
+    ],
+    [
+     "Canberra",
+     "Capital city inside the ACT",
+     "National capital between Sydney and Melbourne"
+    ],
+    [
+     "Hobart",
+     "Capital of Tasmania on the Derwent",
+     "Capital closest to Antarctica among Australian states"
+    ],
+    [
+     "Darwin",
+     "Capital city of the NT",
+     "Tropical capital north of Alice Springs"
+    ],
+    [
+     "Perth",
+     "Capital of the largest Australian state",
+     "WA city where the Swan River flows"
+    ],
+    [
+     "Brisbane",
+     "Queensland’s state capital",
+     "A capital between the Gold Coast and Sunshine Coast"
     ]
    ],
    "story": {
@@ -169,6 +194,31 @@ window.KnowledgeYear = {
      "Arctic Ocean",
      "Ocean surrounding the North Pole",
      "Borders northern Canada and Russia"
+    ],
+    [
+     "Australia",
+     "Smallest of the seven continents",
+     "Continent south of the Indonesian islands"
+    ],
+    [
+     "Southern Ocean",
+     "Ocean encircling Antarctica",
+     "Cold waters around the South Pole’s continent"
+    ],
+    [
+     "Oceania",
+     "Region including Australia and Pacific islands",
+     "Regional name including Melanesia and Polynesia"
+    ],
+    [
+     "Globe",
+     "Round model showing the oceans",
+     "Model that can spin on a tilted stand"
+    ],
+    [
+     "Equator",
+     "Imaginary line around Earth’s middle",
+     "Separates northern and southern halves of Earth"
     ]
    ],
    "story": {
@@ -260,6 +310,31 @@ window.KnowledgeYear = {
      "Cairo",
      "Capital of Egypt",
      "Egyptian capital beside the Nile"
+    ],
+    [
+     "Ottawa",
+     "Canadian federal capital",
+     "Ontario city chosen as Canada’s capital"
+    ],
+    [
+     "Seoul",
+     "South Korean capital",
+     "Capital on the Han River in South Korea"
+    ],
+    [
+     "Bangkok",
+     "Thailand’s capital",
+     "Capital on the Chao Phraya River"
+    ],
+    [
+     "Hanoi",
+     "Vietnam’s national capital",
+     "Capital on the Red River in northern Vietnam"
+    ],
+    [
+     "Berlin",
+     "Germany’s federal capital",
+     "German capital with the Brandenburg Gate"
     ]
    ],
    "story": {
@@ -351,6 +426,31 @@ window.KnowledgeYear = {
      "Owl",
      "Bird of prey with a hooked beak and quiet flight",
      "Many kinds hunt mice at night"
+    ],
+    [
+     "Penguin",
+     "Seabird that propels itself underwater with stiff wings",
+     "Emperor babies stay warm on a parent’s feet"
+    ],
+    [
+     "Kangaroo",
+     "Hopper grazing on Australian grass",
+     "Raises a joey in a pouch"
+    ],
+    [
+     "Octopus",
+     "Reef animal with eight arms and suckers",
+     "Can squeeze through a tiny rock gap and spray ink"
+    ],
+    [
+     "Giraffe",
+     "Reaches high leaves in savanna",
+     "Long legs and a long neck help this spotted browser"
+    ],
+    [
+     "Eagle",
+     "Bird of prey with hooked beak that hunts by day",
+     "Wedge-tailed Australian hunter soaring above fields"
     ]
    ],
    "story": {
@@ -442,6 +542,31 @@ window.KnowledgeYear = {
      "Coach",
      "Helps a team develop sporting skills",
      "Plans drills before a match"
+    ],
+    [
+     "Pilot",
+     "Flies passengers to an airport",
+     "Works in an aircraft cockpit"
+    ],
+    [
+     "Chef",
+     "Plans meals in a restaurant",
+     "Leads a team of cooks"
+    ],
+    [
+     "Ranger",
+     "Looks after wildlife in a national park",
+     "Checks trails and protects habitats"
+    ],
+    [
+     "Nurse",
+     "Cares for a patient in a ward",
+     "Can check a hospital patient’s temperature"
+    ],
+    [
+     "Surveyor",
+     "Measures land for building plans",
+     "Marks the edges of a block of land"
     ]
    ],
    "story": {
@@ -533,6 +658,31 @@ window.KnowledgeYear = {
      "Biography",
      "Account of a person’s life written by another person",
      "A writer might research an explorer’s life for this book"
+    ],
+    [
+     "Map",
+     "Shows where old streets ran",
+     "Compare routes in a town before and after a railway"
+    ],
+    [
+     "Newspaper",
+     "Printed reports from a particular date",
+     "Old front pages are examples"
+    ],
+    [
+     "Coin",
+     "Metal money from the past",
+     "Can show a ruler and a year on two sides"
+    ],
+    [
+     "Portrait",
+     "Image of one particular person",
+     "A painted likeness of a historical figure"
+    ],
+    [
+     "Census",
+     "Official count of a population",
+     "Shows how many people lived in a town in one year"
     ]
    ],
    "story": {
@@ -624,6 +774,31 @@ window.KnowledgeYear = {
      "Hexagon",
      "A polygon with six sides",
      "Shape of a typical honeycomb cell"
+    ],
+    [
+     "Score",
+     "Old word for a group of twenty",
+     "Four of these groups make eighty"
+    ],
+    [
+     "Millennium",
+     "A thousand years",
+     "Ten centuries together"
+    ],
+    [
+     "Hour",
+     "Sixty minutes together",
+     "Four quarter-hours"
+    ],
+    [
+     "Pentagon",
+     "Flat shape with five straight sides",
+     "Polygon with five corners"
+    ],
+    [
+     "Octagon",
+     "Flat shape with eight sides",
+     "Shape of a stop sign"
     ]
    ],
    "story": {
@@ -715,6 +890,31 @@ window.KnowledgeYear = {
      "Lost property",
      "Place to ask about missing belongings",
      "A found school jumper might be taken here"
+    ],
+    [
+     "Contact",
+     "Person to ask for more details",
+     "May have an email next to a name"
+    ],
+    [
+     "Deadline",
+     "Last day to send a form",
+     "Latest time a reply is accepted"
+    ],
+    [
+     "Venue",
+     "Place hosting the event",
+     "The hall named on a concert ticket"
+    ],
+    [
+     "Duration",
+     "How long an activity lasts",
+     "Difference between start and finish times"
+    ],
+    [
+     "Directions",
+     "How to get there",
+     "Instructions with turns and landmarks"
     ]
    ],
    "story": {
@@ -729,6 +929,966 @@ window.KnowledgeYear = {
     "answer": "At the gate",
     "hint": "The note tells us both when and where. Look for the words that give a place.",
     "reason": "The second sentence gives the meeting place."
+   }
+  },
+  {
+   "title": "Capitals across oceans",
+   "mission": "Read the flag clues. Which country fits?",
+   "art": 2,
+   "settings": [
+    [
+     "Flag · A golden sun between sky-blue bands",
+     "Argentina"
+    ],
+    [
+     "Flag · A gold diagonal cross with black and green triangles",
+     "Jamaica"
+    ],
+    [
+     "Flag · White equal-armed cross on red",
+     "Switzerland"
+    ]
+   ],
+   "explain": [
+    "Look for this second clue. Capital · Buenos Aires.",
+    "Look for this second clue. Capital · Kingston.",
+    "Look for this second clue. Federal city · Bern."
+   ],
+   "why": "Look for the seat of government or the official capital. Some countries share duties between cities.",
+   "word": "Capital",
+   "definition": "A city with a special role in governing a country.",
+   "mix": "A country’s largest city must be its capital.",
+   "fix": "Look for the seat of government or the official capital. Some countries share duties between cities.",
+   "task": "Draw or describe Colombia. Give a clue to a friend.",
+   "guide": "Colombia — Capital · Bogotá. Flag · A wide yellow half above blue and red.",
+   "facts": [
+    [
+     "Argentina",
+     "Capital · Buenos Aires",
+     "Flag · A golden sun between sky-blue bands"
+    ],
+    [
+     "Chile",
+     "Capital · Santiago",
+     "Flag · One white star in a blue corner above a red half"
+    ],
+    [
+     "Peru",
+     "Capital · Lima",
+     "Flag · Plain red and white vertical bands with white in the middle"
+    ],
+    [
+     "Colombia",
+     "Capital · Bogotá",
+     "Flag · A wide yellow half above blue and red"
+    ],
+    [
+     "Cuba",
+     "Capital · Havana",
+     "Flag · A white star in a red triangle beside blue stripes"
+    ],
+    [
+     "Jamaica",
+     "Capital · Kingston",
+     "Flag · A gold diagonal cross with black and green triangles"
+    ],
+    [
+     "Spain",
+     "Capital · Madrid",
+     "Flag · Wide yellow between narrow red bands with a coat of arms"
+    ],
+    [
+     "Portugal",
+     "Capital · Lisbon",
+     "Flag · A shield on a gold sphere between green and red"
+    ],
+    [
+     "Netherlands",
+     "Capital · Amsterdam",
+     "Flag · Red above white above blue, with no emblem"
+    ],
+    [
+     "Belgium",
+     "Capital · Brussels",
+     "Flag · Black, yellow and red vertical bands"
+    ],
+    [
+     "Switzerland",
+     "Federal city · Bern",
+     "Flag · White equal-armed cross on red"
+    ],
+    [
+     "Sweden",
+     "Capital · Stockholm",
+     "Flag · A yellow cross on blue"
+    ],
+    [
+     "Norway",
+     "Capital · Oslo",
+     "Flag · A blue cross outlined in white on red"
+    ],
+    [
+     "Finland",
+     "Capital · Helsinki",
+     "Flag · A blue cross on white"
+    ],
+    [
+     "Denmark",
+     "Capital · Copenhagen",
+     "Flag · A white Nordic cross on red"
+    ]
+   ],
+   "story": {
+    "model": "Capital — A city with a special role in governing a country.",
+    "question": "Capital · Lima. Which answer fits?",
+    "options": [
+     "Peru",
+     "Colombia",
+     "Cuba"
+    ],
+    "answer": "Peru",
+    "hint": "Flag · Plain red and white vertical bands with white in the middle",
+    "reason": "Peru — Flag · Plain red and white vertical bands with white in the middle."
+   }
+  },
+  {
+   "title": "Flowers and national symbols",
+   "mission": "Find the Australian match for each clue.",
+   "art": 0,
+   "settings": [
+    [
+     "Red floral emblem of NSW",
+     "Waratah"
+    ],
+    [
+     "South Australian flower emblem",
+     "Sturt’s desert pea"
+    ],
+    [
+     "Large white star below the Union Jack",
+     "Commonwealth Star"
+    ]
+   ],
+   "explain": [
+    "Look for this second clue. Large red head of many small flowers near Sydney.",
+    "Look for this second clue. Red desert flower with a dark centre.",
+    "Look for this second clue. Seven points for states and territories together."
+   ],
+   "why": "Each state chose its own floral emblem. Golden wattle represents Australia.",
+   "word": "Emblem",
+   "definition": "A design, plant or animal chosen to represent a place.",
+   "mix": "Every state uses the same flower.",
+   "fix": "Each state chose its own floral emblem. Golden wattle represents Australia.",
+   "task": "Draw or describe Tasmanian blue gum. Give a clue to a friend.",
+   "guide": "Tasmanian blue gum — Floral emblem of the island state. Eucalyptus named on Tasmania’s flower list.",
+   "facts": [
+    [
+     "Waratah",
+     "Red floral emblem of NSW",
+     "Large red head of many small flowers near Sydney"
+    ],
+    [
+     "Pink heath",
+     "Victoria’s floral emblem",
+     "Pink bells on the Victorian emblem"
+    ],
+    [
+     "Cooktown orchid",
+     "Queensland flower emblem",
+     "Purple orchid named after a northern town"
+    ],
+    [
+     "Tasmanian blue gum",
+     "Floral emblem of the island state",
+     "Eucalyptus named on Tasmania’s flower list"
+    ],
+    [
+     "Red and green kangaroo paw",
+     "WA floral emblem",
+     "Western flower named for a hopping animal’s foot"
+    ],
+    [
+     "Sturt’s desert pea",
+     "South Australian flower emblem",
+     "Red desert flower with a dark centre"
+    ],
+    [
+     "Sturt’s desert rose",
+     "Northern Territory flower emblem",
+     "Mauve bloom named for Sturt"
+    ],
+    [
+     "Royal bluebell",
+     "ACT flower emblem",
+     "Blue bell-shaped flower of the capital territory"
+    ],
+    [
+     "Golden wattle",
+     "National floral emblem",
+     "Yellow clusters celebrated on Wattle Day"
+    ],
+    [
+     "Southern Cross",
+     "Five stars on the right of Australia’s flag",
+     "A group of stars seen in southern skies"
+    ],
+    [
+     "Commonwealth Star",
+     "Large white star below the Union Jack",
+     "Seven points for states and territories together"
+    ],
+    [
+     "Union Jack",
+     "Design at the upper left on Australia’s flag",
+     "Flag of the United Kingdom on the Australian flag"
+    ],
+    [
+     "Green and gold",
+     "Australian national colours",
+     "Colour pair seen on many Australian sports teams"
+    ],
+    [
+     "Coat of arms",
+     "National shield with two animals beside it",
+     "Official design showing the six state badges"
+    ],
+    [
+     "Opal",
+     "National gemstone of Australia",
+     "A colourful stone mined at Coober Pedy"
+    ]
+   ],
+   "story": {
+    "model": "Emblem — A design, plant or animal chosen to represent a place.",
+    "question": "Queensland flower emblem. Which answer fits?",
+    "options": [
+     "Cooktown orchid",
+     "Tasmanian blue gum",
+     "Red and green kangaroo paw"
+    ],
+    "answer": "Cooktown orchid",
+    "hint": "Purple orchid named after a northern town",
+    "reason": "Cooktown orchid — Purple orchid named after a northern town."
+   }
+  },
+  {
+   "title": "People behind achievements",
+   "mission": "Who fits each description?",
+   "art": 4,
+   "settings": [
+    [
+     "First person to step onto the Moon",
+     "Neil Armstrong"
+    ],
+    [
+     "Australian batter nicknamed the Don",
+     "Don Bradman"
+    ],
+    [
+     "Made The Very Hungry Caterpillar",
+     "Eric Carle"
+    ]
+   ],
+   "explain": [
+    "Look for this second clue. Took the first step in the Apollo 11 moonwalk.",
+    "Look for this second clue. Finished with a Test batting average of 99.94.",
+    "Look for this second clue. Used painted tissue paper in a book about a hungry insect."
+   ],
+   "why": "A Moon landing needed people on Earth as well as astronauts.",
+   "word": "Achievement",
+   "definition": "Something someone worked to do.",
+   "mix": "A famous person works alone.",
+   "fix": "A Moon landing needed people on Earth as well as astronauts.",
+   "task": "Draw or describe Amelia Earhart. Give a clue to a friend.",
+   "guide": "Amelia Earhart — First woman to fly alone across the Atlantic. Made a solo Atlantic crossing in 1932.",
+   "facts": [
+    [
+     "Neil Armstrong",
+     "First person to step onto the Moon",
+     "Took the first step in the Apollo 11 moonwalk"
+    ],
+    [
+     "Yuri Gagarin",
+     "First human in space",
+     "Orbited Earth in Vostok 1"
+    ],
+    [
+     "Valentina Tereshkova",
+     "First woman in space",
+     "Flew on Vostok 6"
+    ],
+    [
+     "Amelia Earhart",
+     "First woman to fly alone across the Atlantic",
+     "Made a solo Atlantic crossing in 1932"
+    ],
+    [
+     "Cathy Freeman",
+     "Won the Sydney 2000 women’s 400 m",
+     "Lit the cauldron and won gold in Sydney"
+    ],
+    [
+     "Don Bradman",
+     "Australian batter nicknamed the Don",
+     "Finished with a Test batting average of 99.94"
+    ],
+    [
+     "Jane Goodall",
+     "Studied wild chimpanzees at Gombe",
+     "Saw chimpanzees using tools to collect termites"
+    ],
+    [
+     "Louis Braille",
+     "Created a raised-dot reading system",
+     "Developed a way to read by touch in France"
+    ],
+    [
+     "Florence Nightingale",
+     "Nurse called the Lady with the Lamp",
+     "Used charts to argue for cleaner hospitals"
+    ],
+    [
+     "Beatrix Potter",
+     "Created Peter Rabbit",
+     "Wrote about Jemima Puddle-Duck"
+    ],
+    [
+     "Eric Carle",
+     "Made The Very Hungry Caterpillar",
+     "Used painted tissue paper in a book about a hungry insect"
+    ],
+    [
+     "Mozart",
+     "Composer of The Magic Flute",
+     "Child musician born in Salzburg in 1756"
+    ],
+    [
+     "Vincent van Gogh",
+     "Painted The Starry Night",
+     "Dutch artist famous for sunflower paintings"
+    ],
+    [
+     "Leonardo da Vinci",
+     "Painted the Mona Lisa",
+     "Drew flying machines in Renaissance notebooks"
+    ],
+    [
+     "Steve Irwin",
+     "Wildlife presenter called the Crocodile Hunter",
+     "Helped make Australia Zoo known around the world"
+    ]
+   ],
+   "story": {
+    "model": "Achievement — Something someone worked to do.",
+    "question": "First woman in space. Which answer fits?",
+    "options": [
+     "Valentina Tereshkova",
+     "Amelia Earhart",
+     "Cathy Freeman"
+    ],
+    "answer": "Valentina Tereshkova",
+    "hint": "Flew on Vostok 6",
+    "reason": "Valentina Tereshkova — Flew on Vostok 6."
+   }
+  },
+  {
+   "title": "From printing to space travel",
+   "mission": "Match a historical clue, then check its date.",
+   "art": 5,
+   "settings": [
+    [
+     "European printing with movable metal type",
+     "Gutenberg’s press"
+    ],
+    [
+     "Dots and dashes sent to Baltimore",
+     "Morse telegraph message"
+    ],
+    [
+     "First artificial satellite",
+     "Sputnik 1"
+    ]
+   ],
+   "explain": [
+    "Look for this second clue. Made it easier to copy whole books in Europe. c. 1450.",
+    "Look for this second clue. Famous early electric message from Washington. 1844.",
+    "Look for this second clue. Small radio satellite that beeped from orbit. 1957."
+   ],
+   "why": "An early idea, a patent and a public demonstration may involve different people.",
+   "word": "Invention",
+   "definition": "A new tool or way to do something.",
+   "mix": "One inventor does everything first.",
+   "fix": "An early idea, a patent and a public demonstration may involve different people.",
+   "task": "Which came first, Public steam railway or Wright Flyer? Mark both on a timeline and explain which date helped you.",
+   "guide": "1825 · Public steam railway → 1903 · Wright Flyer",
+   "facts": [
+    [
+     "Gutenberg’s press",
+     "European printing with movable metal type",
+     "Made it easier to copy whole books in Europe"
+    ],
+    [
+     "Hot-air balloon",
+     "Carried people above Paris in a basket",
+     "Early flying machine lifted by warm air"
+    ],
+    [
+     "Steam locomotive",
+     "Early Welsh rail engine",
+     "Pulled loads on rails using steam"
+    ],
+    [
+     "Public steam railway",
+     "Stockton to Darlington rail opening",
+     "Joined two English towns by early steam train"
+    ],
+    [
+     "Daguerreotype",
+     "Early photo method announced in France",
+     "Made a picture on a silvered plate"
+    ],
+    [
+     "Morse telegraph message",
+     "Dots and dashes sent to Baltimore",
+     "Famous early electric message from Washington"
+    ],
+    [
+     "Bell’s telephone patent",
+     "Patent linked to sending speech by wire",
+     "Alexander Graham Bell’s talking device in the US"
+    ],
+    [
+     "Benz motor car patent",
+     "Patent for a three-wheeled petrol car",
+     "Early motor vehicle linked to Karl Benz"
+    ],
+    [
+     "Wright Flyer",
+     "Powered flight at Kitty Hawk",
+     "Plane flown by two brothers in North Carolina"
+    ],
+    [
+     "Baird’s television demo",
+     "Moving pictures shown to scientists in London",
+     "Early TV demonstration using spinning discs"
+    ],
+    [
+     "Sputnik 1",
+     "First artificial satellite",
+     "Small radio satellite that beeped from orbit"
+    ],
+    [
+     "Apollo 11",
+     "First crewed landing on the Moon",
+     "Mission with Armstrong, Aldrin and Collins"
+    ],
+    [
+     "Handheld mobile call",
+     "Public phone demonstration by Martin Cooper",
+     "Call made on a portable phone in New York"
+    ],
+    [
+     "Web proposal",
+     "Linked documents proposed at CERN",
+     "Tim Berners-Lee’s idea for sharing pages"
+    ],
+    [
+     "Sojourner",
+     "First rover to operate on Mars",
+     "Small wheeled robot on the Pathfinder mission"
+    ]
+   ],
+   "story": {
+    "model": "Invention — A new tool or way to do something.",
+    "question": "Early Welsh rail engine. Which answer fits?",
+    "options": [
+     "Steam locomotive",
+     "Public steam railway",
+     "Daguerreotype"
+    ],
+    "answer": "Steam locomotive",
+    "hint": "Pulled loads on rails using steam",
+    "reason": "Steam locomotive — Pulled loads on rails using steam."
+   }
+  },
+  {
+   "title": "Mountain and city wonders",
+   "mission": "Which landmark fits each description?",
+   "art": 1,
+   "settings": [
+    [
+     "The highest mountain in the Americas",
+     "Aconcagua"
+    ],
+    [
+     "Water pours down limestone steps near Ocho Rios",
+     "Dunn’s River Falls"
+    ],
+    [
+     "A covered wooden footbridge in Lucerne",
+     "Chapel Bridge"
+    ]
+   ],
+   "explain": [
+    "Look for this second clue. Landmark in Argentina.",
+    "Look for this second clue. Landmark in Jamaica.",
+    "Look for this second clue. Landmark in Switzerland."
+   ],
+   "why": "A landmark may be a park, mountain or building far from a capital.",
+   "word": "Landmark",
+   "definition": "A recognisable feature or place.",
+   "mix": "All landmarks stand in capital cities.",
+   "fix": "A landmark may be a park, mountain or building far from a capital.",
+   "task": "Draw or describe Cartagena’s walls. Give a clue to a friend.",
+   "guide": "Cartagena’s walls — Landmark in Colombia. Fortifications around a Caribbean port near the Magdalena delta.",
+   "facts": [
+    [
+     "Aconcagua",
+     "Landmark in Argentina",
+     "The highest mountain in the Americas"
+    ],
+    [
+     "Atacama Desert",
+     "Landmark in Chile",
+     "A very dry desert west of the Andes"
+    ],
+    [
+     "Machu Picchu",
+     "Landmark in Peru",
+     "An Inca settlement high above the Urubamba valley"
+    ],
+    [
+     "Cartagena’s walls",
+     "Landmark in Colombia",
+     "Fortifications around a Caribbean port near the Magdalena delta"
+    ],
+    [
+     "El Morro in Havana",
+     "Landmark in Cuba",
+     "A fortress guarding the entrance to Havana Bay"
+    ],
+    [
+     "Dunn’s River Falls",
+     "Landmark in Jamaica",
+     "Water pours down limestone steps near Ocho Rios"
+    ],
+    [
+     "Alhambra",
+     "Landmark in Spain",
+     "Palaces and courtyards overlooking Granada"
+    ],
+    [
+     "Belém Tower",
+     "Landmark in Portugal",
+     "A fortified tower beside the Tagus in Lisbon"
+    ],
+    [
+     "Kinderdijk",
+     "Landmark in Netherlands",
+     "A network of windmills that helped drain low land"
+    ],
+    [
+     "Atomium",
+     "Landmark in Belgium",
+     "Nine linked spheres in Brussels"
+    ],
+    [
+     "Chapel Bridge",
+     "Landmark in Switzerland",
+     "A covered wooden footbridge in Lucerne"
+    ],
+    [
+     "Vasa Museum",
+     "Landmark in Sweden",
+     "A preserved seventeenth-century ship in Stockholm"
+    ],
+    [
+     "Geirangerfjord",
+     "Landmark in Norway",
+     "A narrow inlet with the Seven Sisters waterfall"
+    ],
+    [
+     "Suomenlinna",
+     "Landmark in Finland",
+     "An island fortress off Helsinki"
+    ],
+    [
+     "Kronborg Castle",
+     "Landmark in Denmark",
+     "A castle overlooking the narrow sea between Helsingør and Sweden"
+    ]
+   ],
+   "story": {
+    "model": "Landmark — A recognisable feature or place.",
+    "question": "Landmark in Peru. Which answer fits?",
+    "options": [
+     "Machu Picchu",
+     "Cartagena’s walls",
+     "El Morro in Havana"
+    ],
+    "answer": "Machu Picchu",
+    "hint": "An Inca settlement high above the Urubamba valley",
+    "reason": "Machu Picchu — An Inca settlement high above the Urubamba valley."
+   }
+  },
+  {
+   "title": "Money around the world",
+   "mission": "Make a match using each money clue.",
+   "art": 3,
+   "settings": [
+    [
+     "Uses the Australian dollar",
+     "Australia"
+    ],
+    [
+     "Prices shown in taka",
+     "Bangladesh"
+    ],
+    [
+     "Uses South Korean won",
+     "South Korea"
+    ]
+   ],
+   "explain": [
+    "Look for this second clue. Money code AUD.",
+    "Look for this second clue. Money code BDT.",
+    "Look for this second clue. Money code KRW."
+   ],
+   "why": "AUD and NZD identify different dollars. Read the code as well as the symbol.",
+   "word": "Currency code",
+   "definition": "Three letters identifying a currency.",
+   "mix": "All dollars are the same currency.",
+   "fix": "AUD and NZD identify different dollars. Read the code as well as the symbol.",
+   "task": "Draw or describe United Kingdom. Give a clue to a friend.",
+   "guide": "United Kingdom — Uses pounds sterling. Money code GBP.",
+   "facts": [
+    [
+     "Australia",
+     "Uses the Australian dollar",
+     "Money code AUD"
+    ],
+    [
+     "New Zealand",
+     "Pays in New Zealand dollars",
+     "Money code NZD"
+    ],
+    [
+     "Japan",
+     "Uses yen",
+     "Money code JPY"
+    ],
+    [
+     "United Kingdom",
+     "Uses pounds sterling",
+     "Money code GBP"
+    ],
+    [
+     "India",
+     "Uses Indian rupees",
+     "Money code INR"
+    ],
+    [
+     "Bangladesh",
+     "Prices shown in taka",
+     "Money code BDT"
+    ],
+    [
+     "China",
+     "Uses yuan as a main unit",
+     "Money code CNY"
+    ],
+    [
+     "United States",
+     "Uses US dollars",
+     "Money code USD"
+    ],
+    [
+     "Canada",
+     "Uses Canadian dollars",
+     "Money code CAD"
+    ],
+    [
+     "Thailand",
+     "Prices shown in baht",
+     "Money code THB"
+    ],
+    [
+     "South Korea",
+     "Uses South Korean won",
+     "Money code KRW"
+    ],
+    [
+     "Brazil",
+     "Pays in reais",
+     "Money code BRL"
+    ],
+    [
+     "Mexico",
+     "Uses Mexican pesos",
+     "Money code MXN"
+    ],
+    [
+     "Egypt",
+     "Uses Egyptian pounds",
+     "Money code EGP"
+    ],
+    [
+     "South Africa",
+     "Prices shown in rand",
+     "Money code ZAR"
+    ]
+   ],
+   "story": {
+    "model": "Currency code — Three letters identifying a currency.",
+    "question": "Uses yen. Which answer fits?",
+    "options": [
+     "Japan",
+     "United Kingdom",
+     "India"
+    ],
+    "answer": "Japan",
+    "hint": "Money code JPY",
+    "reason": "Japan — Money code JPY."
+   }
+  },
+  {
+   "title": "Record-breaking living things",
+   "mission": "Which record or description fits?",
+   "art": 2,
+   "settings": [
+    [
+     "Largest animal known to have lived",
+     "Blue whale"
+    ],
+    [
+     "Largest living fish",
+     "Whale shark"
+    ],
+    [
+     "Living bird famous for the greatest wingspan",
+     "Wandering albatross"
+    ]
+   ],
+   "explain": [
+    "Look for this second clue. Giant ocean mammal larger than any living fish.",
+    "Look for this second clue. Spotted shark that filters food from water.",
+    "Look for this second clue. Long-winged seabird soaring over southern seas."
+   ],
+   "why": "A falcon dives faster than a cheetah runs. Specify how each animal moves.",
+   "word": "Record",
+   "definition": "The greatest or smallest measurement in a group.",
+   "mix": "The fastest animal must be a runner.",
+   "fix": "A falcon dives faster than a cheetah runs. Specify how each animal moves.",
+   "task": "Draw or describe Peregrine falcon. Give a clue to a friend.",
+   "guide": "Peregrine falcon — Fastest animal in a dive. Bird that folds its wings to dive at prey.",
+   "facts": [
+    [
+     "Blue whale",
+     "Largest animal known to have lived",
+     "Giant ocean mammal larger than any living fish"
+    ],
+    [
+     "Giraffe",
+     "Tallest living land animal",
+     "Long-necked browser eating high leaves"
+    ],
+    [
+     "Ostrich",
+     "Largest living bird",
+     "Fast-running African bird laying the largest eggs today"
+    ],
+    [
+     "Peregrine falcon",
+     "Fastest animal in a dive",
+     "Bird that folds its wings to dive at prey"
+    ],
+    [
+     "Cheetah",
+     "Fastest animal on land over short distances",
+     "Spotted cat built for short sprints"
+    ],
+    [
+     "Whale shark",
+     "Largest living fish",
+     "Spotted shark that filters food from water"
+    ],
+    [
+     "African bush elephant",
+     "Largest living land animal",
+     "Giant savanna mammal with a trunk"
+    ],
+    [
+     "Saltwater crocodile",
+     "Largest living reptile",
+     "Big northern Australian reptile called a salty"
+    ],
+    [
+     "Bee hummingbird",
+     "Smallest living bird",
+     "Tiny nectar drinker native to Cuba"
+    ],
+    [
+     "Emperor penguin",
+     "Tallest living penguin",
+     "Antarctic bird that balances its egg on its feet"
+    ],
+    [
+     "Wandering albatross",
+     "Living bird famous for the greatest wingspan",
+     "Long-winged seabird soaring over southern seas"
+    ],
+    [
+     "Komodo dragon",
+     "Largest living lizard",
+     "Heavy monitor found on some Indonesian islands"
+    ],
+    [
+     "Giant sequoia",
+     "Tree species with the largest single trunk by volume",
+     "General Sherman belongs to this tree species"
+    ],
+    [
+     "Coast redwood",
+     "Tallest living tree species",
+     "Californian tree species that includes Hyperion"
+    ],
+    [
+     "Giant panda",
+     "Black and white bear strongly linked to China",
+     "Bear famous for eating bamboo"
+    ]
+   ],
+   "story": {
+    "model": "Record — The greatest or smallest measurement in a group.",
+    "question": "Largest living bird. Which answer fits?",
+    "options": [
+     "Ostrich",
+     "Peregrine falcon",
+     "Cheetah"
+    ],
+    "answer": "Ostrich",
+    "hint": "Fast-running African bird laying the largest eggs today",
+    "reason": "Ostrich — Fast-running African bird laying the largest eggs today."
+   }
+  },
+  {
+   "title": "Find the news clues",
+   "mission": "Which answer best fits the message?",
+   "art": 4,
+   "settings": [
+    [
+     "Ask about a person",
+     "Who"
+    ],
+    [
+     "Ask about a method",
+     "How"
+    ],
+    [
+     "Person who gathers news",
+     "Reporter"
+    ]
+   ],
+   "explain": [
+    "Look for this second clue. Find the name of the visitor.",
+    "Look for this second clue. Find the steps someone followed.",
+    "Look for this second clue. Interviews people for a news story."
+   ],
+   "why": "Check the date and look for an update.",
+   "word": "Source",
+   "definition": "Where information comes from.",
+   "mix": "An old message always tells us what is happening now.",
+   "fix": "Check the date and look for an update.",
+   "task": "Draw or describe When. Give a clue to a friend.",
+   "guide": "When — Ask about time. Find the day and hour.",
+   "facts": [
+    [
+     "Who",
+     "Ask about a person",
+     "Find the name of the visitor"
+    ],
+    [
+     "What",
+     "Ask about an event or thing",
+     "Find the activity taking place"
+    ],
+    [
+     "Where",
+     "Ask about a place",
+     "Find the venue on a notice"
+    ],
+    [
+     "When",
+     "Ask about time",
+     "Find the day and hour"
+    ],
+    [
+     "Why",
+     "Ask for a reason",
+     "Find the purpose of a change"
+    ],
+    [
+     "How",
+     "Ask about a method",
+     "Find the steps someone followed"
+    ],
+    [
+     "Noticeboard",
+     "Shared place for pinned messages",
+     "Look on the wall for school updates"
+    ],
+    [
+     "Newsletter",
+     "Regular collection of school news",
+     "A weekly issue sent to families"
+    ],
+    [
+     "Headline",
+     "Title above a news story",
+     "Big words introducing a report"
+    ],
+    [
+     "Caption",
+     "Short text beside a photo",
+     "Explains what a picture shows"
+    ],
+    [
+     "Reporter",
+     "Person who gathers news",
+     "Interviews people for a news story"
+    ],
+    [
+     "Interview",
+     "A planned question and answer talk",
+     "Conversation to learn someone’s views"
+    ],
+    [
+     "Calendar",
+     "Grid showing days of the month",
+     "Check which weekday a date falls on"
+    ],
+    [
+     "Map",
+     "Drawing showing where places are",
+     "Find the hall using paths and labels"
+    ],
+    [
+     "Update",
+     "Newer information about an event",
+     "A later message with a changed start time"
+    ]
+   ],
+   "story": {
+    "model": "Source — Where information comes from.",
+    "question": "Ask about a place. Which answer fits?",
+    "options": [
+     "Where",
+     "When",
+     "Why"
+    ],
+    "answer": "Where",
+    "hint": "Find the venue on a notice",
+    "reason": "Where — Find the venue on a notice."
    }
   }
  ]

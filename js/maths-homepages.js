@@ -213,6 +213,14 @@ function renderSubjectHomepage({year, topics, hrefFor, subject, route, scienceUn
       hub.className='maths-button maths-secondary';
       hub.href=(knowledgeUnits?'general-knowledge':'science')+'.html?year='+year+'#project';
       hub.textContent='Year project';
+      if(knowledgeUnits){
+        for(const [label,activity] of [['World map','atlas'],['Daily & weekly','daily']]){
+          const link=hub.cloneNode(false);
+          link.href='general-knowledge.html?year='+year+'&activity='+activity+'#discover';
+          link.textContent=label;
+          main.querySelector('.maths-copy .maths-actions').append(link);
+        }
+      }
       main.querySelector('.maths-copy .maths-actions').append(hub);
     }
     actions.replaceChildren();
@@ -247,7 +255,7 @@ function renderSubjectHomepage({year, topics, hrefFor, subject, route, scienceUn
     const note=document.createElement('p');
     note.className='sg-course-note';
     note.textContent=knowledgeUnits
-      ? '8 units  ·  10 examples and 20 practice questions per unit  ·  Listen with Masrur'
+      ? '16 units  ·  15 examples and 30 practice questions per unit  ·  Masrur audio prompts'
       : subject==='science'
       ? '10 illustrated examples per topic  ·  20 practice questions  ·  Repeat the test any time'
       : (explore?'Interactive figures  ·  ':'')+'10 worked examples  ·  20 practice questions  ·  Take a new test any time';

@@ -64,3 +64,30 @@
  #gk .sc-card{border:0}
  #gk.gk-project #project .sc-paper{display:block!important;white-space:pre-wrap;min-height:10cm}
 }
+/* Atlas and weekly activities */
+#gk #discover{scroll-margin-top:90px;margin:20px 0}
+#gk #gk-discovery{max-width:none;text-align:left;overflow-wrap:anywhere;min-width:0}
+#gk .atlas-view,#gk .daily{display:grid;grid-template-columns:minmax(0,2fr) minmax(210px,1fr);gap:22px;align-items:center;margin:12px 0}
+#gk .atlas-land{width:100%;background:linear-gradient(#d6eef7,#f2faff);border-radius:20px;max-height:380px;display:block}
+#gk .atlas-land path:not([stroke]){fill:#e3dfd4;stroke:white;stroke-width:.45;vector-effect:non-scaling-stroke}
+#gk .atlas-land path.other{fill:#92caba}
+#gk .atlas-land path.featured{fill:#187569}
+#gk .atlas-land [data-country]{cursor:pointer}
+#gk .atlas-land path.current,#gk .atlas-land [data-country]:hover{fill:#f3ab39}
+#gk .atlas-flag{display:block;background-image:url(../assets/gk/flags.webp);background-size:1500% 700%;width:min(144px,100%);aspect-ratio:4/3;box-shadow:0 0 0 1px #12395130,0 6px 16px #22485c19;flex-shrink:0;border-radius:5px}
+#gk #gk-discovery>.atlas-flag{width:min(210px,100%);margin:22px 0}
+#gk .daily{margin:0}
+#gk .badge-box{background:#e6f7ed;padding:18px;border-radius:18px;border:1px solid #c9e3d3}
+#gk #discover nav{margin:0 0 12px}
+#gk #discover nav a{flex:1 1 auto}
+#gk #discover a:not(.sc-link){text-decoration:underline}
+#gk #discover select{min-width:0;max-width:100%}
+#gk #discover .sc-row{flex-wrap:wrap}
+#gk #discover :focus-visible{outline:3px solid #af5819;outline-offset:3px}
+@media(max-width:760px){
+ #gk .atlas-view,#gk .daily{grid-template-columns:minmax(0,1fr);gap:14px}
+ #gk .atlas-view .atlas-flag{width:92px}
+ #gk #discover nav a{font-size:15px;padding:8px;flex:1 1 28%}
+ #gk .gk-evidence:has(.atlas-flag){flex-direction:column}
+ #gk .atlas-view{font-size:16px}
+}

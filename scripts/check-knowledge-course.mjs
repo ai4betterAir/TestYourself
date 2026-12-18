@@ -17,9 +17,9 @@ export async function checkKnowledge(context,base){
    const hub='general-knowledge.html?year='+y;
    await page.setViewportSize({width:[360,430,768,1280]['K123456'.indexOf(y)%4],height:850});
    await visit('subject.html?year='+y+'&subject=general-knowledge','a.maths-topic');
-   assert.equal(await page.locator('a.maths-topic[href*="general-knowledge.html?"]').count(),8);
+   assert.equal(await page.locator('a.maths-topic[href*="general-knowledge.html?"]').count(),16);
    await visit(hub,'#project');
-   assert.equal(await page.locator('.sc-grid a').count(),8);
+   assert.equal(await page.locator('.sc-grid a').count(),16);
    await page.evaluate(year=>{
      localStorage.setItem('as.gk.v1.'+year+'.mute','yes');
      document.querySelector('#gk-writing').value='Notebook '+year;
@@ -37,6 +37,8 @@ export async function checkKnowledge(context,base){
      }
      for(const u of window.KnowledgeYear.units){
        const id=u.story.id;
+       if(u.facts.length!==15||!u.story.options.includes(u.story.answer))throw Error(u.title);
+       if(!id)continue;
        for(const i of window.ReadersVoice.ids[id].clips)check(window.ReadersVoice,i);
        check(window.HintsVoice,window.HintsVoice.ids[id]);
      }
@@ -44,7 +46,47 @@ export async function checkKnowledge(context,base){
      return out;
    });
    for(const [file,end] of indices)tracks.set(file,Math.max(end,tracks.get(file)||0));
-   for(let n=1;n<=8;n++){
+for(const kind of ['atlas','australia','flags','capitals','time','weekly',...(Number(y)>=4?['news']:[])]){
+     await visit(hub+'&activity='+kind+'#discover','#gk-discovery h2');
+     await page.evaluate(kind=>{
+       const box=document.querySelector('#gk-discovery');
+       const click=key=>{
+         const btn=box.querySelector('[data-do="'+key+'"]');
+         if(!btn||btn.disabled)throw Error('Missing '+key+' in '+kind);
+         btn.click();
+       };
+       if(kind==='atlas'){
+         const select=box.querySelector('select');
+         if(select.options.length!==105)throw Error('Incomplete country list');
+         for(const row of window.GKAtlas){
+           if(!window.GKMap[row.code]||!row.flag||!row.cap||!row.money||!row.site)throw Error(row.code);
+         }
+         select.value='14';
+         select.dispatchEvent(new Event('change'));
+         if(!box.textContent.includes('Pretoria'))throw Error('Capital selector failed');
+         box.querySelector('path[data-country="0"]').dispatchEvent(new MouseEvent('click',{bubbles:true}));
+         if(!box.textContent.includes('Canberra'))throw Error('Map click failed');
+       }else if(kind==='australia'){
+         for(let j=0;j<8;j++)click('state'+j);
+         if(!box.textContent.includes('Royal bluebell'))throw Error('Wrong ACT details');
+       }else if(kind==='time'){
+         for(let i=0;i<5;i++){
+           const keys=Array.from(box.querySelectorAll('[data-do^=time]'),b=>b.dataset.do).sort((a,b)=>Number(a.slice(4))-Number(b.slice(4)));
+           keys.forEach(click);click('advance');
+         }
+         if(!box.textContent.includes('5 of 5'))throw Error('Timeline results');
+       }else if(kind==='news'){
+         click('news0');if(!box.textContent.includes('Correct.'))throw Error('News check');
+       }else{
+         for(let j=0;j<10&&!box.querySelector('[data-do=again]');j++){
+           click('answer0');click('next');
+         }
+         if(!box.querySelector('[data-do=again]'))throw Error('No badge for '+kind);
+       }
+       if(document.documentElement.scrollWidth>innerWidth+2)throw Error('Overflow in '+kind);
+     },kind);
+   }
+   for(let n=1;n<=16;n++){
      const link=hub+'&unit='+n;
      await visit(link,'#gk-lesson');
      await page.evaluate(()=>{
@@ -58,9 +100,9 @@ export async function checkKnowledge(context,base){
          if(document.querySelectorAll('.sc-steps li').length!==3)throw Error('Missing reasoning steps');
        }
        click('story');click('hint');click('storypick-0');
-       if(!document.querySelector('[data-clip="2"]'))throw Error('No spoken explanation');
+       if(!document.querySelector('[data-clip="2"]'))throw Error('No explanation');
        click('cards');
-       for(let i=0;i<10;i++){
+       for(let i=0;i<15;i++){
          click('card-'+i);click('guess-0');
          if(!document.querySelector('.sc-result'))throw Error('Missing example result');
        }
@@ -73,7 +115,7 @@ export async function checkKnowledge(context,base){
        const prompts=await page.evaluate(test=>{
          const click=k=>document.querySelector('[data-do="'+k+'"]').click();
          const qs=[];
-         for(let i=0;i<20;i++){
+         for(let i=0;i<30;i++){
            qs.push(document.querySelector('#gk-lesson h2').textContent);
            click('pick-0');
            if(!!document.querySelector('.sc-result')===test)throw Error('Feedback timing');
@@ -82,7 +124,7 @@ export async function checkKnowledge(context,base){
              click('retry');click(idx);
              if(document.querySelector('[data-do="retry"]'))throw Error('Retry failed');
            }
-           if(i===19)click('finish');
+           if(i===29)click('finish');
            else{click('next');document.querySelector('[data-do="continue"]')?.click()}
          }
          click('jump-0');
@@ -91,14 +133,14 @@ export async function checkKnowledge(context,base){
          if(document.querySelector('.sc-result'))throw Error('Previous score visible on new attempt');
          return qs;
        },mode==='test');
-       assert.equal(new Set(prompts).size,20,link);
+       assert.equal(new Set(prompts).size,30,link);
        if(mode==='practice')prompts.forEach(p=>seen.add(p));
        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),page.url());
      }
    }
-   console.log('General Knowledge '+y+' passed • 8 units, 80 examples, 160 practice clues, worksheets, narration links, projects and test review');
+   console.log('General Knowledge '+y+' passed • 16 units, 240 examples, 480 practice clues, atlas, flags, capitals, timeline, badges, worksheets, narration links, projects and test review');
  }
- assert.equal(seen.size,1120);
+ assert.equal(seen.size,3360);
  for(const [name,end] of tracks){
    const size=fs.statSync(path.join(root,'assets','guide-voice',name)).size;
    assert.ok(size>=end*5,name+' too short for indexed clips');

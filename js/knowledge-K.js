@@ -78,6 +78,31 @@ window.KnowledgeYear = {
      "Firefighter",
      "Puts out fires",
      "May ride in a fire engine"
+    ],
+    [
+     "Painter",
+     "Adds colour to a wall",
+     "Uses a roller on a house"
+    ],
+    [
+     "Tailor",
+     "Makes clothes fit",
+     "Sews a new jacket"
+    ],
+    [
+     "Cleaner",
+     "Keeps floors tidy",
+     "Mops up a spill"
+    ],
+    [
+     "Doctor",
+     "Checks why you feel sick",
+     "May listen to your heartbeat"
+    ],
+    [
+     "Driver",
+     "Steers a car",
+     "Sits behind a steering wheel in a car"
     ]
    ],
    "story": {
@@ -169,6 +194,31 @@ window.KnowledgeYear = {
      "Gum tree",
      "Another name for a eucalypt",
      "Its leaves feed many koalas"
+    ],
+    [
+     "Cockatoo",
+     "Australian parrot with a crest",
+     "A noisy white visitor with yellow head feathers"
+    ],
+    [
+     "Bilby",
+     "Long ears and a pointy nose",
+     "Desert animal that digs for food at night"
+    ],
+    [
+     "Dingo",
+     "Australian wild dog",
+     "A howling dog with sandy fur"
+    ],
+    [
+     "Wattle",
+     "Fluffy little yellow flower balls",
+     "Golden flowers on an Australian emblem"
+    ],
+    [
+     "Uluru",
+     "A huge red rock",
+     "Big rock near the middle of Australia"
     ]
    ],
    "story": {
@@ -260,6 +310,31 @@ window.KnowledgeYear = {
      "Duck",
      "A pond bird with a wide bill",
      "Paddles with webbed feet"
+    ],
+    [
+     "Rabbit",
+     "Hops with long ears",
+     "Nibbling pet with a fluffy tail"
+    ],
+    [
+     "Turtle",
+     "A swimmer with a hard back",
+     "Flippers and a shell"
+    ],
+    [
+     "Cat",
+     "Pet that purrs",
+     "Says meow"
+    ],
+    [
+     "Frog",
+     "A jumper that croaks",
+     "Starts life as a tadpole"
+    ],
+    [
+     "Penguin",
+     "Bird that swims but cannot fly",
+     "Black and white bird that waddles"
     ]
    ],
    "story": {
@@ -351,6 +426,31 @@ window.KnowledgeYear = {
      "Waterfall",
      "Water dropping over a steep edge",
      "Can make a loud splash at the bottom of a cliff"
+    ],
+    [
+     "Mountain",
+     "High land with a peak",
+     "Can have snow on its top"
+    ],
+    [
+     "Lake",
+     "Water with land all around it",
+     "A big inland place to paddle a boat"
+    ],
+    [
+     "Ocean",
+     "Very large area of salty water",
+     "Blue water between continents"
+    ],
+    [
+     "Rain",
+     "Drops falling from clouds",
+     "Can tap on an umbrella"
+    ],
+    [
+     "Sand",
+     "Tiny grains on the beach",
+     "Use it to build a beach castle"
     ]
    ],
    "story": {
@@ -442,6 +542,31 @@ window.KnowledgeYear = {
      "Thank-you card",
      "A message showing you are grateful",
      "Can tell a friend why you liked their present"
+    ],
+    [
+     "Cake",
+     "A sweet bake for a party",
+     "May hold birthday candles"
+    ],
+    [
+     "Balloon",
+     "A bag that grows when filled with air",
+     "Party shape tied with a string"
+    ],
+    [
+     "Lantern",
+     "Light inside a cover",
+     "May glow at a night festival"
+    ],
+    [
+     "Drum",
+     "Tap it to make a beat",
+     "A round instrument you hit"
+    ],
+    [
+     "Banner",
+     "Long sign with a message",
+     "May say welcome across a doorway"
     ]
    ],
    "story": {
@@ -533,6 +658,31 @@ window.KnowledgeYear = {
      "Cup",
      "Holds a drink",
      "Has a rim to sip from"
+    ],
+    [
+     "Spoon",
+     "Scoops up soup",
+     "Small bowl on a handle"
+    ],
+    [
+     "Fork",
+     "Has points for picking up food",
+     "Can hold peas with its prongs"
+    ],
+    [
+     "Pencil",
+     "Writes on paper",
+     "Can leave marks to rub out"
+    ],
+    [
+     "Eraser",
+     "Removes pencil marks",
+     "Rub it over a mistake"
+    ],
+    [
+     "Towel",
+     "Dries wet hands",
+     "Use it after a bath"
     ]
    ],
    "story": {
@@ -624,6 +774,31 @@ window.KnowledgeYear = {
      "Tram",
      "Street vehicle running on tracks",
      "Often shares a city street with cars"
+    ],
+    [
+     "Taxi",
+     "Car you pay to ride in",
+     "A driver takes you to the place you ask for"
+    ],
+    [
+     "Skateboard",
+     "Board with four little wheels",
+     "Ride it with one foot pushing"
+    ],
+    [
+     "Sailboat",
+     "Moves with wind in a sail",
+     "Has a tall mast on water"
+    ],
+    [
+     "Submarine",
+     "Travels under the sea",
+     "Boat that can go deep underwater"
+    ],
+    [
+     "Motorbike",
+     "Engine and two wheels",
+     "Rider turns a handle to go faster"
     ]
    ],
    "story": {
@@ -715,6 +890,31 @@ window.KnowledgeYear = {
      "Milk",
      "White drink that can come from cows",
      "Can be used to make cheese"
+    ],
+    [
+     "Orange",
+     "Round fruit with a thick orange peel",
+     "Has juicy pieces inside an orange skin"
+    ],
+    [
+     "Strawberry",
+     "Red fruit with tiny seeds outside",
+     "Sweet red fruit with a green leafy top"
+    ],
+    [
+     "Potato",
+     "Brown tuber under soil",
+     "Can be mashed or made into chips"
+    ],
+    [
+     "Egg",
+     "Food laid by a hen",
+     "Has a yolk inside a shell"
+    ],
+    [
+     "Honey",
+     "Sweet food from a hive",
+     "Made by bees from nectar"
     ]
    ],
    "story": {
@@ -729,6 +929,958 @@ window.KnowledgeYear = {
     "answer": "Banana",
     "hint": "Put the foods that grow as fruit in one basket. What else fits?",
     "reason": "A banana is a fruit, just like a pear and an apple."
+   }
+  },
+  {
+   "title": "My first flags",
+   "mission": "Read the flag clues. Which country fits?",
+   "art": 2,
+   "settings": [
+    [
+     "Flag · White stars and a small Union Jack on dark blue",
+     "Australia"
+    ],
+    [
+     "Flag · A blue globe inside a yellow diamond",
+     "Brazil"
+    ],
+    [
+     "Flag · White stars in a blue corner with red and white stripes",
+     "United States"
+    ]
+   ],
+   "explain": [
+    "Look for this second clue. Capital · Canberra.",
+    "Look for this second clue. Capital · Brasília.",
+    "Look for this second clue. Capital · Washington, DC."
+   ],
+   "why": "Look for the seat of government or the official capital. Some countries share duties between cities.",
+   "word": "Capital",
+   "definition": "A city with a special role in governing a country.",
+   "mix": "A country’s largest city must be its capital.",
+   "fix": "Look for the seat of government or the official capital. Some countries share duties between cities.",
+   "task": "Draw or describe Canada. Give a clue to a friend.",
+   "guide": "Canada — Capital · Ottawa. Flag · A red maple leaf between red bands.",
+   "facts": [
+    [
+     "Australia",
+     "Capital · Canberra",
+     "Flag · White stars and a small Union Jack on dark blue"
+    ],
+    [
+     "New Zealand",
+     "Capital · Wellington",
+     "Flag · Four red stars edged in white on blue"
+    ],
+    [
+     "Japan",
+     "Capital · Tokyo",
+     "Flag · A red circle on white"
+    ],
+    [
+     "Canada",
+     "Capital · Ottawa",
+     "Flag · A red maple leaf between red bands"
+    ],
+    [
+     "India",
+     "Capital · New Delhi",
+     "Flag · A blue wheel between orange and green bands"
+    ],
+    [
+     "Brazil",
+     "Capital · Brasília",
+     "Flag · A blue globe inside a yellow diamond"
+    ],
+    [
+     "France",
+     "Capital · Paris",
+     "Flag · Blue, white and red from left to right"
+    ],
+    [
+     "Egypt",
+     "Capital · Cairo",
+     "Flag · A golden eagle between red and black bands"
+    ],
+    [
+     "Italy",
+     "Capital · Rome",
+     "Flag · Green, white and red from left to right"
+    ],
+    [
+     "United Kingdom",
+     "Capital · London",
+     "Flag · A red and white cross with diagonal lines on blue"
+    ],
+    [
+     "United States",
+     "Capital · Washington, DC",
+     "Flag · White stars in a blue corner with red and white stripes"
+    ],
+    [
+     "China",
+     "Capital · Beijing",
+     "Flag · One big and four small yellow stars on red"
+    ],
+    [
+     "Germany",
+     "Capital · Berlin",
+     "Flag · Black above red above gold"
+    ],
+    [
+     "South Korea",
+     "Capital · Seoul",
+     "Flag · A red and blue swirl with four groups of black lines"
+    ],
+    [
+     "South Africa",
+     "Executive capital · Pretoria",
+     "Flag · A green sideways Y with a black triangle"
+    ]
+   ],
+   "story": {
+    "model": "Capital — A city with a special role in governing a country.",
+    "question": "Capital · Tokyo. Which answer fits?",
+    "options": [
+     "Japan",
+     "Canada"
+    ],
+    "answer": "Japan",
+    "hint": "Flag · A red circle on white",
+    "reason": "Japan — Flag · A red circle on white."
+   }
+  },
+  {
+   "title": "Australian animals and plants",
+   "mission": "Find the Australian match for each clue.",
+   "art": 0,
+   "settings": [
+    [
+     "A big hopper with strong back legs",
+     "Kangaroo"
+    ],
+    [
+     "A sturdy digger with short legs",
+     "Wombat"
+    ],
+    [
+     "A smaller cousin of a kangaroo",
+     "Wallaby"
+    ]
+   ],
+   "explain": [
+    "Look for this second clue. One side of the Australian coat of arms.",
+    "Look for this second clue. A furry night visitor with cube-shaped poo.",
+    "Look for this second clue. A little hopper like the rock wallaby."
+   ],
+   "why": "A joey grows in a pouch. An emu chick hatches from an egg.",
+   "word": "Pouch",
+   "definition": "A pocket of skin where some baby animals grow.",
+   "mix": "Every animal here lays eggs.",
+   "fix": "A joey grows in a pouch. An emu chick hatches from an egg.",
+   "task": "Draw or describe Echidna. Give a clue to a friend.",
+   "guide": "Echidna — A spiny ant eater. Lays eggs even though it has milk.",
+   "facts": [
+    [
+     "Kangaroo",
+     "A big hopper with strong back legs",
+     "One side of the Australian coat of arms"
+    ],
+    [
+     "Emu",
+     "Tall Australian bird that runs",
+     "The feathered helper beside the shield"
+    ],
+    [
+     "Koala",
+     "A tree climber with round furry ears",
+     "Eats gum leaves and sleeps in forks of trees"
+    ],
+    [
+     "Echidna",
+     "A spiny ant eater",
+     "Lays eggs even though it has milk"
+    ],
+    [
+     "Platypus",
+     "A swimmer with a wide duck-like bill",
+     "Egg-laying animal with webbed feet"
+    ],
+    [
+     "Wombat",
+     "A sturdy digger with short legs",
+     "A furry night visitor with cube-shaped poo"
+    ],
+    [
+     "Kookaburra",
+     "A bird whose call sounds like laughter",
+     "A large kingfisher that sits on branches"
+    ],
+    [
+     "Cockatoo",
+     "Parrot with a crest",
+     "Can lift a fan of feathers on its head"
+    ],
+    [
+     "Possum",
+     "A furry night visitor in the roof",
+     "Can climb a fence with a long gripping tail"
+    ],
+    [
+     "Dingo",
+     "A wild dog in Australia",
+     "Often sandy with white paws"
+    ],
+    [
+     "Wallaby",
+     "A smaller cousin of a kangaroo",
+     "A little hopper like the rock wallaby"
+    ],
+    [
+     "Wattle",
+     "Fluffy yellow balls on a branch",
+     "Australia’s golden national flower"
+    ],
+    [
+     "Gum tree",
+     "A tall plant that feeds koalas",
+     "Its leaves can smell of eucalyptus"
+    ],
+    [
+     "Coral",
+     "Tiny animals that build a reef",
+     "Can look like colourful underwater branches"
+    ],
+    [
+     "Bilby",
+     "A desert digger with rabbit-like ears",
+     "Has a long pointed nose and a pouch"
+    ]
+   ],
+   "story": {
+    "model": "Pouch — A pocket of skin where some baby animals grow.",
+    "question": "A tree climber with round furry ears. Which answer fits?",
+    "options": [
+     "Koala",
+     "Echidna"
+    ],
+    "answer": "Koala",
+    "hint": "Eats gum leaves and sleeps in forks of trees",
+    "reason": "Koala — Eats gum leaves and sleeps in forks of trees."
+   }
+  },
+  {
+   "title": "People who lead and create",
+   "mission": "Who fits each description?",
+   "art": 4,
+   "settings": [
+    [
+     "Leads the team on the field",
+     "Captain"
+    ],
+    [
+     "Flies a plane",
+     "Pilot"
+    ],
+    [
+     "Moves to a beat",
+     "Dancer"
+    ]
+   ],
+   "explain": [
+    "Look for this second clue. Might call the team together before play.",
+    "Look for this second clue. Checks the flight path before take-off.",
+    "Look for this second clue. Uses steps to tell a story."
+   ],
+   "why": "A child can show others how to play fairly or lead a class line.",
+   "word": "Leader",
+   "definition": "Someone who helps a group work together.",
+   "mix": "Only adults can lead.",
+   "fix": "A child can show others how to play fairly or lead a class line.",
+   "task": "Draw or describe Coach. Give a clue to a friend.",
+   "guide": "Coach — Helps a team practise. Shows players how to pass a ball.",
+   "facts": [
+    [
+     "Captain",
+     "Leads the team on the field",
+     "Might call the team together before play"
+    ],
+    [
+     "Conductor",
+     "Leads an orchestra",
+     "Waves a baton to guide musicians"
+    ],
+    [
+     "Principal",
+     "Leads a school",
+     "May welcome a new teacher at assembly"
+    ],
+    [
+     "Coach",
+     "Helps a team practise",
+     "Shows players how to pass a ball"
+    ],
+    [
+     "Chef",
+     "Leads the kitchen",
+     "Plans meals and shows cooks what to make"
+    ],
+    [
+     "Pilot",
+     "Flies a plane",
+     "Checks the flight path before take-off"
+    ],
+    [
+     "Guide",
+     "Leads a tour",
+     "Shows visitors where to go"
+    ],
+    [
+     "Author",
+     "Writes a story",
+     "Chooses words for a book"
+    ],
+    [
+     "Illustrator",
+     "Makes pictures for a story",
+     "Draws what a book tells us"
+    ],
+    [
+     "Singer",
+     "Uses a voice to make music",
+     "May sing a song on stage"
+    ],
+    [
+     "Dancer",
+     "Moves to a beat",
+     "Uses steps to tell a story"
+    ],
+    [
+     "Builder",
+     "Makes a house",
+     "Puts walls and a roof together"
+    ],
+    [
+     "Gardener",
+     "Looks after garden plants",
+     "May trim a hedge at school"
+    ],
+    [
+     "Scientist",
+     "Tests ideas about the world",
+     "Might study how seeds sprout"
+    ],
+    [
+     "Artist",
+     "Makes art",
+     "Can use paint to make a picture"
+    ]
+   ],
+   "story": {
+    "model": "Leader — Someone who helps a group work together.",
+    "question": "Leads a school. Which answer fits?",
+    "options": [
+     "Principal",
+     "Coach"
+    ],
+    "answer": "Principal",
+    "hint": "May welcome a new teacher at assembly",
+    "reason": "Principal — May welcome a new teacher at assembly."
+   }
+  },
+  {
+   "title": "A day in order",
+   "mission": "Which part of the sequence is this?",
+   "art": 5,
+   "settings": [
+    [
+     "Open your eyes after sleeping",
+     "Wake up"
+    ],
+    [
+     "Go to class on foot",
+     "Walk to school"
+    ],
+    [
+     "Paint a picture after lunch",
+     "Art class"
+    ]
+   ],
+   "explain": [
+    "Look for this second clue. The first thing in this day. Step 1.",
+    "Look for this second clue. Follow the footpath to school. Step 6.",
+    "Look for this second clue. Try mixing paints at school. Step 11."
+   ],
+   "why": "This is one example day. Your day may have a different order.",
+   "word": "Sequence",
+   "definition": "The order in which things happen.",
+   "mix": "All families do things at the same time.",
+   "fix": "This is one example day. Your day may have a different order.",
+   "task": "Draw or describe Brush teeth. Give a clue to a friend.",
+   "guide": "Brush teeth — Use toothpaste. Clean your smile after toast.",
+   "facts": [
+    [
+     "Wake up",
+     "Open your eyes after sleeping",
+     "The first thing in this day"
+    ],
+    [
+     "Get dressed",
+     "Put on your day clothes",
+     "Change out of pyjamas"
+    ],
+    [
+     "Breakfast",
+     "First meal of this day",
+     "Have morning toast"
+    ],
+    [
+     "Brush teeth",
+     "Use toothpaste",
+     "Clean your smile after toast"
+    ],
+    [
+     "Pack a bag",
+     "Put books in a backpack",
+     "Get a school bag ready"
+    ],
+    [
+     "Walk to school",
+     "Go to class on foot",
+     "Follow the footpath to school"
+    ],
+    [
+     "Morning roll",
+     "Say you are here",
+     "Teacher checks who is in class"
+    ],
+    [
+     "Reading time",
+     "Share a book with the class",
+     "Listen to a story on the mat"
+    ],
+    [
+     "Recess",
+     "Short break before lunch",
+     "Eat a morning snack outside"
+    ],
+    [
+     "Lunch",
+     "Have a midday meal",
+     "Eat a sandwich at noon"
+    ],
+    [
+     "Art class",
+     "Paint a picture after lunch",
+     "Try mixing paints at school"
+    ],
+    [
+     "Home time",
+     "Leave class for the day",
+     "Go home when school ends"
+    ],
+    [
+     "Afternoon play",
+     "Play after school",
+     "Kick a ball before dinner"
+    ],
+    [
+     "Dinner",
+     "Eat the evening meal",
+     "Share soup in the evening"
+    ],
+    [
+     "Bedtime",
+     "Turn out the light to sleep",
+     "Get into bed at night"
+    ]
+   ],
+   "story": {
+    "model": "Sequence — The order in which things happen.",
+    "question": "First meal of this day. Which answer fits?",
+    "options": [
+     "Breakfast",
+     "Brush teeth"
+    ],
+    "answer": "Breakfast",
+    "hint": "Have morning toast",
+    "reason": "Breakfast — Have morning toast."
+   }
+  },
+  {
+   "title": "Famous places",
+   "mission": "Which landmark fits each description?",
+   "art": 1,
+   "settings": [
+    [
+     "White roof shells beside Sydney Harbour",
+     "Sydney Opera House"
+    ],
+    [
+     "A statue with arms out over Rio",
+     "Christ the Redeemer"
+    ],
+    [
+     "A figure holding a torch in New York Harbour",
+     "Statue of Liberty"
+    ]
+   ],
+   "explain": [
+    "Look for this second clue. Landmark in Australia.",
+    "Look for this second clue. Landmark in Brazil.",
+    "Look for this second clue. Landmark in United States."
+   ],
+   "why": "A landmark may be a park, mountain or building far from a capital.",
+   "word": "Landmark",
+   "definition": "A recognisable feature or place.",
+   "mix": "All landmarks stand in capital cities.",
+   "fix": "A landmark may be a park, mountain or building far from a capital.",
+   "task": "Draw or describe CN Tower. Give a clue to a friend.",
+   "guide": "CN Tower — Landmark in Canada. A tall tower looking over Toronto.",
+   "facts": [
+    [
+     "Sydney Opera House",
+     "Landmark in Australia",
+     "White roof shells beside Sydney Harbour"
+    ],
+    [
+     "Milford Sound",
+     "Landmark in New Zealand",
+     "Steep rock walls above a South Island fiord"
+    ],
+    [
+     "Mount Fuji",
+     "Landmark in Japan",
+     "A cone volcano west of Tokyo"
+    ],
+    [
+     "CN Tower",
+     "Landmark in Canada",
+     "A tall tower looking over Toronto"
+    ],
+    [
+     "Taj Mahal",
+     "Landmark in India",
+     "A white marble tomb in Agra"
+    ],
+    [
+     "Christ the Redeemer",
+     "Landmark in Brazil",
+     "A statue with arms out over Rio"
+    ],
+    [
+     "Eiffel Tower",
+     "Landmark in France",
+     "An iron tower above Paris"
+    ],
+    [
+     "Pyramids of Giza",
+     "Landmark in Egypt",
+     "Huge stone tombs near Cairo"
+    ],
+    [
+     "Colosseum",
+     "Landmark in Italy",
+     "An oval stone arena in Rome"
+    ],
+    [
+     "Big Ben",
+     "Landmark in United Kingdom",
+     "A famous bell beside the Thames"
+    ],
+    [
+     "Statue of Liberty",
+     "Landmark in United States",
+     "A figure holding a torch in New York Harbour"
+    ],
+    [
+     "Great Wall",
+     "Landmark in China",
+     "Long walls crossing mountain ridges near Beijing"
+    ],
+    [
+     "Brandenburg Gate",
+     "Landmark in Germany",
+     "Columns and a horse-drawn chariot in Berlin"
+    ],
+    [
+     "Gyeongbokgung",
+     "Landmark in South Korea",
+     "A royal palace in Seoul"
+    ],
+    [
+     "Table Mountain",
+     "Landmark in South Africa",
+     "A flat summit above Cape Town"
+    ]
+   ],
+   "story": {
+    "model": "Landmark — A recognisable feature or place.",
+    "question": "Landmark in Japan. Which answer fits?",
+    "options": [
+     "Mount Fuji",
+     "CN Tower"
+    ],
+    "answer": "Mount Fuji",
+    "hint": "A cone volcano west of Tokyo",
+    "reason": "Mount Fuji — A cone volcano west of Tokyo."
+   }
+  },
+  {
+   "title": "At the shops",
+   "mission": "Make a match using each money clue.",
+   "art": 3,
+   "settings": [
+    [
+     "Round metal money",
+     "Coin"
+    ],
+    [
+     "Person who takes payment",
+     "Cashier"
+    ],
+    [
+     "Keeping money for later",
+     "Saving"
+    ]
+   ],
+   "explain": [
+    "Look for this second clue. Can clink in a jar.",
+    "Look for this second clue. Works at the checkout.",
+    "Look for this second clue. Putting coins aside for a toy."
+   ],
+   "why": "Coins have different values. Look at the price first.",
+   "word": "Cost",
+   "definition": "How much you pay for a thing.",
+   "mix": "Everything costs one coin.",
+   "fix": "Coins have different values. Look at the price first.",
+   "task": "Draw or describe Price tag. Give a clue to a friend.",
+   "guide": "Price tag — Shows what a toy costs. Small label with a dollar sign.",
+   "facts": [
+    [
+     "Coin",
+     "Round metal money",
+     "Can clink in a jar"
+    ],
+    [
+     "Note",
+     "Money you can fold",
+     "A five-dollar one fits in a wallet"
+    ],
+    [
+     "Wallet",
+     "A small holder for money",
+     "Keeps cards together in a pocket"
+    ],
+    [
+     "Price tag",
+     "Shows what a toy costs",
+     "Small label with a dollar sign"
+    ],
+    [
+     "Shop",
+     "A place to buy things",
+     "Has goods on shelves for sale"
+    ],
+    [
+     "Cashier",
+     "Person who takes payment",
+     "Works at the checkout"
+    ],
+    [
+     "Basket",
+     "Carry shopping by a handle",
+     "Holds a few things before you pay"
+    ],
+    [
+     "Trolley",
+     "Push your shopping on wheels",
+     "A big cart at the shops"
+    ],
+    [
+     "Receipt",
+     "List you get after paying",
+     "Shows what you bought"
+    ],
+    [
+     "Change",
+     "Money you get back",
+     "Pay five for a four-dollar item and get one back"
+    ],
+    [
+     "Saving",
+     "Keeping money for later",
+     "Putting coins aside for a toy"
+    ],
+    [
+     "Spending",
+     "Using money to buy something",
+     "Paying for a treat"
+    ],
+    [
+     "Sharing",
+     "Letting others use some too",
+     "Giving part of your lunch to a friend"
+    ],
+    [
+     "Need",
+     "Something like clean water",
+     "Something we must have to live"
+    ],
+    [
+     "Want",
+     "An extra treat",
+     "Something nice that we can do without"
+    ]
+   ],
+   "story": {
+    "model": "Cost — How much you pay for a thing.",
+    "question": "A small holder for money. Which answer fits?",
+    "options": [
+     "Wallet",
+     "Price tag"
+    ],
+    "answer": "Wallet",
+    "hint": "Keeps cards together in a pocket",
+    "reason": "Wallet — Keeps cards together in a pocket."
+   }
+  },
+  {
+   "title": "Looking up at the sky",
+   "mission": "Find the science match for each clue.",
+   "art": 2,
+   "settings": [
+    [
+     "Our home planet",
+     "Earth"
+    ],
+    [
+     "A person who travels in a spacecraft",
+     "Astronaut"
+    ],
+    [
+     "When our side faces away from the Sun",
+     "Night"
+    ]
+   ],
+   "explain": [
+    "Look for this second clue. The world we live on.",
+    "Look for this second clue. Can float inside a space station.",
+    "Look for this second clue. Dark time between sunset and sunrise."
+   ],
+   "why": "The Moon shines because it reflects light from the Sun.",
+   "word": "Light",
+   "definition": "What helps us see.",
+   "mix": "The Moon makes its own sunlight.",
+   "fix": "The Moon shines because it reflects light from the Sun.",
+   "task": "Draw or describe Star. Give a clue to a friend.",
+   "guide": "Star — A tiny point of light at night that can twinkle. A faraway sun.",
+   "facts": [
+    [
+     "Earth",
+     "Our home planet",
+     "The world we live on"
+    ],
+    [
+     "Sun",
+     "Our daytime star",
+     "Gives our world warmth and light"
+    ],
+    [
+     "Moon",
+     "Earth’s rocky friend in the sky",
+     "Looks round or like a curved slice"
+    ],
+    [
+     "Star",
+     "A tiny point of light at night that can twinkle",
+     "A faraway sun"
+    ],
+    [
+     "Rocket",
+     "Blasts off into space",
+     "Has engines that push out hot gas"
+    ],
+    [
+     "Astronaut",
+     "A person who travels in a spacecraft",
+     "Can float inside a space station"
+    ],
+    [
+     "Spacesuit",
+     "Special clothes for a space walk",
+     "Has a helmet and gloves in space"
+    ],
+    [
+     "Telescope",
+     "Makes the Moon look bigger",
+     "Tube for seeing faraway stars"
+    ],
+    [
+     "Crater",
+     "Round dip on the Moon",
+     "Bowl made by a space rock hitting the ground"
+    ],
+    [
+     "Day",
+     "When our side faces the Sun",
+     "Bright time between sunrise and sunset"
+    ],
+    [
+     "Night",
+     "When our side faces away from the Sun",
+     "Dark time between sunset and sunrise"
+    ],
+    [
+     "Shadow",
+     "Dark shape behind you on the ground",
+     "Made when something blocks light"
+    ],
+    [
+     "Planet",
+     "A world like Mars",
+     "Goes around a star like Earth does"
+    ],
+    [
+     "Ring",
+     "A band around Saturn",
+     "Looks like a hoop around a planet"
+    ],
+    [
+     "Comet",
+     "An icy visitor with a tail near the Sun",
+     "May look like a fuzzy ball with a streak"
+    ]
+   ],
+   "story": {
+    "model": "Light — What helps us see.",
+    "question": "Earth’s rocky friend in the sky. Which answer fits?",
+    "options": [
+     "Moon",
+     "Star"
+    ],
+    "answer": "Moon",
+    "hint": "Looks round or like a curved slice",
+    "reason": "Moon — Looks round or like a curved slice."
+   }
+  },
+  {
+   "title": "Kind choices every day",
+   "mission": "What could you say or do?",
+   "art": 4,
+   "settings": [
+    [
+     "Word to use when asking nicely",
+     "Please"
+    ],
+    [
+     "Use your ears for someone’s story",
+     "Listen"
+    ],
+    [
+     "Use a box for a second job",
+     "Reuse"
+    ]
+   ],
+   "explain": [
+    "Look for this second clue. May follow “Can I have a turn?”.",
+    "Look for this second clue. Pay attention when a friend talks.",
+    "Look for this second clue. Make a toy house from an old carton."
+   ],
+   "why": "A small kind word or a tidied shelf can help another person.",
+   "word": "Respect",
+   "definition": "Showing that other people and places matter.",
+   "mix": "Only big jobs make a difference.",
+   "fix": "A small kind word or a tidied shelf can help another person.",
+   "task": "Draw or describe Hello. Give a clue to a friend.",
+   "guide": "Hello — Word to greet a new friend. Say this when you meet.",
+   "facts": [
+    [
+     "Please",
+     "Word to use when asking nicely",
+     "May follow “Can I have a turn?”"
+    ],
+    [
+     "Thank you",
+     "Words after someone helps",
+     "Kind reply to a gift"
+    ],
+    [
+     "Sorry",
+     "Word to say after a mistake hurts someone",
+     "Starts an apology"
+    ],
+    [
+     "Hello",
+     "Word to greet a new friend",
+     "Say this when you meet"
+    ],
+    [
+     "Goodbye",
+     "A word when leaving",
+     "Say it while waving as you go"
+    ],
+    [
+     "Listen",
+     "Use your ears for someone’s story",
+     "Pay attention when a friend talks"
+    ],
+    [
+     "Wait",
+     "Pause until it is your turn",
+     "Stay in line until called"
+    ],
+    [
+     "Invite",
+     "Ask someone to join in",
+     "Say “Would you like to play?”"
+    ],
+    [
+     "Help",
+     "Give a hand with a hard job",
+     "Pick up books a friend dropped"
+    ],
+    [
+     "Tidy",
+     "Put toys back after play",
+     "Make a messy shelf neat"
+    ],
+    [
+     "Reuse",
+     "Use a box for a second job",
+     "Make a toy house from an old carton"
+    ],
+    [
+     "Refill",
+     "Put more water into the same bottle",
+     "Fill a cup again"
+    ],
+    [
+     "Repair",
+     "Fix a broken wheel",
+     "Mend a torn bag"
+    ],
+    [
+     "Recycle",
+     "Turn old paper into new paper",
+     "Put clean cans in the correct recycling bin"
+    ],
+    [
+     "Compost",
+     "Turn fruit scraps into food for soil",
+     "Use a special heap for vegetable peels"
+    ]
+   ],
+   "story": {
+    "model": "Respect — Showing that other people and places matter.",
+    "question": "Word to say after a mistake hurts someone. Which answer fits?",
+    "options": [
+     "Sorry",
+     "Hello"
+    ],
+    "answer": "Sorry",
+    "hint": "Starts an apology",
+    "reason": "Sorry — Starts an apology."
    }
   }
  ]
