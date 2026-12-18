@@ -101,5 +101,22 @@
   add(6,5,'','Geometry','grid signed angle triangle triangle triArea triArea circle circle circle');
   add(6,6,'','Data and chance','graph range range mean mean chance chance expected expected average');
   add(6,7,'','Problem solving','story cost scale scale rate speed pack ways ways reverse');
+  // Keep the original model and audio indices stable. New sets share their
+  // parent lesson's artwork, and have their own bookmarks and assessments.
+  window.year2Extra=[
+    [0,'digits','Number lines, words and pairs','Read, order and spot odd and even numbers.'],
+    [1,'mental','Mental maths','Use facts to 20 and change hundreds, tens or ones.'],
+    [2,'tables','Table detectives','Find missing factors and connect multiplication with division.'],
+    [3,'compare','Order fractions','Compare equal shares of the same whole.'],
+    [3,'combine','Add and subtract fractions','Use matching parts up to twelfths.'],
+    [4,'units','Choosing and comparing units','Measure with cups, blocks, metres, grams, kilograms and litres.'],
+    [5,'minutes','Minutes and calendars','Read each minute and count days between events.'],
+    [5,'prices','Dollars and cents','Write prices, compare costs and plan a purchase.'],
+    [6,'solids','Shapes and repeating patterns','Sort solid shapes and follow two changing features.'],
+    [6,'routes','Maps and turns','Follow paths and turn through parts of a circle.'],
+    [7,'surveys','Surveys and charts','Collect results and show the same data in different ways.'],
+    [7,'puzzles','Challenge problems','Use clues, draw bars and work backwards.']
+  ].map(([i,op,title,description])=>({i,op,topic:[title,description],
+    href:'early-topic.html?year=2&subject=maths&lesson='+i+'&op='+op+'&layout=compact'}));
   window.mathsPath=year=>plans[year]||[];
 })();

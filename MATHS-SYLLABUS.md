@@ -16,7 +16,7 @@ Singapore Primary Mathematics provides the main progression for Years 1–6. Kin
 
 ## How a topic works
 
-The [topic map](js/maths-path.js) records the ten methods in teaching order for every lesson. At each position, the [question generator](js/maths-guides.js) makes one worked model with a figure, three short steps and two practice tasks using the same method. For example, model 6 links to practice 11 and 12 and to independent items 11 and 12. Each test draws twenty questions afresh, two per position. The site shows progress by number only. Small sets of facts can recur across attempts.
+The [topic map](js/maths-path.js) records the ten methods in teaching order for the original courses. The [additional Year 2 sets](js/year2-extra.js) supply their own methods. At each position, the [question generator](js/maths-guides.js) makes one worked model with a figure, three short steps and two practice tasks using the same method. For example, model 6 links to practice 11 and 12 and to independent items 11 and 12. Each test draws twenty questions afresh, two per position. The site shows progress by number only. Small sets of facts can recur across attempts.
 
 A wrong practice answer or **Show me how** opens the worked method for that exact problem. The child retries it. The practice summary separates independent answers from those using help in the current session. In tests, the optional timer runs for twenty minutes. Worked solutions appear after submission. Most numerical tests from Year 3 use entry, including all four whole-number operations. Pictures, clocks and coordinate pairs can still use choices. A decimal conversion asks for decimal notation. Equivalent numeric forms are accepted elsewhere.
 
@@ -97,7 +97,7 @@ The [Year 1 course](https://acornandshine.com/subject.html?year=1&subject=maths)
 
 The [two-question starting check](https://acornandshine.com/early-topic.html?year=2&subject=maths&lesson=1&op=add&mode=check) uses 13 + 12 and 29 + 4. The first missed question links to a worked model. If both are correct, try exchanging ten ones in 47 + 26.
 
-The [Year 2 course](https://acornandshine.com/subject.html?year=2&subject=maths) has 12 topics, 120 individually narrated models and 240 practice questions. For each topic the ten models follow the sequence below. Two practice questions use the method in each model. Tests follow that sequence with new values. Some facts and pictures can return across attempts.
+The [Year 2 course](https://acornandshine.com/subject.html?year=2&subject=maths) has 24 topics, 240 worked examples and 480 practice questions. The original 12 narrated topics are listed below. Two practice questions use the method in each model. Tests follow that sequence with new values. Some facts and pictures can return across attempts.
 
 | Topic | What to look for |
 | --- | --- |
@@ -115,6 +115,28 @@ The [Year 2 course](https://acornandshine.com/subject.html?year=2&subject=maths)
 | Problem solving | Find a missing start, combine operations, balance an equation and reverse two changes. |
 
 The [spoken scripts](js/year2-models.js) share their quantities with the [diagram generator](js/year2-guides.js). The same generator supplies the practice and test review steps for the values a pupil actually saw.
+
+### Year 2 content check, 18 December 2026
+
+The [additional sets](https://acornandshine.com/subject.html?year=2&subject=maths#more-skills) use the same Learn, Practice and Test controls. Each adds 10 three-step examples and 20 practice questions. Test values vary with each attempt. The 12 new sets use written explanations and visual models. Masrur's recorded walkthroughs are available in the original 12 topics. The [topic definitions](js/maths-path.js) retain the earlier bookmarks and model numbers.
+
+The table maps the [Singapore Primary Two syllabus, pp. 33–34](https://www.moe.gov.sg/-/media/files/primary/2021-primary-mathematics-syllabus-p1-to-p6-updated-october-2025.pdf) and [Australian Curriculum v9 Year 2 content descriptions](https://www.qcaa.qld.edu.au/downloads/aciqv9/mathematics/curriculum/ac9_maths_yr2_as_cd_alignment.pdf) to the course. Australian code suffixes below follow AC9M2. The map covers the main Maths pathway. Separate mixed practice, downloadable resources and exam preparation have their own banks.
+
+| Primary Two area | Australian codes | Where to look and what to check |
+| --- | --- | --- |
+| Whole numbers | N01, N02 | Numbers to 1,000 and Number lines, words and pairs. Write number names, use equal jumps including hundreds, compare three numbers, identify parity, build and rename quantities including zero. |
+| Addition and subtraction | N04, A02 | Addition, Subtraction and Mental maths. Apply facts within 20, split a number, solve for missing parts and regroup through zero. Change only ones, tens or hundreds mentally. |
+| Multiplication and division | N05, A03 | Multiplication, Division and Table detectives. Build and partition arrays, double, halve, share and recover a factor using 2, 3, 4, 5 and 10. |
+| Fraction concepts and operations | N03, M02 | Fractions, Order fractions and Add and subtract fractions. Halve lengths or playing times repeatedly. Order unit fractions or like fractions. Calculate with a common denominator through 12 within a single whole. |
+| Money and modelling | N06 | Time and money, Dollars and cents and Problem solving. Convert prices in both directions, compare prices and explain the cost of several items and the change. |
+| Measurement | M01 | Measurement and Choosing and comparing units. Use equal informal units and smaller units, compare measures and select m, g, kg or L. Try a real balance, cup and ruler. |
+| Time | M03, M04 | Time and money and Minutes and calendars. Practise analogue hours, quarters and individual minutes, convert durations and count elapsed calendar days. |
+| Patterns and shapes | A01, SP01 | Number patterns, Geometry and Shapes and repeating patterns. Create and repair increasing or decreasing sequences. Vary size, colour, orientation or shape. Describe parallel edges, curved surfaces and five solid shapes. |
+| Position and turns | M05, SP02 | Maps and turns. Trace a route and follow quarter, half, three-quarter and full turns in either direction. |
+| Scaled picture graphs | ST01, ST02 | Data and Surveys and charts. Record a poll, observations or a random experiment. Compare a list, a table, bars and dots. Use the key when one dot represents several votes. |
+| Additional reasoning | Enrichment | Challenge problems. Count intervals, compare unknown quantities, undo changes, reason about ages and work out a mix of two- and three-wheeled vehicles. |
+
+Ask a child to show their own solution, measure real objects, design a pattern and collect observations. Multiple-choice scores alone cannot verify those outcomes. Run `node scripts/check-year2-extra.mjs` for structural checks and independent checks of selected answer families.
 
 ## Year 3 Maths
 
@@ -192,7 +214,7 @@ Keep the [spoken scripts](js/year5-models.js) aligned with the [calculations and
 
 - [Year 5 division](https://acornandshine.com/early-topic.html?year=5&subject=maths&lesson=1&op=divide&example=8) moves from arrays to a quotient with a zero in the tens place. Packing 1,253 items in twelves leaves 5 after filling 104 boxes. Transporting everything takes 105 boxes. In the final problem, 100 boxes of 12 fall short by 53 and 90 boxes of 14 leave 7 spaces.
 - [Year 6 percentages](https://acornandshine.com/early-topic.html?year=6&subject=maths&lesson=1&op=percent&example=10) moves from half a quantity to recovering a price after a discount. A payment of $208 after 35% off represents 65%. One percent is $3.20 and the original price is $320.
-- Each model from Kindergarten through Year 5 and each Year 6 percentage model has a spoken question and three spoken steps. The other Year 6 models and changing questions use reusable method narration with the numbers and working on screen.
+- Each original model from Kindergarten through Year 5 and each Year 6 percentage model has a spoken question and three spoken steps. The other Year 6 models and changing questions use reusable method narration with the numbers and working on screen.
 
 ## Curriculum references and boundaries
 

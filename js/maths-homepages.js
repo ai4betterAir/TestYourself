@@ -112,7 +112,7 @@ function renderSubjectHomepage({year, topics, hrefFor, subject, route}) {
     const op=route?route[index].op:orchard&&!books?['','add','subtract'][index]:null;
     const v=year==='K'?1:Number(year);
     const example=year==='5'&&['add','subtract','multiply','divide'].includes(op)?({add:['48,376','+',18745],subtract:['72,485','−',36928],multiply:['3,204','×',27],divide:['3,264','÷',24]})[op]:year==='4'&&['add','subtract','multiply','divide'].includes(op)?({add:['3,267','+',1548],subtract:['5,372','−',2856],multiply:[24,'×',16],divide:[672,'÷',24]})[op]:{add:[[0,5,13,127,607,2420,20500][v],'+',v===1?3:v===2?12:19],subtract:[v===1?8:v===2?43:114*v,'−',v===1?3:v===2?6:38],multiply:[v*2,'×',v===1?5:7],divide:[v*12,'÷',v===1?3:6]}[op];
-    const symbol={patterns:'2, 4, 6, …',stories:'? + 8 = 19',ratio:'3 : 5',algebra:'3 × ? + 1',decimals:'0.35 + 0.6',factors:'3 × 4 = 12',percent:'25% of 80',integers:'−4, 0, 4',share:'8 ÷ 2'}[op];
+    const symbol=(year==='2'&&({digits:'497 • 499',mental:'395 + 20',tables:'4 × ? = 28',compare:'⅓ or ¼',combine:'⅛ + ⅜',units:'1 kg • 1 L',minutes:'3:47',prices:'$2.05',solids:'△ ○ △ ○',routes:'↑ → ↓',surveys:'▂ ▅ ▇',puzzles:'? + 8 = 23'})[op])||{patterns:'2, 4, 6, …',stories:'? + 8 = 19',ratio:'3 : 5',algebra:'3 × ? + 1',decimals:'0.35 + 0.6',factors:'3 × 4 = 12',percent:'25% of 80',integers:'−4, 0, 4',share:'8 ÷ 2'}[op];
     const artwork = symbol ? '<div class="orchard-operation" aria-hidden="true"><b>'+symbol+'</b></div>' : books
       ? `<div class="book-art" aria-hidden="true"><svg viewBox="0 0 64 64"><use href="assets/skillup-icons.svg#${subject==='reading'?'reading':'vocab'}"/></svg><b>0${index+1}</b></div>`
       : example ? `<div class="orchard-operation" aria-hidden="true"><b>${example[0]}</b>${example[1]}<b>${example[2]}</b></div>`
@@ -203,6 +203,19 @@ function renderSubjectHomepage({year, topics, hrefFor, subject, route}) {
     if(subject==='maths'&&year==='K'&&/^#unit-[0-5]$/.test(location.hash)){
       location.replace(window.KMaths.url([1,23,29,35,40,43][Number(location.hash.at(-1))]));
     }
+  }
+  if(subject==='maths' && year==='2' && window.year2Extra){
+    const first=main.querySelectorAll('a.maths-topic')[topics.length-window.year2Extra.length];
+    const heading=document.createElement('h2');
+    heading.textContent='More Year 2 skills and challenges';
+    heading.id='more-skills';
+    heading.style.cssText='grid-column:1/-1;margin:1em 0 0';
+    first.before(heading);
+    const shortcut=document.createElement('a');
+    shortcut.href='#more-skills';
+    shortcut.className='maths-button maths-secondary';
+    shortcut.textContent='More skills and challenges';
+    main.querySelector('.maths-hero .maths-actions').append(shortcut);
   }
   const footer = document.querySelector('footer');
   footer.className = 'maths-footer';

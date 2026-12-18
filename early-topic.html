@@ -23,7 +23,7 @@ window.addEventListener('load',()=>document.documentElement.classList.remove('pr
 <script src="js/year45-lessons.js"></script>
 <script src="js/year6-lessons.js"></script>
 <link rel="stylesheet" href="css/lesson-toolbar.css?v=activities3">
-<script src="js/lesson-toolbar.js?v=activities3"></script>
+<script src="js/lesson-toolbar.js?v=activities4"></script>
 <script src="js/space-topics.js?v=1"></script>
 <script src="js/early-topic.js?v=studio1"></script>
 <script>
@@ -90,6 +90,7 @@ if (lesson && subject==='maths' && !(year==='1' && pictureExtra)) {
     if(year==='3'||year==='4'||year==='5')style('css/year3-guides.css?v=1');
     if(year==='4'||year==='5')style('css/year4-guides.css?v=1');
     if(year==='5')style('css/year5-guides.css?v=1');
+    if(year==='2' && !pictureExtra && params.has('op'))style('css/year2-extra.css?v=1');
     const columns=!pictureExtra && ['2','3','4','5'].includes(year) && Number(params.get('lesson'))===1;
     const groups=!pictureExtra && Number(params.get('lesson'))===({K:2,1:8,2:2,3:2,4:1,5:1,6:2})[year];
     if(groups)style('css/group-arithmetic.css?v=1');
@@ -107,8 +108,9 @@ if (lesson && subject==='maths' && !(year==='1' && pictureExtra)) {
       : year==='K'
       ? ['maths-path','maths-guides','kindergarten-guides','kindergarten-pictures','sprouts-voice']
       : ['maths-path','maths-methods','maths-coach','maths-guides','guide-voice','spiral-voice','pilot-voice'];
-    const versions={'maths-path':9,'maths-guides':14,'year5-models':1,'year5-guides':3,'summit-voice':1,'year4-models':1,'year4-guides':4,'ridge-voice':1,'year3-models':1,'year3-guides':3,'canopy-voice':1,'year2-models':1,'year2-guides':3,'grove-voice':1,'year1-models':2,'year1-guides':2,'branches-voice':2,'kindergarten-guides':1,'kindergarten-pictures':2,'sprouts-voice':1};
+    const versions={'maths-path':10,'maths-guides':14,'year5-models':1,'year5-guides':3,'summit-voice':1,'year4-models':1,'year4-guides':4,'ridge-voice':1,'year3-models':1,'year3-guides':3,'canopy-voice':1,'year2-models':1,'year2-guides':3,'grove-voice':1,'year1-models':2,'year1-guides':2,'branches-voice':2,'kindergarten-guides':1,'kindergarten-pictures':2,'sprouts-voice':1};
     window.topicLayoutReady = Promise.all([
+      year==='2' && !pictureExtra && params.has('op') && load('js/year2-extra.js?v=1'),
       year==='K' && load('js/k-path.js?v=toolbar1'),
       load('js/year2-mental-voice.js?v=1'),
       columns && load('js/column-arithmetic.js?v=2'),
@@ -121,7 +123,7 @@ if (lesson && subject==='maths' && !(year==='1' && pictureExtra)) {
         load('js/year2-orchard-figures.js?v=1'),
         load('js/year2-orchard-voice.js?v=1')
       ])
-    ]).then(() => load('js/year2-mental.js?v=think456'));
+    ]).then(() => load('js/year2-mental.js?v=y2skills1'));
 }
 </script>
 <script>

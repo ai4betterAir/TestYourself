@@ -4,7 +4,17 @@
   const lesson=Number(params.get('lesson'));
   const year=params.get('year');
   const upper=!!window.MathsGuide;
-  const guide=upper?window.MathsGuide?.(year,lesson,params.get('op')):null;
+  const extraSet=upper && year==='2' && window.year2Extra?.find(t=>t.i===lesson && t.op===params.get('op'));
+  if(extraSet && !window.Year2Extra){
+    const hero=document.querySelector('.early-hero');
+    hero.querySelector('h1').textContent=extraSet.topic[0];
+    hero.querySelector('p').textContent='This lesson could not load. Please try again.';
+    hero.querySelector('.action').textContent='Reload lesson';
+    hero.querySelector('.action').href=extraSet.href;
+    document.querySelector('.early-work')?.remove();
+    return;
+  }
+  const guide=extraSet?window.Year2Extra.guide(extraSet):upper?window.MathsGuide?.(year,lesson,params.get('op')):null;
   const canExplore=!!guide?.explore;
   const arithmetic=!upper && lesson===1;
   const subtract=arithmetic && params.get('op')==='subtract';
@@ -61,7 +71,8 @@
   currentUrl.searchParams.delete('example');
   currentUrl.searchParams.delete('question');
   currentUrl.hash='';
-  if(year==='K'||year==='1'||year==='2'){
+  if(extraSet)section.classList.add('y2-extra');
+  if(!extraSet&&(year==='K'||year==='1'||year==='2')){
     const extra=document.createElement('a');
     if(year==='K'){
       const start=params.get('op')==='subtract'?31:params.get('op')==='share'?34:[1,23,29,35,40,43][lesson];
@@ -79,6 +90,7 @@
   const links=document.querySelector('.early-next');
   const next=links.lastElementChild;
   if(upper){
+    if(year==='2' && params.get('op')==='stories' && window.year2Extra)guide.next=window.year2Extra[0];
     next.href=guide.next.href;
     next.textContent='Next · '+guide.next.topic[0]+' →';
   }else if(lesson===0 || (arithmetic && !subtract)){
@@ -167,6 +179,7 @@
     section.querySelectorAll('.speaking').forEach(el=>el.classList.remove('speaking'));
   }
   async function play(ids,reading){
+    if(!ids.length || ids.some(id=>id==null))return;
     if(!voice){label.textContent='Reload this page to hear Masrur.';return;}
     stop();
     resetExplore=reading?.start();
@@ -381,7 +394,7 @@
         const row=button(rows,'','mm-row',()=>{
           if(column)stop();
           if(column || upper && mode==='learn')reveal(Math.max(i+1,rows.querySelectorAll('.mm-row:not([hidden])').length),i+1);
-          play([tracks[i+1]]);
+          if(tracks[i+1]!=null)play([tracks[i+1]]);
         });
         row.dataset.clip=clips[i+1];
         row.innerHTML='<span>'+(i+1)+'</span>'+(column?'<b>'+column.steps[i]+'</b>':'<span>'+label+'</span><b>'+sum+'</b>');
@@ -390,7 +403,7 @@
           return clips.text[clips.ids[audioKey]];
         }).join(' '):
           label+'. '+(column?Array.from(row.lastElementChild.children,v=>v.textContent).join('. '):row.lastElementChild.textContent);
-        row.setAttribute('aria-label','Listen to step '+(i+1)+'. '+description);
+        row.setAttribute('aria-label',(extraSet?'Show step ':'Listen to step ')+(i+1)+'. '+description);
       });
       if(column){
         const work=document.createElement('div');
@@ -469,6 +482,7 @@
         rows.reveal=reveal;
         reveal(0);
       }
+      if(extraSet && mode==='learn')window.Year2Extra.activity(main,q);
       if(year==='1'&&mode==='learn'&&['yMake','yNear','yDouble','yDistance','yBack','yPlus','yMinus'].includes(q.key)){
         const figure=find('.mm-figure');
         const toggle=button(main,'Hide picture','yf-mental',()=>{
@@ -585,6 +599,7 @@
       note.setAttribute('role','status');
     }
     const choices=line('yp-options');
+    if(extraSet && item.choices.some(c=>c.length>16))choices.classList.add('gx-long');
     for(const choice of item.choices){
       const cls=choice===item.picked?(solved?'yp-right':'yp-retry'):'';
       const b=button(choices,choice,cls,()=>{
@@ -600,7 +615,8 @@
     const controls=line('yp-buttons');
     if(i)button(controls,'← Back','',()=>move('practice',i-1));
     if(!solved){
-      button(controls,item.help?'Hear the steps':'Show me how','yp-help',()=>{
+      button(controls,item.help?(extraSet?'See example steps':'Hear the steps'):'Show me how','yp-help',()=>{
+        if(extraSet && item.help){move('learn',Math.floor(i/2));return;}
         item.help=true;render(false);play(queue);
         if(find('.yp-book').getBoundingClientRect().top<0)find('.yp-book').scrollIntoView();
       });
@@ -691,6 +707,7 @@
       if(field)answerInput(item,field);
       else {
       const choices=line('yp-options');
+      if(extraSet && item.choices.some(c=>c.length>16))choices.classList.add('gx-long');
       item.choices.forEach(v=>{
         const b=button(choices,v,'',()=>{
           item.picked=v;
@@ -803,7 +820,7 @@
       find('.yp-options').classList.add('kp-numbers');
     const toggle=find('.mm-toggle');
     if(toggle)main.append(toggle);
-    listen.hidden=!queue.length||!voice;
+    listen.hidden=!!extraSet||!queue.length||!voice;
     if(speak&&auto&&queue.length)play(queue);
   }
   for(const b of section.querySelectorAll('[data-mode]'))b.onclick=()=>move(b.dataset.mode);

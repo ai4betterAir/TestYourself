@@ -31,7 +31,8 @@ document.getElementById('return-link').href='learning.html?year='+encodeURICompo
 document.querySelector('#hero-icon use').setAttribute('href','assets/skillup-icons.svg#'+meta.icon);
 
 if (subject === 'maths') {
-  const route=window.mathsPath(year);
+  const route=window.mathsPath(year).slice();
+  if(year==='2' && window.year2Extra)route.push(...window.year2Extra);
   renderSubjectHomepage({year,topics:route.map(u=>u.topic),hrefFor:(_,i)=>route[i].href,route,subject});
   return;
 }
