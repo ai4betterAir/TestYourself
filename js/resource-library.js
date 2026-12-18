@@ -24,7 +24,7 @@
   document.querySelectorAll('[data-icon]').forEach(el => { el.innerHTML = icon(el.dataset.icon); });
   const params = new URLSearchParams(location.search);
   const typeButtons = document.querySelectorAll('.switch button');
-  let kind = ['books', 'sheets'].includes(params.get('type')) ? params.get('type') : 'all';
+  let kind = params.get('type') === 'books' ? 'books' : 'sheets';
   const currentYear = params.get('year');
   let year = currentYear === 'K' ? 0 : /^[0-6]$/.test(currentYear) ? Number(currentYear) : 3;
   let subject = subjects.includes(params.get('subject')) ? params.get('subject') : 'Maths';
@@ -68,7 +68,7 @@
     document.body.dataset.subject = subject;
     typeButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.filter === kind)));
     const state = new URLSearchParams({year: year || 'K', subject});
-    if (kind !== 'all') state.set('type', kind);
+    if (kind === 'books') state.set('type', kind);
     history.replaceState(null, '', location.pathname + '?' + state + location.hash);
     $('.resource-link').search = '?' + new URLSearchParams({year: year || 'K', subject});
     render();
@@ -141,7 +141,7 @@
   function render() {
     if (!catalogue) return;
     const query = search.value.trim().toLowerCase();
-    const items = catalogue.filter(item => (kind === 'all' || item.kind === kind) && year === item.year &&
+    const items = catalogue.filter(item => item.kind === kind && year === item.year &&
       subject === item.subject && [item.title, format(item) + 's', ...item.chapters.map(c => c[0])].join(' ').toLowerCase().includes(query));
     cards.replaceChildren();
     if (!items.length) {
