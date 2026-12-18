@@ -1,7 +1,10 @@
+import { createFourPicker, fourLine, rankFourMoves } from "./four-strategy.js?v=1";
 import { createTicOpponent, ticLine } from "./tic-strategy.js?v=1";
 
 (() => {
   const ticOpponent = createTicOpponent();
+  const pickFour = createFourPicker();
+  let fourWorker;
   const $ = (id) => document.getElementById(id),
     query = new URLSearchParams(location.search);
   const year = /^[1-6]$/.test(query.get("year")) ? query.get("year") : "K";
@@ -437,6 +440,8 @@ import { createTicOpponent, ticLine } from "./tic-strategy.js?v=1";
   }
   function reset() {
     clearTimeout(timer);
+    fourWorker?.terminate();
+    fourWorker = null;
     cancelAnimationFrame(raceFrame);
     lastPositions = null;
     $("after").hidden = false;
@@ -776,52 +781,44 @@ import { createTicOpponent, ticLine } from "./tic-strategy.js?v=1";
     show("play");
     render();
   }
-  function winner(b) {
-    if (game === "tic") return ticLine(b);
-    const width = 7, n = 4;
-    for (let i = 0; i < b.length; i++)
-      if (b[i])
-        for (const [dx, dy] of [
-          [1, 0],
-          [0, 1],
-          [1, 1],
-          [-1, 1],
-        ]) {
-          const end = (i % width) + (n - 1) * dx;
-          if (end < 0 || end >= width) continue;
-          const line = Array.from(
-            { length: n },
-            (_, j) => i + j * (dy * width + dx),
-          );
-          if (line.every((k) => b[k] === b[i])) return line;
-        }
+  // Let the worker think while the last counter lands. Slow or unavailable
+  // workers get a shorter local search instead of holding up the turn.
+  function scheduleFour(s) {
+    let choices;
+    try {
+      fourWorker ??= new Worker(new URL("./four-worker.js?v=1", import.meta.url), {
+        type: "module",
+      });
+      fourWorker.onmessage = (event) => { choices = event.data; };
+      fourWorker.postMessage({ board: s.b, turn: s.t });
+    } catch {
+      fourWorker?.terminate();
+      fourWorker = null;
+    }
+    timer = setTimeout(() => {
+      if (state !== s || s.w || s.t === side) return;
+      if (!choices?.length) {
+        fourWorker?.terminate();
+        fourWorker = null;
+        choices = rankFourMoves(s.b, s.t, 35);
+      }
+      move(pickFour(s.b, choices));
+    }, 850);
   }
   function bot() {
     const { b, a, bNum } = state;
     if (game === "tic") return ticOpponent(b, state.t);
     if (game === "race") return 0;
     if (game === "maths") return random(4) ? a + bNum : a + bNum + 1;
-    const open = b
-      .map((v, i) => i)
-      .filter((i) => !b[i] && (game !== "four" || i < 7));
-    if (game === "memory") {
-      const known = open.filter((i) => seen[i]);
-      const pick = known.find((i) =>
-        state.first != null
-          ? seen[i] === b[state.first]
-          : known.some((k) => k !== i && seen[k] === seen[i]),
-      );
-      return pick ?? shuffle(open.filter((i) => !seen[i]))[0] ?? open[0];
-    }
-    for (const t of [2, 1])
-      for (const i of open) {
-        const test = [...b];
-        let j = i;
-        if (game === "four") while (j + 7 < 42 && !test[j + 7]) j += 7;
-        test[j] = t;
-        if (winner(test)) return i;
-      }
-    return shuffle(open)[0];
+    // Memory Match remembers cards already turned over.
+    const open = b.map((v, i) => i).filter((i) => !b[i]);
+    const known = open.filter((i) => seen[i]);
+    const pick = known.find((i) =>
+      state.first != null
+        ? seen[i] === b[state.first]
+        : known.some((k) => k !== i && seen[k] === seen[i]),
+    );
+    return pick ?? shuffle(open.filter((i) => !seen[i]))[0] ?? open[0];
   }
   function move(m) {
     const s = state;
@@ -837,7 +834,7 @@ import { createTicOpponent, ticLine } from "./tic-strategy.js?v=1";
       if (game === "four") while (m + 7 < 42 && !b[m + 7]) m += 7;
       b[m] = t;
       s.last = m;
-      s.line = winner(b);
+      s.line = game === "tic" ? ticLine(b) : fourLine(b);
       s.w = s.line ? t : b.includes(0) ? 0 : 3;
     } else if (game === "memory") {
       b[m] = seen[m] = deck[m];
@@ -1027,17 +1024,20 @@ import { createTicOpponent, ticLine } from "./tic-strategy.js?v=1";
     $("after").replaceChildren();
     if (w) {
       if (online) button($("after"), "Play again", () => choose(game));
-      else if (game === "tic" && mode === "cpu") {
+      else if ((game === "tic" || game === "four") && mode === "cpu") {
         const nextSide = 3 - side;
+        const pieces = game === "tic" ? ["X", "O"] : ["Blue", "Orange"];
         $("help").textContent = nextSide === 1
-          ? "Next round, you start as X."
-          : "Next round, the computer starts. You play O.";
+          ? "Next round, you start as " + pieces[0] + "."
+          : "Next round, the computer starts. You play " + pieces[1] + ".";
         button($("after"), "Play again", () => local(mode, nextSide));
       } else button($("after"), "Play again", () => local(mode));
       button($("after"), "All games", home);
-    } else if (mode === "cpu" && t !== side && !s.miss)
-      timer = setTimeout(() => move(bot()), 850 + delay);
+    } else if (mode === "cpu" && t !== side && !s.miss) {
+      if (game === "four") scheduleFour(s);
+      else timer = setTimeout(() => move(bot()), 850 + delay);
+    }
   }
-  if (["race", "tic"].includes(query.get("game"))) choose(query.get("game"));
+  if (["race", "tic", "four"].includes(query.get("game"))) choose(query.get("game"));
   connect();
 })();
