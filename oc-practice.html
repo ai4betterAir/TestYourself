@@ -8,11 +8,23 @@
   <link rel="icon" href="assets/acorn-and-shine-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=Manrope:wght@500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/assessment-practice.css?v=20260927">
 <link rel="stylesheet" href="css/site-viewport.css?v=1">
-<link rel="stylesheet" href="css/answer-results.css"><link rel="stylesheet" href="css/mobile-navigation.css?v=20261212"><script defer src="js/mobile-navigation.js?v=20261212"></script></head>
+<link rel="stylesheet" href="css/answer-results.css"><link rel="stylesheet" href="css/mobile-navigation.css?v=20261212"><script defer src="js/mobile-navigation.js?v=20261212"></script>
+<style>
+  #oc-loading { padding: 2rem; text-align: center; color: #123458; }
+  #oc-loading a { display: block; margin-top: 1rem; text-decoration: underline; }
+  #oc-loading ~ :is(header, main, footer) { display: none; }
+</style>
+</head>
 <body data-locked-mode="oc4" data-assessment-mode="oc4">
+<script>
+  if (new URLSearchParams(location.search).get('bank') !== 'original') {
+    document.body.insertAdjacentHTML('afterbegin',
+      '<div id="oc-loading" role="status">Loading OC Mathematical Reasoning… <a href="oc-practice.html?bank=original">Open the extra question bank</a></div>');
+  }
+</script>
 <header class="assessment-header">
   <a class="assessment-logo" href="index.html"><img src="assets/acorn-and-shine-logo-transparent.png?v=20261116-logo" alt="Acorn &amp; Shine"></a>
   <nav>
@@ -113,7 +125,7 @@
 <script src="js/year4-bank.js"></script>
 <script src="js/year5-tests.js"></script>
 <script src="js/question-quality-fixes.js"></script>
-<script src="js/assessment-practice.js?v=20260927"></script>
+<script src="js/assessment-practice.js?v=20261218-oc"></script>
 <script defer src="js/fraction-display.js?v=20261118"></script>
 </body>
 </html>
