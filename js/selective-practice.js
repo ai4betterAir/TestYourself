@@ -7,7 +7,11 @@ const requestedStream=lockedStream||pageParams.get('stream');
 const requestedView=pageParams.get('view')==='mock'?'mock':'practice';
 const thinkingRoute=requestedStream==='thinking';
 const thinkingView=pageParams.get('view');
+const readingRoute=requestedStream==='reading';
+const hasExplore=thinkingRoute||readingRoute;
+const readingTopic=readingRoute && (window.SKILLUP_READING?.topics||[]).some(t=>t[0]===pageParams.get('topic'));
 const topicWorkspace = (exam === 'selective' && Boolean(requestedStream)) ||
+  (readingTopic && !pageParams.has('start')) ||
   (thinkingRoute && thinkingView==='learn' && pageParams.has('topic'));
 const visualTopicIds=new Set(['visual','cube','ocfigures','symmetry','figurematch','visualpatterns','figureodd','shapecount']);
 const thinkingTopicIds=new Set((window.SKILLUP_THINKING?.topics||[]).map(t=>t[0]));
@@ -71,6 +75,18 @@ function make(id=topic){
  else q=yr==='5'&&src===window.TY_YEARS345?src.question('5',use):src.question(use);
  q={...q,_year:yr==='Selective'?'Selective':('Year '+yr),_topic:use,_name:(topicsFor(mode).find(x=>x[0]===use)?.[2]||q.name||use)};
  return q;
+}
+// Reading opens on the selected skill. Preserve explicit quiz, timer and start links.
+if(readingRoute && (!thinkingView || thinkingView==='explore') && !pageParams.has('start')){
+  window.topicLayoutReady=import('./reading-explore.js?v=1')
+    .then(module=>module.mount(reading(),exam==='oc',pageParams.get('topic')))
+    .catch(error=>{
+      console.error(error);
+      const fallback=new URL(location.href);
+      fallback.searchParams.set('view','practice');
+      location.replace(fallback.href);
+    });
+  return;
 }
 // Both exams enter Thinking through Explore. Explicit practice and mock
 // links continue to use the existing question banks, timer and scoring.
@@ -364,6 +380,10 @@ function showQuiz(){
  $('backToTopics').focus({preventScroll:true});
 }
 function setStream(s){
+ if(s==='reading'&&!lockedStream){
+   location.assign(exam==='oc'?'selective-practice.html?exam=oc&stream=reading':'selective-reading-practice.html');
+   return;
+ }
  if(s==='thinking'&&!lockedStream){
    location.assign('selective-practice.html?'+(exam==='oc'?'exam=oc&':'')+'stream=thinking');
    return;
@@ -550,20 +570,20 @@ function applySidebar(){
    const u=new URL(location.href);u.searchParams.delete('start');
    if(id==='mixed'){
      u.searchParams.delete('topic');
-     if(thinkingRoute)u.searchParams.set('view','practice');else u.searchParams.delete('view');
+     if(hasExplore)u.searchParams.set('view','practice');else u.searchParams.delete('view');
    }
    else{u.searchParams.set('topic',id);u.searchParams.set('view',section)}
    return u.href;
  }
  const panel=$('practiceView'),intro=document.querySelector('.topic-intro');
- const main=mount(panel.parentNode,names[stream],[['mixed','Mixed questions'],...entries.map(row=>[row[0],row[2]])],topic,id=>url(id,thinkingRoute?'explore':'learn'));
- if(thinkingRoute){
+ const main=mount(panel.parentNode,names[stream],[['mixed','Mixed questions'],...entries.map(row=>[row[0],row[2]])],topic,id=>url(id,hasExplore?'explore':'learn'));
+ if(hasExplore){
    const crumb=document.querySelector('.sl-crumb a');
    crumb.textContent=exam==='oc'?'OC':'Selective';
    crumb.href=exam==='oc'?'oc.html':'selective.html';
    if(exam==='oc'){
-     document.querySelector('.sl-title').textContent='OC Thinking Skills';
-     document.title='OC Thinking Skills | Acorn & Shine';
+     document.querySelector('.sl-title').textContent='OC '+names[stream];
+     document.title='OC '+names[stream]+' | Acorn & Shine';
      document.querySelector('.sel-header nav').children[1].href='oc.html';
    }
  }
@@ -581,12 +601,12 @@ function applySidebar(){
    $('level').textContent=current._name;
    $('tip').hidden=true;hint.textContent='Show hint';hint.setAttribute('aria-expanded','false');
    const nav=activities(current._name,key=>url(id,key),topic==='mixed'?'':phase);
-   if(thinkingRoute){
+   if(hasExplore){
      const explore=node('a','Explore');explore.href=url(id,'explore');
      nav.querySelector('strong').after(explore);
      if(topic==='mixed'){
        const mixed=node('a','Mixed test');
-       mixed.href='selective-practice.html?stream=thinking&view=mock';
+       mixed.href=readingRoute?'selective-reading-practice.html?view=mock':'selective-practice.html?stream=thinking&view=mock';
        nav.append(mixed);
      }
    }
@@ -598,11 +618,11 @@ function applySidebar(){
 if(topicWorkspace && stream==='reading' && topic!=='mixed'){
  readingItems=shuffle(window.SKILLUP_READING.items?.(topic)||[]).map(q=>({...q,_name:q.name,_year:'Reading',_topic:q.topic}));
 }
-if(thinkingRoute && exam==='oc' && !topicWorkspace){
+if(hasExplore && exam==='oc' && !topicWorkspace){
  const tabs=document.querySelector('.top-tabs');
  const link=document.createElement('button');
  link.type='button';link.textContent='Explore';
- link.onclick=()=>location.assign('selective-practice.html?exam=oc&stream=thinking&view=explore&topic='+encodeURIComponent(topic));
+ link.onclick=()=>location.assign('selective-practice.html?exam=oc&stream='+stream+'&view=explore&topic='+encodeURIComponent(topic));
  tabs.prepend(link);
 }
 ensureWritingButton();

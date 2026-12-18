@@ -39,6 +39,11 @@ async function visit(context, file) {
 const {checkEnglish2}=await import('./check-english2.mjs');
 await checkEnglish2(localContext,base);
 
+const readingChecks=await localContext({viewport:{width:1280,height:880}});
+const {checkReading}=await import('./check-reading-explore.mjs');
+await checkReading(readingChecks,base);
+await readingChecks.close();
+
 const desktop = await localContext({viewport: {width: 1280, height: 900}});
 const accessibilityReport = [];
 for (const file of pages) {

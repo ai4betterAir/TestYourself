@@ -31,13 +31,14 @@ async function play(host,button,parts){
     for(const [cue,element] of parts){
       if(current!==job)return;
       const [words,id,start,length]=cue;
-      if(!buffers.has(id)){
-        buffers.set(id,fetch('assets/guide-voice/'+files[id]).then(response=>{
+      const filename=typeof id==='string'?id:files[id];
+      if(!buffers.has(filename)){
+        buffers.set(filename,fetch('assets/guide-voice/'+filename).then(response=>{
           if(!response.ok)throw Error('Audio unavailable');
           return response.arrayBuffer();
-        }).then(bytes=>context.decodeAudioData(bytes)).catch(error=>{buffers.delete(id);throw error;}));
+        }).then(bytes=>context.decodeAudioData(bytes)).catch(error=>{buffers.delete(filename);throw error;}));
       }
-      const clip=await buffers.get(id);
+      const clip=await buffers.get(filename);
       if(current!==job)return;
       const source=context.createBufferSource();
       source.buffer=clip;
@@ -76,7 +77,7 @@ function solution(q,check){
 export function card(q,heading,kind){
   const host=document.createElement('article');
   host.className='tk-card tk-'+kind;
-  const cues=tracks[q.voice];
+  const cues=q.cues||tracks[q.voice];
   const example=kind==='worked';
   const check=example?'See the 3 steps':kind==='try'?'Show me how':'Check my idea';
   host.innerHTML=`<div class="tk-line"><h3>${heading}</h3>${listen('Listen to Masrur')}</div>
@@ -86,7 +87,7 @@ export function card(q,heading,kind){
       `<button type="button" aria-pressed="false">${answer}</button>`).join('')}</div>
     <p class="tk-response" role="status"></p>
     ${solution(q,check)}`;
-  bind(host,cues,host.querySelector('.tk-question'));
+  bind(host,cues,host.querySelector('.tk-question'),q.full);
   const reply=host.querySelector('.tk-response');
   const choices=[...host.querySelectorAll('.tk-options button')];
   choices.forEach((button,j)=>button.onclick=()=>{
@@ -94,18 +95,20 @@ export function card(q,heading,kind){
     choices.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
     const ok=q.options[j]===q.answer;
     reply.classList.toggle('tk-ok',ok);
-    reply.textContent=ok?'Correct! Can you explain why?':'Try again. '+cues[1][0];
+    reply.textContent=ok?'Correct! Can you explain why?':'Try again. '+(q.hint||cues[1][0]);
     if(!ok)host.querySelector('details').open=false;
   });
   return host;
 }
 
-function bind(host,cues,prompt){
+function bind(host,cues,prompt,full=false){
   const detail=host.querySelector('details');
   const rows=[...detail.querySelectorAll('.tk-step')];
   const parts=rows.map((element,i)=>[cues[i+1],element]);
   const [ask,explain]=host.querySelectorAll('.tk-audio');
-  ask.onclick=()=>play(host,ask,[[cues[0],prompt]]);
+  const intro=[[cues[0],prompt]];
+  if(full)intro.unshift([cues[1],host.querySelector('.tk-figure')]);
+  ask.onclick=()=>play(host,ask,intro);
   explain.onclick=()=>play(host,explain,parts);
   rows.forEach((b,i)=>b.onclick=()=>play(host,b,[parts[i]]));
   detail.ontoggle=()=>{if(current?.host===host&&(!detail.open||current.button===ask))stop();};
@@ -118,9 +121,13 @@ export function bookSample(form){
     'Place the green book below the red book. Red must be in the middle.',
     'Both clues fit just one order from top to bottom. Blue, red, green.'
   ]};
+  sampleGuide(form,q,tracks.book);
+}
+
+export function sampleGuide(form,q,cues){
   const host=document.createElement('div');
   host.className='tk-card tk-book';
   host.innerHTML=listen('Listen to Masrur')+solution(q,'See the 3 steps');
   form.append(host);
-  bind(host,tracks.book,form.querySelector('legend'));
+  bind(host,cues,form.querySelector('legend'));
 }
