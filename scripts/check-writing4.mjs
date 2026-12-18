@@ -7,7 +7,7 @@ export async function checkWritingStudio(localContext, base, year) {
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
     const url = base + '/english-practice.html?grade=' + year + '&skill=writing';
-    const total=year===6?100:50;
+    const total=year===2?50:100;
     const firstNew = {2:17,4:15,6:7}[year];
     await page.goto(url + '&activity=' + firstNew);
     assert.deepEqual(errors, []);
@@ -15,7 +15,7 @@ export async function checkWritingStudio(localContext, base, year) {
     assert.equal(await picker.count(), 1);
     assert.equal(await picker.inputValue(), String(firstNew - 1));
     assert.equal(await picker.locator('option').count(), total);
-    assert.equal(await picker.locator('optgroup').count(), year===6?20:7);
+    assert.equal(await picker.locator('optgroup').count(), {2:7,4:17,6:20}[year]);
     for (const width of [360,768,1280]) {
       if (width !== 360) await page.goto(url);
       await page.setViewportSize({width,height:850});
@@ -42,19 +42,21 @@ export async function checkWritingStudio(localContext, base, year) {
             check(el('writingChallenge').querySelector('p').textContent === item.challenge, 'extension text ' + i);
             el('writingExample').open = true;
           }
-          if (year===6 && i>=50) {
+          if (year!==2 && i>=50) {
+            if (year===4 && i<90) check(el('writingType').textContent.startsWith('WEEK '+(i-49)+' · '),'week '+i);
             check(el('learnText').textContent===item.focus && item.focus, 'focus '+i);
             const sources=el('writingSources').querySelectorAll('details');
             check(sources.length===item.refs.length+Number(i>=90 && i<95),'sources '+i);
             item.refs.forEach((number,j)=>{
-              check(sources[j].querySelector('summary').textContent.includes(DATA.reading[6][number-1].t),'reading '+i);
+              check(sources[j].querySelector('summary').textContent.includes(DATA.reading[year][number-1].t),'reading '+i);
               sources[j].open=true;
+              check(sources[j].querySelector('p').textContent===DATA.reading[year][number-1].p.split('\n\n')[0],'passage '+i);
             });
           }
           check(document.documentElement.scrollWidth <= innerWidth+2, 'overflow ' + i + ' at ' + innerWidth);
           check(el('writingChoice').getBoundingClientRect().right <= innerWidth, 'picker ' + i);
         });
-        const expected=year===6?100:50;
+        const expected=year===2?50:100;
         check(titles.size === expected && prompts.size === expected, 'unique activities');
       }, year);
     }
@@ -77,12 +79,12 @@ export async function checkWritingStudio(localContext, base, year) {
     await picker.selectOption('0');
     assert.equal(await draft.inputValue(), 'First story');
     assert.equal(await page.textContent('#completeCount'), '2/'+total);
-    if (year===6) {
+    if (year!==2) {
       await picker.selectOption('91');
       const copy=page.locator('#copyWritingPassage');
       await copy.click();
-      assert.match(await draft.inputValue(),/^Nia handed Eva/);
-      assert.doesNotMatch(await draft.inputValue(),/Verified roles/);
+      assert.match(await draft.inputValue(),year===4 ? /^Zara gave Liv/ : /^Nia handed Eva/);
+      assert.doesNotMatch(await draft.inputValue(),/Verified roles|Facts to check/);
       assert(await copy.isDisabled());
       assert(Number(await page.textContent('#wordCount'))>0);
       await draft.fill('My revised version');
@@ -101,7 +103,7 @@ export async function checkWritingStudio(localContext, base, year) {
     await draft.fill('Unsaved idea');
     await page.selectOption('#gradeSelect', year === 2 ? '4' : '2');
     assert.equal(await draft.inputValue(), '');
-    assert.equal(await page.textContent('#completeCount'), '0/50');
+    assert.equal(await page.textContent('#completeCount'), year===2?'0/100':'0/50');
     await draft.fill('Other year');
     await page.selectOption('#gradeSelect', String(year));
     await picker.selectOption('0');
@@ -109,6 +111,12 @@ export async function checkWritingStudio(localContext, base, year) {
     await page.selectOption('#gradeSelect', '3');
     assert.equal(await picker.count(), 0);
     assert(await page.locator('#lessonGrid button').count() > 0);
+    if (year===4) {
+      await page.goto(base+'/subject.html?year=4&subject=english');
+      await page.getByRole('link',{name:'Writing challenges',exact:true}).click();
+      assert.equal(await picker.inputValue(),'50');
+      assert.match(await page.textContent('#writingSources summary'),/A seat by the window/);
+    }
     await page.goto(url + '&activity=999');
     assert.equal(await picker.inputValue(), '0');
     assert.deepEqual(errors, []);

@@ -181,6 +181,9 @@ function renderSubjectHomepage({year, topics, hrefFor, subject, route, scienceUn
       return a;
     };
     actions.lastElementChild.replaceWith(link(year==='2'?'english-year2-reading.html':'english-practice.html?grade=4&skill=reading','Reading library'),link('english-practice.html?grade='+year+'&skill=writing','Writing studio'));
+    if(year==='4'){
+      actions.append(link('english-practice.html?grade=4&skill=writing&activity=51#lessonGrid','Writing challenges'));
+    }
     const bar=document.createElement('div');
     bar.className='e4-choose';
     bar.setAttribute('role','group');

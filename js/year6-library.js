@@ -20,7 +20,7 @@
   document.getElementById('writingBox')?.addEventListener('input',updateCopyButton);
   document.getElementById('clearWriting')?.addEventListener('click',updateCopyButton);
   // Return the pupil to the source without leaving a draft.
-  window.showWritingSource = item => {
+  window.showWritingSource = (item, year) => {
     const host=document.getElementById('writingSources');
     host.replaceChildren();
     if (item.starter) {
@@ -46,7 +46,7 @@
       host.append(d);
       updateCopyButton();
     }
-    const sources=item.refs ? item.refs.map(n=>DATA.reading[6][n-1]) :
+    const sources=item.refs ? item.refs.map(n=>DATA.reading[year][n-1]) :
       item.source == null ? [] : [texts[item.source]];
     if (item.title==='Who leads when plans fail?') sources.push(texts[0]);
     if (item.title==='The story behind a number') sources.push(texts[2]);
