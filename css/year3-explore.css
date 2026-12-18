@@ -1,0 +1,41 @@
+/* Keep the examples readable at phone widths and the diagrams close to their prompts. */
+.exploring[data-year="3"] .xp :is(.xp-switch,.choices,.xp-voice) button {min-height:44px}
+.exploring[data-year="3"] .five-model .tc-row {font-size:clamp(15px,3cqi,22px);flex-wrap:wrap}
+.exploring[data-year="3"] .five-model .tc-row .tc-label {font-size:inherit}
+.exploring[data-year="3"] .five-model .tc-band small {font-size:clamp(10px,2.7cqi,16px);overflow-wrap:anywhere}
+.exploring[data-year="3"] .five-model .tc-table {font-size:clamp(20px,5cqi,32px)}
+.exploring[data-year="3"] .five-model .tc-bar {font-size:clamp(16px,4cqi,21px)}
+.exploring[data-year="3"] .five-model .tc-array {width:min(80%,calc(var(--w)*26px))}
+.exploring[data-year="3"] .five-model .tc-row .tc-svg {min-width:105px;width:45%}
+.exploring[data-year="3"] .xp .three-predict {
+  border-left:4px solid #df9319;padding:10px 14px 0;background:#fffae9;
+  border-radius:10px;margin-top:12px;font-size:16px;line-height:1.4;
+}
+.three-predict strong {display:block;color:#854500;margin-bottom:3px}
+.exploring .xp .three-detail {text-align:left;width:100%;border-radius:10px}
+.exploring .xp .three-detail summary {
+  padding:11px 4px;cursor:pointer;color:#075f62;font-size:16px;font-weight:900;
+  line-height:1.4;min-height:44px;box-sizing:border-box;
+}
+.exploring .xp .three-detail p {padding:0 0 14px}
+.exploring .xp article .three-detail {background:#ecf9f5}
+.exploring .xp article .three-detail summary {text-align:center}
+.exploring .xp article .three-detail ol {margin:0;padding:0 8px 8px;gap:6px}
+.exploring .xp article .three-detail li {grid-template-columns:28px minmax(0,1fr);gap:8px;padding:10px 8px;align-items:start;font-size:16px}
+.exploring .xp article .three-detail li::before {width:26px;height:26px;grid-row:auto}
+.exploring .xp article:has(.three-detail[open]) .xp-example {margin-top:0}
+.exploring[data-year="3"] .xp #reply {font-weight:800}
+@container (max-width:490px){
+  .exploring[data-year="3"] .five-model {padding:9px;gap:7px}
+  .exploring[data-year="3"] .five-model .tc-row {gap:4px}
+  .exploring[data-year="3"] .five-model .tc-card {padding:.27em .34em}
+  .exploring[data-year="3"] .xp .xp-diagram {max-height:230px}
+}
+@media print{
+  .exploring[data-year="3"] .five-model {padding:3px;gap:3px;margin:4px auto}
+  .exploring[data-year="3"] .five-model .tc-svg {max-height:112px}
+  .exploring[data-year="3"] .five-model :is(.tc-label,.tc-row) {font-size:11pt}
+  .exploring .xp .three-predict {font-size:10pt;padding:4px}
+  .exploring .xp .three-detail:not([open]),.exploring .xp .three-detail summary {display:none}
+  .exploring .xp article .three-detail li {font-size:9pt;padding:3px}
+}

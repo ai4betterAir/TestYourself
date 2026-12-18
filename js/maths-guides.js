@@ -532,16 +532,17 @@
       return items;
     }
     const guide={title:current.topic[0],next:nav[(position+1)%nav.length],groups,test};
-    if(y===4||y===5||y===6){
+    if(y>=3&&y<=6){
       guide.route=current.op||String(current.i);
       // A single independent check, without starting a test or advancing its seed.
       guide.explore=key=>{
         const g=current.methods.indexOf(key);
         if(g<0)throw Error('Unknown Explore method '+key);
-        const rng=generator(97031+position*919+g);
+        const rng=generator((y===3?31000:97031)+position*919+g);
         let q;
         for(let n=0;n<64;n++){
-          q=y===4?window.YearFour.make(position,key,g,rng,false)
+          q=y===3?window.YearThree.make(position,key,g,rng,false)
+            :y===4?window.YearFour.make(position,key,g,rng,false)
             :y===5&&current.op!=='divide'?window.YearFive.make(position,key,g,rng,false)
             :build(y,key,g,rng,null);
           if(!seen.has(signature(q)))break;

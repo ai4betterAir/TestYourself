@@ -764,7 +764,8 @@
     panel.textContent='Loading Explore…';
     main.append(panel);
     try{
-      const {show}=await (year==='4'?import('./year4-explore.js?v=1')
+      const {show}=await (year==='3'?import('./year3-explore.js?v=1')
+        :year==='4'?import('./year4-explore.js?v=1')
         :year==='5'?import('./year5-explore.js?v=1'):import('./year6-explore.js?v=2'));
       if(!panel.isConnected)return;
       show({panel,title,topic:guide.route,voice,learn:currentUrl.href+'&mode=learn',play,stop,
