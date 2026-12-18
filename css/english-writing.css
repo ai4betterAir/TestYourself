@@ -33,3 +33,54 @@
 .writing-cloud-status.success{color:#167657}
 .writing-cloud-status.error{color:#b24747}
 @media(max-width:760px){.writing-heading{display:block}.writing-badge{display:inline-flex;margin-top:14px}.writing-studio .plan-grid{grid-template-columns:1fr}.writing-studio .writing-tools{grid-template-columns:1fr}#writingBox{min-height:260px}.writing-actions #sendWriting{margin-left:0;width:100%}}
+
+.lesson-grid.writing-picker:not([hidden]) {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto auto;
+  align-items:center;
+  gap:8px;
+}
+.lesson-grid.writing-picker[hidden] { display:none }
+.writing-picker label { grid-column:1/-1; font-weight:900; color:#253d62 }
+.writing-picker select, .writing-picker button {
+  min-width:0;
+  width:100%;
+  min-height:46px;
+  padding:9px 12px;
+  font:800 1rem Nunito,sans-serif;
+  border:1px solid #c4d4ec;
+  border-radius:12px;
+  color:#264782;
+  background:white;
+  cursor:pointer;
+}
+.writing-picker button { text-align:center; background:#edf4ff }
+.writing-picker button:disabled { opacity:.55; cursor:default }
+.writing-picker button:enabled:hover { background:#dceaff }
+#writingExample, #writingChallenge {
+  margin:0 0 14px;
+  padding:13px 16px;
+  border-radius:12px;
+  color:#304977;
+  background:#edf4ff;
+  line-height:1.5;
+}
+#writingExample summary { cursor:pointer; font-weight:900 }
+#writingChallenge { color:#225848; background:#eaf8f3 }
+#writingExample p, #writingChallenge p { margin:5px 0 0 }
+@media(max-width:630px) {
+  .lesson-grid.writing-picker:not([hidden]) { grid-template-columns:1fr 1fr }
+  .writing-picker select { grid-column:1/-1 }
+  .writing-studio .editor-toolbar { flex-wrap:wrap }
+}
+@media(max-width:860px) {
+  .english-workspace:has(.writing-picker) .workspace-head { flex-wrap:wrap }
+  .english-workspace:has(.writing-picker) .workspace-head > div:first-child { flex-basis:100% }
+  .writing-studio { overflow-wrap:anywhere }
+}
+@media(max-width:520px) {
+  .course-hero:has(+ .course-wrap .writing-picker) { grid-template-columns:minmax(0,1fr); overflow-wrap:anywhere }
+  .writing-picker + .activity-panel .learn-strip { flex-direction:column; gap:10px }
+  .writing-studio, .writing-studio .writing-editor-shell { padding:14px }
+  .writing-studio .writing-tools > div { min-width:0 }
+}

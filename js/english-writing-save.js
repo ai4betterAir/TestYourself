@@ -21,7 +21,7 @@ const payload = () => {
     wordCount: wordCount(body),
     assignmentId: params.get('assignment') || null,
     grade: byId('gradeSelect')?.value || params.get('grade') || '1',
-    lesson: params.get('lesson') || '0'
+    lesson: byId('writingBox')?.dataset.lesson ?? '0'
   };
 };
 const saveLocal = (p, message = 'Draft saved on this device.') => {

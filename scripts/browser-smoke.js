@@ -38,6 +38,8 @@ async function visit(context, file) {
 
 const {checkEnglish2}=await import('./check-english2.mjs');
 await checkEnglish2(localContext,base);
+const {checkWriting4}=await import('./check-writing4.mjs');
+await checkWriting4(localContext,base);
 
 const readingChecks=await localContext({viewport:{width:1280,height:880}});
 const {checkReading}=await import('./check-reading-explore.mjs');
