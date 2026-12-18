@@ -1,0 +1,4437 @@
+[
+ {
+  "year": 0,
+  "subject": "Maths",
+  "art": 0,
+  "title": "Counting",
+  "kind": "sheets",
+  "id": "sheets-0-maths-0",
+  "chapters": [
+   [
+    "Counting",
+    [
+     [
+      "Count the dots:  o  o  ",
+      2
+     ],
+     [
+      "Count the dots:  o  o  o  ",
+      3
+     ],
+     [
+      "Count the dots:  o  o  o  o  ",
+      4
+     ],
+     [
+      "Count the dots:  o  o  o  o  o  ",
+      5
+     ],
+     [
+      "Count the dots:  o  o  o  o  o  o  ",
+      6
+     ],
+     [
+      "Count the dots:  o  o  o  o  o  o  o  ",
+      7
+     ],
+     [
+      "Count the dots:  o  o  o  o  o  o  o  o  ",
+      8
+     ],
+     [
+      "Count the dots:  o  o  o  o  o  o  o  o  o  ",
+      9
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 0,
+  "subject": "Maths",
+  "art": 0,
+  "title": "Number Skills",
+  "kind": "books",
+  "id": "books-0-maths-0",
+  "chapters": [
+   [
+    "Counting",
+    [
+     [
+      "Count the dots:  o  o  o  o  o  o  ",
+      6
+     ],
+     [
+      "Count the dots:  o  o  o  o  o  o  o  ",
+      7
+     ],
+     [
+      "Count the dots:  o  o  o  o  o  o  o  o  ",
+      8
+     ],
+     [
+      "Count the dots:  o  o  o  o  o  o  o  o  o  ",
+      9
+     ]
+    ]
+   ],
+   [
+    "Compare numbers",
+    [
+     [
+      "Which number is bigger, 3 or 1?",
+      3
+     ],
+     [
+      "Which number is bigger, 4 or 2?",
+      4
+     ],
+     [
+      "Which number is bigger, 5 or 3?",
+      5
+     ],
+     [
+      "Which number is bigger, 6 or 4?",
+      6
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 0,
+  "subject": "Maths",
+  "art": 1,
+  "title": "First Sums",
+  "kind": "sheets",
+  "id": "sheets-0-maths-1",
+  "chapters": [
+   [
+    "First Sums",
+    [
+     [
+      "2 + 2 = ?",
+      4
+     ],
+     [
+      "3 + 3 = ?",
+      6
+     ],
+     [
+      "4 + 1 = ?",
+      5
+     ],
+     [
+      "5 + 2 = ?",
+      7
+     ],
+     [
+      "1 + 3 = ?",
+      4
+     ],
+     [
+      "2 + 1 = ?",
+      3
+     ],
+     [
+      "3 + 2 = ?",
+      5
+     ],
+     [
+      "4 + 3 = ?",
+      7
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 0,
+  "subject": "Maths",
+  "art": 1,
+  "title": "Problem Solving",
+  "kind": "books",
+  "id": "books-0-maths-1",
+  "chapters": [
+   [
+    "First Sums",
+    [
+     [
+      "1 + 3 = ?",
+      4
+     ],
+     [
+      "2 + 1 = ?",
+      3
+     ],
+     [
+      "3 + 2 = ?",
+      5
+     ],
+     [
+      "4 + 3 = ?",
+      7
+     ]
+    ]
+   ],
+   [
+    "Story problems",
+    [
+     [
+      "You have 1 pens. You give one away. How many are left?",
+      0
+     ],
+     [
+      "You have 2 pens. You give one away. How many are left?",
+      1
+     ],
+     [
+      "You have 3 pens. You give one away. How many are left?",
+      2
+     ],
+     [
+      "You have 4 pens. You give one away. How many are left?",
+      3
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 0,
+  "subject": "Maths",
+  "art": 2,
+  "title": "Next Number",
+  "kind": "sheets",
+  "id": "sheets-0-maths-2",
+  "chapters": [
+   [
+    "Next Number",
+    [
+     [
+      "What number comes after 0?",
+      1
+     ],
+     [
+      "What number comes after 1?",
+      2
+     ],
+     [
+      "What number comes after 2?",
+      3
+     ],
+     [
+      "What number comes after 3?",
+      4
+     ],
+     [
+      "What number comes after 4?",
+      5
+     ],
+     [
+      "What number comes after 5?",
+      6
+     ],
+     [
+      "What number comes after 6?",
+      7
+     ],
+     [
+      "What number comes after 7?",
+      8
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 0,
+  "subject": "Maths",
+  "art": 2,
+  "title": "Geometry",
+  "kind": "books",
+  "id": "books-0-maths-2",
+  "chapters": [
+   [
+    "Shape facts",
+    [
+     [
+      "Which is round, a circle or a square?",
+      "Circle"
+     ],
+     [
+      "How many sides has a triangle?",
+      3
+     ],
+     [
+      "Name a shape with four equal sides and four square corners.",
+      "Square"
+     ],
+     [
+      "Which shape has no corners, a circle or a triangle?",
+      "Circle"
+     ]
+    ]
+   ],
+   [
+    "Shapes and space",
+    [
+     [
+      "How many corners has a square?",
+      4
+     ],
+     [
+      "How many straight sides does a rectangle have?",
+      4
+     ],
+     [
+      "Which rolls more easily, a ball or a box?",
+      "Ball"
+     ],
+     [
+      "Draw a shape with three corners.",
+      "Triangle"
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 1,
+  "subject": "Maths",
+  "art": 0,
+  "title": "Number Order",
+  "kind": "sheets",
+  "id": "sheets-1-maths-0",
+  "chapters": [
+   [
+    "Number Order",
+    [
+     [
+      "What is one more than 12?",
+      13
+     ],
+     [
+      "What is one more than 14?",
+      15
+     ],
+     [
+      "What is one more than 16?",
+      17
+     ],
+     [
+      "What is one more than 18?",
+      19
+     ],
+     [
+      "What is one more than 20?",
+      21
+     ],
+     [
+      "What is one more than 22?",
+      23
+     ],
+     [
+      "What is one more than 24?",
+      25
+     ],
+     [
+      "What is one more than 26?",
+      27
+     ],
+     [
+      "What is one more than 28?",
+      29
+     ],
+     [
+      "What is one more than 30?",
+      31
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 1,
+  "subject": "Maths",
+  "art": 0,
+  "title": "Number Skills",
+  "kind": "books",
+  "id": "books-1-maths-0",
+  "chapters": [
+   [
+    "Number Order",
+    [
+     [
+      "What is one more than 24?",
+      25
+     ],
+     [
+      "What is one more than 26?",
+      27
+     ],
+     [
+      "What is one more than 28?",
+      29
+     ],
+     [
+      "What is one more than 30?",
+      31
+     ]
+    ]
+   ],
+   [
+    "Growing patterns",
+    [
+     [
+      "What comes next?  2, 4, 6, ...",
+      8
+     ],
+     [
+      "What comes next?  4, 6, 8, ...",
+      10
+     ],
+     [
+      "What comes next?  6, 8, 10, ...",
+      12
+     ],
+     [
+      "What comes next?  8, 10, 12, ...",
+      14
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 1,
+  "subject": "Maths",
+  "art": 1,
+  "title": "Addition",
+  "kind": "sheets",
+  "id": "sheets-1-maths-1",
+  "chapters": [
+   [
+    "Addition",
+    [
+     [
+      "5 + 6 = ?",
+      11
+     ],
+     [
+      "9 + 8 = ?",
+      17
+     ],
+     [
+      "13 + 10 = ?",
+      23
+     ],
+     [
+      "17 + 12 = ?",
+      29
+     ],
+     [
+      "21 + 14 = ?",
+      35
+     ],
+     [
+      "25 + 16 = ?",
+      41
+     ],
+     [
+      "29 + 18 = ?",
+      47
+     ],
+     [
+      "33 + 20 = ?",
+      53
+     ],
+     [
+      "37 + 22 = ?",
+      59
+     ],
+     [
+      "41 + 24 = ?",
+      65
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 1,
+  "subject": "Maths",
+  "art": 1,
+  "title": "Problem Solving",
+  "kind": "books",
+  "id": "books-1-maths-1",
+  "chapters": [
+   [
+    "Addition",
+    [
+     [
+      "29 + 18 = ?",
+      47
+     ],
+     [
+      "33 + 20 = ?",
+      53
+     ],
+     [
+      "37 + 22 = ?",
+      59
+     ],
+     [
+      "41 + 24 = ?",
+      65
+     ]
+    ]
+   ],
+   [
+    "Story problems",
+    [
+     [
+      "A jar holds 5 shells. Add 1 shells. How many are there now?",
+      6
+     ],
+     [
+      "A jar holds 6 shells. Add 2 shells. How many are there now?",
+      8
+     ],
+     [
+      "A jar holds 7 shells. Add 3 shells. How many are there now?",
+      10
+     ],
+     [
+      "A jar holds 8 shells. Add 4 shells. How many are there now?",
+      12
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 1,
+  "subject": "Maths",
+  "art": 2,
+  "title": "Subtraction",
+  "kind": "sheets",
+  "id": "sheets-1-maths-2",
+  "chapters": [
+   [
+    "Subtraction",
+    [
+     [
+      "10 - 1 = ?",
+      9
+     ],
+     [
+      "11 - 2 = ?",
+      9
+     ],
+     [
+      "12 - 3 = ?",
+      9
+     ],
+     [
+      "13 - 4 = ?",
+      9
+     ],
+     [
+      "14 - 1 = ?",
+      13
+     ],
+     [
+      "15 - 2 = ?",
+      13
+     ],
+     [
+      "16 - 3 = ?",
+      13
+     ],
+     [
+      "17 - 4 = ?",
+      13
+     ],
+     [
+      "18 - 1 = ?",
+      17
+     ],
+     [
+      "19 - 2 = ?",
+      17
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 1,
+  "subject": "Maths",
+  "art": 2,
+  "title": "Geometry",
+  "kind": "books",
+  "id": "books-1-maths-2",
+  "chapters": [
+   [
+    "Shape facts",
+    [
+     [
+      "Which is round, a circle or a square?",
+      "Circle"
+     ],
+     [
+      "How many sides has a triangle?",
+      3
+     ],
+     [
+      "Name a shape with four equal sides and four square corners.",
+      "Square"
+     ],
+     [
+      "Which shape has no corners, a circle or a triangle?",
+      "Circle"
+     ]
+    ]
+   ],
+   [
+    "Shapes and space",
+    [
+     [
+      "How many corners has a square?",
+      4
+     ],
+     [
+      "How many straight sides does a rectangle have?",
+      4
+     ],
+     [
+      "Which rolls more easily, a ball or a box?",
+      "Ball"
+     ],
+     [
+      "Draw a shape with three corners.",
+      "Triangle"
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 2,
+  "subject": "Maths",
+  "art": 0,
+  "title": "Place Value",
+  "kind": "sheets",
+  "id": "sheets-2-maths-0",
+  "chapters": [
+   [
+    "Place Value",
+    [
+     [
+      "What is the value of the tens digit in 27?",
+      "20"
+     ],
+     [
+      "What is the value of the tens digit in 33?",
+      "30"
+     ],
+     [
+      "What is the value of the tens digit in 39?",
+      "30"
+     ],
+     [
+      "What is the value of the tens digit in 45?",
+      "40"
+     ],
+     [
+      "What is the value of the tens digit in 51?",
+      "50"
+     ],
+     [
+      "What is the value of the tens digit in 57?",
+      "50"
+     ],
+     [
+      "What is the value of the tens digit in 63?",
+      "60"
+     ],
+     [
+      "What is the value of the tens digit in 69?",
+      "60"
+     ],
+     [
+      "What is the value of the tens digit in 75?",
+      "70"
+     ],
+     [
+      "What is the value of the tens digit in 81?",
+      "80"
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 2,
+  "subject": "Maths",
+  "art": 0,
+  "title": "Number Skills",
+  "kind": "books",
+  "id": "books-2-maths-0",
+  "chapters": [
+   [
+    "Place Value",
+    [
+     [
+      "What is the value of the tens digit in 63?",
+      "60"
+     ],
+     [
+      "What is the value of the tens digit in 69?",
+      "60"
+     ],
+     [
+      "What is the value of the tens digit in 75?",
+      "70"
+     ],
+     [
+      "What is the value of the tens digit in 81?",
+      "80"
+     ]
+    ]
+   ],
+   [
+    "Growing patterns",
+    [
+     [
+      "What comes next?  3, 6, 9, ...",
+      12
+     ],
+     [
+      "What comes next?  6, 9, 12, ...",
+      15
+     ],
+     [
+      "What comes next?  9, 12, 15, ...",
+      18
+     ],
+     [
+      "What comes next?  12, 15, 18, ...",
+      21
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 2,
+  "subject": "Maths",
+  "art": 1,
+  "title": "Addition",
+  "kind": "sheets",
+  "id": "sheets-2-maths-1",
+  "chapters": [
+   [
+    "Addition",
+    [
+     [
+      "17 + 7 = ?",
+      24
+     ],
+     [
+      "24 + 10 = ?",
+      34
+     ],
+     [
+      "31 + 13 = ?",
+      44
+     ],
+     [
+      "38 + 16 = ?",
+      54
+     ],
+     [
+      "45 + 19 = ?",
+      64
+     ],
+     [
+      "52 + 22 = ?",
+      74
+     ],
+     [
+      "59 + 25 = ?",
+      84
+     ],
+     [
+      "66 + 28 = ?",
+      94
+     ],
+     [
+      "73 + 31 = ?",
+      104
+     ],
+     [
+      "80 + 34 = ?",
+      114
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 2,
+  "subject": "Maths",
+  "art": 1,
+  "title": "Problem Solving",
+  "kind": "books",
+  "id": "books-2-maths-1",
+  "chapters": [
+   [
+    "Addition",
+    [
+     [
+      "59 + 25 = ?",
+      84
+     ],
+     [
+      "66 + 28 = ?",
+      94
+     ],
+     [
+      "73 + 31 = ?",
+      104
+     ],
+     [
+      "80 + 34 = ?",
+      114
+     ]
+    ]
+   ],
+   [
+    "Story problems",
+    [
+     [
+      "There are 4 trays of 6 buns. We sell 3. How many are left?",
+      21
+     ],
+     [
+      "There are 5 trays of 6 buns. We sell 6. How many are left?",
+      24
+     ],
+     [
+      "There are 6 trays of 6 buns. We sell 9. How many are left?",
+      27
+     ],
+     [
+      "There are 7 trays of 6 buns. We sell 12. How many are left?",
+      30
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 2,
+  "subject": "Maths",
+  "art": 2,
+  "title": "Equal Sharing",
+  "kind": "sheets",
+  "id": "sheets-2-maths-2",
+  "chapters": [
+   [
+    "Equal Sharing",
+    [
+     [
+      "Share 2 apples equally between two baskets. How many in each?",
+      1
+     ],
+     [
+      "Share 4 apples equally between two baskets. How many in each?",
+      2
+     ],
+     [
+      "Share 6 apples equally between two baskets. How many in each?",
+      3
+     ],
+     [
+      "Share 8 apples equally between two baskets. How many in each?",
+      4
+     ],
+     [
+      "Share 10 apples equally between two baskets. How many in each?",
+      5
+     ],
+     [
+      "Share 12 apples equally between two baskets. How many in each?",
+      6
+     ],
+     [
+      "Share 14 apples equally between two baskets. How many in each?",
+      7
+     ],
+     [
+      "Share 16 apples equally between two baskets. How many in each?",
+      8
+     ],
+     [
+      "Share 18 apples equally between two baskets. How many in each?",
+      9
+     ],
+     [
+      "Share 20 apples equally between two baskets. How many in each?",
+      10
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 2,
+  "subject": "Maths",
+  "art": 2,
+  "title": "Geometry",
+  "kind": "books",
+  "id": "books-2-maths-2",
+  "chapters": [
+   [
+    "Counting corners",
+    [
+     [
+      "How many corners are there on 2 separate triangles?",
+      6
+     ],
+     [
+      "How many corners are there on 3 separate triangles?",
+      9
+     ],
+     [
+      "How many corners are there on 4 separate triangles?",
+      12
+     ],
+     [
+      "How many corners are there on 5 separate triangles?",
+      15
+     ]
+    ]
+   ],
+   [
+    "Shapes and space",
+    [
+     [
+      "How many corners are there on 6 separate triangles?",
+      18
+     ],
+     [
+      "How many corners are there on 7 separate triangles?",
+      21
+     ],
+     [
+      "How many corners are there on 8 separate triangles?",
+      24
+     ],
+     [
+      "How many corners are there on 9 separate triangles?",
+      27
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 3,
+  "subject": "Maths",
+  "art": 0,
+  "title": "Place Value",
+  "kind": "sheets",
+  "id": "sheets-3-maths-0",
+  "chapters": [
+   [
+    "Place Value",
+    [
+     [
+      "What is the value of the tens digit in 460?",
+      "60"
+     ],
+     [
+      "What is the value of the hundreds digit in 477?",
+      "400"
+     ],
+     [
+      "What is the value of the tens digit in 494?",
+      "90"
+     ],
+     [
+      "What is the value of the hundreds digit in 511?",
+      "500"
+     ],
+     [
+      "What is the value of the tens digit in 528?",
+      "20"
+     ],
+     [
+      "What is the value of the hundreds digit in 545?",
+      "500"
+     ],
+     [
+      "What is the value of the tens digit in 562?",
+      "60"
+     ],
+     [
+      "What is the value of the hundreds digit in 579?",
+      "500"
+     ],
+     [
+      "What is the value of the tens digit in 596?",
+      "90"
+     ],
+     [
+      "What is the value of the hundreds digit in 613?",
+      "600"
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 3,
+  "subject": "Maths",
+  "art": 0,
+  "title": "Number Skills",
+  "kind": "books",
+  "id": "books-3-maths-0",
+  "chapters": [
+   [
+    "Place Value",
+    [
+     [
+      "What is the value of the tens digit in 562?",
+      "60"
+     ],
+     [
+      "What is the value of the hundreds digit in 579?",
+      "500"
+     ],
+     [
+      "What is the value of the tens digit in 596?",
+      "90"
+     ],
+     [
+      "What is the value of the hundreds digit in 613?",
+      "600"
+     ]
+    ]
+   ],
+   [
+    "Growing patterns",
+    [
+     [
+      "What comes next?  4, 8, 12, ...",
+      16
+     ],
+     [
+      "What comes next?  8, 12, 16, ...",
+      20
+     ],
+     [
+      "What comes next?  12, 16, 20, ...",
+      24
+     ],
+     [
+      "What comes next?  16, 20, 24, ...",
+      28
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 3,
+  "subject": "Maths",
+  "art": 1,
+  "title": "Addition",
+  "kind": "sheets",
+  "id": "sheets-3-maths-1",
+  "chapters": [
+   [
+    "Addition",
+    [
+     [
+      "110 + 44 = ?",
+      154
+     ],
+     [
+      "120 + 48 = ?",
+      168
+     ],
+     [
+      "130 + 52 = ?",
+      182
+     ],
+     [
+      "140 + 56 = ?",
+      196
+     ],
+     [
+      "150 + 60 = ?",
+      210
+     ],
+     [
+      "160 + 64 = ?",
+      224
+     ],
+     [
+      "170 + 68 = ?",
+      238
+     ],
+     [
+      "180 + 72 = ?",
+      252
+     ],
+     [
+      "190 + 76 = ?",
+      266
+     ],
+     [
+      "200 + 80 = ?",
+      280
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 3,
+  "subject": "Maths",
+  "art": 1,
+  "title": "Problem Solving",
+  "kind": "books",
+  "id": "books-3-maths-1",
+  "chapters": [
+   [
+    "Addition",
+    [
+     [
+      "170 + 68 = ?",
+      238
+     ],
+     [
+      "180 + 72 = ?",
+      252
+     ],
+     [
+      "190 + 76 = ?",
+      266
+     ],
+     [
+      "200 + 80 = ?",
+      280
+     ]
+    ]
+   ],
+   [
+    "Story problems",
+    [
+     [
+      "There are 5 trays of 8 buns. We sell 4. How many are left?",
+      36
+     ],
+     [
+      "There are 6 trays of 8 buns. We sell 8. How many are left?",
+      40
+     ],
+     [
+      "There are 7 trays of 8 buns. We sell 12. How many are left?",
+      44
+     ],
+     [
+      "There are 8 trays of 8 buns. We sell 16. How many are left?",
+      48
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 3,
+  "subject": "Maths",
+  "art": 2,
+  "title": "Fractions",
+  "kind": "sheets",
+  "id": "sheets-3-maths-2",
+  "chapters": [
+   [
+    "Fractions",
+    [
+     [
+      "What is 1/2 of 8?",
+      4
+     ],
+     [
+      "What is 1/3 of 15?",
+      5
+     ],
+     [
+      "What is 1/4 of 24?",
+      6
+     ],
+     [
+      "What is 1/5 of 35?",
+      7
+     ],
+     [
+      "What is 1/6 of 48?",
+      8
+     ],
+     [
+      "What is 1/8 of 72?",
+      9
+     ],
+     [
+      "What is 1/2 of 20?",
+      10
+     ],
+     [
+      "What is 1/3 of 33?",
+      11
+     ],
+     [
+      "What is 1/4 of 48?",
+      12
+     ],
+     [
+      "What is 1/5 of 65?",
+      13
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 3,
+  "subject": "Maths",
+  "art": 2,
+  "title": "Geometry",
+  "kind": "books",
+  "id": "books-3-maths-2",
+  "chapters": [
+   [
+    "Counting corners",
+    [
+     [
+      "How many corners are there on 2 separate triangles?",
+      6
+     ],
+     [
+      "How many corners are there on 3 separate triangles?",
+      9
+     ],
+     [
+      "How many corners are there on 4 separate triangles?",
+      12
+     ],
+     [
+      "How many corners are there on 5 separate triangles?",
+      15
+     ]
+    ]
+   ],
+   [
+    "Shape problems",
+    [
+     [
+      "Find the perimeter of a rectangle 9 cm long and 6 cm wide.",
+      "30 cm"
+     ],
+     [
+      "Find the perimeter of a rectangle 10 cm long and 7 cm wide.",
+      "34 cm"
+     ],
+     [
+      "Find the perimeter of a rectangle 11 cm long and 8 cm wide.",
+      "38 cm"
+     ],
+     [
+      "Find the perimeter of a rectangle 12 cm long and 9 cm wide.",
+      "42 cm"
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 4,
+  "subject": "Maths",
+  "art": 0,
+  "title": "Place Value",
+  "kind": "sheets",
+  "id": "sheets-4-maths-0",
+  "chapters": [
+   [
+    "Place Value",
+    [
+     [
+      "What is the value of the tens digit in 3,418?",
+      "10"
+     ],
+     [
+      "What is the value of the hundreds digit in 3,435?",
+      "400"
+     ],
+     [
+      "What is the value of the thousands digit in 3,452?",
+      "3,000"
+     ],
+     [
+      "What is the value of the tens digit in 3,469?",
+      "60"
+     ],
+     [
+      "What is the value of the hundreds digit in 3,486?",
+      "400"
+     ],
+     [
+      "What is the value of the thousands digit in 3,503?",
+      "3,000"
+     ],
+     [
+      "What is the value of the tens digit in 3,520?",
+      "20"
+     ],
+     [
+      "What is the value of the hundreds digit in 3,537?",
+      "500"
+     ],
+     [
+      "What is the value of the thousands digit in 3,554?",
+      "3,000"
+     ],
+     [
+      "What is the value of the tens digit in 3,571?",
+      "70"
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 4,
+  "subject": "Maths",
+  "art": 0,
+  "title": "Number Skills",
+  "kind": "books",
+  "id": "books-4-maths-0",
+  "chapters": [
+   [
+    "Place Value",
+    [
+     [
+      "What is the value of the tens digit in 3,520?",
+      "20"
+     ],
+     [
+      "What is the value of the hundreds digit in 3,537?",
+      "500"
+     ],
+     [
+      "What is the value of the thousands digit in 3,554?",
+      "3,000"
+     ],
+     [
+      "What is the value of the tens digit in 3,571?",
+      "70"
+     ]
+    ]
+   ],
+   [
+    "Growing patterns",
+    [
+     [
+      "What comes next?  5, 10, 15, ...",
+      20
+     ],
+     [
+      "What comes next?  10, 15, 20, ...",
+      25
+     ],
+     [
+      "What comes next?  15, 20, 25, ...",
+      30
+     ],
+     [
+      "What comes next?  20, 25, 30, ...",
+      35
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 4,
+  "subject": "Maths",
+  "art": 1,
+  "title": "Multiplication",
+  "kind": "sheets",
+  "id": "sheets-4-maths-1",
+  "chapters": [
+   [
+    "Multiplication",
+    [
+     [
+      "1,013 x 5 = ?",
+      "5,065"
+     ],
+     [
+      "1,026 x 6 = ?",
+      "6,156"
+     ],
+     [
+      "1,039 x 7 = ?",
+      "7,273"
+     ],
+     [
+      "1,052 x 8 = ?",
+      "8,416"
+     ],
+     [
+      "1,065 x 9 = ?",
+      "9,585"
+     ],
+     [
+      "1,078 x 10 = ?",
+      "10,780"
+     ],
+     [
+      "1,091 x 11 = ?",
+      "12,001"
+     ],
+     [
+      "1,104 x 12 = ?",
+      "13,248"
+     ],
+     [
+      "1,117 x 13 = ?",
+      "14,521"
+     ],
+     [
+      "1,130 x 14 = ?",
+      "15,820"
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 4,
+  "subject": "Maths",
+  "art": 1,
+  "title": "Problem Solving",
+  "kind": "books",
+  "id": "books-4-maths-1",
+  "chapters": [
+   [
+    "Multiplication",
+    [
+     [
+      "1,091 x 11 = ?",
+      "12,001"
+     ],
+     [
+      "1,104 x 12 = ?",
+      "13,248"
+     ],
+     [
+      "1,117 x 13 = ?",
+      "14,521"
+     ],
+     [
+      "1,130 x 14 = ?",
+      "15,820"
+     ]
+    ]
+   ],
+   [
+    "Story problems",
+    [
+     [
+      "There are 6 trays of 10 buns. We sell 5. How many are left?",
+      55
+     ],
+     [
+      "There are 7 trays of 10 buns. We sell 10. How many are left?",
+      60
+     ],
+     [
+      "There are 8 trays of 10 buns. We sell 15. How many are left?",
+      65
+     ],
+     [
+      "There are 9 trays of 10 buns. We sell 20. How many are left?",
+      70
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 4,
+  "subject": "Maths",
+  "art": 2,
+  "title": "Fractions",
+  "kind": "sheets",
+  "id": "sheets-4-maths-2",
+  "chapters": [
+   [
+    "Fractions",
+    [
+     [
+      "What is 1/2 of 10?",
+      5
+     ],
+     [
+      "What is 2/3 of 18?",
+      12
+     ],
+     [
+      "What is 3/4 of 28?",
+      21
+     ],
+     [
+      "What is 4/5 of 40?",
+      32
+     ],
+     [
+      "What is 5/6 of 54?",
+      45
+     ],
+     [
+      "What is 7/8 of 80?",
+      70
+     ],
+     [
+      "What is 1/2 of 22?",
+      11
+     ],
+     [
+      "What is 2/3 of 36?",
+      24
+     ],
+     [
+      "What is 3/4 of 52?",
+      39
+     ],
+     [
+      "What is 4/5 of 70?",
+      56
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 4,
+  "subject": "Maths",
+  "art": 2,
+  "title": "Geometry",
+  "kind": "books",
+  "id": "books-4-maths-2",
+  "chapters": [
+   [
+    "Rectangles",
+    [
+     [
+      "Find the perimeter of a rectangle 6 cm long and 2 cm wide.",
+      "16 cm"
+     ],
+     [
+      "Find the perimeter of a rectangle 7 cm long and 3 cm wide.",
+      "20 cm"
+     ],
+     [
+      "Find the perimeter of a rectangle 8 cm long and 4 cm wide.",
+      "24 cm"
+     ],
+     [
+      "Find the perimeter of a rectangle 9 cm long and 5 cm wide.",
+      "28 cm"
+     ]
+    ]
+   ],
+   [
+    "Shape problems",
+    [
+     [
+      "Find the perimeter of a rectangle 10 cm long and 6 cm wide.",
+      "32 cm"
+     ],
+     [
+      "Find the perimeter of a rectangle 11 cm long and 7 cm wide.",
+      "36 cm"
+     ],
+     [
+      "Find the perimeter of a rectangle 12 cm long and 8 cm wide.",
+      "40 cm"
+     ],
+     [
+      "Find the perimeter of a rectangle 13 cm long and 9 cm wide.",
+      "44 cm"
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 5,
+  "subject": "Maths",
+  "art": 0,
+  "title": "Place Value",
+  "kind": "sheets",
+  "id": "sheets-5-maths-0",
+  "chapters": [
+   [
+    "Place Value",
+    [
+     [
+      "What is the value of the tens digit in 26,824?",
+      "20"
+     ],
+     [
+      "What is the value of the hundreds digit in 26,841?",
+      "800"
+     ],
+     [
+      "What is the value of the thousands digit in 26,858?",
+      "6,000"
+     ],
+     [
+      "What is the value of the ten thousands digit in 26,875?",
+      "20,000"
+     ],
+     [
+      "What is the value of the tens digit in 26,892?",
+      "90"
+     ],
+     [
+      "What is the value of the hundreds digit in 26,909?",
+      "900"
+     ],
+     [
+      "What is the value of the thousands digit in 26,926?",
+      "6,000"
+     ],
+     [
+      "What is the value of the ten thousands digit in 26,943?",
+      "20,000"
+     ],
+     [
+      "What is the value of the tens digit in 26,960?",
+      "60"
+     ],
+     [
+      "What is the value of the hundreds digit in 26,977?",
+      "900"
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 5,
+  "subject": "Maths",
+  "art": 0,
+  "title": "Number Skills",
+  "kind": "books",
+  "id": "books-5-maths-0",
+  "chapters": [
+   [
+    "Place Value",
+    [
+     [
+      "What is the value of the thousands digit in 26,926?",
+      "6,000"
+     ],
+     [
+      "What is the value of the ten thousands digit in 26,943?",
+      "20,000"
+     ],
+     [
+      "What is the value of the tens digit in 26,960?",
+      "60"
+     ],
+     [
+      "What is the value of the hundreds digit in 26,977?",
+      "900"
+     ]
+    ]
+   ],
+   [
+    "Growing patterns",
+    [
+     [
+      "What comes next?  6, 12, 18, ...",
+      24
+     ],
+     [
+      "What comes next?  12, 18, 24, ...",
+      30
+     ],
+     [
+      "What comes next?  18, 24, 30, ...",
+      36
+     ],
+     [
+      "What comes next?  24, 30, 36, ...",
+      42
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 5,
+  "subject": "Maths",
+  "art": 1,
+  "title": "Multiplication",
+  "kind": "sheets",
+  "id": "sheets-5-maths-1",
+  "chapters": [
+   [
+    "Multiplication",
+    [
+     [
+      "10,016 x 6 = ?",
+      "60,096"
+     ],
+     [
+      "10,032 x 7 = ?",
+      "70,224"
+     ],
+     [
+      "10,048 x 8 = ?",
+      "80,384"
+     ],
+     [
+      "10,064 x 9 = ?",
+      "90,576"
+     ],
+     [
+      "10,080 x 10 = ?",
+      "100,800"
+     ],
+     [
+      "10,096 x 11 = ?",
+      "111,056"
+     ],
+     [
+      "10,112 x 12 = ?",
+      "121,344"
+     ],
+     [
+      "10,128 x 13 = ?",
+      "131,664"
+     ],
+     [
+      "10,144 x 14 = ?",
+      "142,016"
+     ],
+     [
+      "10,160 x 15 = ?",
+      "152,400"
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 5,
+  "subject": "Maths",
+  "art": 1,
+  "title": "Problem Solving",
+  "kind": "books",
+  "id": "books-5-maths-1",
+  "chapters": [
+   [
+    "Multiplication",
+    [
+     [
+      "10,112 x 12 = ?",
+      "121,344"
+     ],
+     [
+      "10,128 x 13 = ?",
+      "131,664"
+     ],
+     [
+      "10,144 x 14 = ?",
+      "142,016"
+     ],
+     [
+      "10,160 x 15 = ?",
+      "152,400"
+     ]
+    ]
+   ],
+   [
+    "Story problems",
+    [
+     [
+      "There are 7 trays of 12 buns. We sell 6. How many are left?",
+      78
+     ],
+     [
+      "There are 8 trays of 12 buns. We sell 12. How many are left?",
+      84
+     ],
+     [
+      "There are 9 trays of 12 buns. We sell 18. How many are left?",
+      90
+     ],
+     [
+      "There are 10 trays of 12 buns. We sell 24. How many are left?",
+      96
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 5,
+  "subject": "Maths",
+  "art": 2,
+  "title": "Fraction Skills",
+  "kind": "sheets",
+  "id": "sheets-5-maths-2",
+  "chapters": [
+   [
+    "Fraction Skills",
+    [
+     [
+      "What is 1/2 of 12?",
+      6
+     ],
+     [
+      "What is 2/3 of 21?",
+      14
+     ],
+     [
+      "What is 3/4 of 32?",
+      24
+     ],
+     [
+      "What is 4/5 of 45?",
+      36
+     ],
+     [
+      "What is 5/6 of 60?",
+      50
+     ],
+     [
+      "What is 7/8 of 88?",
+      77
+     ],
+     [
+      "What is 1/2 of 24?",
+      12
+     ],
+     [
+      "What is 2/3 of 39?",
+      26
+     ],
+     [
+      "What is 3/4 of 56?",
+      42
+     ],
+     [
+      "What is 4/5 of 75?",
+      60
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 5,
+  "subject": "Maths",
+  "art": 2,
+  "title": "Geometry",
+  "kind": "books",
+  "id": "books-5-maths-2",
+  "chapters": [
+   [
+    "Rectangles",
+    [
+     [
+      "A rectangle is 14 square cm in area and 2 cm wide. Find its length.",
+      "7 cm"
+     ],
+     [
+      "A rectangle is 24 square cm in area and 3 cm wide. Find its length.",
+      "8 cm"
+     ],
+     [
+      "A rectangle is 36 square cm in area and 4 cm wide. Find its length.",
+      "9 cm"
+     ],
+     [
+      "A rectangle is 50 square cm in area and 5 cm wide. Find its length.",
+      "10 cm"
+     ]
+    ]
+   ],
+   [
+    "Shape problems",
+    [
+     [
+      "A rectangle is 66 square cm in area and 6 cm wide. Find its length.",
+      "11 cm"
+     ],
+     [
+      "A rectangle is 84 square cm in area and 7 cm wide. Find its length.",
+      "12 cm"
+     ],
+     [
+      "A rectangle is 104 square cm in area and 8 cm wide. Find its length.",
+      "13 cm"
+     ],
+     [
+      "A rectangle is 126 square cm in area and 9 cm wide. Find its length.",
+      "14 cm"
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 6,
+  "subject": "Maths",
+  "art": 0,
+  "title": "Place Value",
+  "kind": "sheets",
+  "id": "sheets-6-maths-0",
+  "chapters": [
+   [
+    "Place Value",
+    [
+     [
+      "What is the value of the tens digit in 217,666?",
+      "60"
+     ],
+     [
+      "What is the value of the hundreds digit in 217,683?",
+      "600"
+     ],
+     [
+      "What is the value of the thousands digit in 217,700?",
+      "7,000"
+     ],
+     [
+      "What is the value of the ten thousands digit in 217,717?",
+      "10,000"
+     ],
+     [
+      "What is the value of the hundred thousands digit in 217,734?",
+      "200,000"
+     ],
+     [
+      "What is the value of the tens digit in 217,751?",
+      "50"
+     ],
+     [
+      "What is the value of the hundreds digit in 217,768?",
+      "700"
+     ],
+     [
+      "What is the value of the thousands digit in 217,785?",
+      "7,000"
+     ],
+     [
+      "What is the value of the ten thousands digit in 217,802?",
+      "10,000"
+     ],
+     [
+      "What is the value of the hundred thousands digit in 217,819?",
+      "200,000"
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 6,
+  "subject": "Maths",
+  "art": 0,
+  "title": "Number Skills",
+  "kind": "books",
+  "id": "books-6-maths-0",
+  "chapters": [
+   [
+    "Place Value",
+    [
+     [
+      "What is the value of the hundreds digit in 217,768?",
+      "700"
+     ],
+     [
+      "What is the value of the thousands digit in 217,785?",
+      "7,000"
+     ],
+     [
+      "What is the value of the ten thousands digit in 217,802?",
+      "10,000"
+     ],
+     [
+      "What is the value of the hundred thousands digit in 217,819?",
+      "200,000"
+     ]
+    ]
+   ],
+   [
+    "Growing patterns",
+    [
+     [
+      "What comes next?  7, 14, 21, ...",
+      28
+     ],
+     [
+      "What comes next?  14, 21, 28, ...",
+      35
+     ],
+     [
+      "What comes next?  21, 28, 35, ...",
+      42
+     ],
+     [
+      "What comes next?  28, 35, 42, ...",
+      49
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 6,
+  "subject": "Maths",
+  "art": 1,
+  "title": "Multiplication",
+  "kind": "sheets",
+  "id": "sheets-6-maths-1",
+  "chapters": [
+   [
+    "Multiplication",
+    [
+     [
+      "100,019 x 7 = ?",
+      "700,133"
+     ],
+     [
+      "100,038 x 8 = ?",
+      "800,304"
+     ],
+     [
+      "100,057 x 9 = ?",
+      "900,513"
+     ],
+     [
+      "100,076 x 10 = ?",
+      "1,000,760"
+     ],
+     [
+      "100,095 x 11 = ?",
+      "1,101,045"
+     ],
+     [
+      "100,114 x 12 = ?",
+      "1,201,368"
+     ],
+     [
+      "100,133 x 13 = ?",
+      "1,301,729"
+     ],
+     [
+      "100,152 x 14 = ?",
+      "1,402,128"
+     ],
+     [
+      "100,171 x 15 = ?",
+      "1,502,565"
+     ],
+     [
+      "100,190 x 16 = ?",
+      "1,603,040"
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 6,
+  "subject": "Maths",
+  "art": 1,
+  "title": "Problem Solving",
+  "kind": "books",
+  "id": "books-6-maths-1",
+  "chapters": [
+   [
+    "Multiplication",
+    [
+     [
+      "100,133 x 13 = ?",
+      "1,301,729"
+     ],
+     [
+      "100,152 x 14 = ?",
+      "1,402,128"
+     ],
+     [
+      "100,171 x 15 = ?",
+      "1,502,565"
+     ],
+     [
+      "100,190 x 16 = ?",
+      "1,603,040"
+     ]
+    ]
+   ],
+   [
+    "Story problems",
+    [
+     [
+      "There are 8 trays of 14 buns. We sell 7. How many are left?",
+      105
+     ],
+     [
+      "There are 9 trays of 14 buns. We sell 14. How many are left?",
+      112
+     ],
+     [
+      "There are 10 trays of 14 buns. We sell 21. How many are left?",
+      119
+     ],
+     [
+      "There are 11 trays of 14 buns. We sell 28. How many are left?",
+      126
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 6,
+  "subject": "Maths",
+  "art": 2,
+  "title": "Percentages",
+  "kind": "sheets",
+  "id": "sheets-6-maths-2",
+  "chapters": [
+   [
+    "Percentages",
+    [
+     [
+      "What is 5% of 60?",
+      3
+     ],
+     [
+      "What is 10% of 80?",
+      8
+     ],
+     [
+      "What is 15% of 100?",
+      15
+     ],
+     [
+      "What is 20% of 120?",
+      24
+     ],
+     [
+      "What is 25% of 140?",
+      35
+     ],
+     [
+      "What is 30% of 160?",
+      48
+     ],
+     [
+      "What is 35% of 180?",
+      63
+     ],
+     [
+      "What is 40% of 200?",
+      80
+     ],
+     [
+      "What is 45% of 220?",
+      99
+     ],
+     [
+      "What is 50% of 240?",
+      120
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 6,
+  "subject": "Maths",
+  "art": 2,
+  "title": "Geometry",
+  "kind": "books",
+  "id": "books-6-maths-2",
+  "chapters": [
+   [
+    "Rectangles",
+    [
+     [
+      "A rectangle is 16 square cm in area and 2 cm wide. Find its length.",
+      "8 cm"
+     ],
+     [
+      "A rectangle is 27 square cm in area and 3 cm wide. Find its length.",
+      "9 cm"
+     ],
+     [
+      "A rectangle is 40 square cm in area and 4 cm wide. Find its length.",
+      "10 cm"
+     ],
+     [
+      "A rectangle is 55 square cm in area and 5 cm wide. Find its length.",
+      "11 cm"
+     ]
+    ]
+   ],
+   [
+    "Shape problems",
+    [
+     [
+      "A rectangle is 72 square cm in area and 6 cm wide. Find its length.",
+      "12 cm"
+     ],
+     [
+      "A rectangle is 91 square cm in area and 7 cm wide. Find its length.",
+      "13 cm"
+     ],
+     [
+      "A rectangle is 112 square cm in area and 8 cm wide. Find its length.",
+      "14 cm"
+     ],
+     [
+      "A rectangle is 135 square cm in area and 9 cm wide. Find its length.",
+      "15 cm"
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 0,
+  "subject": "English",
+  "art": 0,
+  "title": "Reading Skills",
+  "kind": "sheets",
+  "id": "sheets-0-english-0",
+  "chapters": [
+   [
+    "Reading Skills",
+    [
+     [
+      "What colour is the hen?",
+      "Red"
+     ],
+     [
+      "Where does the hen sit?",
+      "On a log"
+     ],
+     [
+      "Which word starts with h?",
+      "Hen"
+     ],
+     [
+      "What is the last word?",
+      "Log"
+     ]
+    ],
+    "A red hen sits on a log."
+   ]
+  ]
+ },
+ {
+  "year": 0,
+  "subject": "English",
+  "art": 1,
+  "title": "Reading Skills",
+  "kind": "books",
+  "id": "books-0-english-1",
+  "chapters": [
+   [
+    "Read and Find",
+    [
+     [
+      "What colour is the hen?",
+      "Red"
+     ],
+     [
+      "Where does the hen sit?",
+      "On a log"
+     ]
+    ],
+    "A red hen sits on a log."
+   ],
+   [
+    "A closer look",
+    [
+     [
+      "Which word starts with h?",
+      "Hen"
+     ],
+     [
+      "What is the last word?",
+      "Log"
+     ]
+    ],
+    "A red hen sits on a log."
+   ],
+   [
+    "Your turn",
+    [
+     [
+      "Write a new ending or draw what might happen next.",
+      "Answers will vary."
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 1,
+  "subject": "English",
+  "art": 0,
+  "title": "Reading Skills",
+  "kind": "sheets",
+  "id": "sheets-1-english-0",
+  "chapters": [
+   [
+    "Reading Skills",
+    [
+     [
+      "Who packs the socks?",
+      "Ben"
+     ],
+     [
+      "How many socks are there?",
+      "Two"
+     ],
+     [
+      "Which word tells the colour?",
+      "Blue"
+     ],
+     [
+      "What holds the socks?",
+      "A bag"
+     ]
+    ],
+    "Ben puts two blue socks in a bag."
+   ]
+  ]
+ },
+ {
+  "year": 1,
+  "subject": "English",
+  "art": 1,
+  "title": "Reading Skills",
+  "kind": "books",
+  "id": "books-1-english-1",
+  "chapters": [
+   [
+    "Read and Find",
+    [
+     [
+      "Who packs the socks?",
+      "Ben"
+     ],
+     [
+      "How many socks are there?",
+      "Two"
+     ]
+    ],
+    "Ben puts two blue socks in a bag."
+   ],
+   [
+    "A closer look",
+    [
+     [
+      "Which word tells the colour?",
+      "Blue"
+     ],
+     [
+      "What holds the socks?",
+      "A bag"
+     ]
+    ],
+    "Ben puts two blue socks in a bag."
+   ],
+   [
+    "Your turn",
+    [
+     [
+      "Write a new ending or draw what might happen next.",
+      "Answers will vary."
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 2,
+  "subject": "English",
+  "art": 0,
+  "title": "Reading Skills",
+  "kind": "sheets",
+  "id": "sheets-2-english-0",
+  "chapters": [
+   [
+    "Reading Skills",
+    [
+     [
+      "When did Jo plant the peas?",
+      "After lunch"
+     ],
+     [
+      "Where did she plant them?",
+      "By the fence"
+     ],
+     [
+      "What does \"them\" mean here?",
+      "The peas"
+     ],
+     [
+      "Find a past-tense verb.",
+      "Planted or watered"
+     ]
+    ],
+    "After lunch, Jo planted peas by the fence. She watered them."
+   ]
+  ]
+ },
+ {
+  "year": 2,
+  "subject": "English",
+  "art": 1,
+  "title": "Reading Skills",
+  "kind": "books",
+  "id": "books-2-english-1",
+  "chapters": [
+   [
+    "Read and Find",
+    [
+     [
+      "When did Jo plant the peas?",
+      "After lunch"
+     ],
+     [
+      "Where did she plant them?",
+      "By the fence"
+     ]
+    ],
+    "After lunch, Jo planted peas by the fence. She watered them."
+   ],
+   [
+    "A closer look",
+    [
+     [
+      "What does \"them\" mean here?",
+      "The peas"
+     ],
+     [
+      "Find a past-tense verb.",
+      "Planted or watered"
+     ]
+    ],
+    "After lunch, Jo planted peas by the fence. She watered them."
+   ],
+   [
+    "Your turn",
+    [
+     [
+      "Write a new ending or draw what might happen next.",
+      "Answers will vary."
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 3,
+  "subject": "English",
+  "art": 0,
+  "title": "Reading Skills",
+  "kind": "sheets",
+  "id": "sheets-3-english-0",
+  "chapters": [
+   [
+    "Reading Skills",
+    [
+     [
+      "What made the sound?",
+      "Rain"
+     ],
+     [
+      "What did Sam fold?",
+      "His picnic rug"
+     ],
+     [
+      "Why did he stay inside?",
+      "It was raining."
+     ],
+     [
+      "Which verb suggests a rhythmic sound?",
+      "Drummed"
+     ]
+    ],
+    "Rain drummed on the roof. Sam folded his picnic rug and stayed indoors."
+   ]
+  ]
+ },
+ {
+  "year": 3,
+  "subject": "English",
+  "art": 1,
+  "title": "Reading Skills",
+  "kind": "books",
+  "id": "books-3-english-1",
+  "chapters": [
+   [
+    "Read and Find",
+    [
+     [
+      "What made the sound?",
+      "Rain"
+     ],
+     [
+      "What did Sam fold?",
+      "His picnic rug"
+     ]
+    ],
+    "Rain drummed on the roof. Sam folded his picnic rug and stayed indoors."
+   ],
+   [
+    "A closer look",
+    [
+     [
+      "Why did he stay inside?",
+      "It was raining."
+     ],
+     [
+      "Which verb suggests a rhythmic sound?",
+      "Drummed"
+     ]
+    ],
+    "Rain drummed on the roof. Sam folded his picnic rug and stayed indoors."
+   ],
+   [
+    "Your turn",
+    [
+     [
+      "Write a new ending or draw what might happen next.",
+      "Answers will vary."
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 4,
+  "subject": "English",
+  "art": 0,
+  "title": "Reading Skills",
+  "kind": "sheets",
+  "id": "sheets-4-english-0",
+  "chapters": [
+   [
+    "Reading Skills",
+    [
+     [
+      "When did Leila reach the lookout?",
+      "At sunset"
+     ],
+     [
+      "How was the path described?",
+      "Muddy"
+     ],
+     [
+      "Which word signals contrast?",
+      "Yet"
+     ],
+     [
+      "What quality did Leila show?",
+      "Determination"
+     ]
+    ],
+    "The path was muddy, yet Leila kept climbing. At sunset she reached the lookout."
+   ]
+  ]
+ },
+ {
+  "year": 4,
+  "subject": "English",
+  "art": 1,
+  "title": "Reading Skills",
+  "kind": "books",
+  "id": "books-4-english-1",
+  "chapters": [
+   [
+    "Read and Find",
+    [
+     [
+      "When did Leila reach the lookout?",
+      "At sunset"
+     ],
+     [
+      "How was the path described?",
+      "Muddy"
+     ]
+    ],
+    "The path was muddy, yet Leila kept climbing. At sunset she reached the lookout."
+   ],
+   [
+    "A closer look",
+    [
+     [
+      "Which word signals contrast?",
+      "Yet"
+     ],
+     [
+      "What quality did Leila show?",
+      "Determination"
+     ]
+    ],
+    "The path was muddy, yet Leila kept climbing. At sunset she reached the lookout."
+   ],
+   [
+    "Your turn",
+    [
+     [
+      "Write a new ending or draw what might happen next.",
+      "Answers will vary."
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 5,
+  "subject": "English",
+  "art": 0,
+  "title": "Reading Skills",
+  "kind": "sheets",
+  "id": "sheets-5-english-0",
+  "chapters": [
+   [
+    "Reading Skills",
+    [
+     [
+      "Where is Amir?",
+      "In the library"
+     ],
+     [
+      "What did he do before the screen went dark?",
+      "He saved his work."
+     ],
+     [
+      "What might have interrupted his work?",
+      "A power cut"
+     ],
+     [
+      "What detail warns us of trouble?",
+      "The lights blinked."
+     ]
+    ],
+    "The library lights blinked twice. Amir saved his work just before the screen went dark."
+   ]
+  ]
+ },
+ {
+  "year": 5,
+  "subject": "English",
+  "art": 1,
+  "title": "Reading Skills",
+  "kind": "books",
+  "id": "books-5-english-1",
+  "chapters": [
+   [
+    "Read and Find",
+    [
+     [
+      "Where is Amir?",
+      "In the library"
+     ],
+     [
+      "What did he do before the screen went dark?",
+      "He saved his work."
+     ]
+    ],
+    "The library lights blinked twice. Amir saved his work just before the screen went dark."
+   ],
+   [
+    "A closer look",
+    [
+     [
+      "What might have interrupted his work?",
+      "A power cut"
+     ],
+     [
+      "What detail warns us of trouble?",
+      "The lights blinked."
+     ]
+    ],
+    "The library lights blinked twice. Amir saved his work just before the screen went dark."
+   ],
+   [
+    "Your turn",
+    [
+     [
+      "Write a new ending or draw what might happen next.",
+      "Answers will vary."
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 6,
+  "subject": "English",
+  "art": 0,
+  "title": "Reading Skills",
+  "kind": "sheets",
+  "id": "sheets-6-english-0",
+  "chapters": [
+   [
+    "Reading Skills",
+    [
+     [
+      "What looked calm?",
+      "The river"
+     ],
+     [
+      "Which verb suggests speed?",
+      "Racing"
+     ],
+     [
+      "Why did the group step back?",
+      "The current seemed strong."
+     ],
+     [
+      "What contrast builds tension?",
+      "A calm surface hides fast water."
+     ]
+    ],
+    "Although the river looked calm, the ranger pointed to branches racing downstream. We stepped back."
+   ]
+  ]
+ },
+ {
+  "year": 6,
+  "subject": "English",
+  "art": 1,
+  "title": "Reading Skills",
+  "kind": "books",
+  "id": "books-6-english-1",
+  "chapters": [
+   [
+    "Read and Find",
+    [
+     [
+      "What looked calm?",
+      "The river"
+     ],
+     [
+      "Which verb suggests speed?",
+      "Racing"
+     ]
+    ],
+    "Although the river looked calm, the ranger pointed to branches racing downstream. We stepped back."
+   ],
+   [
+    "A closer look",
+    [
+     [
+      "Why did the group step back?",
+      "The current seemed strong."
+     ],
+     [
+      "What contrast builds tension?",
+      "A calm surface hides fast water."
+     ]
+    ],
+    "Although the river looked calm, the ranger pointed to branches racing downstream. We stepped back."
+   ],
+   [
+    "Your turn",
+    [
+     [
+      "Write a new ending or draw what might happen next.",
+      "Answers will vary."
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 0,
+  "subject": "Vocabulary",
+  "art": 0,
+  "title": "Word Explorer",
+  "kind": "sheets",
+  "id": "sheets-0-vocabulary-0",
+  "chapters": [
+   [
+    "Word Explorer",
+    [
+     [
+      "Find the opposite of big.",
+      "small"
+     ],
+     [
+      "Find the opposite of up.",
+      "down"
+     ],
+     [
+      "Find a similar word for happy.",
+      "glad"
+     ],
+     [
+      "Find a similar word for fast.",
+      "quick"
+     ]
+    ],
+    "Word bank: down, glad, quick, small"
+   ]
+  ]
+ },
+ {
+  "year": 0,
+  "subject": "Vocabulary",
+  "art": 1,
+  "title": "Word Explorer",
+  "kind": "books",
+  "id": "books-0-vocabulary-1",
+  "chapters": [
+   [
+    "Opposites",
+    [
+     [
+      "Find the opposite of big.",
+      "small"
+     ],
+     [
+      "Find the opposite of up.",
+      "down"
+     ]
+    ],
+    "Word bank: down, glad, quick, small"
+   ],
+   [
+    "Similar meanings",
+    [
+     [
+      "Find a similar word for happy.",
+      "glad"
+     ],
+     [
+      "Find a similar word for fast.",
+      "quick"
+     ]
+    ],
+    "Word bank: down, glad, quick, small"
+   ],
+   [
+    "Your turn",
+    [
+     [
+      "Choose two words from the bank. Use each in a sentence.",
+      "Answers will vary."
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 1,
+  "subject": "Vocabulary",
+  "art": 0,
+  "title": "Word Explorer",
+  "kind": "sheets",
+  "id": "sheets-1-vocabulary-0",
+  "chapters": [
+   [
+    "Word Explorer",
+    [
+     [
+      "Find the opposite of hot.",
+      "cold"
+     ],
+     [
+      "Find the opposite of tall.",
+      "short"
+     ],
+     [
+      "Find a similar word for little.",
+      "small"
+     ],
+     [
+      "Find a similar word for jump.",
+      "leap"
+     ]
+    ],
+    "Word bank: cold, leap, short, small"
+   ]
+  ]
+ },
+ {
+  "year": 1,
+  "subject": "Vocabulary",
+  "art": 1,
+  "title": "Word Explorer",
+  "kind": "books",
+  "id": "books-1-vocabulary-1",
+  "chapters": [
+   [
+    "Opposites",
+    [
+     [
+      "Find the opposite of hot.",
+      "cold"
+     ],
+     [
+      "Find the opposite of tall.",
+      "short"
+     ]
+    ],
+    "Word bank: cold, leap, short, small"
+   ],
+   [
+    "Similar meanings",
+    [
+     [
+      "Find a similar word for little.",
+      "small"
+     ],
+     [
+      "Find a similar word for jump.",
+      "leap"
+     ]
+    ],
+    "Word bank: cold, leap, short, small"
+   ],
+   [
+    "Your turn",
+    [
+     [
+      "Choose two words from the bank. Use each in a sentence.",
+      "Answers will vary."
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 2,
+  "subject": "Vocabulary",
+  "art": 0,
+  "title": "Word Explorer",
+  "kind": "sheets",
+  "id": "sheets-2-vocabulary-0",
+  "chapters": [
+   [
+    "Word Explorer",
+    [
+     [
+      "Find the opposite of early.",
+      "late"
+     ],
+     [
+      "Find the opposite of noisy.",
+      "quiet"
+     ],
+     [
+      "Find a similar word for begin.",
+      "start"
+     ],
+     [
+      "Find a similar word for finish.",
+      "end"
+     ]
+    ],
+    "Word bank: end, late, quiet, start"
+   ]
+  ]
+ },
+ {
+  "year": 2,
+  "subject": "Vocabulary",
+  "art": 1,
+  "title": "Word Explorer",
+  "kind": "books",
+  "id": "books-2-vocabulary-1",
+  "chapters": [
+   [
+    "Opposites",
+    [
+     [
+      "Find the opposite of early.",
+      "late"
+     ],
+     [
+      "Find the opposite of noisy.",
+      "quiet"
+     ]
+    ],
+    "Word bank: end, late, quiet, start"
+   ],
+   [
+    "Similar meanings",
+    [
+     [
+      "Find a similar word for begin.",
+      "start"
+     ],
+     [
+      "Find a similar word for finish.",
+      "end"
+     ]
+    ],
+    "Word bank: end, late, quiet, start"
+   ],
+   [
+    "Your turn",
+    [
+     [
+      "Choose two words from the bank. Use each in a sentence.",
+      "Answers will vary."
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 3,
+  "subject": "Vocabulary",
+  "art": 0,
+  "title": "Word Explorer",
+  "kind": "sheets",
+  "id": "sheets-3-vocabulary-0",
+  "chapters": [
+   [
+    "Word Explorer",
+    [
+     [
+      "Find the opposite of brave.",
+      "fearful"
+     ],
+     [
+      "Find the opposite of empty.",
+      "full"
+     ],
+     [
+      "Find a similar word for huge.",
+      "enormous"
+     ],
+     [
+      "Find a similar word for tiny.",
+      "minute"
+     ]
+    ],
+    "Word bank: enormous, fearful, full, minute"
+   ]
+  ]
+ },
+ {
+  "year": 3,
+  "subject": "Vocabulary",
+  "art": 1,
+  "title": "Word Explorer",
+  "kind": "books",
+  "id": "books-3-vocabulary-1",
+  "chapters": [
+   [
+    "Opposites",
+    [
+     [
+      "Find the opposite of brave.",
+      "fearful"
+     ],
+     [
+      "Find the opposite of empty.",
+      "full"
+     ]
+    ],
+    "Word bank: enormous, fearful, full, minute"
+   ],
+   [
+    "Similar meanings",
+    [
+     [
+      "Find a similar word for huge.",
+      "enormous"
+     ],
+     [
+      "Find a similar word for tiny.",
+      "minute"
+     ]
+    ],
+    "Word bank: enormous, fearful, full, minute"
+   ],
+   [
+    "Your turn",
+    [
+     [
+      "Choose two words from the bank. Use each in a sentence.",
+      "Answers will vary."
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 4,
+  "subject": "Vocabulary",
+  "art": 0,
+  "title": "Word Explorer",
+  "kind": "sheets",
+  "id": "sheets-4-vocabulary-0",
+  "chapters": [
+   [
+    "Word Explorer",
+    [
+     [
+      "Find the opposite of ancient.",
+      "modern"
+     ],
+     [
+      "Find the opposite of shallow.",
+      "deep"
+     ],
+     [
+      "Find a similar word for calm.",
+      "peaceful"
+     ],
+     [
+      "Find a similar word for rapid.",
+      "swift"
+     ]
+    ],
+    "Word bank: deep, modern, peaceful, swift"
+   ]
+  ]
+ },
+ {
+  "year": 4,
+  "subject": "Vocabulary",
+  "art": 1,
+  "title": "Word Explorer",
+  "kind": "books",
+  "id": "books-4-vocabulary-1",
+  "chapters": [
+   [
+    "Opposites",
+    [
+     [
+      "Find the opposite of ancient.",
+      "modern"
+     ],
+     [
+      "Find the opposite of shallow.",
+      "deep"
+     ]
+    ],
+    "Word bank: deep, modern, peaceful, swift"
+   ],
+   [
+    "Similar meanings",
+    [
+     [
+      "Find a similar word for calm.",
+      "peaceful"
+     ],
+     [
+      "Find a similar word for rapid.",
+      "swift"
+     ]
+    ],
+    "Word bank: deep, modern, peaceful, swift"
+   ],
+   [
+    "Your turn",
+    [
+     [
+      "Choose two words from the bank. Use each in a sentence.",
+      "Answers will vary."
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 5,
+  "subject": "Vocabulary",
+  "art": 0,
+  "title": "Word Explorer",
+  "kind": "sheets",
+  "id": "sheets-5-vocabulary-0",
+  "chapters": [
+   [
+    "Word Explorer",
+    [
+     [
+      "Find the opposite of scarce.",
+      "plentiful"
+     ],
+     [
+      "Find the opposite of expand.",
+      "shrink"
+     ],
+     [
+      "Find a similar word for observe.",
+      "watch"
+     ],
+     [
+      "Find a similar word for assist.",
+      "help"
+     ]
+    ],
+    "Word bank: help, plentiful, shrink, watch"
+   ]
+  ]
+ },
+ {
+  "year": 5,
+  "subject": "Vocabulary",
+  "art": 1,
+  "title": "Word Explorer",
+  "kind": "books",
+  "id": "books-5-vocabulary-1",
+  "chapters": [
+   [
+    "Opposites",
+    [
+     [
+      "Find the opposite of scarce.",
+      "plentiful"
+     ],
+     [
+      "Find the opposite of expand.",
+      "shrink"
+     ]
+    ],
+    "Word bank: help, plentiful, shrink, watch"
+   ],
+   [
+    "Similar meanings",
+    [
+     [
+      "Find a similar word for observe.",
+      "watch"
+     ],
+     [
+      "Find a similar word for assist.",
+      "help"
+     ]
+    ],
+    "Word bank: help, plentiful, shrink, watch"
+   ],
+   [
+    "Your turn",
+    [
+     [
+      "Choose two words from the bank. Use each in a sentence.",
+      "Answers will vary."
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 6,
+  "subject": "Vocabulary",
+  "art": 0,
+  "title": "Word Explorer",
+  "kind": "sheets",
+  "id": "sheets-6-vocabulary-0",
+  "chapters": [
+   [
+    "Word Explorer",
+    [
+     [
+      "Find the opposite of reluctant.",
+      "eager"
+     ],
+     [
+      "Find the opposite of temporary.",
+      "permanent"
+     ],
+     [
+      "Find a similar word for precise.",
+      "exact"
+     ],
+     [
+      "Find a similar word for cautious.",
+      "careful"
+     ]
+    ],
+    "Word bank: careful, eager, exact, permanent"
+   ]
+  ]
+ },
+ {
+  "year": 6,
+  "subject": "Vocabulary",
+  "art": 1,
+  "title": "Word Explorer",
+  "kind": "books",
+  "id": "books-6-vocabulary-1",
+  "chapters": [
+   [
+    "Opposites",
+    [
+     [
+      "Find the opposite of reluctant.",
+      "eager"
+     ],
+     [
+      "Find the opposite of temporary.",
+      "permanent"
+     ]
+    ],
+    "Word bank: careful, eager, exact, permanent"
+   ],
+   [
+    "Similar meanings",
+    [
+     [
+      "Find a similar word for precise.",
+      "exact"
+     ],
+     [
+      "Find a similar word for cautious.",
+      "careful"
+     ]
+    ],
+    "Word bank: careful, eager, exact, permanent"
+   ],
+   [
+    "Your turn",
+    [
+     [
+      "Choose two words from the bank. Use each in a sentence.",
+      "Answers will vary."
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 0,
+  "subject": "Science",
+  "art": 0,
+  "title": "Our senses",
+  "kind": "sheets",
+  "id": "sheets-0-science-0",
+  "chapters": [
+   [
+    "Our senses",
+    [
+     [
+      "What do we see with?",
+      "Eyes"
+     ],
+     [
+      "What do we hear with?",
+      "Ears"
+     ],
+     [
+      "Which sense helps us notice a scent?",
+      "Smell"
+     ],
+     [
+      "What sense tells us a blanket feels soft?",
+      "Touch"
+     ]
+    ],
+    "Our senses"
+   ]
+  ]
+ },
+ {
+  "year": 0,
+  "subject": "Science",
+  "art": 1,
+  "title": "Science Lab",
+  "kind": "books",
+  "id": "books-0-science-1",
+  "chapters": [
+   [
+    "Observe",
+    [
+     [
+      "What do we see with?",
+      "Eyes"
+     ],
+     [
+      "What do we hear with?",
+      "Ears"
+     ]
+    ],
+    "Our senses"
+   ],
+   [
+    "Think it through",
+    [
+     [
+      "Which sense helps us notice a scent?",
+      "Smell"
+     ],
+     [
+      "What sense tells us a blanket feels soft?",
+      "Touch"
+     ]
+    ],
+    "Our senses"
+   ],
+   [
+    "Your turn",
+    [
+     [
+      "Draw a labelled diagram about our senses.",
+      "Answers will vary."
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 1,
+  "subject": "Science",
+  "art": 0,
+  "title": "Growing plants",
+  "kind": "sheets",
+  "id": "sheets-1-science-0",
+  "chapters": [
+   [
+    "Growing plants",
+    [
+     [
+      "Which part of a plant usually grows underground?",
+      "Roots"
+     ],
+     [
+      "What liquid do roots take in?",
+      "Water"
+     ],
+     [
+      "Which part takes in light, a leaf or a root?",
+      "Leaf"
+     ],
+     [
+      "What may happen without water?",
+      "The plant may wilt."
+     ]
+    ],
+    "Growing plants"
+   ]
+  ]
+ },
+ {
+  "year": 1,
+  "subject": "Science",
+  "art": 1,
+  "title": "Science Lab",
+  "kind": "books",
+  "id": "books-1-science-1",
+  "chapters": [
+   [
+    "Observe",
+    [
+     [
+      "Which part of a plant usually grows underground?",
+      "Roots"
+     ],
+     [
+      "What liquid do roots take in?",
+      "Water"
+     ]
+    ],
+    "Growing plants"
+   ],
+   [
+    "Think it through",
+    [
+     [
+      "Which part takes in light, a leaf or a root?",
+      "Leaf"
+     ],
+     [
+      "What may happen without water?",
+      "The plant may wilt."
+     ]
+    ],
+    "Growing plants"
+   ],
+   [
+    "Your turn",
+    [
+     [
+      "Draw a labelled diagram about growing plants.",
+      "Answers will vary."
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 2,
+  "subject": "Science",
+  "art": 0,
+  "title": "Water changes",
+  "kind": "sheets",
+  "id": "sheets-2-science-0",
+  "chapters": [
+   [
+    "Water changes",
+    [
+     [
+      "What do we call solid water?",
+      "Ice"
+     ],
+     [
+      "What do we call ice turning into water?",
+      "Melting"
+     ],
+     [
+      "Where will ice melt faster, in sunshine or in a freezer?",
+      "Sunshine"
+     ],
+     [
+      "What change makes liquid water into ice?",
+      "Freezing"
+     ]
+    ],
+    "Water changes"
+   ]
+  ]
+ },
+ {
+  "year": 2,
+  "subject": "Science",
+  "art": 1,
+  "title": "Science Lab",
+  "kind": "books",
+  "id": "books-2-science-1",
+  "chapters": [
+   [
+    "Observe",
+    [
+     [
+      "What do we call solid water?",
+      "Ice"
+     ],
+     [
+      "What do we call ice turning into water?",
+      "Melting"
+     ]
+    ],
+    "Water changes"
+   ],
+   [
+    "Think it through",
+    [
+     [
+      "Where will ice melt faster, in sunshine or in a freezer?",
+      "Sunshine"
+     ],
+     [
+      "What change makes liquid water into ice?",
+      "Freezing"
+     ]
+    ],
+    "Water changes"
+   ],
+   [
+    "Your turn",
+    [
+     [
+      "Draw a labelled diagram about water changes.",
+      "Answers will vary."
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 3,
+  "subject": "Science",
+  "art": 0,
+  "title": "Light and shadows",
+  "kind": "sheets",
+  "id": "sheets-3-science-0",
+  "chapters": [
+   [
+    "Light and shadows",
+    [
+     [
+      "What gives Earth daylight?",
+      "The Sun"
+     ],
+     [
+      "Which blocks more light, a brick or clear glass?",
+      "A brick"
+     ],
+     [
+      "What forms behind an object that blocks light?",
+      "A shadow"
+     ],
+     [
+      "What happens to a shadow when its only light is switched off?",
+      "It disappears."
+     ]
+    ],
+    "Light and shadows"
+   ]
+  ]
+ },
+ {
+  "year": 3,
+  "subject": "Science",
+  "art": 1,
+  "title": "Science Lab",
+  "kind": "books",
+  "id": "books-3-science-1",
+  "chapters": [
+   [
+    "Observe",
+    [
+     [
+      "What gives Earth daylight?",
+      "The Sun"
+     ],
+     [
+      "Which blocks more light, a brick or clear glass?",
+      "A brick"
+     ]
+    ],
+    "Light and shadows"
+   ],
+   [
+    "Think it through",
+    [
+     [
+      "What forms behind an object that blocks light?",
+      "A shadow"
+     ],
+     [
+      "What happens to a shadow when its only light is switched off?",
+      "It disappears."
+     ]
+    ],
+    "Light and shadows"
+   ],
+   [
+    "Your turn",
+    [
+     [
+      "Draw a labelled diagram about light and shadows.",
+      "Answers will vary."
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 4,
+  "subject": "Science",
+  "art": 0,
+  "title": "Forces",
+  "kind": "sheets",
+  "id": "sheets-4-science-0",
+  "chapters": [
+   [
+    "Forces",
+    [
+     [
+      "Is opening a drawer towards you a push or a pull?",
+      "Pull"
+     ],
+     [
+      "What force pulls a falling apple down?",
+      "Gravity"
+     ],
+     [
+      "Which has more friction for a sliding block, sandpaper or ice?",
+      "Sandpaper"
+     ],
+     [
+      "What force slows a bicycle when brake pads grip the wheel?",
+      "Friction"
+     ]
+    ],
+    "Forces"
+   ]
+  ]
+ },
+ {
+  "year": 4,
+  "subject": "Science",
+  "art": 1,
+  "title": "Science Lab",
+  "kind": "books",
+  "id": "books-4-science-1",
+  "chapters": [
+   [
+    "Observe",
+    [
+     [
+      "Is opening a drawer towards you a push or a pull?",
+      "Pull"
+     ],
+     [
+      "What force pulls a falling apple down?",
+      "Gravity"
+     ]
+    ],
+    "Forces"
+   ],
+   [
+    "Think it through",
+    [
+     [
+      "Which has more friction for a sliding block, sandpaper or ice?",
+      "Sandpaper"
+     ],
+     [
+      "What force slows a bicycle when brake pads grip the wheel?",
+      "Friction"
+     ]
+    ],
+    "Forces"
+   ],
+   [
+    "Your turn",
+    [
+     [
+      "Draw a labelled diagram about forces.",
+      "Answers will vary."
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 5,
+  "subject": "Science",
+  "art": 0,
+  "title": "The water cycle",
+  "kind": "sheets",
+  "id": "sheets-5-science-0",
+  "chapters": [
+   [
+    "The water cycle",
+    [
+     [
+      "Name the process that turns liquid water into vapour.",
+      "Evaporation"
+     ],
+     [
+      "What forms when water vapour cools into droplets?",
+      "Liquid water"
+     ],
+     [
+      "What is the process in question two called?",
+      "Condensation"
+     ],
+     [
+      "What term includes rain, snow and hail?",
+      "Precipitation"
+     ]
+    ],
+    "The water cycle"
+   ]
+  ]
+ },
+ {
+  "year": 5,
+  "subject": "Science",
+  "art": 1,
+  "title": "Science Lab",
+  "kind": "books",
+  "id": "books-5-science-1",
+  "chapters": [
+   [
+    "Observe",
+    [
+     [
+      "Name the process that turns liquid water into vapour.",
+      "Evaporation"
+     ],
+     [
+      "What forms when water vapour cools into droplets?",
+      "Liquid water"
+     ]
+    ],
+    "The water cycle"
+   ],
+   [
+    "Think it through",
+    [
+     [
+      "What is the process in question two called?",
+      "Condensation"
+     ],
+     [
+      "What term includes rain, snow and hail?",
+      "Precipitation"
+     ]
+    ],
+    "The water cycle"
+   ],
+   [
+    "Your turn",
+    [
+     [
+      "Draw a labelled diagram about the water cycle.",
+      "Answers will vary."
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 6,
+  "subject": "Science",
+  "art": 0,
+  "title": "Electric circuits",
+  "kind": "sheets",
+  "id": "sheets-6-science-0",
+  "chapters": [
+   [
+    "Electric circuits",
+    [
+     [
+      "Which conducts electricity better, copper or rubber?",
+      "Copper"
+     ],
+     [
+      "What supplies energy in a simple torch?",
+      "A cell or battery"
+     ],
+     [
+      "Why does opening a switch turn off a lamp?",
+      "It breaks the circuit."
+     ],
+     [
+      "Why are many wires coated in plastic?",
+      "Plastic is an insulator."
+     ]
+    ],
+    "Electric circuits"
+   ]
+  ]
+ },
+ {
+  "year": 6,
+  "subject": "Science",
+  "art": 1,
+  "title": "Science Lab",
+  "kind": "books",
+  "id": "books-6-science-1",
+  "chapters": [
+   [
+    "Observe",
+    [
+     [
+      "Which conducts electricity better, copper or rubber?",
+      "Copper"
+     ],
+     [
+      "What supplies energy in a simple torch?",
+      "A cell or battery"
+     ]
+    ],
+    "Electric circuits"
+   ],
+   [
+    "Think it through",
+    [
+     [
+      "Why does opening a switch turn off a lamp?",
+      "It breaks the circuit."
+     ],
+     [
+      "Why are many wires coated in plastic?",
+      "Plastic is an insulator."
+     ]
+    ],
+    "Electric circuits"
+   ],
+   [
+    "Your turn",
+    [
+     [
+      "Draw a labelled diagram about electric circuits.",
+      "Answers will vary."
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 0,
+  "subject": "General Knowledge",
+  "art": 0,
+  "title": "Everyday things",
+  "kind": "sheets",
+  "id": "sheets-0-general-0",
+  "chapters": [
+   [
+    "Everyday things",
+    [
+     [
+      "What colour is a ripe banana usually?",
+      "Yellow"
+     ],
+     [
+      "How many wheels has a bicycle?",
+      "Two"
+     ],
+     [
+      "What do we use to tell time?",
+      "A clock or watch"
+     ],
+     [
+      "Which day follows Monday?",
+      "Tuesday"
+     ]
+    ],
+    "Everyday things"
+   ]
+  ]
+ },
+ {
+  "year": 0,
+  "subject": "General Knowledge",
+  "art": 1,
+  "title": "World Explorer",
+  "kind": "books",
+  "id": "books-0-general-1",
+  "chapters": [
+   [
+    "Quick quiz",
+    [
+     [
+      "What colour is a ripe banana usually?",
+      "Yellow"
+     ],
+     [
+      "How many wheels has a bicycle?",
+      "Two"
+     ]
+    ],
+    "Everyday things"
+   ],
+   [
+    "More to discover",
+    [
+     [
+      "What do we use to tell time?",
+      "A clock or watch"
+     ],
+     [
+      "Which day follows Monday?",
+      "Tuesday"
+     ]
+    ],
+    "Everyday things"
+   ],
+   [
+    "Your turn",
+    [
+     [
+      "Write or draw one more fact about everyday things.",
+      "Answers will vary."
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 1,
+  "subject": "General Knowledge",
+  "art": 0,
+  "title": "Time and seasons",
+  "kind": "sheets",
+  "id": "sheets-1-general-0",
+  "chapters": [
+   [
+    "Time and seasons",
+    [
+     [
+      "How many days are in a week?",
+      "Seven"
+     ],
+     [
+      "Which month begins the year?",
+      "January"
+     ],
+     [
+      "Which season follows winter in Australia?",
+      "Spring"
+     ],
+     [
+      "How many months are in a year?",
+      "Twelve"
+     ]
+    ],
+    "Time and seasons"
+   ]
+  ]
+ },
+ {
+  "year": 1,
+  "subject": "General Knowledge",
+  "art": 1,
+  "title": "World Explorer",
+  "kind": "books",
+  "id": "books-1-general-1",
+  "chapters": [
+   [
+    "Quick quiz",
+    [
+     [
+      "How many days are in a week?",
+      "Seven"
+     ],
+     [
+      "Which month begins the year?",
+      "January"
+     ]
+    ],
+    "Time and seasons"
+   ],
+   [
+    "More to discover",
+    [
+     [
+      "Which season follows winter in Australia?",
+      "Spring"
+     ],
+     [
+      "How many months are in a year?",
+      "Twelve"
+     ]
+    ],
+    "Time and seasons"
+   ],
+   [
+    "Your turn",
+    [
+     [
+      "Write or draw one more fact about time and seasons.",
+      "Answers will vary."
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 2,
+  "subject": "General Knowledge",
+  "art": 0,
+  "title": "Our world",
+  "kind": "sheets",
+  "id": "sheets-2-general-0",
+  "chapters": [
+   [
+    "Our world",
+    [
+     [
+      "What planet do we live on?",
+      "Earth"
+     ],
+     [
+      "What is the largest ocean?",
+      "Pacific Ocean"
+     ],
+     [
+      "Which direction is opposite north?",
+      "South"
+     ],
+     [
+      "What is a model of Earth shaped like a ball called?",
+      "A globe"
+     ]
+    ],
+    "Our world"
+   ]
+  ]
+ },
+ {
+  "year": 2,
+  "subject": "General Knowledge",
+  "art": 1,
+  "title": "World Explorer",
+  "kind": "books",
+  "id": "books-2-general-1",
+  "chapters": [
+   [
+    "Quick quiz",
+    [
+     [
+      "What planet do we live on?",
+      "Earth"
+     ],
+     [
+      "What is the largest ocean?",
+      "Pacific Ocean"
+     ]
+    ],
+    "Our world"
+   ],
+   [
+    "More to discover",
+    [
+     [
+      "Which direction is opposite north?",
+      "South"
+     ],
+     [
+      "What is a model of Earth shaped like a ball called?",
+      "A globe"
+     ]
+    ],
+    "Our world"
+   ],
+   [
+    "Your turn",
+    [
+     [
+      "Write or draw one more fact about our world.",
+      "Answers will vary."
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 3,
+  "subject": "General Knowledge",
+  "art": 0,
+  "title": "Australia",
+  "kind": "sheets",
+  "id": "sheets-3-general-0",
+  "chapters": [
+   [
+    "Australia",
+    [
+     [
+      "What is the capital of Australia?",
+      "Canberra"
+     ],
+     [
+      "Which state is Sydney in?",
+      "New South Wales"
+     ],
+     [
+      "Which Australian animal is known for eating eucalyptus leaves?",
+      "Koala"
+     ],
+     [
+      "Which ocean is off the east coast of Australia?",
+      "Pacific Ocean"
+     ]
+    ],
+    "Australia"
+   ]
+  ]
+ },
+ {
+  "year": 3,
+  "subject": "General Knowledge",
+  "art": 1,
+  "title": "World Explorer",
+  "kind": "books",
+  "id": "books-3-general-1",
+  "chapters": [
+   [
+    "Quick quiz",
+    [
+     [
+      "What is the capital of Australia?",
+      "Canberra"
+     ],
+     [
+      "Which state is Sydney in?",
+      "New South Wales"
+     ]
+    ],
+    "Australia"
+   ],
+   [
+    "More to discover",
+    [
+     [
+      "Which Australian animal is known for eating eucalyptus leaves?",
+      "Koala"
+     ],
+     [
+      "Which ocean is off the east coast of Australia?",
+      "Pacific Ocean"
+     ]
+    ],
+    "Australia"
+   ],
+   [
+    "Your turn",
+    [
+     [
+      "Write or draw one more fact about australia.",
+      "Answers will vary."
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 4,
+  "subject": "General Knowledge",
+  "art": 0,
+  "title": "Around the globe",
+  "kind": "sheets",
+  "id": "sheets-4-general-0",
+  "chapters": [
+   [
+    "Around the globe",
+    [
+     [
+      "What is the largest continent by area?",
+      "Asia"
+     ],
+     [
+      "Which country has Tokyo as its capital?",
+      "Japan"
+     ],
+     [
+      "Which imaginary line separates the northern and southern hemispheres?",
+      "The equator"
+     ],
+     [
+      "On which continent is the South Pole?",
+      "Antarctica"
+     ]
+    ],
+    "Around the globe"
+   ]
+  ]
+ },
+ {
+  "year": 4,
+  "subject": "General Knowledge",
+  "art": 1,
+  "title": "World Explorer",
+  "kind": "books",
+  "id": "books-4-general-1",
+  "chapters": [
+   [
+    "Quick quiz",
+    [
+     [
+      "What is the largest continent by area?",
+      "Asia"
+     ],
+     [
+      "Which country has Tokyo as its capital?",
+      "Japan"
+     ]
+    ],
+    "Around the globe"
+   ],
+   [
+    "More to discover",
+    [
+     [
+      "Which imaginary line separates the northern and southern hemispheres?",
+      "The equator"
+     ],
+     [
+      "On which continent is the South Pole?",
+      "Antarctica"
+     ]
+    ],
+    "Around the globe"
+   ],
+   [
+    "Your turn",
+    [
+     [
+      "Write or draw one more fact about around the globe.",
+      "Answers will vary."
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 5,
+  "subject": "General Knowledge",
+  "art": 0,
+  "title": "Land and sea",
+  "kind": "sheets",
+  "id": "sheets-5-general-0",
+  "chapters": [
+   [
+    "Land and sea",
+    [
+     [
+      "What is land surrounded by water called?",
+      "An island"
+     ],
+     [
+      "Which ocean lies west of Australia?",
+      "Indian Ocean"
+     ],
+     [
+      "What is the capital of New Zealand?",
+      "Wellington"
+     ],
+     [
+      "What is the name of the mountain range that includes Everest?",
+      "Himalayas"
+     ]
+    ],
+    "Land and sea"
+   ]
+  ]
+ },
+ {
+  "year": 5,
+  "subject": "General Knowledge",
+  "art": 1,
+  "title": "World Explorer",
+  "kind": "books",
+  "id": "books-5-general-1",
+  "chapters": [
+   [
+    "Quick quiz",
+    [
+     [
+      "What is land surrounded by water called?",
+      "An island"
+     ],
+     [
+      "Which ocean lies west of Australia?",
+      "Indian Ocean"
+     ]
+    ],
+    "Land and sea"
+   ],
+   [
+    "More to discover",
+    [
+     [
+      "What is the capital of New Zealand?",
+      "Wellington"
+     ],
+     [
+      "What is the name of the mountain range that includes Everest?",
+      "Himalayas"
+     ]
+    ],
+    "Land and sea"
+   ],
+   [
+    "Your turn",
+    [
+     [
+      "Write or draw one more fact about land and sea.",
+      "Answers will vary."
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "year": 6,
+  "subject": "General Knowledge",
+  "art": 0,
+  "title": "Places and people",
+  "kind": "sheets",
+  "id": "sheets-6-general-0",
+  "chapters": [
+   [
+    "Places and people",
+    [
+     [
+      "What is the capital of Canada?",
+      "Ottawa"
+     ],
+     [
+      "In which country is the city of Kyoto?",
+      "Japan"
+     ],
+     [
+      "Which continent contains the Sahara?",
+      "Africa"
+     ],
+     [
+      "Which imaginary line passes through Greenwich at zero degrees longitude?",
+      "Prime meridian"
+     ]
+    ],
+    "Places and people"
+   ]
+  ]
+ },
+ {
+  "year": 6,
+  "subject": "General Knowledge",
+  "art": 1,
+  "title": "World Explorer",
+  "kind": "books",
+  "id": "books-6-general-1",
+  "chapters": [
+   [
+    "Quick quiz",
+    [
+     [
+      "What is the capital of Canada?",
+      "Ottawa"
+     ],
+     [
+      "In which country is the city of Kyoto?",
+      "Japan"
+     ]
+    ],
+    "Places and people"
+   ],
+   [
+    "More to discover",
+    [
+     [
+      "Which continent contains the Sahara?",
+      "Africa"
+     ],
+     [
+      "Which imaginary line passes through Greenwich at zero degrees longitude?",
+      "Prime meridian"
+     ]
+    ],
+    "Places and people"
+   ],
+   [
+    "Your turn",
+    [
+     [
+      "Write or draw one more fact about places and people.",
+      "Answers will vary."
+     ]
+    ]
+   ]
+  ]
+ }
+]

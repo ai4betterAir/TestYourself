@@ -41,6 +41,7 @@
   hub.style.setProperty('--wash',wash);
   const art = 'assets/year-homes/' + year + '.webp';
   const header = document.querySelector('body > header');
+  const resources = header.querySelector('.resource-menu');
   header.className = 'adventure-header';
   header.innerHTML = `<div class="adventure-nav">
     <a href="index.html" class="adventure-logo"><img src="assets/acorn-and-shine-logo-display.webp" alt="Acorn &amp; Shine"></a>
@@ -49,6 +50,10 @@
     <select aria-label="Change year">${years.map(y=>`<option value="${y}" ${y===year?'selected':''}>${name(y)}</option>`).join('')}<option value="">All years</option></select>
     <div class="nav-actions"><a class="adventure-login" href="sign-in.html">Sign in</a></div>
   </div>`;
+  if (resources) {
+    resources.querySelectorAll('a').forEach(link => { link.search = '?year=' + year; });
+    header.querySelector('nav').lastElementChild.before(resources);
+  }
   header.querySelector('select').onchange = e => {
     location.href = 'learning.html' + (e.target.value ? '?year='+e.target.value : '');
   };
@@ -68,7 +73,8 @@
   const arrow = '<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>';
   const artwork = (box,cls) => `<svg class="${cls}" aria-hidden="true" viewBox="${box.join(' ')}" preserveAspectRatio="${cls==="adventure-panorama"?"none":"xMidYMid meet"}"><image href="${art}" width="1536" height="1024"/></svg>`;
   const extras = [
-    ['Video lessons','video-lessons.html?year='+year],['Worksheets','worksheets.html'],
+    ['Video lessons','video-lessons.html?year='+year],['Worksheets','worksheets.html?year='+year],
+    ['Practice Books','practice-books.html?year='+year],
     ['Feed the Squirrel', Number(year)>=2?'play-and-learn.html?game=squirrel&year='+year:'feed-the-squirrel.html?year='+year],
     ['International learning','international-learning.html?year='+year],['Practice hub','practice.html?year='+year]
   ];
