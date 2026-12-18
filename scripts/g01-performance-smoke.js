@@ -25,12 +25,22 @@ try{
    const valid=['K','1','2','3','4','5','6'].includes(year);
    assert.equal(await page.locator('#year-hub').isVisible(),valid);
    assert.equal(await page.locator('#year-selector').isVisible(),!valid);
-   assert.equal(urls.has(kindy),year==='K','Kindergarten stylesheet scope');
-   assert.equal(urls.has(yearOne),year==='1','Year 1 stylesheet scope');
-   if(year==='K'||year==='1'){
-    const link=year==='K'?kindy:yearOne;
-    assert.equal(await page.evaluate(path=>Array.from(document.styleSheets).some(s=>s.href&&new URL(s.href).pathname===path),link),true,'Selected stylesheet must be loaded');
+   // The K–6 hub now shares one theme and loads artwork for the selected year.
+   // Retired reference styles must stay out of the request budget, even on K and 1.
+   const theme='/css/year-home-refresh.css';
+   assert.equal(urls.has(theme),true,'Shared year theme requested');
+   assert.equal(await page.evaluate(path=>Array.from(document.styleSheets).some(s=>s.href&&new URL(s.href).pathname===path),theme),true,'Shared year theme loaded');
+   assert.deepEqual([...urls].filter(p=>p.startsWith('/css/')&&p.endsWith('-reference.css')),[],'Retired stylesheets requested');
+   const art=[...urls].filter(p=>p.startsWith('/assets/year-homes/'));
+   assert.deepEqual(art,valid?['/assets/year-homes/'+year+'.webp']:[],'Only request the selected year artwork');
+   if(valid){
     assert.equal(await page.locator('body').getAttribute('data-year'),year);
+    const links=await page.locator('#year-hub .adventure-cards a:visible').evaluateAll(items=>items.map(a=>a.getAttribute('href')));
+    const subjects=['maths','english','reading','vocabulary','science','general-knowledge'];
+    assert.deepEqual(links.sort(),subjects.map(id=>'subject.html?year='+year+'&subject='+id).sort(),'Shared K–6 subjects for '+year);
+    assert.equal(await page.locator('#year-pathways a[href="oc.html"]:visible').count(),Number(year==='4'));
+    assert.equal(await page.locator('#year-pathways a[href="selective.html"]:visible').count(),Number(['5','6'].includes(year)));
+    assert.equal(await page.locator('#year-pathways a[href^="naplan.html"]:visible').count(),Number(['3','5'].includes(year)));
    }
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+3),year+' '+width+' overflow');
    assert.deepEqual(errors,[]);
