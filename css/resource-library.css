@@ -3,7 +3,7 @@
   --banner:url('../assets/resources/sheets-banner.webp');--sky:#def8eb;
   background:#eaf9ff;color:var(--navy);min-height:100vh;
 }
-.library[data-kind=books]{--banner:url('../assets/resources/books-banner.webp');--sky:#fff5c8}
+.library[data-kind=books],.library[data-subject]:not([data-subject=Maths]){--banner:url('../assets/resources/books-banner.webp');--sky:#fff5c8}
 .library :is(button,input,select){font:inherit;color:inherit}
 .library :is(button,summary,select){cursor:pointer}
 .library svg{width:1.35em;height:1.35em;flex:none}
@@ -13,10 +13,10 @@
 .library .brand img{width:clamp(205px,22vw,340px)}
 .library .nav-menu{flex:1;justify-content:space-between}
 .library .main-nav{margin:auto;gap:clamp(2px,1vw,16px)}
-.library .main-nav>a,.library .main-nav .resource-menu summary,.library .nav-actions>a{font-size:clamp(14px,1.15vw,18px)}
+.library .main-nav>a,.library .nav-actions>a{font-size:clamp(14px,1.15vw,18px)}
 .library .nav-actions>a.link-signup{background:var(--navy);border-color:var(--navy);color:white;box-shadow:none}
 .library .nav-actions>a.link-signin{border-color:transparent}
-.crumbs,.switch,.switch a,.tools,.tools label,.actions,.actions>*,.library aside h2,.library aside button,
+.crumbs,.switch,.switch button,.tools,.tools label,.actions,.actions>*,.library aside h2,.library aside button,
 .modal-head,.modal-foot,.modal-foot a,.library-footer{display:flex;align-items:center}
 .crumbs{gap:14px;padding:17px 10px;font-size:clamp(14px,1.25vw,18px);line-height:1.4}
 .crumbs a:hover,.library-footer a:hover,.starter a:hover{text-decoration:underline}
@@ -60,9 +60,9 @@
 .library-banner h1{font-size:clamp(34px,5.65cqw,62px);font-weight:800;letter-spacing:-.045em}
 .library-banner p{font-size:clamp(16px,2.45cqw,25px);font-weight:700;margin-top:.18em;line-height:1.35}
 .switch{border-bottom:1px solid #adcfdc;gap:1.7%}
-.switch a{position:relative;gap:.65em;min-height:54px;padding:1.8% 2%;font-size:clamp(16px,1.55vw,23px);font-weight:800}
-.switch a:is([aria-current],:hover){color:var(--sea)}
-.switch a[aria-current]::after{position:absolute;content:"";bottom:-1px;left:0;right:0;height:4px;background:var(--sea);border-radius:4px}
+.switch button{position:relative;border:0;background:none;gap:.65em;min-height:54px;padding:1.8% 2%;font-size:clamp(16px,1.55vw,23px);font-weight:800}
+.switch button:is([aria-pressed=true],:hover){color:var(--sea)}
+.switch button[aria-pressed=true]::after{position:absolute;content:"";bottom:-1px;left:0;right:0;height:4px;background:var(--sea);border-radius:4px}
 .tools{justify-content:space-between;gap:10px;margin:clamp(14px,1.5vw,22px) 0}
 .tools h2{font-size:clamp(23px,2.7vw,40px);font-weight:800;letter-spacing:-.04em}
 .tools label{width:39%;flex:none;gap:10px;border:1px solid #b1c5d8;background:white;border-radius:14px;padding:0 15px;font-size:clamp(16px,1.3vw,20px)}
@@ -73,8 +73,8 @@
 #cards article{display:flex;flex-direction:column;padding:3px 3px clamp(13px,1.3vw,20px);overflow:hidden}
 .art{aspect-ratio:348/268;border-radius:16px;overflow:hidden;position:relative;container-type:inline-size}
 .art img{width:100%;height:100%;object-fit:cover}
-#cards h3,#cards p,.actions{margin-inline:5%}
-#cards h3{font-size:clamp(19px,1.9vw,29px);letter-spacing:-.04em;font-weight:800;margin-top:10px;line-height:1.15}
+#cards h3,#cards p,.actions,.format{margin-inline:5%}
+#cards h3{font-size:clamp(19px,1.9vw,29px);letter-spacing:-.04em;font-weight:800;margin-top:5px;line-height:1.15}
 #cards p{font-size:clamp(15px,1.2vw,19px);color:#304566;margin-block:3px 13px}
 .actions{margin-top:auto;gap:6%}
 .actions>*,.modal-foot a{border:1.75px solid var(--sea);border-radius:10px;min-height:46px;justify-content:center;gap:8px;background:var(--sea);color:white}
@@ -115,7 +115,7 @@ body:has(dialog[open]){overflow:hidden}
 @media(max-width:1170px){
   .library .main-nav{gap:0}
   .library .brand img{width:20vw}
-  .library .nav-menu .main-nav>a,.library .nav-actions>a,.library .main-nav .resource-menu summary{font-size:13px;padding-inline:6px}
+  .library .nav-menu .main-nav>a,.library .nav-actions>a{font-size:13px;padding-inline:6px}
   .actions{gap:8px}
 }
 @media(max-width:1000px){
@@ -127,7 +127,7 @@ body:has(dialog[open]){overflow:hidden}
 }
 @media(max-width:860px){
   .library .brand img{width:210px}
-  .library .nav-menu .main-nav>a,.library .nav-actions>a,.library .main-nav .resource-menu summary{font-size:16px;padding:10px 12px}
+  .library .nav-menu .main-nav>a,.library .nav-actions>a{font-size:16px;padding:10px 12px}
   .library .nav-menu .main-nav{margin:0}
 }
 @media(max-width:760px){
@@ -147,8 +147,8 @@ body:has(dialog[open]){overflow:hidden}
   .library-banner::before{mask-image:linear-gradient(to right,transparent 56%,black 65%);background-size:154% 100%}
   .library-banner::after{mask-image:linear-gradient(to bottom,transparent 68%,black 86%);background-size:154% 100%}
   .library-banner p{max-width:58%;font-size:14px}
-  .switch{justify-content:space-between;gap:6px}
-  .switch a{font-size:clamp(14px,4vw,17px);gap:6px;padding:10px 1%}
+  .switch{justify-content:space-between;gap:3px}
+  .switch button{font-size:clamp(14px,3.9vw,17px);gap:5px;padding:10px 0}
   .small-filters{gap:8px;grid-template-columns:42% minmax(0,1fr)}
   #cards{grid-template-columns:minmax(0,1fr);gap:18px}
   #cards h3{font-size:24px}
@@ -170,3 +170,18 @@ body:has(dialog[open]){overflow:hidden}
 .volume strong{font-size:5.8cqw}
 @media(max-width:360px){.library-banner h1{font-size:21px}.library-banner p{font-size:13px}}
 .library .library-footer{background:transparent;color:#244766}
+
+.format{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;font-size:14px;font-weight:900;line-height:1.3;margin-top:14px;color:#006b68}
+.format.books{color:#754310}
+.format svg{width:1.2em;height:1.2em}
+.starter+.starter{margin-top:12px}
+@media(max-width:420px){.switch i{display:none}}
+@media(min-width:761px) and (max-width:1000px){.switch button{padding-inline:1%}}
+@media(min-width:761px){#cards:has(>article:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr));max-width:100%}}
+@media(min-width:1001px){
+  #cards:has(>article:nth-child(2):last-child) .cover{aspect-ratio:1.68}
+  #cards:has(>article:nth-child(2):last-child) .cover>div{width:46%;gap:1.4cqw}
+  #cards:has(>article:nth-child(2):last-child) .cover strong{font-size:4.2cqw}
+  #cards:has(>article:nth-child(2):last-child) .cover small{font-size:2.75cqw}
+  #cards:has(>article:nth-child(2):last-child) .cover :is(svg,b){font-size:7.5cqw}
+}

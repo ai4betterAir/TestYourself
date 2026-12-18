@@ -1,8 +1,6 @@
 (() => {
   'use strict';
   const $ = selector => document.querySelector(selector);
-  const kind = document.body.dataset.kind;
-  const books = kind === 'books';
   const years = ['Kindergarten', ...Array.from({length: 6}, (_, i) => 'Year ' + (i + 1))];
   const subjects = ['Maths', 'English', 'Vocabulary', 'Science', 'General Knowledge'];
   const subjectIcons = ['maths', 'book', 'letters', 'science', 'world'];
@@ -25,6 +23,8 @@
   }
   document.querySelectorAll('[data-icon]').forEach(el => { el.innerHTML = icon(el.dataset.icon); });
   const params = new URLSearchParams(location.search);
+  const typeButtons = document.querySelectorAll('.switch button');
+  let kind = ['books', 'sheets'].includes(params.get('type')) ? params.get('type') : 'all';
   const currentYear = params.get('year');
   let year = currentYear === 'K' ? 0 : /^[0-6]$/.test(currentYear) ? Number(currentYear) : 3;
   let subject = subjects.includes(params.get('subject')) ? params.get('subject') : 'Maths';
@@ -53,6 +53,10 @@
   }
   filters('year', years, true);
   filters('subject', subjects, false);
+  typeButtons.forEach(button => button.addEventListener('click', () => {
+    kind = button.dataset.filter;
+    refresh();
+  }));
   function refresh() {
     $('#selection').textContent = years[year] + ' ' + subject;
     for (const [key, value] of [['year', year], ['subject', subjects.indexOf(subject)]]) {
@@ -60,24 +64,26 @@
       document.querySelectorAll('#' + key + 's button').forEach((el, i) =>
         el.setAttribute('aria-pressed', String(i === value)));
     }
-    const query = '?' + new URLSearchParams({year: year || 'K', subject});
-    history.replaceState(null, '', location.pathname + query + location.hash);
-    document.querySelectorAll('.switch a, .resource-menu a').forEach(a => {
-      a.search = query;
-      if (a.pathname === location.pathname) a.setAttribute('aria-current', 'page');
-    });
+    document.body.dataset.kind = kind;
+    document.body.dataset.subject = subject;
+    typeButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.filter === kind)));
+    const state = new URLSearchParams({year: year || 'K', subject});
+    if (kind !== 'all') state.set('type', kind);
+    history.replaceState(null, '', location.pathname + '?' + state + location.hash);
+    $('.resource-link').search = '?' + new URLSearchParams({year: year || 'K', subject});
     render();
   }
   function pdf(item) { return 'assets/resources/pdf/' + item.id + '.pdf'; }
+  function format(item) { return item.kind === 'books' ? 'Practice Book' : 'Worksheet'; }
   function preview(item) {
     $('#preview-title').textContent = item.title;
-    $('#preview-meta').textContent = years[year] + ' · ' + subject + ' · Sample';
+    $('#preview-meta').textContent = years[year] + ' · ' + subject + ' · Sample ' + format(item);
     $('#print-link').href = $('#save-link').href = pdf(item);
     const pages = $('#pages');
     pages.replaceChildren();
     item.chapters.forEach(([title, questions, intro], i) => {
       const section = document.createElement('section');
-      if (books) {
+      if (item.kind === 'books') {
         const h = document.createElement('h3');
         h.textContent = 'Chapter ' + (i + 1) + ' · ' + title;
         section.append(h);
@@ -115,11 +121,11 @@
     div.setAttribute('aria-hidden', 'true');
     if (year === 3 && subject === 'Maths') {
       const image = document.createElement('img');
-      image.src = 'assets/resources/' + kind + '-' + item.art + '.webp';
+      image.src = 'assets/resources/' + item.kind + '-' + item.art + '.webp';
       image.alt = '';
       div.append(image);
     } else {
-      div.classList.add('cover', books ? 'volume' : 'paper');
+      div.classList.add('cover', item.kind === 'books' ? 'volume' : 'paper');
       div.style.setProperty('--hue', [177, 28, 263, 212, 329][(subjects.indexOf(subject) + item.art) % 5]);
       const face = document.createElement('div');
       const tag = document.createElement('small');
@@ -135,8 +141,8 @@
   function render() {
     if (!catalogue) return;
     const query = search.value.trim().toLowerCase();
-    const items = catalogue.filter(item => item.kind === kind && year === item.year &&
-      subject === item.subject && [item.title, ...item.chapters.map(c => c[0])].join(' ').toLowerCase().includes(query));
+    const items = catalogue.filter(item => (kind === 'all' || item.kind === kind) && year === item.year &&
+      subject === item.subject && [item.title, format(item) + 's', ...item.chapters.map(c => c[0])].join(' ').toLowerCase().includes(query));
     cards.replaceChildren();
     if (!items.length) {
       cards.innerHTML = '<div class="empty">No matches in this selection. <button>Clear search</button></div>';
@@ -145,17 +151,20 @@
     items.forEach(item => {
       const card = document.createElement('article');
       const n = item.chapters.length;
-      const count = books ? n + ' chapters' : item.chapters[0][1].length + ' questions';
+      const count = item.kind === 'books' ? n + ' chapters' : item.chapters[0][1].length + ' questions';
       card.innerHTML = '<h3></h3><p>' + count + ' &nbsp;·&nbsp; ' + (n + 1) +
         ' pages</p><div class="actions"><button>' + icon('eye') + ' Preview</button><a download>' + icon('download') + '</a></div>';
-      card.prepend(art(item));
+      const badge = document.createElement('span');
+      badge.className = 'format ' + item.kind;
+      badge.innerHTML = icon(item.kind === 'books' ? 'book' : 'file') + format(item);
+      card.prepend(art(item), badge);
       card.querySelector('h3').textContent = item.title;
       const button = card.querySelector('button');
-      button.setAttribute('aria-label', 'Preview ' + item.title);
+      button.setAttribute('aria-label', 'Preview ' + item.title + ' ' + format(item));
       button.onclick = () => preview(item);
       const download = card.querySelector('a');
       download.href = pdf(item);
-      download.title = 'Download ' + item.title + ' PDF';
+      download.title = 'Download ' + item.title + ' ' + format(item) + ' PDF';
       download.setAttribute('aria-label', download.title);
       cards.append(card);
     });
