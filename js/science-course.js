@@ -34,17 +34,25 @@ const projectData={
  5:'Table A · Equal brightness per lamp. LED 10 W, older lamp 40 W. Table B · Room A uses 10 lamps for 5 hours and room B uses 8 lamps for 6 hours. Compare both rooms before and after a switch to LED.',
  6:'Model results at noon on two days. Bare paving 42 and 39 °C, $0. Shade sail 34 and 32 °C, $520. Trees 33 and 30 °C, $650. Budget $600. Explain the cost constraint and the limits of two days of data.'
 };
+if(params.has('studio')){
+  window.ScienceWorkshop.open({main,year,course,hub,label,params,link,html,shuffle,words,pairFor,save,get});
+  return;
+}
 if(!unit){
   const hero=$('#scienceLessons');
   hero.textContent='Start Unit 1 →';hero.href=dest(1);
   $('#heroCopy').textContent=course.units.length+' science units • '+modes.join(' · ')+'. Choose a unit or try the year project.';
   main.insertAdjacentHTML('afterbegin','<section class="sc sc-index"><div class="sc-row"><h2>'+label+' Science</h2>'+
+    link(hub+'#discovery','New topics')+link(hub+'&studio=labs','Experiments','primary')+
+    link(hub+'&studio=field','Field notebook')+link(hub+'&studio=dictionary','Science words')+
+    link(hub+'&studio=review','Revision')+link(hub+'&studio=exam','Year exam')+
+    (Number(year)>=4?link(hub+'&studio=challenge','Olympiad challenges'):'')+
     link(hub+'#hazards','Natural hazards & climate')+link(hub+'#project','Year project')+link('subject.html?year='+year+'&subject=science&classic=1','Original animated lessons')+'</div>'+
     '<div class="sc-grid">'+course.units.map((u,i)=>{
       const best=get((i+1)+'.best');
-      const section=u.topic&&!course.units[i-1]?.topic?'</div><h2 id="hazards">Natural hazards, climate and air</h2><div class="sc-grid">':'';
-      const image=u.topic?'<img class="hz-cover" src="assets/science-hazards/'+u.topic+'.svg" alt="">':'';
-      return section+'<a href="'+html(dest(i+1))+'">'+image+'<small>'+(u.topic?'EARTH SCIENCE':'TERM '+(1+(i>>1)))+' · UNIT '+(i+1)+'</small><h3>'+html(u.title)+'</h3><span>'+html(u.mission)+'</span><b>'+(best===null?'Start '+(u.topic?'explore':first)+' →':'Best test '+html(best)+'/20 →')+'</b></a>';
+      const section=u.discovery&&!course.units[i-1]?.discovery?'</div><h2 id="discovery">More science to discover</h2><div class="sc-grid">':u.topic&&!course.units[i-1]?.topic?'</div><h2 id="hazards">Natural hazards, climate and air</h2><div class="sc-grid">':'';
+      const image=u.discovery?'<img class="hz-cover" src="'+window.SciencePicture(u.topic)+'" alt="">':u.topic?'<img class="hz-cover" src="assets/science-hazards/'+u.topic+'.svg" alt="">':'';
+      return section+'<a href="'+html(dest(i+1))+'">'+image+'<small>'+(u.discovery?'DISCOVERY':u.topic?'EARTH SCIENCE':'TERM '+(1+(i>>1)))+' · UNIT '+(i+1)+'</small><h3>'+html(u.title)+'</h3><span>'+html(u.mission)+'</span><b>'+(best===null?'Start '+(u.topic?'explore':first)+' →':'Best test '+html(best)+'/20 →')+'</b></a>';
     }).join('')+'</div><section id="project" class="sc-card"><small>YEAR PROJECT</small><h2>'+html(course.project)+'</h2><p>'+html(projectData[year])+'</p>'+
     '<label for="sc-journal">'+(senior?'My decision, evidence and what I would check next':'My idea and what I noticed')+'</label><textarea rows="4" id="sc-journal" maxlength="2500"></textarea>'+
     '<div class="sc-row">'+button('save','Save on this device','primary')+button('print','Print project')+'<span role="status" id="sc-saved"></span></div><p class="sc-paper"></p></section></section>');
@@ -52,12 +60,13 @@ if(!unit){
   box.value=get('project')||'';
   $('[data-do="save"]').onclick=()=>$('#sc-saved').textContent=save('project',box.value)?'Saved in this browser.':'Storage unavailable. Print to keep your notes.';
   $('[data-do="print"]').onclick=()=>{$('.sc-paper').textContent=box.value;document.body.classList.add('sc-print-project');window.print();document.body.classList.remove('sc-print-project')};
+  if(location.hash==='#discovery')requestAnimationFrame(()=>$('#discovery')?.scrollIntoView());
   if(location.hash==='#hazards')requestAnimationFrame(()=>$('#hazards')?.scrollIntoView());
   if(location.hash==='#project')requestAnimationFrame(()=>$('#project').scrollIntoView());
   return;
 }
 function pairFor(key){
-  return window.ScienceHazardPairs?.[key]||window.ScienceModels[key]||bank.years[key[0]][key.charCodeAt(1)-97][Number(key[2])];
+  return window.DiscoveryPairs?.[key]||window.ScienceHazardPairs?.[key]||window.ScienceModels[key]||bank.years[key[0]][key.charCodeAt(1)-97][Number(key[2])];
 }
 const pairs=unit.keys.map(pairFor);
 const examples=pairs.flatMap(p=>[0,1].map(side=>({p,side,steps:[p[2+side*2],p[3+side*2],p[6]],other:p[5-side*2]})));
@@ -70,7 +79,7 @@ main.innerHTML='<div class="sc-top">'+link(hub,'← '+label+' Science')+
  button('sheet','Worksheet')+'</div><h1>'+html(unit.title)+'</h1><nav class="sc-row sc-modes" aria-label="Science activities">'+
  modes.map(m=>link(dest(number,m.toLowerCase()),m,m.toLowerCase()===mode?'primary':'')).join('')+'</nav>'+
  '<section class="sc-card" id="sc-lesson"></section><div id="sc-foot" class="sc-row">'+
- (number>1?link(dest(number-1),'← Previous unit'):'')+link(hub+'#project','Year project')+
+ link(hub+'&studio=labs','Science workshop')+(number>1?link(dest(number-1),'← Previous unit'):'')+link(hub+'#project','Year project')+
  (number<course.units.length?link(dest(number+1),'Next unit →'):link(hub,'All units'))+'</div><section id="sc-sheet" hidden></section>';
 $('#sc-unit').onchange=e=>location.assign(dest(Number(e.target.value),mode));
 $('.sc-modes .primary').setAttribute('aria-current','page');
@@ -136,6 +145,7 @@ function steps(list){
 }
 function diagram({p,side}){
   if(unit.topic){
+    if(unit.discovery&&p===pairs[0])return '<div class="lab-drawing">'+window.ScienceWorkshop.figure(unit,side*2,true,html)+'</div>';
     if(p===pairs[0])return '<div class="lab-drawing">'+window.HazardLab.render(unit,year,side*2,true)+'</div>';
     return '<div class="sc-flow hz-flow"><b>'+html(p[2+side*2])+'</b><i aria-hidden="true">→</i><b>'+html(p[3+side*2])+'</b></div>';
   }
@@ -242,6 +252,7 @@ function earlyModel(i){
 }
 
 function model(){
+  if(unit.discovery)return window.ScienceWorkshop.figure(unit,condition,checked,html);
   if(unit.topic)return window.HazardLab.render(unit,year,condition,checked);
   const i=condition;
   const early=earlyModel(i);
@@ -275,7 +286,7 @@ function model(){
 }
 function guidance(){
   if(!unit.topic)return '';
-  const [name,url,note]=window.HazardLab.resources[unit.topic];
+  const [name,url,note]=unit.discovery?window.ScienceWorkshop.resource(unit):window.HazardLab.resources[unit.topic];
   return '<aside class="hz-guide"><strong>Classroom model</strong> · '+html(note)+' <a href="'+html(url)+'" target="_blank" rel="noopener noreferrer">'+html(name)+' ↗</a></aside>';
 }
 function observations(){
@@ -299,16 +310,16 @@ function investigate(speak=true){
    (record.size&&chartLabels[key]?chart():'')+observations()+(record.size===3?'<p>'+html(unit.question)+'</p>'+button('examples','Continue to examples →','primary'):'')+guidance(),speak);
 }
 function meaning(){
-  return '<details class="sc-word"><summary>Word check · What does '+html(unit.word.toLowerCase())+' mean?</summary>'+html(unit.meaning)+'</details>';
+  return '<details class="sc-word"><summary>Word check · What does '+html(unit.word.toLowerCase())+' mean?</summary>'+(unit.sound?'<p>Say it · '+html(unit.sound)+'</p>':'')+html(unit.meaning)+'</details>';
 }
 function learn(speak=true){
   const ex=examples[example],p=ex.p,ids=ex.steps,choices=workedOptions=shuffle([p[3],p[5]]);
   const reading=shown?[...ids]:[ids[0],0,...choices];
   show('<div class="sc-row"><small>LEARN · EXAMPLE '+(example+1)+' OF 10</small>'+(!senior&&!unit.topic?button('lab','Back to prediction'):'')+'</div>'+
-    '<h2>'+html(p[1])+'</h2>'+voice(reading)+
+    '<h2>'+html(p[1])+'</h2>'+voice(unit.discovery&&!shown?[ids[0],...choices]:reading)+
     (shown?diagram(ex)+steps(ids)+'<p class="sc-result"><strong>'+(guess===ids[1]?'That matches. ':guess===null?'Notice the result. ':'Look again. ')+'</strong>'+(guess===ids[1]?'Compare the other setting.':'Compare the two settings or replay the example.')+'</p>'+
       '<details class="sc-word"><summary>Common mix-up</summary>It would be a mistake to say “'+html(words(p[7]))+'”<br>'+html(words(p[6]))+'</details>':
-     '<p>'+line(ids[0])+'</p><h3>'+(unit.topic?'Which result fits?':'What happens next?')+'</h3><div class="sc-options">'+choices.map((s,i)=>button('guess-'+i,words(s))).join('')+'</div>')+
+     '<p>'+line(ids[0])+'</p><h3>'+(unit.discovery?'Which answer fits?':unit.topic?'Which result fits?':'What happens next?')+'</h3><div class="sc-options">'+choices.map((s,i)=>button('guess-'+i,words(s))).join('')+'</div>')+
     '<div class="sc-row">'+button('previous','← Back','',example===0?'disabled':'')+(shown?button('replay','Replay'):button('show','Show example'))+
     (example===9?link(dest(number,'practice'),'Start practice →','primary'):button('next','Next example →','primary'))+'</div>'+
     '<div class="sc-row sc-dots">'+array(10,i=>button('ex-'+i,String(i+1),'',choose(example,i)))+'</div>'+meaning(),speak);
@@ -322,7 +333,7 @@ function makeQuestions(test){
     function make(ex,kind){
       const [setup,result,why]=ex.steps,other=ex===a?b:a,match=Math.random()<.5;
       const [cue,correct,wrong]=[
-        [[setup,unit.topic?'Which result fits?':0],result,other.steps[1]],
+        [[setup,unit.discovery?'Which answer fits?':unit.topic?'Which result fits?':0],result,other.steps[1]],
         [[unit.topic?p[1]+' · '+result:result,1],setup,other.steps[0]],
         [[setup,result,11],why,p[7]],
         [[setup,match?result:other.steps[1],3],match?4:5,match?5:4]
@@ -392,7 +403,7 @@ function worksheet(){
     '<h3>2. Predict, then check in the model</h3><p>'+html(unit.mission)+'</p><p>Choices · '+unit.results.map(html).join(' / ')+'</p>'+
     '<table><thead><tr><th>Setting</th><th>Prediction</th><th>Observation</th></tr></thead><tbody>'+
     unit.conditions.map(s=>'<tr><td>'+html(s)+'</td><td></td><td></td></tr>').join('')+'</tbody></table>'+
-    '<h3>3. '+(unit.topic?'Write a matching result for each case.':'What happens next?')+'</h3>'+tasks.map(ex=>'<p class="sc-task">'+html(words(ex.steps[0]))+'</p>').join('')+
+    '<h3>3. '+(unit.discovery?'Complete each example.':unit.topic?'Write a matching result for each case.':'What happens next?')+'</h3>'+tasks.map(ex=>'<p class="sc-task">'+html(words(ex.steps[0]))+'</p>').join('')+
     '<h3>4. '+html(unit.question)+'</h3><div class="sc-space"></div>'+
     '<section id="sc-guide" hidden><h2>'+html(unit.title)+' · Answer guide</h2><h3>1. '+html(unit.word)+'</h3><p>'+html(unit.meaning)+'</p><h3>2. Model observations</h3>'+
     unit.conditions.map((s,i)=>'<p>'+html(s)+' → '+html(observation(i))+'</p>').join('')+'<p>'+html(unit.why)+'</p>'+

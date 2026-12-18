@@ -1,0 +1,21 @@
+#discovery{scroll-margin-top:100px}
+.sd-banner,.sd-shelf img{display:block;width:100%;height:auto;border-radius:15px;margin:0 auto 12px}
+.sd-banner{max-width:580px}
+.sd-case{padding:10px;text-align:center}
+.sd-case svg{margin-bottom:12px}
+.sd-shelf,.sd-inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:14px}
+.sd-shelf a{display:block;padding:14px;border:1px solid #bdd8df;border-radius:18px;color:#103a59;text-decoration:none;background:#f0faf9}
+.sd-shelf a:hover,.sd-shelf a:focus-visible{border-color:#207961;background:#e2f7ee}
+.sd-shelf h3{margin:4px 0 0}
+.sd-inputs select,.sc input[type=search]{display:block;min-width:0;width:100%;margin:5px 0;padding:10px;border-radius:12px;border:2px solid var(--edge);color:#153657;font:inherit;background:white}
+.sd-inputs label,.sd-shelf a{min-width:0}
+.sd-plot{margin:10px 0;padding:16px;background:#edf8fa;border-radius:18px}
+.sd-plot>div{margin:10px 0 20px;font-size:16px}
+.sd-track{border-left:2px solid #163e62;background:#d5e7ed;height:20px;margin:5px 0}
+.sd-track span{display:block;height:100%;background:#00786f;border-radius:0 8px 8px 0;transform-origin:left}
+.sd-plot>div:first-of-type span{background:#365d94}
+#sd-work [hidden]{display:none}
+@media(prefers-reduced-motion:no-preference){
+ .sd-track span{animation:sd-fill .4s ease-out}
+ @keyframes sd-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+}

@@ -115,7 +115,7 @@ function renderSubjectHomepage({year, topics, hrefFor, subject, route, scienceUn
     const href = hrefFor(title, index)+(explore||scienceUnits?.[index]?.topic?'&mode=explore':subject==='science'?'&v=studio1':'');
     const isReading = subject === 'english' && title === 'Reading';
     const artworkIndex = courseUnits ? courseUnits[index].art : route?route[index].i:subject === 'english' || (orchard && !books && index > 1) ? index - 1 : index;
-    const artworkSrc = scienceUnits?.[index]?.topic ? 'assets/science-hazards/'+scienceUnits[index].topic+'.svg' : subject==='science'&&artworkIndex===6 ? 'assets/space/topic.svg' : isReading
+    const artworkSrc = scienceUnits?.[index]?.discovery ? window.SciencePicture(scienceUnits[index].topic) : scienceUnits?.[index]?.topic ? 'assets/science-hazards/'+scienceUnits[index].topic+'.svg' : subject==='science'&&artworkIndex===6 ? 'assets/space/topic.svg' : isReading
       ? `assets/exam-homepages/${Number(year) >= 5 ? 'naplan5' : 'naplan3'}-0.webp`
       : `assets/${assetFolder}/${year}-${artworkIndex}.webp`;
     const op=route?route[index].op:orchard&&!books?['','add','subtract'][index]:null;
@@ -217,6 +217,10 @@ function renderSubjectHomepage({year, topics, hrefFor, subject, route, scienceUn
         const link=hub.cloneNode(false);
         link.href='science.html?year='+year+'#hazards';
         link.textContent='Natural hazards & climate';
+        const exploreMore=link.cloneNode(false);
+        exploreMore.href='science.html?year='+year+'&studio=labs';
+        exploreMore.textContent='Science workshop';
+        main.querySelector('.maths-copy .maths-actions').append(exploreMore);
         main.querySelector('.maths-copy .maths-actions').append(link);
       }
       if(knowledgeUnits){
