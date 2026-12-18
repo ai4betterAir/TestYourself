@@ -27,12 +27,14 @@ window.addEventListener('load',()=>document.documentElement.classList.remove('pr
 <script src="js/space-topics.js?v=1"></script>
 <script src="js/early-topic.js?v=studio1"></script>
 <script src="js/english4-topics.js?v=1"></script>
+<script src="js/english2-topics.js?v=1"></script>
 <script>
 const params = new URLSearchParams(location.search);
 const year = params.get('year');
 const subject = params.get('subject');
 const engIndex=Number(params.get('lesson'));
-const engUnit=year==='4' && subject==='english' && /^\d+$/.test(params.get('lesson')) && window.English4Topics?.[engIndex];
+const engTopics=year==='2'?window.English2Topics:year==='4'?window.English4Topics:null;
+const engUnit=subject==='english' && /^\d+$/.test(params.get('lesson')) && engTopics?.[engIndex];
 const engExpanded=engUnit && !(engIndex<6 && params.get('intro')==='1');
 const lesson = engExpanded ? {title:engUnit[0]} : ['K','1','2','3','4','5','6'].includes(year) && Object.hasOwn(kindergartenActivities,subject) && /^\d+$/.test(params.get('lesson'))
   ? earlyTopicPage(year,subject,Number(params.get('lesson'))) : null;
@@ -47,12 +49,12 @@ if (lesson) {
 }
 if(engExpanded){
   const el=document.getElementById('lesson');
-  el.innerHTML='<main><section class="early-hero"><a href="subject.html?year=4&amp;subject=english">Year 4 English</a><p>Loading lesson…</p></section></main>';
+  el.innerHTML=`<main><section class="early-hero"><a href="subject.html?year=${year}&amp;subject=english">Year ${year} English</a><p>Loading lesson…</p></section></main>`;
   const css=document.createElement('link');
   css.rel='stylesheet';
   css.href='css/english4.css?v=1';
   document.head.append(css);
-  function loadEnglish4(name){
+  function loadEnglish(name){
     return new Promise((resolve,reject)=>{
       const script=document.createElement('script');
       script.src=name;
@@ -61,14 +63,15 @@ if(engExpanded){
       document.body.append(script);
     });
   }
-  window.topicLayoutReady=loadEnglish4('js/english4-bank.js?v=1').then(()=>loadEnglish4('js/english4-lesson.js?v=1')).then(()=>window.openEnglish4(engIndex)).catch(()=>{
+  const bankFile=year==='2'?'js/english2-bank.js?v=1':'js/english4-bank.js?v=1';
+  window.topicLayoutReady=loadEnglish(bankFile).then(()=>loadEnglish('js/english4-lesson.js?v=2')).then(()=>window.openEnglishTopic(engIndex,year)).catch(()=>{
     el.querySelector('p').textContent='Please reload to open this lesson.';
   });
 }else if(lesson){
   document.getElementById('lesson').innerHTML = lesson.html;
   if(engUnit){
     const back=document.createElement('a');
-    back.href='early-topic.html?year=4&subject=english&lesson='+engIndex;
+    back.href='early-topic.html?year='+year+'&subject=english&lesson='+engIndex;
     back.textContent='Full topic and 20 practice questions';
     document.querySelector('.early-next').prepend(back);
   }

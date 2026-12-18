@@ -51,17 +51,28 @@
 </section>
 </main>
 <footer><div class="footer-bottom"><span>© 2026 Acorn &amp; Shine</span><span>English · Learn · Practice · Improve</span></div></footer>
-<script src="js/english-data.js?v=e13-20261213"></script><script src="js/english-course.js?v=e13-20261213"></script><script src="js/english-course-expansion.js?v=e13-20261213"></script><script src="js/english4-topics.js?v=1"></script><script src="js/english4-bank.js?v=1"></script>
-<script src="js/english4-library.js?v=1"></script><script src="js/english-test.js?v=eng401"></script><script type="module" src="js/english-writing-save.js?v=20260927"></script>
+<script src="js/english-data.js?v=e13-20261213"></script><script src="js/english-course.js?v=e13-20261213"></script><script src="js/english-course-expansion.js?v=e13-20261213"></script><script src="js/english4-topics.js?v=1"></script>
+<script src="js/english2-topics.js?v=1"></script><script src="js/english4-bank.js?v=1"></script>
+<script src="js/english4-library.js?v=1"></script>
+<script src="js/english2-bank.js?v=1"></script>
+<script src="js/english2-stories.js?v=1"></script>
+<script src="js/english2-library.js?v=1"></script><script src="js/english-test.js?v=eng401"></script><script type="module" src="js/english-writing-save.js?v=20260927"></script>
 <script src="js/english-six-question.js?v=e13-20261213"></script>
 <script>
 (() => {
   const link=document.createElement('a');
-  link.textContent='Year 4 English · All 16 topics →';
-  link.href='subject.html?year=4&subject=english';
+  const library=document.createElement('a');
+  library.textContent='Open 30 Year 2 readings →';
+  library.href='english-year2-reading.html';
+  library.style.cssText='font-weight:800;color:#134881;margin:0 0 12px 16px';
   link.style.cssText='font-weight:800;color:#134881;margin-bottom:12px';
-  document.querySelector('.english-workspace').prepend(link);
-  const sync=()=>{link.hidden=grade!=='4';};
+  document.querySelector('.english-workspace').prepend(link,library);
+  const sync=()=>{
+    link.hidden=!['2','4'].includes(grade);
+    library.hidden=grade!=='2';
+    link.textContent='Year '+grade+' English · All 16 topics →';
+    link.href='subject.html?year='+encodeURIComponent(grade)+'&subject=english';
+  };
   document.querySelector('#gradeSelect').addEventListener('change',sync);
   sync();
 })();

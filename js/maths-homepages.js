@@ -102,8 +102,8 @@ function renderSubjectHomepage({year, topics, hrefFor, subject, route}) {
   const orchard = (subject==='maths') || books;
   if (orchard) document.body.classList.add('orchard-home');
   const explore = subject==='maths' && ['3','4','5','6'].includes(year);
-  const english4=subject==='english' && year==='4' && window.English4Topics;
-  if(english4){
+  const expandedEnglish=subject==='english' && (year==='2'?window.English2Topics:year==='4' && window.English4Topics);
+  if(expandedEnglish){
     const skin=document.createElement('link');
     skin.rel='stylesheet';
     skin.href='css/english4.css?v=1';
@@ -121,7 +121,7 @@ function renderSubjectHomepage({year, topics, hrefFor, subject, route}) {
     const v=year==='K'?1:Number(year);
     const example=year==='5'&&['add','subtract','multiply','divide'].includes(op)?({add:['48,376','+',18745],subtract:['72,485','−',36928],multiply:['3,204','×',27],divide:['3,264','÷',24]})[op]:year==='4'&&['add','subtract','multiply','divide'].includes(op)?({add:['3,267','+',1548],subtract:['5,372','−',2856],multiply:[24,'×',16],divide:[672,'÷',24]})[op]:{add:[[0,5,13,127,607,2420,20500][v],'+',v===1?3:v===2?12:19],subtract:[v===1?8:v===2?43:114*v,'−',v===1?3:v===2?6:38],multiply:[v*2,'×',v===1?5:7],divide:[v*12,'÷',v===1?3:6]}[op];
     const symbol=route?.[index]?.symbol||(year==='2'&&({digits:'497 • 499',mental:'395 + 20',tables:'4 × ? = 28',compare:'⅓ or ¼',combine:'⅛ + ⅜',units:'1 kg • 1 L',minutes:'3:47',prices:'$2.05',solids:'△ ○ △ ○',routes:'↑ → ↓',surveys:'▂ ▅ ▇',puzzles:'? + 8 = 23'})[op])||{patterns:'2, 4, 6, …',stories:'? + 8 = 19',ratio:'3 : 5',algebra:'3 × ? + 1',decimals:'0.35 + 0.6',factors:'3 × 4 = 12',percent:'25% of 80',integers:'−4, 0, 4',share:'8 ÷ 2'}[op];
-    const exampleWord=english4 && index>6 && topics[index][3];
+    const exampleWord=expandedEnglish && index>6 && topics[index][3];
     const artwork = exampleWord ? '<div class="e4-cover" aria-hidden="true"><b>'+escape(exampleWord)+'</b></div>' : symbol ? '<div class="orchard-operation" aria-hidden="true"><b>'+symbol+'</b></div>' : books
       ? `<div class="book-art" aria-hidden="true"><svg viewBox="0 0 64 64"><use href="assets/skillup-icons.svg#${subject==='reading'?'reading':'vocab'}"/></svg><b>0${index+1}</b></div>`
       : example ? `<div class="orchard-operation" aria-hidden="true"><b>${example[0]}</b>${example[1]}<b>${example[2]}</b></div>`
@@ -170,7 +170,7 @@ function renderSubjectHomepage({year, topics, hrefFor, subject, route}) {
         </div>
       </aside>
     </section>`;
-  if(english4){
+  if(expandedEnglish){
     const actions=main.querySelector('.maths-copy .maths-actions');
     const link=(href,title)=>{
       const a=document.createElement('a');
@@ -179,7 +179,7 @@ function renderSubjectHomepage({year, topics, hrefFor, subject, route}) {
       a.textContent=title;
       return a;
     };
-    actions.lastElementChild.replaceWith(link('english-practice.html?grade=4&skill=reading','Reading library'),link('english-practice.html?grade=4&skill=writing','Writing studio'));
+    actions.lastElementChild.replaceWith(link(year==='2'?'english-year2-reading.html':'english-practice.html?grade=4&skill=reading','Reading library'),link('english-practice.html?grade='+year+'&skill=writing','Writing studio'));
     const bar=document.createElement('div');
     bar.className='e4-choose';
     bar.setAttribute('role','group');

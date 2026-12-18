@@ -1,8 +1,8 @@
-// Year 4 English. Keep in-progress responses in this tab, and reveal test feedback only on submission.
-window.openEnglish4 = function(index) {
-  const bank=window.English4Bank, unit=bank[index];
-  const path=i=>'early-topic.html?year=4&subject=english&lesson='+i;
-  const hub='subject.html?year=4&subject=english';
+// Shared Year 2 and Year 4 English player. Keep in-progress responses in this tab, and reveal test feedback only on submission.
+window.openEnglishTopic = function(index,year) {
+  const bank=year==='2'?window.English2Bank:window.English4Bank, unit=bank[index];
+  const path=i=>'early-topic.html?year='+year+'&subject=english&lesson='+i;
+  const hub='subject.html?year='+year+'&subject=english';
   const root=document.getElementById('lesson');
   const modes=['learn','practice','test'];
   const requested=new URLSearchParams(location.search).get('mode');
@@ -33,12 +33,12 @@ window.openEnglish4 = function(index) {
   }
   const link=(parent,label,href)=>{const a=make('a',parent,label);a.href=href;return a;};
   root.className='e4';
-  root.innerHTML='<main><nav class="e4-head" aria-label="Lesson links"><a href="index.html"><img src="assets/acorn-and-shine-logo-display.webp" alt="Acorn &amp; Shine"></a><a href="learning.html?year=4">Year 4</a><a href="subject.html?year=4&amp;subject=english">All English topics</a></nav><section id="activity" aria-labelledby="e4-title"></section><nav class="e4-foot" aria-label="More English"></nav></main>';
+  root.innerHTML='<main><nav class="e4-head" aria-label="Lesson links"><a href="index.html"><img src="assets/acorn-and-shine-logo-display.webp" alt="Acorn &amp; Shine"></a><a href="learning.html?year='+year+'">Year '+year+'</a><a href="'+hub+'">All English topics</a></nav><section id="activity" aria-labelledby="e4-title"></section><nav class="e4-foot" aria-label="More English"></nav></main>';
   const panel=root.querySelector('#activity'),foot=root.querySelector('.e4-foot');
   if(index<6)link(foot,'Listen to the original lesson',path(index)+'&intro=1');
-  link(foot,'Reading library','english-practice.html?grade=4&skill=reading');
-  link(foot,'Writing studio','english-practice.html?grade=4&skill=writing');
-  link(foot,'More exercises','english-practice.html?grade=4&skill='+([2,7,8].includes(index)?'spelling':'grammar'));
+  link(foot,'Reading library',year==='2'?'english-year2-reading.html':'english-practice.html?grade=4&skill=reading');
+  link(foot,'Writing studio','english-practice.html?grade='+year+'&skill=writing');
+  link(foot,'More exercises','english-practice.html?grade='+year+'&skill='+([2,7,8].includes(index)?'spelling':'grammar'));
   const tabs=modes.map(m=>{
     const b=button(null,names[m],()=>switchTo(m));
     b.dataset.mode=m;
