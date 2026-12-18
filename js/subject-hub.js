@@ -101,6 +101,13 @@ const gkCommon={
  '6':[['Australia & civics','Build knowledge of geography, history and government.'],['World geography','Countries, regions, capitals and global patterns.'],['History & culture','Connect significant events, people and ideas.'],['Environment','Explore sustainability and global challenges.'],['Science & innovation','Understand influential discoveries and technologies.'],['Global awareness','Build transition-ready knowledge of the wider world.']]
 };
 if (subject === 'general-knowledge') {
+  const knowledgeUnits=window.KnowledgePath?.[year];
+  if(knowledgeUnits && q.get('classic')!=='1'){
+    renderSubjectHomepage({year,subject,knowledgeUnits,
+      topics:knowledgeUnits.map(u=>[u.title,u.mission]),
+      hrefFor:(_,index)=>'general-knowledge.html?year='+year+'&unit='+(index+1)});
+    return;
+  }
   renderSubjectHomepage({year, topics: gkCommon[year], hrefFor, subject});
   return;
 }

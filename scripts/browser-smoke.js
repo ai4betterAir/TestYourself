@@ -53,6 +53,11 @@ const {checkScience}=await import('./check-science-course.mjs');
 await checkScience(scienceChecks,base);
 await scienceChecks.close();
 
+const knowledgeChecks=await localContext({viewport:{width:1280,height:900}});
+const {checkKnowledge}=await import('./check-knowledge-course.mjs');
+await checkKnowledge(knowledgeChecks,base);
+await knowledgeChecks.close();
+
 const desktop = await localContext({viewport: {width: 1280, height: 900}});
 const accessibilityReport = [];
 for (const file of pages) {

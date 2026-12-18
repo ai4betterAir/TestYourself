@@ -1,4 +1,4 @@
-function renderSubjectHomepage({year, topics, hrefFor, subject, route, scienceUnits}) {
+function renderSubjectHomepage({year, topics, hrefFor, subject, route, scienceUnits, knowledgeUnits}) {
   const label = year === 'K' ? 'Kindergarten' : 'Year ' + year;
   const mathsCopy = {
     K: 'Count to 20, join groups, share fairly and spot patterns in pictures.',
@@ -101,7 +101,8 @@ function renderSubjectHomepage({year, topics, hrefFor, subject, route, scienceUn
     </nav>`;
   const orchard = (subject==='maths') || books;
   if (orchard) document.body.classList.add('orchard-home');
-  const explore = (subject==='maths' || !!scienceUnits) && ['3','4','5','6'].includes(year);
+  const courseUnits=scienceUnits||knowledgeUnits;
+  const explore = (subject==='maths' || !!courseUnits) && ['3','4','5','6'].includes(year);
   const expandedEnglish=subject==='english' && (year==='2'?window.English2Topics:year==='4' && window.English4Topics);
   if(expandedEnglish){
     const skin=document.createElement('link');
@@ -113,7 +114,7 @@ function renderSubjectHomepage({year, topics, hrefFor, subject, route, scienceUn
   const cards = topics.map(([title, description], index) => {
     const href = hrefFor(title, index)+(explore?'&mode=explore':subject==='science'?'&v=studio1':'');
     const isReading = subject === 'english' && title === 'Reading';
-    const artworkIndex = scienceUnits ? scienceUnits[index].art : route?route[index].i:subject === 'english' || (orchard && !books && index > 1) ? index - 1 : index;
+    const artworkIndex = courseUnits ? courseUnits[index].art : route?route[index].i:subject === 'english' || (orchard && !books && index > 1) ? index - 1 : index;
     const artworkSrc = subject==='science'&&artworkIndex===6 ? 'assets/space/topic.svg' : isReading
       ? `assets/exam-homepages/${Number(year) >= 5 ? 'naplan5' : 'naplan3'}-0.webp`
       : `assets/${assetFolder}/${year}-${artworkIndex}.webp`;
@@ -203,14 +204,14 @@ function renderSubjectHomepage({year, topics, hrefFor, subject, route, scienceUn
     }
     (Array.from(bar.children).find(b=>b.textContent.toLowerCase()===new URLSearchParams(location.search).get('mode'))||bar.firstChild).click();
   }
-  if ((orchard && !books) || subject==='science') {
+  if ((orchard && !books) || subject==='science' || knowledgeUnits) {
     const actions=main.querySelector('.maths-practice .maths-actions');
     const heading=main.querySelector('.maths-library h2');
     const extras=subject==='science'?actions.querySelector('a'):null;
-    if(scienceUnits){
+    if(courseUnits){
       const hub=document.createElement('a');
       hub.className='maths-button maths-secondary';
-      hub.href='science.html?year='+year+'#project';
+      hub.href=(knowledgeUnits?'general-knowledge':'science')+'.html?year='+year+'#project';
       hub.textContent='Year project';
       main.querySelector('.maths-copy .maths-actions').append(hub);
     }
@@ -242,10 +243,12 @@ function renderSubjectHomepage({year, topics, hrefFor, subject, route, scienceUn
     }
     main.querySelector('.maths-practice h2').textContent='Choose an activity';
   }
-  if (subject==='maths'||subject==='science') {
+  if (subject==='maths'||subject==='science'||knowledgeUnits) {
     const note=document.createElement('p');
     note.className='sg-course-note';
-    note.textContent=subject==='science'
+    note.textContent=knowledgeUnits
+      ? '8 units  ·  10 examples and 20 practice questions per unit  ·  Listen with Masrur'
+      : subject==='science'
       ? '10 illustrated examples per topic  ·  20 practice questions  ·  Repeat the test any time'
       : (explore?'Interactive figures  ·  ':'')+'10 worked examples  ·  20 practice questions  ·  Take a new test any time';
     main.querySelector('.maths-library h2').after(note);
