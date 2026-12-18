@@ -224,3 +224,13 @@ body.mr{background:#fff9ee!important;color:var(--navy)!important}
 .mr-figure text{stroke:none;font-size:19px;font-weight:900}
 .mr-question .mr-figure{width:30%}
 @media(max-width:620px){.mr-question:has(.mr-figure){display:block}.mr-question .mr-figure{width:65%}}
+
+/* Allow long topic names and the four activities to share a narrow screen. */
+.mr-tabs{flex-wrap:wrap}
+.mr-tabs h2{flex:1 1 185px}
+.mr-tabs nav{flex:1 1 455px}
+.mr-tabs a{flex:1;min-width:0;padding-inline:7px}
+@media(max-width:390px){
+ .mr-tabs nav{gap:1px}
+ .mr-tabs a{padding-inline:2px;font-size:14px}
+}

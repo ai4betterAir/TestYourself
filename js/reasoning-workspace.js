@@ -9,10 +9,11 @@ window.openReasoning=async function(entries,randomQuestion){
   const topic=names.has(params.get('topic'))?params.get('topic'):'mixed';
   const mixed=topic==='mixed',title=mixed?'Mixed questions':names.get(topic);
   const view=params.get('view');
-  const mode=['mock','test'].includes(view)?'mock':mixed||view==='practice'?'practice':'learn';
+  const mode=['mock','test'].includes(view)?'mock':mixed||view==='practice'?'practice':view==='learn'||(!view&&params.has('example'))?'learn':'explore';
   const url=(id,section)=>'selective-practice.html?stream=math'+(id==='mixed'?'':'&topic='+encodeURIComponent(id))+(section?'&view='+section:'');
   const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
   const icons={
+    explore:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M16.5 7.5l-3 6-6 3 3-6z',
     pie:'M10 3a9.4 9.4 0 1 0 11 11H10zM14 2v8h8a9 9 0 0 0-8-8z',
     triangle:'M12 3 2 21h20z',graph:'M3 14h4v7H3zM10 9h4v12h-4zM17 3h4v18h-4z',
     cube:'M12 2 2 7v10l10 5 10-5V7zM2 7l10 5 10-5M12 12v10',
@@ -33,7 +34,7 @@ window.openReasoning=async function(entries,randomQuestion){
   const crop=(rect,cls)=>`<svg class="${cls}" aria-hidden="true" viewBox="${rect}" preserveAspectRatio="xMidYMid slice" overflow="hidden"><image href="assets/exam-hubs/reasoning.webp" width="1536" height="1024"/></svg>`;
   const css=document.createElement('link');
   const loaded=new Promise(resolve=>{css.onload=css.onerror=resolve});
-  css.rel='stylesheet';css.href='css/reasoning.css?v=3';document.head.append(css);
+  css.rel='stylesheet';css.href='css/reasoning.css?v=4';document.head.append(css);
   document.title=title+' · Mathematical Reasoning | Acorn & Shine';
   document.body.classList.add('mr');
   const header=document.createElement('header'),main=document.createElement('main');
@@ -52,7 +53,7 @@ window.openReasoning=async function(entries,randomQuestion){
     <nav aria-label="Maths topics">${item('mixed',icon('mix'),'Mixed questions',0)}${[...names].map(([id,name],i)=>item(id,i<33?glyphs[i]:(entries.find(row=>row[0]===id)?.[1]||'x'),name,i)).join('')}</nav>
     <p hidden>No matching topics</p></details><button class="mr-saved">${icon('mark')} Saved questions</button></aside>
     <section class="mr-work"><div class="mr-tabs">
-    <h2>${esc(title)}</h2><nav aria-label="Topic activities">${(mixed?['practice','mock']:['learn','practice','mock']).map(key=>`<a href="${url(topic,key)}" ${key===mode?'aria-current="page"':''}>${icon(key==='learn'?'book':key==='mock'?'test':key)}${{learn:'Learn',practice:'Practice',mock:'Test'}[key]}</a>`).join('')}</nav></div>
+    <h2>${esc(title)}</h2><nav aria-label="Topic activities">${(mixed?['practice','mock']:['explore','learn','practice','mock']).map(key=>`<a href="${url(topic,key)}" ${key===mode?'aria-current="page"':''}>${icon(key==='learn'?'book':key==='mock'?'test':key)}${{explore:'Explore',learn:'Learn',practice:'Practice',mock:'Test'}[key]}</a>`).join('')}</nav></div>
     <div class="mr-panel" tabindex="-1">Loading…</div><div class="mr-extra"></div></section></div>
     <footer>Acorn &amp; Shine Selective practice is independent and does not reproduce official NSW test questions.</footer>`;
   const side=find('aside details'),list=find('aside nav'),panel=find('.mr-panel'),extra=find('.mr-extra');
@@ -88,6 +89,7 @@ window.openReasoning=async function(entries,randomQuestion){
   const cache=new Map();
   function stop(){
     const btn=playing?.button;
+    playing?.reset?.();
     playing=null;
     if(btn){btn.innerHTML=icon('listen')+' Listen';btn.setAttribute('aria-label','Listen to Masrur')}
   }
@@ -104,20 +106,20 @@ window.openReasoning=async function(entries,randomQuestion){
     if(source){source.stop();source=null}
     stop();
   }
-  async function speak(q,host,from=0,one=false){
+  async function speak(q,host,from=0,one=false,tracks=cues(q),files=voice.files,activate=i=>highlight(host,i),reset){
     silence();
     const button=find('.mr-listen',host);
-    const token={host,button};playing=token;
+    const token={host,button,reset};playing=token;
     find('.mr-audio-note',host).textContent='';
     button.textContent='■  Stop';button.setAttribute('aria-label','Stop narration');
     try{
       context??=new AudioContext();await context.resume();
-      for(let i=from;i<(one?from+1:3);i++){
+      for(let i=from;i<(one?from+1:tracks.length);i++){
         if(playing!==token)return;
-        highlight(host,i);
-        const [,file,start,duration]=cues(q)[i];
+        activate(i);
+        const [,index,start,duration]=tracks[i],file=files[index];
         if(!cache.has(file)){
-          const response=await fetch('assets/guide-voice/'+voice.files[file]);
+          const response=await fetch('assets/guide-voice/'+file);
           if(!response.ok)throw Error('Voice file');
           if(cache.size>=3)cache.delete(cache.keys().next().value);
           cache.set(file,await context.decodeAudioData(await response.arrayBuffer()));
@@ -172,10 +174,10 @@ window.openReasoning=async function(entries,randomQuestion){
   }
   // The question stays in the DOM throughout playback. A single control
   // pairs each calculation with its explanation, including on small screens.
-  function teaching(q){
+  function teaching(q,repeatQuestion=true){
     const diagram=picture(q,true);
     return `<div class="mr-solution">
-      <h3>${esc(q.text)}</h3>
+      ${repeatQuestion?`<h3>${esc(q.text)}</h3>`:''}
       ${diagram?`<div class="mr-model">${diagram}</div>`:''}
       <div class="mr-steps">${instructions(q).map(([cue],i)=>`
         <button type="button" class="mr-step" aria-label="Play step ${i+1}. ${esc(q.steps[i])}. ${esc(cue)}">
@@ -311,7 +313,8 @@ window.openReasoning=async function(entries,randomQuestion){
         <div class="mr-hint" hidden></div><div class="mr-feedback" role="status"></div>
         ${actions(button('hint',icon('hint')+' Show hint'),button('check','Check answer','gold'),button('next',!mixed&&at===19?'Finish':'Next'))}
         <div class="mr-explain"></div>`;
-      if(mixed)extra.innerHTML=`<div class="mr-explore"><strong>${icon('book')} Explore ${esc(label(q))}</strong>
+      if(mixed)extra.innerHTML=`<div class="mr-explore"><strong>${icon('book')} ${esc(label(q))}</strong>
+        <a href="${url(q.id,'explore')}">Explore</a>
         <a href="${url(q.id,'learn')}">Learn</a><a class="navy" href="${url(q.id,'practice')}">Practice</a><a href="${url(q.id,'mock')}">Test</a></div>`;
       bookmark(q);
       const check=find('#check'),next=find('#next'),feedback=find('.mr-feedback'),hint=find('#hint'),note=find('.mr-hint');
@@ -416,5 +419,20 @@ window.openReasoning=async function(entries,randomQuestion){
     window.addEventListener('pageshow',tick);
     intro();
   }
-  if(mode==='learn')lesson();else if(mode==='practice')practice();else test();
+  if(mode==='explore'){
+    try{
+      const module=await import('./explore-maths.js?v=1');
+      const play=(host,tracks,files,activate,reset)=>playing?.host===host?silence():
+        speak(null,host,0,false,tracks,files,activate,reset);
+      const explain=(q,host)=>{
+        host.innerHTML=`<summary>Show me how</summary>
+          <div class="mr-row"><b>Step by step</b>${listenButton()}</div>${teaching(q,false)}`;
+        bindSteps(q,host);
+      };
+      module.mount({topic,title,panel,models,esc,picture,listenButton,play,explain,learn:url(topic,'learn')});
+    }catch(error){
+      console.error(error);
+      panel.innerHTML='Explore could not load. <a href="">Reload this page</a>';
+    }
+  }else if(mode==='learn')lesson();else if(mode==='practice')practice();else test();
 };

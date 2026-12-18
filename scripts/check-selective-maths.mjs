@@ -79,3 +79,41 @@ assert.equal(models.set('mixed','mock').length,35);
 assert.equal(models.question('sel_time','calendar',21).answer,'8');
 assert.equal(models.set('fractions','learn')[11].answer,'42');
 console.log(ids.length,'topics,',total,'examples,',methods.size,'methods,',voice.files.length,'verified audio banks');
+
+// Explore covers exactly the named topics. Mixed questions is a practice bank.
+const {topics,files,rules}=await import('../js/explore-content.js');
+const {figure}=await import('../js/explore-figures.js');
+const {examples,recordings}=await import('../js/explore-worked.js');
+assert.deepEqual(Object.keys(topics).filter(id=>!id.endsWith('Shape')).sort(),ids);
+assert.deepEqual(Object.keys(rules).sort(),Object.keys(examples).sort());
+function verifyAudio(bank,tracks){
+  const lengths=bank.map(name=>{
+    const data=readFileSync('assets/guide-voice/'+name);
+    assert.ok(name.endsWith('-'+createHash('sha256').update(data).digest('hex').slice(0,10)+'.mp3'));
+    return data.length/5; // 40 kb/s, mono
+  });
+  for(const [file,start,ms] of tracks){
+    assert.ok(start>=0&&ms>=300&&start+ms<=lengths[file],JSON.stringify([file,start,ms]));
+  }
+}
+verifyAudio(files,Object.values(topics).flatMap(t=>t.tracks));
+verifyAudio(recordings,Object.values(examples).map(cue=>cue.slice(1)));
+for(const id of ids){
+  const t=topics[id];
+  assert.ok(t.definition&&t.story&&t.question&&t.tracks.length===2,id);
+  const states=[0,1,2].map(i=>figure(id,t.scene,i));
+  assert.equal(new Set(states.map(s=>s.drawing)).size,3,id);
+  assert.equal(new Set(states.map(s=>s.equation)).size,3,id);
+  for(const s of states){
+    assert.equal(s.choices.length,3);
+    assert.doesNotMatch(JSON.stringify(s),/undefined|Infinity|NaN/);
+  }
+  for(const method of models.courses[id].split(' ')){
+    const r=rules[method];
+    assert.ok(r.title&&r.formula&&r.why&&r.prompt&&r.result&&examples[method][0],id+' '+method);
+  }
+}
+assert.match(figure('sel_time','calendar',1).equation,/8 meetings/);
+assert.match(figure('fractions','disc',2).equation,/4\/8/);
+assert.match(figure('perimeterarea','room',2).equation,/15 m²/);
+console.log(ids.length,'Explore lessons,',Object.keys(rules).length,'worked examples,',files.length+recordings.length,'Explore audio banks');
