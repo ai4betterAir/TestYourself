@@ -1,9 +1,10 @@
-// Shared lesson controls. The Year 5 profile supplies its own topic map,
+// Shared lesson controls. Each NAPLAN profile supplies its own topic map,
 // models and recordings. The default remains Selective Maths.
 window.openReasoning=async function(entries,randomQuestion,profile=null){
   const naplan=Boolean(profile);
-  const heading=naplan?'Year 5 Numeracy':'Mathematical Reasoning';
-  const base=naplan?'naplan-practice.html?year=5':'selective-practice.html?stream=math';
+  const year=profile?.year===3?3:5;
+  const heading=naplan?'Year '+year+' Numeracy':'Mathematical Reasoning';
+  const base=naplan?'naplan-practice.html?year='+year:'selective-practice.html?stream=math';
   const find=(s,host=document)=>host.querySelector(s);
   const all=(s,host=document)=>[...host.querySelectorAll(s)];
   const params=new URLSearchParams(location.search);
@@ -50,10 +51,10 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
   const crop=(rect,cls)=>`<svg class="${cls}" aria-hidden="true" viewBox="${rect}" preserveAspectRatio="xMidYMid slice" overflow="hidden"><image href="assets/exam-hubs/reasoning.webp" width="1536" height="1024"/></svg>`;
   const css=document.createElement('link');
   const loaded=new Promise(resolve=>{css.onload=css.onerror=resolve});
-  css.rel='stylesheet';css.href='css/reasoning.css?v=6';document.head.append(css);
+  css.rel='stylesheet';css.href='css/reasoning.css?v=7';document.head.append(css);
   document.title=lessonName(topic)+' · '+(naplan?'NAPLAN ':'')+heading+' | Acorn & Shine';
   document.body.classList.add('mr');
-  if(naplan)document.body.classList.add('np5');
+  if(naplan)document.body.classList.add('np'+year);
   const header=document.createElement('header'),main=document.createElement('main');
   header.className='mr-head';
   header.innerHTML=`<a class="mr-logo" href="index.html"><img src="assets/acorn-and-shine-logo-display.webp" alt="Acorn &amp; Shine"></a>
@@ -61,10 +62,10 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
     <div class="nav-actions"><a href="sign-in.html">Sign in</a></div>`;
   if(naplan){
     find('nav',header).innerHTML=`
-      <a href="subject.html?year=5&amp;subject=reading">Reading</a>
-      <a href="subject.html?year=5&amp;subject=english">Writing</a>
-      <a href="subject.html?year=5&amp;subject=vocabulary">Language Conventions</a>
-      <a href="naplan-practice.html?year=5" aria-current="page">Numeracy</a>`;
+      <a href="subject.html?year=${year}&amp;subject=reading">Reading</a>
+      <a href="subject.html?year=${year}&amp;subject=english">Writing</a>
+      <a href="subject.html?year=${year}&amp;subject=vocabulary">Language Conventions</a>
+      <a href="${base}" aria-current="page">Numeracy</a>`;
     await loaded;
   }
   document.body.replaceChildren(header,main);
@@ -87,7 +88,7 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
   const focuses=selected?.row.lessons.length>1?`<nav class="mr-focus" aria-label="Lesson focus">
     <span>Focus</span>${selected.row.lessons.map(({id,label})=>`<a href="${url(id,mode)}"
       ${id===topic?'aria-current="page"':''}>${esc(label)}</a>`).join('')}</nav>`:'';
-  main.innerHTML=`<div class="mr-hero">${crop('735 78 745 153','mr-photo')}<a href="${naplan?'naplan.html?year=5':'selective.html'}">${icon('left')} ${naplan?'Year 5 NAPLAN':'Selective test preparation'}</a><h1>${heading}</h1></div>
+  main.innerHTML=`<div class="mr-hero">${crop('735 78 745 153','mr-photo')}<a href="${naplan?'naplan.html?year='+year:'selective.html'}">${icon('left')} ${naplan?'Year '+year+' NAPLAN':'Selective test preparation'}</a><h1>${heading}</h1></div>
     <div class="mr-grid"><aside><details><summary>Choose topic · ${esc(title)}</summary>
     <h2>Maths topics</h2><label>${icon('search')}<input type="search" placeholder="Search topics…" aria-label="Search Maths topics"></label>
     <nav aria-label="Maths topics">${contents()}</nav>
@@ -95,7 +96,7 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
     <section class="mr-work"><div class="mr-tabs">
     <h2>${esc(title)}</h2><nav aria-label="Topic activities">${(mixed?['practice','mock']:['explore','learn','practice','mock']).map(key=>`<a href="${url(topic,key)}" ${key===mode?'aria-current="page"':''}>${icon(key==='learn'?'book':key==='mock'?'test':key)}${{explore:'Explore',learn:'Learn',practice:'Practice',mock:'Test'}[key]}</a>`).join('')}</nav></div>
     ${focuses}<div class="mr-panel" tabindex="-1">Loading…</div><div class="mr-extra"></div></section></div>
-    <footer>${naplan?'Independent Year 5 practice from Acorn &amp; Shine. These activities are not official NAPLAN tests. <a href="naplan-practice.html?year=5&amp;bank=original">Extra question bank</a>':'Acorn &amp; Shine Selective practice is independent and does not reproduce official NSW test questions.'}</footer>`;
+    <footer>${naplan?`Independent Year ${year} practice from Acorn &amp; Shine. These activities are not official NAPLAN tests. <a href="${base}&amp;bank=original">Extra question bank</a>`:'Acorn &amp; Shine Selective practice is independent and does not reproduce official NSW test questions.'}</footer>`;
   const side=find('aside details'),list=find('aside nav'),panel=find('.mr-panel'),extra=find('.mr-extra');
   const wide=matchMedia('(min-width: 821px)');
   function resize(){side.open=wide.matches}
@@ -266,7 +267,7 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
     }
     show();
   }
-  const storageKey=naplan?'acorn-naplan-5-saved-v1':'acorn-mr-saved-v1';
+  const storageKey=naplan?'acorn-naplan-'+year+'-saved-v1':'acorn-mr-saved-v1';
   let saved=[];
   try{const data=JSON.parse(localStorage.getItem(storageKey));if(Array.isArray(data))saved=data.filter(q=>q&&index.has(q.id)&&Array.isArray(q.choices))}catch{}
   const key=q=>q.id+'|'+q.text+'|'+JSON.stringify(q.diagram);
@@ -454,7 +455,7 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
       active=false;clearInterval(interval);reset();find('.mr-saved').disabled=false;
       const correct=(q,i)=>q.choices[picks[i]]===q.answer;
       const score=items.filter(correct).length;
-      try{localStorage.setItem(naplan?'acorn-naplan-5-last':'skillup-selective-math-last',JSON.stringify({score,total:count,pct:Math.round(score/count*100),date:new Date().toISOString(),topic}))}catch{}
+      try{localStorage.setItem(naplan?'acorn-naplan-'+year+'-last':'skillup-selective-math-last',JSON.stringify({score,total:count,pct:Math.round(score/count*100),date:new Date().toISOString(),topic}))}catch{}
       panel.innerHTML=`<div class="mr-row"><b>${expired?'Time’s up · ':''}${score} of ${count} correct</b>${button('retryMock','Another test','navy')}</div>
         ${items.map((q,i)=>`<details class="mr-review"><summary>${i+1}. ${correct(q,i)?'Correct':picks[i]<0?'Unanswered':'Incorrect'} · ${esc(label(q))}</summary>
         <div class="mr-row"><b>Your answer &nbsp; ${esc(q.choices[picks[i]]??'—')}</b>${listenButton()}</div>

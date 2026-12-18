@@ -1,4 +1,4 @@
-/* Scoped to the Selective Maths and Year 5 Numeracy workspaces. */
+/* Scoped to the Selective Maths and NAPLAN Numeracy workspaces. */
 body.mr{--navy:#0a2043;--gold:#ffc12c;--edge:#d9e0e5;background:#fff9ee;color:var(--navy);font:700 17px/1.4 Nunito,system-ui,sans-serif;margin:0}
 .mr [hidden]{display:none!important}
 .mr :is(h1,h2,h3,p){margin:0;font-family:inherit;color:inherit}
@@ -262,20 +262,20 @@ body.mr{background:#fff9ee!important;color:var(--navy)!important}
  .mr .mr-focus a[aria-current]{box-shadow:none;min-height:0;font-size:10pt;padding:0;background:none}
 }
 
-/* Year 5 NAPLAN uses the same controls on a numeracy-specific page. */
-body.np5{background:#f2f8fc}
-.np5 *{box-sizing:border-box}
-.np5 button{appearance:none}
-.np5 .mr-hero{background:#e2f4ff}
-.np5 .mr-hero>a{color:#154969}
-.np5 .np5-model{display:block;width:min(100%,385px);max-height:230px;margin:8px auto 14px}
-.np5 .challenge .np5-model{max-height:180px}
-.np5 .mr-panel .xp .challenge:has(>.np5-model){display:block}
-.np5 footer a{display:inline-block;margin-left:8px;text-decoration:underline;color:#104e7b}
-.np5 .mr-head .as-menu-trigger{background:white}
-@media print{.np5 .challenge .np5-model{max-height:115px}}
+/* NAPLAN uses the same controls on a numeracy-specific page. */
+body:is(.np3,.np5){background:#f2f8fc}
+:is(.np3,.np5) *{box-sizing:border-box}
+:is(.np3,.np5) button{appearance:none}
+:is(.np3,.np5) .mr-hero{background:#e2f4ff}
+:is(.np3,.np5) .mr-hero>a{color:#154969}
+:is(.np3,.np5) .np5-model{display:block;width:min(100%,385px);max-height:230px;margin:8px auto 14px}
+:is(.np3,.np5) .challenge .np5-model{max-height:180px}
+:is(.np3,.np5) .mr-panel .xp .challenge:has(>.np5-model){display:block}
+:is(.np3,.np5) footer a{display:inline-block;margin-left:8px;text-decoration:underline;color:#104e7b}
+:is(.np3,.np5) .mr-head .as-menu-trigger{background:white}
+@media print{:is(.np3,.np5) .challenge .np5-model{max-height:115px}}
 @media(min-width:861px) and (max-width:1030px){
-  .np5 .mr-head nav{gap:16px;font-size:16px}
-  .np5 .mr-logo img{width:172px;height:52px}
-  .np5 .nav-actions>a{padding:7px 13px;font-size:15px}
+  :is(.np3,.np5) .mr-head nav{gap:16px;font-size:16px}
+  :is(.np3,.np5) .mr-logo img{width:172px;height:52px}
+  :is(.np3,.np5) .nav-actions>a{padding:7px 13px;font-size:15px}
 }

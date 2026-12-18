@@ -20,12 +20,13 @@
 </head>
 <body data-locked-mode="naplan" data-assessment-mode="naplan">
 <script>
-  // Avoid showing the old question bank while the Year 5 modules load.
+  // Avoid showing the old question bank while the lesson modules load.
   {
     const params = new URLSearchParams(location.search);
-    if (params.get('year') !== '3' && params.get('bank') !== 'original') {
+    const year = params.get('year') === '3' ? 3 : 5;
+    if (params.get('bank') !== 'original') {
       document.body.insertAdjacentHTML('afterbegin',
-        '<div id="numeracy-loading" role="status">Loading Year 5 Numeracy… <a href="naplan-practice.html?year=5&amp;bank=original">Open the extra question bank</a></div>');
+        `<div id="numeracy-loading" role="status">Loading Year ${year} Numeracy… <a href="naplan-practice.html?year=${year}&amp;bank=original">Open the extra question bank</a></div>`);
     }
   }
 </script>
@@ -130,7 +131,7 @@
 <script src="js/year4-bank.js"></script>
 <script src="js/year5-tests.js"></script>
 <script src="js/question-quality-fixes.js"></script>
-<script src="js/assessment-practice.js?v=20261218-n5"></script>
+<script src="js/assessment-practice.js?v=20261218-n3"></script>
 <script defer src="js/fraction-display.js?v=20261118"></script>
 </body>
 </html>
