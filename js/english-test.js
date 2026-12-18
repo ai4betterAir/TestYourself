@@ -50,13 +50,13 @@
       skill: 'Reading', context: lesson.p, question: question[0], choices: question[1], answer: question[1][question[2]]
     })));
     const grammar = (DATA.grammar[year] || []).flatMap(lesson => lesson.qs.map(question => ({
-      skill: 'Grammar', question: question[0], choices: question[1], answer: question[1][question[2]]
+      skill: 'Grammar', lesson, question: question[0], choices: question[1], answer: question[1][question[2]]
     })));
     const spelling = (DATA.spelling[year] || []).flatMap(lesson => lesson.words.map(word => {
       const authored=lesson.exercises?.find(q=>q.answer===word);
-      if(authored)return {skill:'Spelling',question:authored.text+' · '+authored.ask,choices:authored.options,answer:word};
+      if(authored)return {skill:'Spelling',lesson,question:authored.text+' · '+authored.ask,choices:authored.options,answer:word};
       const choices = spellingVariants(word);
-      return {skill: 'Spelling', question: 'Which spelling is correct?', choices, answer: word};
+      return {skill: 'Spelling', lesson, question: 'Which spelling is correct?', choices, answer: word};
     }));
     return {reading, grammar, spelling};
   }
@@ -68,7 +68,16 @@
       const pair = [shuffle(window.Year6Texts)[0], shuffle(window.Year6Challenges)[0]];
       const reading = pair.flatMap(text =>
         shuffle(pools.reading.filter(q=>q.context===text.p)).slice(0,4));
-      const language = shuffle([...shuffle(pools.grammar).slice(0,6), ...shuffle(pools.spelling).slice(0,6)]);
+      // Sample different topics so a single suffix or grammar rule cannot dominate.
+      function sampleLanguage(pool) {
+        const topics = [...new Set(pool.map(q => q.lesson))];
+        const mix = [
+          ...shuffle(topics.filter(topic => topic.challenge)).slice(0,4),
+          ...shuffle(topics.filter(topic => !topic.challenge)).slice(0,2)
+        ];
+        return mix.map(topic => shuffle(pool.filter(q => q.lesson === topic))[0]);
+      }
+      const language = shuffle([...sampleLanguage(pools.grammar), ...sampleLanguage(pools.spelling)]);
       return [...reading,...language].map(q=>({...q,choices:shuffle(q.choices)}));
     }
     return shuffle([

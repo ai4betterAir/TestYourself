@@ -12,6 +12,16 @@
 <link rel="stylesheet" href="css/answer-results.css"><link rel="stylesheet" href="css/english-six.css"><link rel="stylesheet" href="css/mobile-navigation.css?v=20261212"><script defer src="js/mobile-navigation.js?v=20261212"></script>
 <style>
 #lessonGrid {scroll-margin-top:90px}
+#quizActivity .y6-start {display:inline-block;font-weight:800;color:#174e96;margin-bottom:18px}
+#quizActivity .y6-mode {display:flex;align-items:center;gap:10px;padding:12px 14px;background:#e5f4f0;color:#144740;border-radius:12px;font-weight:800;cursor:pointer;margin-bottom:16px}
+#quizActivity .y6-mode input {width:20px;height:20px;accent-color:#09675f;flex:none}
+#quizActivity .y6-try {display:grid;gap:10px;margin:12px 0;min-width:0}
+#quizActivity .y6-try input {width:100%;min-width:0;box-sizing:border-box;border:1px solid #7590ab;border-radius:10px;font:inherit;font-size:1rem;color:#173451;background:white;padding:12px}
+#quizActivity .y6-try button {background:#105e57;color:white;border:0;border-radius:10px;padding:12px;font:inherit;font-weight:800;cursor:pointer}
+#quizActivity .y6-try [role=status] {color:#234965;line-height:1.5}
+#quizActivity .y6-try [role=status]:empty {display:none}
+#quizActivity [hidden] {display:none!important}
+#quizActivity .question-card {min-width:0;overflow-wrap:anywhere}
 #writingSources details {margin:12px 0;background:#eef6ff;border-radius:14px;padding:16px}
 #writingSources summary {font-weight:900;color:#184876;cursor:pointer}
 #writingSources p,.passage-card .y6-passage,#englishTestContext.y6-passage {
@@ -87,9 +97,10 @@
 <script src="js/year6-writing.js?v=1"></script>
 <script src="js/year6-language.js?v=1"></script>
 <script src="js/year6-challenges.js?v=1"></script>
-<script src="js/year6-library.js?v=2"></script>
-<script src="js/english-test.js?v=eng602"></script><script type="module" src="js/english-writing-save.js?v=w450"></script>
-<script src="js/english-six-question.js?v=eng602"></script>
+<script src="js/year6-extension.js?v=1"></script>
+<script src="js/year6-library.js?v=3"></script>
+<script src="js/english-test.js?v=eng603"></script><script type="module" src="js/english-writing-save.js?v=w450"></script>
+<script src="js/english-six-question.js?v=eng603"></script>
 <script>
 (() => {
   const link=document.createElement('a');

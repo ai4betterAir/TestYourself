@@ -2,6 +2,7 @@ import './year6-texts.js?v=1';
 import './year6-challenges.js?v=1';
 import './year6-writing.js?v=1';
 import './year6-language.js?v=1';
+import './year6-extension.js?v=1';
 import './year6-maths.js?v=1';
 
 const {Year6Texts:texts, Year6Language:language, Year6Writing:writing, Year6Maths:maths} = window;
@@ -53,6 +54,16 @@ function link(parent, label, href) {
 function activity(skill,n){
   return 'english-practice.html?grade=6&skill='+skill+'&activity='+n+'#lessonGrid';
 }
+function languageLinks(parent, start, count) {
+  const extra = make(parent, 'details');
+  make(extra, 'summary', 'Grammar and spelling challenges');
+  for (let i=start; i<start+count; i++) {
+    const row = make(extra, 'p');
+    link(row, 'Grammar · '+window.Year6Extension.grammar[i].t, activity('grammar',17+i));
+    make(row, 'br');
+    link(row, 'Spelling · '+window.Year6Extension.spelling[i].t, activity('spelling',18+i));
+  }
+}
 function page(subject,n){
   return 'subject.html?year=6&subject='+subject+'&week='+n+'#year6-course';
 }
@@ -96,6 +107,7 @@ for (let t=0;t<4;t++) {
       link(make(extra,'p'), item.genre+' · '+item.t, activity('reading',17+t*4+j));
     });
   }
+  if (!numeric) languageLinks(section, 4*t, 4);
   link(section,'Assessment · '+writing[40+t].title,activity('writing',47+t));
 }
 get('all').onclick=()=>{
@@ -208,6 +220,7 @@ function draw(i,update=true){
     const links=make(left,'div',null,'y6-buttons');
     link(links,'Language practice',activity('grammar',9+block));
     link(links,'Word study',activity('spelling',10+block));
+    languageLinks(left, 2*block, 2);
     make(right,'small',piece.t.toUpperCase());
     make(right,'p',piece.prompt);
     const plan=make(right,'ol');

@@ -25,7 +25,60 @@
     return section;
   }
 
-  const renderBatch = (items, type, summary) => {
+  // Only the challenge sets have a unique, contextual word to recall.
+  // A draft is private to the card. Switching modes never resets marked answers.
+  let typeFirst = false;
+  function addRecall(card, index, question, answers, check) {
+    const box = document.createElement('div');
+    box.className = 'y6-try';
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.spellcheck = false;
+    input.autocomplete = 'off';
+    input.setAttribute('autocorrect', 'off');
+    input.setAttribute('autocapitalize', 'none');
+    input.id = 'y6-recall-'+index;
+    const label = document.createElement('label');
+    label.htmlFor = input.id;
+    label.textContent = 'Starts with '+question.answer[0]+' · '+question.answer.length+' letters';
+    const status = document.createElement('span');
+    status.setAttribute('role','status');
+    const compare = document.createElement('button');
+    compare.type = 'button';
+    compare.textContent = 'Check spelling or show choices';
+    box.append(label, input, compare, status);
+    card.append(box);
+    const display = () => {
+      if (card.dataset.answered || input.disabled) return;
+      box.hidden = !typeFirst;
+      answers.hidden = check.hidden = typeFirst;
+    };
+    display();
+    compare.onclick = () => {
+      const word = input.value.trim().toLowerCase();
+      answers.hidden = check.hidden = false;
+      input.disabled = true;
+      compare.hidden = true;
+      if (word === question.answer) {
+        answers.children[question.choices.indexOf(question.answer)].click();
+        check.click();
+        status.textContent = 'You recalled the spelling.';
+      } else {
+        status.textContent = word ? 'That differs from the target. Compare the choices and try again.' :
+          'Choose a word below and check your answer.';
+        answers.firstElementChild.focus({preventScroll:true});
+      }
+    };
+    input.onkeydown = event => {
+      if (event.key === 'Enter' && !event.isComposing) {
+        event.preventDefault();
+        compare.click();
+      }
+    };
+    return display;
+  }
+
+  const renderBatch = (items, type, summary, recallControls) => {
     const host = $(type === 'reading' ? 'readingActivity' : 'quizActivity');
     const lessonData = currentLessons()[lesson];
     const list = document.createDocumentFragment();
@@ -110,6 +163,7 @@
       if (type === 'reading' && grade === '6' && lessonData.genre) {
         card.append(disclosure('Read the passage again', lessonData.p, true));
       }
+      if (recallControls) recallControls.push(addRecall(card, index, q, answers, check));
       card.append(answers, check, feedback);
       list.appendChild(card);
     });
@@ -192,7 +246,31 @@
     summary.className = 'batch-summary';
     summary.setAttribute('role', 'status');
     summary.setAttribute('aria-live', 'polite');
-    const list = renderBatch(items, 'quiz', summary);
+    const isLanguage = grade === '6' && ['grammar','spelling'].includes(skill);
+    if (isLanguage && !current.challenge) {
+      const jump = document.createElement('a');
+      jump.className = 'y6-start';
+      jump.textContent = 'Try 16 harder '+skill+' topics →';
+      jump.href = 'english-practice.html?grade=6&skill='+skill+'&activity='+(skill==='grammar'?17:18)+'#lessonGrid';
+      host.append(jump);
+    }
+    let controls;
+    if (isLanguage && skill === 'spelling' && current.challenge) {
+      controls = [];
+      const label = document.createElement('label');
+      label.className = 'y6-mode';
+      const toggle = document.createElement('input');
+      toggle.type = 'checkbox';
+      toggle.checked = typeFirst;
+      toggle.onchange = () => {
+        typeFirst = toggle.checked;
+        controls.forEach(update => update());
+      };
+      label.append(toggle, 'Type before seeing choices');
+      host.append(label);
+      help.textContent = 'Each word is worth one point. A correct typed answer scores directly. Otherwise choose from the list to finish the question.';
+    }
+    const list = renderBatch(items, 'quiz', summary, controls);
     listWrap.appendChild(list);
     host.append(help, listWrap, summary);
     window.__skillupEnglishBatchSummary = summary;

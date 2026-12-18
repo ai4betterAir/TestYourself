@@ -10,6 +10,9 @@
     DATA.grammar[6].push(grammar);
     DATA.spelling[6].push(spelling);
   }
+  for (const skill of ['grammar', 'spelling']) {
+    DATA[skill][6].push(...window.Year6Extension[skill]);
+  }
   // Return the pupil to the source without leaving a draft.
   window.showWritingSource = item => {
     const host=document.getElementById('writingSources');
