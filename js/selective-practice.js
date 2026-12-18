@@ -69,6 +69,12 @@ function make(id=topic){
  q={...q,_year:yr==='Selective'?'Selective':('Year '+yr),_topic:use,_name:(topicsFor(mode).find(x=>x[0]===use)?.[2]||q.name||use)};
  return q;
 }
+// Use the topic player only for Selective Maths. Keep OC and the
+// dedicated reading, thinking and writing entry points independent.
+if(topicWorkspace&&stream==='math'&&requestedStream==='math'&&window.openReasoning){
+  window.topicLayoutReady=window.openReasoning(topicsFor('mix'),()=>make('mixed'));
+  return;
+}
 function paintLearn(){
  const box=$('vocabLearn');
  if(!box)return;
