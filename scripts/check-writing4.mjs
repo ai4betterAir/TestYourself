@@ -7,14 +7,15 @@ export async function checkWritingStudio(localContext, base, year) {
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
     const url = base + '/english-practice.html?grade=' + year + '&skill=writing';
+    const total=year===6?100:50;
     const firstNew = {2:17,4:15,6:7}[year];
     await page.goto(url + '&activity=' + firstNew);
     assert.deepEqual(errors, []);
     const picker = page.locator('#writingChoice');
     assert.equal(await picker.count(), 1);
     assert.equal(await picker.inputValue(), String(firstNew - 1));
-    assert.equal(await picker.locator('option').count(), 50);
-    assert.equal(await picker.locator('optgroup').count(), year===6?10:7);
+    assert.equal(await picker.locator('option').count(), total);
+    assert.equal(await picker.locator('optgroup').count(), year===6?20:7);
     for (const width of [360,768,1280]) {
       if (width !== 360) await page.goto(url);
       await page.setViewportSize({width,height:850});
@@ -41,10 +42,20 @@ export async function checkWritingStudio(localContext, base, year) {
             check(el('writingChallenge').querySelector('p').textContent === item.challenge, 'extension text ' + i);
             el('writingExample').open = true;
           }
+          if (year===6 && i>=50) {
+            check(el('learnText').textContent===item.focus && item.focus, 'focus '+i);
+            const sources=el('writingSources').querySelectorAll('details');
+            check(sources.length===item.refs.length+Number(i>=90 && i<95),'sources '+i);
+            item.refs.forEach((number,j)=>{
+              check(sources[j].querySelector('summary').textContent.includes(DATA.reading[6][number-1].t),'reading '+i);
+              sources[j].open=true;
+            });
+          }
           check(document.documentElement.scrollWidth <= innerWidth+2, 'overflow ' + i + ' at ' + innerWidth);
           check(el('writingChoice').getBoundingClientRect().right <= innerWidth, 'picker ' + i);
         });
-        check(titles.size === 50 && prompts.size === 50, 'unique activities');
+        const expected=year===6?100:50;
+        check(titles.size === expected && prompts.size === expected, 'unique activities');
       }, year);
     }
     const draft = page.locator('#writingBox');
@@ -53,7 +64,7 @@ export async function checkWritingStudio(localContext, base, year) {
     assert(await page.locator('#writingPrev').isDisabled());
     await draft.fill('First story');
     await page.click('#saveWriting');
-    await picker.selectOption('49');
+    await picker.selectOption(String(total-1));
     await draft.fill('Last story');
     await page.click('#saveWriting');
     await page.reload();
@@ -65,7 +76,24 @@ export async function checkWritingStudio(localContext, base, year) {
     assert.equal(await draft.inputValue(), 'Work in progress');
     await picker.selectOption('0');
     assert.equal(await draft.inputValue(), 'First story');
-    assert.equal(await page.textContent('#completeCount'), '2/50');
+    assert.equal(await page.textContent('#completeCount'), '2/'+total);
+    if (year===6) {
+      await picker.selectOption('91');
+      const copy=page.locator('#copyWritingPassage');
+      await copy.click();
+      assert.match(await draft.inputValue(),/^Nia handed Eva/);
+      assert.doesNotMatch(await draft.inputValue(),/Verified roles/);
+      assert(await copy.isDisabled());
+      assert(Number(await page.textContent('#wordCount'))>0);
+      await draft.fill('My revised version');
+      await picker.selectOption('98');
+      assert.equal(await page.locator('#writingSources details').count(),2);
+      await picker.selectOption('91');
+      assert.equal(await draft.inputValue(),'My revised version');
+      assert(await copy.isDisabled());
+      await page.click('#clearWriting');
+      assert(await copy.isEnabled());
+    }
     await page.click('[data-skill="reading"]');
     assert.equal(await picker.count(), 0);
     await page.click('[data-skill="writing"]');
@@ -84,7 +112,7 @@ export async function checkWritingStudio(localContext, base, year) {
     await page.goto(url + '&activity=999');
     assert.equal(await picker.inputValue(), '0');
     assert.deepEqual(errors, []);
-    console.log(`Passed all 50 Year ${year} writing activities at three widths, separate drafts and navigation.`);
+    console.log(`Passed all ${total} Year ${year} writing activities at three widths, separate drafts and navigation.`);
   } finally {
     await context.close();
   }

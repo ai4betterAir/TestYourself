@@ -33,6 +33,7 @@ export async function checkYear6(localContext, base) {
             if(document.querySelectorAll('#y6-current details').length!==2)throw Error('Method and extension '+name);
           }else{
             if(!links.some(u=>u.searchParams.get('skill')==='writing'&&Number(u.searchParams.get('activity'))===i+7))throw Error('Draft link '+name);
+            if(!links.some(u=>u.searchParams.get('skill')==='writing'&&Number(u.searchParams.get('activity'))===i+51))throw Error('Writing challenge '+name);
             if(!links.some(u=>u.searchParams.get('skill')==='reading'&&Number(u.searchParams.get('activity'))===9+Math.floor(i/5)))throw Error('Source '+name);
             const bonus=links.filter(u=>u.searchParams.get('skill')==='reading'&&Number(u.searchParams.get('activity'))>=17);
             if(bonus.length!==2||bonus.some((u,j)=>Number(u.searchParams.get('activity'))!==17+2*Math.floor(i/5)+j))throw Error('Challenge links '+i);

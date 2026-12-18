@@ -13,16 +13,44 @@
   for (const skill of ['grammar', 'spelling']) {
     DATA[skill][6].push(...window.Year6Extension[skill]);
   }
+  function updateCopyButton() {
+    const copy=document.getElementById('copyWritingPassage');
+    if (copy) copy.disabled=!!document.getElementById('writingBox').value;
+  }
+  document.getElementById('writingBox')?.addEventListener('input',updateCopyButton);
+  document.getElementById('clearWriting')?.addEventListener('click',updateCopyButton);
   // Return the pupil to the source without leaving a draft.
   window.showWritingSource = item => {
     const host=document.getElementById('writingSources');
     host.replaceChildren();
-    if (item.source == null) return;
-    const indices=[item.source];
-    if (item.title==='Who leads when plans fail?') indices.push(0);
-    if (item.title==='The story behind a number') indices.push(2);
-    for(const index of indices) {
-      const text=texts[index];
+    if (item.starter) {
+      const d=document.createElement('details');
+      const heading=document.createElement('summary');
+      const passage=document.createElement('p');
+      const copy=document.createElement('button');
+      d.open=true;
+      heading.textContent='Passage to edit';
+      passage.textContent=item.starter;
+      copy.type='button';
+      copy.id='copyWritingPassage';
+      copy.textContent='Copy passage to empty draft';
+      copy.onclick=()=>{
+        const box=document.getElementById('writingBox');
+        if (box.value) return;
+        box.value=item.starter.split('\n\n')[0];
+        box.dispatchEvent(new Event('input',{bubbles:true}));
+        document.getElementById('writingFeedback').textContent='';
+        box.focus();
+      };
+      d.append(heading,passage,copy);
+      host.append(d);
+      updateCopyButton();
+    }
+    const sources=item.refs ? item.refs.map(n=>DATA.reading[6][n-1]) :
+      item.source == null ? [] : [texts[item.source]];
+    if (item.title==='Who leads when plans fail?') sources.push(texts[0]);
+    if (item.title==='The story behind a number') sources.push(texts[2]);
+    for(const text of sources) {
       const d=document.createElement('details');
       const heading=document.createElement('summary');
       heading.textContent='Read the source · '+text.t;

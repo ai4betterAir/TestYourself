@@ -1,6 +1,6 @@
 import './year6-texts.js?v=1';
 import './year6-challenges.js?v=1';
-import './year6-writing.js?v=1';
+import './year6-writing.js?v=2';
 import './year6-language.js?v=1';
 import './year6-extension.js?v=1';
 import './year6-maths.js?v=1';
@@ -81,6 +81,12 @@ if (!numeric) {
   link(heroActions, 'Reading library',activity('reading',9));
   link(heroActions, 'Reading challenges',activity('reading',17));
   link(heroActions, 'Writing studio',activity('writing',7));
+  link(heroActions, 'Writing challenges',activity('writing',51));
+  const projects=make(root,'details',null,'y6-longread');
+  make(projects,'summary','Editing workshops and independent projects · 91–100');
+  writing.slice(84).forEach((task,j)=>{
+    link(make(projects,'p'),(91+j)+' · '+task.t+' · '+task.title,activity('writing',91+j));
+  });
 }
 if (subject==='english') {
   document.querySelector('.maths-library h2').textContent='Short introductory lessons';
@@ -230,6 +236,11 @@ function draw(i,update=true){
     make(right,'p',piece.challenge);
     link(right,'Open writing studio →',activity('writing',7+i));
     make(right,'p',piece.goal);
+    const alternative=writing[44+i];
+    const harder=make(right,'details');
+    make(harder,'summary','Try a harder writing task');
+    link(make(harder,'p'),alternative.t+' · '+alternative.title,activity('writing',51+i));
+    make(harder,'p',alternative.goal);
     if(i%10===9)link(right,'Term assessment →',activity('writing',47+term));
     const note=make(current,'details',null,'y6-longread');
     make(note,'summary','Longer reading and listening this week');
