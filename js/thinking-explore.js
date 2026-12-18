@@ -1,5 +1,5 @@
-import {puzzle} from './thinking-puzzles.js';
-import {card} from './thinking-player.js';
+import {puzzle} from './thinking-puzzles.js?v=2';
+import {card} from './thinking-player.js?v=2';
 
 function css(href){
   return new Promise(resolve=>{

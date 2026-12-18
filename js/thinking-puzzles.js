@@ -70,12 +70,12 @@ export function puzzle(topic,selective,i){
     case 'seating':{
       const left=i%2===0,seat=[3,5,6,4][i],dir=left?'left':'right',move=left?-1:1;
       const result=seat+move*(hard?2:1);
-      return make(dir,'Use the fixed seat',`${a} sits in the marked seat. ${b} sits immediately to the ${dir} of ${a}. `+
+      return make(hard?dir+'Two':dir,'Use the fixed seat',`${a} sits in the marked seat. ${b} sits immediately to the ${dir} of ${a}. `+
         (hard?`${c} sits next to ${b} on the other side from ${a}. `:'')+`Which seat is ${hard?c:b} in?`,
         strip([1,2,3,4,5,6,7,8],seat-1),result,[seat,seat-move,hard?seat+move:seat+move*2],[
         `${a} is in seat ${seat}. The numbers increase to the right.`,
         `Move one place ${dir} from ${seat}. That puts ${b} in seat ${seat+move}.`,
-        hard?`${a} already has seat ${seat}. The other seat beside ${b} is ${result}, so ${c} sits there.`:`Seat ${result} is immediately ${dir} of seat ${seat}, just as the clue requires.`]);
+        hard?`Move one more seat ${dir}. That puts ${c} in seat ${result}, with ${b} between ${a} and ${c}.`:`Seat ${result} is immediately ${dir} of seat ${seat}, just as the clue requires.`]);
     }
     case 'family':{
       const aunt=i%2===0;
@@ -212,7 +212,8 @@ export function puzzle(topic,selective,i){
       const x=[0,2,1,0][i],y=[1,2,0,2][i],mirror=hard?4:3;
       const reflected=2*mirror-x,cols=hard?9:6;
       const correct=hard?reflected:reflected-1;
-      const options=[[correct,y],[correct,(y+1)%3],[correct-1,y],[correct-1,(y+2)%3]];
+      const nearby=!hard&&correct===mirror?correct+1:correct-1;
+      const options=[[correct,y],[correct,(y+1)%3],[nearby,y],[nearby,(y+2)%3]];
       const index=(i+1)%4;options.unshift(...options.splice(4-index));
       let body='',gridLines='';
       const point=(j,r)=>hard?'('+j+', '+(2-r)+')':'row '+(r+1)+', column '+(j+1);

@@ -25,6 +25,16 @@ for(const hard of [false,true]){
       assert.ok(!seen.has(key),id+' repeated puzzle');
       seen.add(key);
       used.add(voice);
+      if(id==='seating'){
+        const origin=Number(figure.match(/tk-mark">(\d+)/)[1]);
+        assert.equal(Number(answer),origin+(question.includes('left')?-1:1)*(hard?2:1));
+        if(hard)assert.equal(tracks[voice][3][0],'Add one more step.');
+      }
+      if(id==='symmetry'&&!hard){
+        const tiles=[...figure.matchAll(/[ABCD] row (\d), column (\d)/g)];
+        assert.equal(tiles.length,4);
+        assert.ok(tiles.every(tile=>Number(tile[2])>3));
+      }
       if(id==='probability'){
         const [blue,other]=figure.match(/\d+/g).map(Number),out=hard?2:1;
         const [a,b]=answer.split('/').map(Number);

@@ -1,4 +1,4 @@
-import {files,tracks} from './thinking-voice.js';
+import {files,tracks} from './thinking-voice.js?v=2';
 
 // A single transport owns the current prompt or explanation. A fresh selection
 // invalidates pending loads as well as stopping the clip already playing.
