@@ -102,17 +102,20 @@ export async function checkEnglish2(localContext,base) {
     });
     await open('english-practice.html?grade=2&skill=reading');
     await page.evaluate(()=>{
-      for(const [key,start,count] of [['reading',9,19],['grammar',8,16],['spelling',9,14],['writing',6,16]]){
+      for(const [key,start,count] of [['reading',9,19],['grammar',8,16],['spelling',9,14],['writing',6,50]]){
         document.querySelector('[data-skill="'+key+'"]').click();
         const items=DATA[key][2];
         if(items.length!==count)throw Error(key+' count');
         for(let j=start;j<items.length;j++){
-          document.querySelectorAll('#lessonGrid button')[j].click();
           const item=items[j];
           if(key==='writing'){
+            const picker=document.querySelector('#writingChoice');
+            picker.value=j;
+            picker.dispatchEvent(new Event('change'));
             if(document.getElementById('writingTitle').textContent!==item.title||item.check.length!==4||item.plan.length!==3)throw Error(item.t);
             continue;
           }
+          document.querySelectorAll('#lessonGrid button')[j].click();
           const q=item.qs||item.exercises.map(x=>[x.text,x.options,0]);
           const cards=Array.from(document.querySelectorAll('.batch-question-list .question-card')).filter(n=>n.offsetWidth);
           if(cards.length!==q.length)throw Error(item.t+' missing questions');

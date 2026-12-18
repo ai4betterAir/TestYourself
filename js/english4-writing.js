@@ -236,12 +236,3 @@
     'I knew that crooked ladder. My brother and I had drawn it a hundred times.',
     'Let the last line be identical in both endings but mean something different.');
 })();
-
-// Resolve a numbered link only after the full course and the older writing tasks load.
-// The next course render (english-six-question.js) displays the selected activity.
-if (isYear4Writing()) {
-  const activity = Number(params.get('activity'));
-  if (Number.isInteger(activity) && activity > 0 && activity <= currentLessons().length) {
-    lesson = activity - 1;
-  }
-}
