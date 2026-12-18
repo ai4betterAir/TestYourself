@@ -117,3 +117,34 @@ assert.match(figure('sel_time','calendar',1).equation,/8 meetings/);
 assert.match(figure('fractions','disc',2).equation,/4\/8/);
 assert.match(figure('perimeterarea','room',2).equation,/15 m²/);
 console.log(ids.length,'Explore lessons,',Object.keys(rules).length,'worked examples,',files.length+recordings.length,'Explore audio banks');
+
+// Each source lesson remains addressable. Equal method sets in different
+// orders used to produce duplicate topics in this menu.
+const {catalogue,searchLesson}=await import('../js/reasoning-topics.js');
+const {groups,index}=catalogue([...TY_YEARS345.topics[5],...TY_YEAR5_TESTS.topics,...TY_YEAR6.topics,...SKILLUP_MR_EXTRA.topics]);
+const rows=groups.flatMap(group=>group.rows);
+assert.deepEqual(rows.flatMap(row=>row.lessons.map(l=>l.id)).sort(),ids);
+assert.equal(new Set(rows.map(row=>row.title.toLowerCase())).size,rows.length);
+const methodSets=new Set();
+for(const id of ids){
+  const key=models.courses[id].split(' ').sort().join(' ');
+  assert.ok(!methodSets.has(key),'Duplicate skills for '+id);
+  methodSets.add(key);
+  const {row}=index.get(id);
+  assert.equal(searchLesson(row,'',id).id,id);
+  assert.ok(searchLesson(row,row.title,'mixed'));
+  assert.ok(row.lessons.length===1||row.lessons.every(l=>l.label));
+}
+assert.equal(index.get('angles').row,index.get('geometry').row);
+assert.equal(index.get('perimeterarea').row,index.get('sel_perimeter_area').row);
+assert.equal(searchLesson(index.get('symmetry').row,'symmetry','mixed').id,'symmetry');
+assert.equal(searchLesson(index.get('sel_geometry').row,'Geometry & Angles','mixed').id,'sel_geometry');
+assert.ok(groups.find(g=>g.name==='Geometry').rows.every(row=>searchLesson(row,'geometry','mixed')));
+assert.ok(!searchLesson(index.get('perimeterarea').row,'angle','mixed'));
+for(const id of ['angles','geometry'])assert.ok(models.set(id,'learn').every(q=>['line','around','triangle'].includes(q.method)));
+console.log(groups.length,'sections,',rows.length,'topic rows,',index.size,'distinct lesson links');
+for(const row of rows){
+  const questions=row.lessons.flatMap(({id})=>models.set(id,'learn'));
+  const distinct=new Set(questions.map(q=>JSON.stringify([q.text,q.diagram])));
+  assert.equal(distinct.size,questions.length,'Repeated worked example in '+row.title);
+}

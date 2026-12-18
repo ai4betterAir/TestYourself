@@ -234,3 +234,30 @@ body.mr{background:#fff9ee!important;color:var(--navy)!important}
  .mr-tabs nav{gap:1px}
  .mr-tabs a{padding-inline:2px;font-size:14px}
 }
+
+/* Section headings describe the menu. Focus links select a lesson within
+   a topic without affecting the order of Explore, Learn, Practice and Test. */
+.mr-strand{margin:9px 0 2px;padding:9px 8px 7px;background:#eff6fb;border-radius:8px;
+  color:#245779;letter-spacing:.055em;text-transform:uppercase;font-size:12px;font-weight:900}
+.mr-group:has([aria-current]) .mr-strand{background:#dcf6ec;color:#006053}
+.mr-grid aside nav a small{display:block;color:#456381;font-size:13px;font-weight:700;margin-top:2px}
+.mr-grid aside nav a[aria-current] small{color:#cbf5ed}
+.mr-grid aside nav a>svg{flex:none}
+.mr-tabs:has(+.mr-focus){margin-bottom:0;border-bottom:0;border-radius:20px 20px 0 0}
+.mr .mr-focus{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-bottom:13px;
+  padding:9px 20px 11px 26px;background:white;border:1px solid var(--edge);border-top-color:#e7edf4;
+  border-radius:0 0 20px 20px;box-shadow:0 5px 10px #593b120a}
+.mr-focus>span{font-size:14px;font-weight:800;color:#46607b;margin-right:4px}
+.mr .mr-focus a{padding:8px 13px;line-height:1.3;border-radius:10px;color:#305371;font-size:15px;
+  font-weight:800;background:#f2f6fa;display:inline-flex;align-items:center;min-height:38px}
+.mr .mr-focus a[aria-current]{color:#005648;background:#ddf6ee;box-shadow:inset 0 0 0 1.5px #158576}
+@media(max-width:620px){
+ .mr .mr-focus{padding:8px 11px;margin-bottom:9px;gap:6px}
+ .mr-focus>span{display:none}
+ .mr .mr-focus a{flex:1 1 85px;text-align:center;justify-content:center;font-size:14px;min-height:44px;padding:7px}
+}
+@media print{
+ .mr .mr-focus{margin:0;border:0;box-shadow:none;padding:0}
+ .mr .mr-focus a:not([aria-current]),.mr-focus>span{display:none}
+ .mr .mr-focus a[aria-current]{box-shadow:none;min-height:0;font-size:10pt;padding:0;background:none}
+}

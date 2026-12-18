@@ -3,11 +3,22 @@ window.openReasoning=async function(entries,randomQuestion){
   const find=(s,host=document)=>host.querySelector(s);
   const all=(s,host=document)=>[...host.querySelectorAll(s)];
   const params=new URLSearchParams(location.search);
-  const names=new Map(entries.map(([id,,title])=>[id,title]));
-  if(!names.has('sel_patterns'))names.set('sel_patterns','Patterns & Sequences');
-  names.set('sel_probability','Probability problems');
-  const topic=names.has(params.get('topic'))?params.get('topic'):'mixed';
-  const mixed=topic==='mixed',title=mixed?'Mixed questions':names.get(topic);
+  let menu;
+  try{
+    menu=await import('./reasoning-topics.js?v=1');
+  }catch{
+    const error=document.createElement('p');
+    error.innerHTML='Maths topics could not load. <a href="">Reload this page</a>';
+    document.body.replaceChildren(error);return;
+  }
+  const {groups,index}=menu.catalogue(entries);
+  const topic=index.has(params.get('topic'))?params.get('topic'):'mixed';
+  const selected=index.get(topic),mixed=!selected;
+  const title=mixed?'Mixed questions':selected.row.title;
+  const lessonName=id=>{
+    const match=index.get(id);
+    return match?match.row.title+(match.label?' · '+match.label:''):'Mixed questions';
+  };
   const view=params.get('view');
   const mode=['mock','test'].includes(view)?'mock':mixed||view==='practice'?'practice':view==='learn'||(!view&&params.has('example'))?'learn':'explore';
   const url=(id,section)=>'selective-practice.html?stream=math'+(id==='mixed'?'':'&topic='+encodeURIComponent(id))+(section?'&view='+section:'');
@@ -34,8 +45,8 @@ window.openReasoning=async function(entries,randomQuestion){
   const crop=(rect,cls)=>`<svg class="${cls}" aria-hidden="true" viewBox="${rect}" preserveAspectRatio="xMidYMid slice" overflow="hidden"><image href="assets/exam-hubs/reasoning.webp" width="1536" height="1024"/></svg>`;
   const css=document.createElement('link');
   const loaded=new Promise(resolve=>{css.onload=css.onerror=resolve});
-  css.rel='stylesheet';css.href='css/reasoning.css?v=4';document.head.append(css);
-  document.title=title+' · Mathematical Reasoning | Acorn & Shine';
+  css.rel='stylesheet';css.href='css/reasoning.css?v=5';document.head.append(css);
+  document.title=lessonName(topic)+' · Mathematical Reasoning | Acorn & Shine';
   document.body.classList.add('mr');
   const header=document.createElement('header'),main=document.createElement('main');
   header.className='mr-head';
@@ -44,17 +55,32 @@ window.openReasoning=async function(entries,randomQuestion){
     <div class="nav-actions"><a href="sign-in.html">Sign in</a></div>`;
   document.body.replaceChildren(header,main);
   main.id='main-content';
-  const glyphs='± ◔ 0.1 % ∶ √ x ◷ ◇ △ ▥ ≡ 123 ≈ ± ∩ ↗ ½ $ x̄ ◒ ⊞ ↔ ∠ ▱ cm ◷ ▥ ↗ = × ± % ∑ ◷ ½ % △ ▥ ◒ x ◷ m³ ↗ ◇'.split(' ');
-  const symbols={'◷':'time','◔':'pie','◒':'pie','◇':'cube','±':'plus','∶':'ratio','△':'triangle','▥':'graph','↗':'line','∠':'angle','⊞':'grid','▱':'grid','↔':'mix','◉':'pie','▤':'graph','◫':'cube','🎲':'cube','⌖':'grid','⬡':'cube','▭':'grid','▣':'cube','⌚':'time','🧩':'mix','🚴':'time','⅟':'pie','＋⁄−':'plus','¾':'pie','ℚ':'line','∩':'grid','∞':'mix'};
-  const item=(id,symbol,label,i)=>`<a href="${url(id)}" data-topic="${id}" ${id===topic?'aria-current="page"':''}><i aria-hidden="true" style="--h:${[254,10,163,268,35,166,222][i%7]}">${symbols[symbol]?icon(symbols[symbol]):symbol}</i><span>${esc(label)}</span>${icon('right')}</a>`;
+  const item=(id,symbol,name,i,detail='')=>`<a href="${url(id)}" data-topic="${id}" ${id===topic?'aria-current="page"':''}>
+    <i aria-hidden="true" style="--h:${[254,10,163,268,35,166,222][i%7]}">${icons[symbol]?icon(symbol):esc(symbol)}</i>
+    <span>${esc(name)}${detail?`<small>${esc(detail)}</small>`:''}</span>${icon('right')}</a>`;
+  function contents(query=''){
+    const mixedLink='mixed questions'.includes(query.trim().toLowerCase())?item('mixed','mix','Mixed questions',0):'';
+    return mixedLink+groups.map(({name,rows},g)=>{
+      const links=rows.map((row,i)=>{
+        const lesson=menu.searchLesson(row,query,topic);
+        if(!lesson)return '';
+        return item(lesson.id,row.symbol,row.title,i+g,query.trim()?lesson.label:'');
+      }).join('');
+      return links?`<div class="mr-group" role="group" aria-label="${esc(name)}">
+        <div class="mr-strand">${esc(name)}</div>${links}</div>`:'';
+    }).join('');
+  }
+  const focuses=selected?.row.lessons.length>1?`<nav class="mr-focus" aria-label="Lesson focus">
+    <span>Focus</span>${selected.row.lessons.map(({id,label})=>`<a href="${url(id,mode)}"
+      ${id===topic?'aria-current="page"':''}>${esc(label)}</a>`).join('')}</nav>`:'';
   main.innerHTML=`<div class="mr-hero">${crop('735 78 745 153','mr-photo')}<a href="selective.html">${icon('left')} Selective test preparation</a><h1>Mathematical Reasoning</h1></div>
     <div class="mr-grid"><aside><details><summary>Choose topic · ${esc(title)}</summary>
     <h2>Maths topics</h2><label>${icon('search')}<input type="search" placeholder="Search topics…" aria-label="Search Maths topics"></label>
-    <nav aria-label="Maths topics">${item('mixed',icon('mix'),'Mixed questions',0)}${[...names].map(([id,name],i)=>item(id,i<33?glyphs[i]:(entries.find(row=>row[0]===id)?.[1]||'x'),name,i)).join('')}</nav>
+    <nav aria-label="Maths topics">${contents()}</nav>
     <p hidden>No matching topics</p></details><button class="mr-saved">${icon('mark')} Saved questions</button></aside>
     <section class="mr-work"><div class="mr-tabs">
     <h2>${esc(title)}</h2><nav aria-label="Topic activities">${(mixed?['practice','mock']:['explore','learn','practice','mock']).map(key=>`<a href="${url(topic,key)}" ${key===mode?'aria-current="page"':''}>${icon(key==='learn'?'book':key==='mock'?'test':key)}${{explore:'Explore',learn:'Learn',practice:'Practice',mock:'Test'}[key]}</a>`).join('')}</nav></div>
-    <div class="mr-panel" tabindex="-1">Loading…</div><div class="mr-extra"></div></section></div>
+    ${focuses}<div class="mr-panel" tabindex="-1">Loading…</div><div class="mr-extra"></div></section></div>
     <footer>Acorn &amp; Shine Selective practice is independent and does not reproduce official NSW test questions.</footer>`;
   const side=find('aside details'),list=find('aside nav'),panel=find('.mr-panel'),extra=find('.mr-extra');
   const wide=matchMedia('(min-width: 821px)');
@@ -62,11 +88,13 @@ window.openReasoning=async function(entries,randomQuestion){
   resize();wide.addEventListener('change',resize);
   const search=find('aside input');
   search.oninput=()=>{
-    for(const link of list.children)link.hidden=!find('span',link).textContent.toLowerCase().includes(search.value.toLowerCase().trim());
-    find('aside p').hidden=!!find('a:not([hidden])',list);
+    list.innerHTML=contents(search.value);
+    list.scrollTop=0;
+    find('aside p').hidden=!!list.querySelector('a');
+    if(!search.value)centre();
   };
   try{
-    await Promise.all([loaded,import('./reasoning-models.js?v=2'),import('./reasoning-voice.js?v=3')]);
+    await Promise.all([loaded,import('./reasoning-models.js?v=3'),import('./reasoning-voice.js?v=3')]);
   }catch{
     panel.innerHTML='The lesson did not load. <a href="">Reload this page</a>';return;
   }
@@ -78,13 +106,13 @@ window.openReasoning=async function(entries,randomQuestion){
   if(document.readyState!=='complete')window.addEventListener('load',drawMenu,{once:true});
   function centre(){
     const link=find('[aria-current]',list);
-    list.scrollTop=link.offsetTop-list.offsetTop-list.clientHeight*.45;
+    if(link&&!search.value)list.scrollTop=link.offsetTop-list.clientHeight*.45;
   }
   centre();side.ontoggle=()=>{if(side.open)centre()};
   const models=window.ReasoningModels,voice=window.ReasoningVoice;
   const cues=q=>q.method==='decimal'&&q.text===voice.example.question?voice.example.cues:voice.methods[q.method];
   const instructions=q=>voice.methods[q.method];
-  const label=q=>names.get(q.id);
+  const label=q=>lessonName(q.id);
   let playing=null;
   const cache=new Map();
   function stop(){
@@ -222,7 +250,7 @@ window.openReasoning=async function(entries,randomQuestion){
   }
   const storageKey='acorn-mr-saved-v1';
   let saved=[];
-  try{const data=JSON.parse(localStorage.getItem(storageKey));if(Array.isArray(data))saved=data.filter(q=>q&&names.has(q.id)&&Array.isArray(q.choices))}catch{}
+  try{const data=JSON.parse(localStorage.getItem(storageKey));if(Array.isArray(data))saved=data.filter(q=>q&&index.has(q.id)&&Array.isArray(q.choices))}catch{}
   const key=q=>q.id+'|'+q.text+'|'+JSON.stringify(q.diagram);
   function savedLabel(){
     find('.mr-saved').innerHTML=icon('mark')+' Saved questions ('+saved.length+')';
@@ -366,7 +394,7 @@ window.openReasoning=async function(entries,randomQuestion){
     let at=0,items,picks,deadline,interval,active=false;
     function intro(){
       reset();
-      panel.innerHTML=`<h3>${esc(title)} test</h3><p>${count} questions. Check or change any answer before you submit. You can review every solution afterwards.</p>
+      panel.innerHTML=`<h3>${esc(lessonName(topic))} test</h3><p>${count} questions. Check or change any answer before you submit. You can review every solution afterwards.</p>
         <label class="mr-timed"><input type="checkbox" checked> Use a ${minutes}-minute timer</label>
         ${button('startMock','Start test →','navy')}`;
       find('#startMock').onclick=()=>{
@@ -421,7 +449,7 @@ window.openReasoning=async function(entries,randomQuestion){
   }
   if(mode==='explore'){
     try{
-      const module=await import('./explore-maths.js?v=1');
+      const module=await import('./explore-maths.js?v=2');
       const play=(host,tracks,files,activate,reset)=>playing?.host===host?silence():
         speak(null,host,0,false,tracks,files,activate,reset);
       const explain=(q,host)=>{

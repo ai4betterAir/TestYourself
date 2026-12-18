@@ -15,11 +15,13 @@ function lessonTracks(t){
 export function mount({topic,title,panel,models,esc,picture,listenButton,play,explain,learn}){
   const lesson=topics[topic],area=lesson.scene==='room';
   const methods=models.courses[topic].split(' ');
-  if(topic==='sel_algebra')methods.unshift('pattern');
-  if(topic==='sel_geometry')methods.unshift('line');
   const formula=text=>esc(text).replace(/\{([^;{}]+);([^{}]+)\}/g,
     '<span class="half"><span>$1</span><span>$2</span></span>');
-  const heading=area?'What is area?':topic==='fractions'?'What is a fraction?':'Explore '+title;
+  const heading={
+    perimeterarea:'What is area?',sel_perimeter_area:'Perimeter or area?',
+    fractions:'What is a fraction?',angles:'Angles on a line and in a triangle',
+    geometry:'How far has it turned?',sel_geometry:'Angles, perimeter and area'
+  }[topic]||'Explore '+title;
   const card=method=>{
     const r=rules[method];
     return `<article data-method="${method}">
@@ -70,7 +72,7 @@ export function mount({topic,title,panel,models,esc,picture,listenButton,play,ex
     });
     [...controls.children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
   }
-  draw(area?1:0);
+  draw(topic==='perimeterarea'?1:0);
   function narrate(host,tracks,bank,targets){
     const reset=()=>targets.forEach(el=>el.classList.remove('xp-reading'));
     host.querySelector('.mr-listen').onclick=()=>play(host,tracks,bank,i=>{
@@ -96,11 +98,11 @@ export function mount({topic,title,panel,models,esc,picture,listenButton,play,ex
   // Keep the question visible during retries. Use the same generator and
   // diagrams as Learn so every check belongs to the current topic.
   const checkMethod={
-    number:'times',data:'chance',algebra:'solve',equations:'solve',rate:'travel',
+    number:'times',data:'chance',algebra:'solve',equations:'back',rate:'travel',
     geometry:'around',wordproblems:'pack',angles:'line',sel_estimation:'estimate',
     sel_fraction_sense:'equiv',sel_division:'pack',sel_factors:'prime',sel_percent:'profit',
-    sel_geometry:'line',sel_measure_time:'clock',sel_coords_scale:'map',sel_probability:'without',
-    sel_algebra:'pattern',sel_problem_solving:'pack',sel_exponents_order:'order',
+    sel_geometry:'triangle',sel_measure_time:'clock',sel_coords_scale:'map',sel_probability:'without',
+    sel_algebra:'pattern',sel_problem_solving:'remain',sel_exponents_order:'order',
     sel_number_enrichment:'binary',sel_rational_numbers:'mid',sel_solid_views:'section',
     sel_comparative_graphs:'charts',sel_density_fractions:'between',sel_measure:'tank',sel_spatial:'rotate'
   }[topic]||methods[0];

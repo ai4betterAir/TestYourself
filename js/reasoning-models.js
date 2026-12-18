@@ -2,37 +2,37 @@
 // come from one set of quantities. The method key also selects Masrur's cues.
 (() => {
   const courses={
-    sel_number:'digit swap round low',sel_estimation:'add subtract estimate low',
-    sel_multiplication:'times square order pack',sel_division:'divideint pack budget',
-    sel_factors:'factor prime lcm',sel_fraction_sense:'part equiv simplify compare mid',
+    sel_number:'swap digit',sel_estimation:'estimate add subtract low',
+    sel_multiplication:'times square order',sel_division:'divideint pack budget',
+    sel_factors:'prime factor lcm',sel_fraction_sense:'equiv simplify compare part mid',
     sel_fraction_addsub:'unitsum sum diff',sel_fraction_multdiv:'product divide of recover remain',
-    sel_decimals:'convert decimal decsub dectimes money',sel_prob_stats:'chance mean without missing twice',
-    sel_perimeter_area:'perimeter area cut',sel_volume3d:'volume section tank surface paint',
-    sel_measure_time:'length clock time mass',sel_coords_scale:'point map reflect mapback',
-    sel_integers:'temp negative int',sel_ratio_percent:'scaleup share percent gap reverse',
-    sel_problem_solving:'balance pack budget recover remain average',sel_exponents_order:'square root power order',
-    sel_number_enrichment:'even prime binary lcm',sel_logic_venn:'venn union overlap',
-    sel_rational_numbers:'negative compare mid between',sel_solid_views:'views section surface paint',
-    sel_comparative_graphs:'graph table charts',sel_density_fractions:'compare mid between',
-    sel_unit_fractions:'unit unitback unitsum',sel_fractions_decimals:'convert decfrac compare',
+    sel_decimals:'convert decfrac decimal dectimes',sel_prob_stats:'chance mean without missing twice',
+    sel_perimeter_area:'perimeter cut area',sel_volume3d:'section surface paint volume tank',
+    sel_measure_time:'clock time length mass',sel_coords_scale:'map point reflect mapback',
+    sel_integers:'negative int temp',sel_ratio_percent:'scaleup gap reverse share percent',
+    sel_problem_solving:'remain recover pack budget balance average',sel_exponents_order:'order power square root',
+    sel_number_enrichment:'binary digit',sel_logic_venn:'venn union overlap',
+    sel_rational_numbers:'mid negative compare between',sel_solid_views:'views section surface paint',
+    sel_comparative_graphs:'charts graph table',sel_density_fractions:'between mid compare',
+    sel_unit_fractions:'unit unitback unitsum',sel_fractions_decimals:'decfrac convert compare',
     sel_percent_patterns:'percentstep percent reverse repeat',
-    number:'add subtract times order pack', fractions:'part equiv simplify compare improper sum diff product divide of recover remain',
+    number:'add subtract times divideint order', fractions:'part equiv simplify compare improper sum diff product divide of recover remain',
     decimals:'decimal decsub dectimes money',percentage:'percent discount reverse',ratio:'scaleup share gap',
-    powers:'square root power',algebra:'back solve both',rate:'speed travel average',volume:'volume tank surface',
-    geometry:'perimeter triangle line around',data:'graph mean chance missing without',
-    wordproblems:'balance pack budget remain average',
-    numeration:'digit swap round low',rounding:'round estimate low',
-    evenodd:'even odd',factors:'factor prime lcm',patterns:'pattern grow square',
-    fractiondecimal:'convert decfrac decimal dectimes',money:'money discount budget',
-    mean:'mean missing average',probability:'chance without twice',coordinates:'point reflect rotate',
-    symmetry:'reflect rotate point',angles:'triangle around line',perimeterarea:'perimeter area cut',
-    measurement:'length mass tank',elapsed:'clock time calendar',graphs:'graph table missing',
-    scale:'map mapback',equations:'back solve both',operations:'times add order pack',integers:'temp int',
-    ratiopercent:'scaleup percent share reverse gap',
-    sel_multistep:'pack balance budget remain average',sel_rate:'speed travel average',
-    sel_fraction:'of share recover gap remain',sel_percent:'percent discount profit reverse repeat',
-    sel_geometry:'triangle perimeter around cut',sel_data:'graph table mean missing',sel_probability:'chance without twice',
-    sel_algebra:'back solve balance both',sel_time:'calendar clock time',sel_measure:'length mass volume tank',
+    powers:'square root power',algebra:'solve both',rate:'speed travel',volume:'volume tank surface',
+    geometry:'around line',data:'graph chance mean',
+    wordproblems:'pack balance remain',
+    numeration:'digit round low',rounding:'round estimate low',
+    evenodd:'even odd',factors:'factor lcm',patterns:'grow pattern',
+    fractiondecimal:'convert decfrac equiv',money:'money discount budget',
+    mean:'mean missing',probability:'chance without',coordinates:'point reflect',
+    symmetry:'reflect rotate',angles:'line triangle',perimeterarea:'area perimeter',
+    measurement:'length mass',elapsed:'clock time',graphs:'graph table',
+    scale:'map mapback',equations:'back solve',operations:'times divideint add subtract',integers:'temp negative',
+    ratiopercent:'percent share scaleup',
+    sel_multistep:'budget pack average balance',sel_rate:'average speed travel',
+    sel_fraction:'share of gap recover remain',sel_percent:'profit discount reverse repeat percent',
+    sel_geometry:'triangle perimeter area cut around line',sel_data:'mean missing graph table',sel_probability:'without twice',
+    sel_algebra:'pattern back solve balance both',sel_time:'calendar clock time',sel_measure:'tank volume length mass',
     sel_patterns:'pattern square grow',sel_spatial:'point reflect rotate views section paint'
   };
   const gcd=(a,b)=>b?gcd(b,a%b):a;
@@ -330,6 +330,13 @@
       default:throw new Error('Missing reasoning method '+method);
     }
   }
+  // Related lessons can share a skill. Offset their worked examples so
+  // changing focus never repeats a question from the same topic.
+  const exampleOffset={
+    sel_estimation:1,sel_factors:1,sel_fraction_sense:1,sel_density_fractions:3,
+    sel_ratio_percent:1,sel_measure:1,sel_measure_time:2,sel_time:1,sel_rate:1,
+    sel_coords_scale:1,sel_data:1,sel_comparative_graphs:2,sel_multistep:1
+  };
   const fractionSeeds=[18,9,12,20,10,24,27,19,36,29,44,26];
   function question(id,method,n){
     const [text,value,...rest]=build(method,n);
@@ -356,7 +363,7 @@
     const items=seq(count,i=>{
       const id=mixed?ids[i]:topic,methods=courses[id].split(' ');
       const m=methods[mixed?Math.floor(Math.random()*methods.length):Math.floor(i*methods.length/count)];
-      let seed=learn?(id==='fractions'?fractionSeeds[i]:m==='calendar'&&i===0?21:2+i*5):Math.floor(Math.random()*(test?80:20))+(!test?Math.floor(i/5)*15:0);
+      let seed=learn?(id==='fractions'?fractionSeeds[i]:m==='calendar'&&i===0?21:2+i*5+(exampleOffset[id]||0)):Math.floor(Math.random()*(test?80:20))+(!test?Math.floor(i/5)*15:0);
       for(let tries=0;tries<160;tries++){
         const q=question(id,m,seed);
         const signature=q.text+JSON.stringify(q.diagram);
