@@ -121,7 +121,7 @@ function voice(ids){
   const full=ids.length===sequence.length;
   if(!sequence.length)sequence=[10];
   return '<div class="sc-row sc-voice"><button type="button" id="sc-listen" data-do="listen">Listen</button>'+
-    button('mute',muted?'Unmute':'Mute')+'<small id="sc-note" role="status">Masrur · '+(full?'Narration':'Spoken prompt · read the details below')+'</small></div>';
+    button('mute',muted?'Unmute':'Mute')+'<small id="sc-note" role="status">Masrur · '+(full?'Narration':'Spoken prompt · written details')+'</small></div>';
 }
 function show(content,read=true){
   stop();area.innerHTML=content;
@@ -141,6 +141,35 @@ function diagram({p,side}){
   return '<div class="sc-flow"><b>'+html(a)+'</b><i>→</i><b>'+html(b)+'</b></div>';
 }
 
+// Additional revision is optional and never changes a student's test score.
+const extra=(window.SKILLUP_SCIENCE?.[year]||[]).concat(window.SKILLUP_SCIENCE_VISUALS?.enrich(year)||[])
+  .filter(q=>window.ScienceRevision?.[year]?.[q.text]===number);
+const notebook=number+'.response';
+function extension(){
+  return '<details class="sc-card sc-extra" id="sc-extra"><summary>Try a challenge · '+(senior?'Explain your evidence':'Draw or tell')+'</summary>'+
+    '<label for="sc-reason">'+html(unit.question)+'</label><textarea id="sc-reason" rows="3" maxlength="1400" placeholder="Write here or use your worksheet"></textarea>'+
+    '<div class="sc-row">'+button('note','Save on this device')+'<span role="status" id="sc-status"></span></div>'+
+    '<details class="sc-word"><summary>Compare with a sample answer</summary>'+html(unit.key)+'</details>'+
+    (extra.length?'<h3>Extra revision · '+extra.length+'</h3><div id="sc-revision"></div>':'')+'</details>';
+}
+let revision=0,order=[],response=null;
+function revise(){
+  const q=extra[revision],box=$('#sc-revision');
+  if(!q||!box)return;
+  if(response===null)order=shuffle(q.options);
+  const image=window.SKILLUP_SCIENCE_VISUALS.illustrate(q);
+  box.innerHTML='<small>QUESTION '+(revision+1)+' OF '+extra.length+'</small><p>'+html(q.text)+'</p>'+
+    (image?'<img alt="'+html(image.alt.replace('GoThriveUp','Acorn & Shine'))+'" src="data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(image.svg)+'">':'')+
+    '<div class="sc-options">'+order.map((s,i)=>button('option-'+i,s,response!==null&&q.answer===s?'sc-right':'',choose(response,i)+(response===null?'':' disabled'))).join('')+'</div>'+
+    (response===null?'':'<p class="sc-result" role="status">'+(order[response]===q.answer?'Correct. ':'Check again. ')+html(q.explanation)+'</p>'+
+      button('another',revision+1===extra.length?'Try again':'Next revision →'));
+}
+if(mode!=='test'){
+  area.insertAdjacentHTML('afterend',extension());
+  $('#sc-reason').value=get(notebook)||'';
+  revise();
+}else $('[data-do="sheet"]').hidden=true;
+
 // Three settings per investigation. Preserve observed results as the child changes one condition.
 let condition=0,idea=null,checked=false,revealed=false,record=new Set(),example=0,guess=null,shown=false;
 const key=year+'-'+number;
@@ -159,8 +188,45 @@ function chart(){
    array(3,i=>'<div><span>'+html(unit.conditions[i])+'</span><div class="sc-track"><i style="width:'+
    (record.has(i)?100*values[i]/top:0)+'%"></i></div><strong>'+(record.has(i)?values[i]:'?')+'</strong></div>')+'</figure>';
 }
+// Short visual cues for beginning readers. Results are revealed only after a prediction.
+const pictures={
+ 'K-1':['🌳','🚗','🐾'],'K-2':['🌱','🍃','🪺'],'K-3':['🔔','🧶','🍎'],'K-4':['🌧️','☀️','💨'],
+ 'K-5':['🧻','🧺','🌂'],'K-6':['🪵','🔑','⛵'],'K-7':['⚽','📦','⚽'],'K-8':['🔦','🔦','🔦'],
+ '1-1':['🪴','🌱','🍃'],'1-2':['🌊','🌰','🧶'],'1-3':['🥁','🥁','🥁'],'1-4':['💧','💧💧💧💧','💧💧'],
+ '1-5':['🧽','💧','🧻'],'1-6':['🎸','🎸','📕'],'1-7':['🚗','🚗','🚗'],'1-8':['🌅','☀️','🌇'],
+ '2-1':['🥚','🥚','🌱'],'2-2':['🌊','🌳','🌼'],'2-3':['⠿','⠶','⠒'],'2-4':['🧊','💧','🟤'],
+ '2-5':['📎','⬜','🪵'],'2-6':['🌦️','🌧️','🌧️'],'2-7':['🌑','🌓','🌕'],'2-8':['🚗','🚙','🚗']
+};
+function conditionButton(name,i){
+  const icon=pictures[key]?.[i];
+  return '<button type="button" data-do="case-'+i+'" '+choose(condition,i)+'>'+
+   (icon?'<span aria-hidden="true" class="sc-icon">'+icon+'</span>':'')+
+   '<span>'+(record.has(i)?'✓ ':'')+html(name)+'</span></button>';
+}
+function earlyModel(i){
+  if(key==='K-7'){
+    const move=checked&&i<2;
+    const x=move?320:92,y=38+x*.30;
+    return '<svg class="sc-model" viewBox="0 0 440 180" aria-hidden="true"><path d="M35 68L380 172H35Z" fill="#d3a871"/>'+
+      (i===2?'<path d="M123 94v-60" stroke="#915132" stroke-width="12"/>':'')+
+      '<g transform="translate('+x+' '+y+') rotate(17)">'+(i===1?'<rect x="-21" y="-20" width="42" height="40" rx="4" fill="#cb6835"/>':'<circle r="20" fill="#0a8b85"/><path d="M-16 -12Q0 6 16 -12" fill="none" stroke="#a7efe5" stroke-width="4"/>')+'</g></svg>';
+  }
+  if(key==='K-6'){
+    const y=checked?(i===1?143:65):24;
+    return '<svg class="sc-model" viewBox="0 0 440 180" aria-hidden="true"><path d="M60 65H380V165H60Z" fill="#8edaf0"/><path d="M60 15V165H380V15" fill="none" stroke="#235778" stroke-width="5"/><g transform="translate(220 '+y+')">'+
+      ['<rect x="-54" y="-21" width="108" height="35" rx="7" fill="#b67034"/>','<circle cx="-9" cy="0" r="9" fill="none" stroke="#314c60" stroke-width="5"/><path d="M0 0H19v7M11 0v6" stroke="#314c60" stroke-width="6"/>','<path d="M-70 -9H70L46 12H-46Z" fill="#b9552b"/><path d="M0 -8V-24L28 -9" fill="#267d95"/>'][i]+'</g></svg>';
+  }
+  if(key==='2-5'){
+    return '<svg viewBox="0 0 440 150" class="sc-model" aria-hidden="true"><rect x="42" y="45" width="86" height="60" rx="6" fill="#b34436"/><rect x="125" y="45" width="86" height="60" rx="6" fill="#206594"/><g fill="white" font-size="28" font-weight="800"><text x="75" y="84">S</text><text x="174" y="84">N</text></g><g transform="translate('+(checked&&i===0?253:351)+' 75)">'+
+     ['<rect x="-38" y="-15" width="74" height="30" rx="15" stroke="#234865" stroke-width="5" fill="none"/>','<path d="M-38 -28H38L34 27H-34Z" fill="#aebbc5" stroke="#84909a"/>','<rect x="-48" y="-17" width="49" height="34" fill="#a66743"/><rect x="7" y="-14" width="40" height="28" rx="9" fill="#de7b23"/>'][i]+'</g></svg>';
+  }
+  return '';
+}
+
 function model(){
   const i=condition;
+  const early=earlyModel(i);
+  if(early)return early;
   let drawing='';
   if(key==='3-5'){
     const x=42+60*(i+1),end=72/(i+1);
@@ -189,10 +255,10 @@ function model(){
   return drawing?'<svg class="sc-model" aria-hidden="true" viewBox="0 0 440 180" text-anchor="middle" font-size="16" font-weight="800">'+drawing+'</svg>':'';
 }
 function investigate(speak=true){
-  const settings=unit.conditions.map((name,i)=>button('case-'+i,(record.has(i)?'✓ ':'')+name,'',choose(condition,i))).join('');
+  const settings=unit.conditions.map(conditionButton).join("");
   const result=observation(condition);
   const slider=key==='3-5'||key==='6-5'?'<label class="sc-slide">Position <input aria-label="Position" id="sc-position" type="range" min="0" max="2" value="'+condition+'"></label>':'';
-  show('<div class="sc-row"><small>'+(senior?'EXPLORE · THINK FIRST':'LEARN · MAKE A PREDICTION')+'</small>'+button('examples','10 examples →')+'</div>'+
+  show('<div class="sc-row"><small>'+(senior?'EXPLORE · UNIT '+number:'LEARN · MAKE A PREDICTION')+'</small>'+button('examples','10 examples →')+'</div>'+
    '<h2>'+(senior?'Think first':'What do you think?')+'</h2><p>'+html(unit.mission)+'</p>'+
    voice([checked?10:9,unit.mission])+'<div class="sc-lab"><small>Choose a setting · '+record.size+' of 3 checked</small><div class="sc-row sc-cases">'+settings+'</div>'+slider+model()+'</div>'+
    '<h3>'+html(unit.conditions[condition])+'</h3><div class="sc-options">'+unit.results.map((s,i)=>button('idea-'+i,s,'',choose(idea,i)+(checked?' disabled':''))).join('')+'</div>'+
@@ -211,7 +277,7 @@ function learn(speak=true){
   const reading=shown?[...ids]:[ids[0],0,...choices];
   show('<div class="sc-row"><small>LEARN · EXAMPLE '+(example+1)+' OF 10</small>'+(!senior?button('lab','Back to prediction'):'')+'</div>'+
     '<h2>'+html(p[1])+'</h2>'+voice(reading)+
-    (shown?diagram(ex)+steps(ids)+'<p class="sc-result"><strong>'+(guess===ids[1]?'That matches. ':guess===null?'Notice the result. ':'Look again. ')+'</strong>'+html(words(ids[2]))+'</p>'+
+    (shown?diagram(ex)+steps(ids)+'<p class="sc-result"><strong>'+(guess===ids[1]?'That matches. ':guess===null?'Notice the result. ':'Look again. ')+'</strong>'+(guess===ids[1]?'Compare the other setting.':'Compare the two settings or replay the example.')+'</p>'+
       '<details class="sc-word"><summary>Common mix-up</summary>It would be a mistake to say “'+html(words(p[7]))+'”<br>'+html(words(p[6]))+'</details>':
      '<p>'+line(ids[0])+'</p><h3>What happens next?</h3><div class="sc-options">'+choices.map((s,i)=>button('guess-'+i,words(s))).join('')+'</div>')+
     '<div class="sc-row">'+button('previous','← Back','',example===0?'disabled':'')+(shown?button('replay','Replay'):button('show','Show example'))+
@@ -256,6 +322,7 @@ function quiz(speak=true){
     (review?'<div class="sc-result" role="status"><b>'+(q.pick===q.correct?'Correct. ':'Check the evidence. ')+'</b>'+html(words(q.correct))+'</div>'+diagram(q.ex)+steps(q.ex.steps):
       testing?'<p>'+remaining+' unanswered · You can change your answers until you submit.</p>':'<p>Choose an answer to see the explanation.</p>')+
     '<div class="sc-row">'+button('prevq','← Previous','',at===0?'disabled':'')+
+    (!testing&&!submitted&&done&&q.pick!==q.correct?button('retry','Try this again'):'')+
     (last?button('finish',submitted?'Results':testing?'Submit test':'See results','primary',remaining?'disabled':''):
      button('nextq','Next →','primary',!done&&!testing?'disabled':''))+
     (testing&&remaining&&last?button('missing','Find unanswered'):'')+(submitted?button('finish','Score'):'')+'</div>'+
@@ -266,6 +333,7 @@ function finish(){
   const n=score();
   submitted=true;
   const stored=testing&&save(number+'.best',Math.max(Number(get(number+'.best'))||0,n));
+  if(testing)$('[data-do="sheet"]').hidden=false;
   show('<small>'+(testing?'TEST':'PRACTICE')+' COMPLETE</small><h2>'+n+' out of 20</h2>'+
     (stored?'<p>Best test on this device · '+html(get(number+'.best'))+'/20</p>':'')+
     '<h3>Review the evidence</h3><div class="sc-row sc-dots">'+questions.map((r,i)=>button('q-'+i,(r.pick===r.correct?'✓ ':'× ')+(i+1),r.pick===r.correct?'sc-right':'','aria-label="Question '+(i+1)+(r.pick===r.correct?' correct':' to revisit')+'"')).join('')+'</div>'+
@@ -310,6 +378,12 @@ main.addEventListener('click',e=>{
   const [action,v]=target.dataset.do.split('-'),i=Number(v);
   const follow=()=>{if(area.getBoundingClientRect().top<0)area.scrollIntoView({block:'start'})};
   switch(action){
+    case 'note':
+      $('#sc-status').textContent=save(notebook,$('#sc-reason').value)?'Saved in this browser.':'Storage unavailable.';
+      return;
+    case 'option':response=i;revise();$('#sc-revision .sc-result').scrollIntoView({block:'nearest'});return;
+    case 'another':response=null;revision=(revision+1)%extra.length;revise();$('#sc-revision').scrollIntoView({block:'start'});return;
+    case 'retry':delete questions[at].pick;quiz();follow();return;
     case 'listen':
       if(target.textContent==='Stop'){auto=false;stop()}
       else{auto=true;muted=false;save('mute','no');$('[data-do="mute"]').textContent='Mute';play()}
@@ -350,7 +424,7 @@ main.addEventListener('click',e=>{
     case 'continue':quiz();break;
     case 'missing':at=questions.findIndex(q=>q.pick===undefined);quiz();break;
     case 'finish':finish();break;
-    case 'again':questions=makeQuestions(testing);submitted=false;at=0;quiz();break;
+    case 'again':if(testing)$('[data-do="sheet"]').hidden=true;questions=makeQuestions(testing);submitted=false;at=0;quiz();break;
   }
   const replacement=area.querySelector('[data-do="'+target.dataset.do+'"]');
   if(replacement&&!replacement.disabled)replacement.focus({preventScroll:true});

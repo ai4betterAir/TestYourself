@@ -33,14 +33,18 @@ export async function checkScience(context,base){
           click('ex-'+i);click('show');
           if(!document.querySelector('.sc-flow,.lab-drawing svg')||!document.getElementById('sc-listen'))throw Error('Missing scene or Listen');
         }
+        const extra=document.querySelector('#sc-extra');
+        extra.open=true;
+        if(extra.querySelector('[data-do="option-0"]')){
+          click('option-0');click('another');
+        }
         click('sheet');click('guide');
         if(!document.querySelector('#sc-guide:not([hidden])'))throw Error('Missing key');
         click('close');
       });
       await fit();
-    }
     for(const mode of ['practice','test']){
-      await visit('science.html?year='+year+'&unit=1&mode='+mode);
+      await visit('science.html?year='+year+'&unit='+n+'&mode='+mode);
       const size=await page.evaluate(test=>{
         const click=k=>document.querySelector('[data-do="'+k+'"]').click();
         const prompts=new Set();
@@ -48,6 +52,10 @@ export async function checkScience(context,base){
           prompts.add(document.querySelector('#sc-lesson h2').textContent);
           click('answer-1');
           if(!!document.querySelector('.sc-result')===test)throw Error('Incorrect feedback timing');
+          if(!test&&document.querySelector('[data-do="retry"]')){
+            click('retry');click('answer-0');
+            if(document.querySelector('[data-do="retry"]'))throw Error('Retry failed');
+          }
           if(i===19)click('finish');
           else {click('nextq');document.querySelector('[data-do="continue"]')?.click()}
         }
@@ -57,6 +65,7 @@ export async function checkScience(context,base){
       },mode==='test');
       if(mode==='practice')assert.equal(size,20);
       await fit();
+    }
     }
     console.log('Science '+year+' passed • eight units, 80 examples, printable guides, practice and test review');
   }
