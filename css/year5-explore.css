@@ -1,0 +1,23 @@
+/* The question models are shared with the Year 5 Learn and Practice tabs. */
+.exploring .five-model {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  justify-items:center;
+  gap:10px;
+  width:min(100%,540px);
+  margin:16px auto;
+  padding:14px;
+  box-sizing:border-box;
+  border-radius:14px;
+  background:#fff;
+}
+.exploring .five-model .tc-label {font-size:clamp(17px,4cqi,24px)}
+.exploring .five-model .tc-digitline {font-size:clamp(15px,5cqi,24px)}
+.exploring .five-model .tc-digitline .tc-card {padding:.26em .3em}
+.exploring .five-model .mg-tiles {justify-content:center}
+.exploring .five-model .tc-strip {height:36px;box-sizing:border-box}
+.exploring .five-model .tc-svg {max-height:210px}
+.exploring .five-model .sf-rate {font-size:clamp(15px,4cqi,22px)}
+@media print {
+  .exploring .five-model {break-inside:avoid}
+}

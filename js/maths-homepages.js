@@ -101,7 +101,7 @@ function renderSubjectHomepage({year, topics, hrefFor, subject, route}) {
     </nav>`;
   const orchard = (subject==='maths') || books;
   if (orchard) document.body.classList.add('orchard-home');
-  const explore = subject==='maths' && year==='6';
+  const explore = subject==='maths' && ['5','6'].includes(year);
   const cards = topics.map(([title, description], index) => {
     const href = hrefFor(title, index)+(explore?'&mode=explore':subject==='science'?'&v=studio1':'');
     const isReading = subject === 'english' && title === 'Reading';

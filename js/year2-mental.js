@@ -5,7 +5,7 @@
   const year=params.get('year');
   const upper=!!window.MathsGuide;
   const guide=upper?window.MathsGuide?.(year,lesson,params.get('op')):null;
-  const canExplore=year==='6' && !!guide;
+  const canExplore=!!guide?.explore;
   const arithmetic=!upper && lesson===1;
   const subtract=arithmetic && params.get('op')==='subtract';
   const groups=upper?guide?.groups:arithmetic?window.MentalMaths:window.OrchardData?.[lesson];
@@ -764,7 +764,7 @@
     panel.textContent='Loading Explore…';
     main.append(panel);
     try{
-      const {show}=await import('./year6-explore.js?v=1');
+      const {show}=await (year==='5'?import('./year5-explore.js?v=1'):import('./year6-explore.js?v=2'));
       if(!panel.isConnected)return;
       show({panel,title,topic:guide.route,voice,learn:currentUrl.href+'&mode=learn',play,stop,
         question:key=>checkQuestion??=record(guide.explore(key)),

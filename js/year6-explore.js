@@ -146,12 +146,12 @@ const listenButton=()=>`<button class="mr-listen" aria-label="Listen to Masrur">
   <svg class="mr-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/></svg>
   <span>Listen</span></button>`;
 
-export function show({panel,title,topic,voice,learn,play,stop,question,onLearn}){
-  const [,methods,key]=plans[topic];
+export function show({panel,title,topic,voice,learn,play,stop,question,onLearn},course={plans,interactive}){
+  const [,methods,key]=course.plans[topic];
   const {q,choices}=question(key);
   const models={
     courses:{[topic]:methods},
-    explore:{plans,bank,introductions,strategies,interactive:(scene,i)=>interactive(scene,i,topic)},
+    explore:{plans:course.plans,bank,introductions,strategies,interactive:(scene,i)=>course.interactive(scene,i,topic)},
     question:()=>({...q,text:q.prompt,choices,steps:q.steps.map(s=>s.sum)})
   };
   function narrate(host,tracks,files,activate,reset){
@@ -170,10 +170,11 @@ export function show({panel,title,topic,voice,learn,play,stop,question,onLearn})
       };
     }});
   }
-  const picture=()=>q.key==='mean'?q.visual:'';
+  const picture=()=>course.picture?course.picture(q):q.key==='mean'?q.visual:'';
   function explain(_,host){
     host.innerHTML=`<summary>Show me how</summary>
       <div class="six-question"><strong>${esc(q.prompt)}</strong>${listenButton()}</div>
+      ${course.picture?picture():''}
       <ol>${q.steps.map(s=>`<li><b>${esc(s.sum)}</b><span>${esc(s.label)}</span></li>`).join('')}</ol>
       <strong>Answer &nbsp; ${esc(q.answer)}</strong>`;
     const targets=[host.querySelector('.six-question'),...host.querySelectorAll('li')];
