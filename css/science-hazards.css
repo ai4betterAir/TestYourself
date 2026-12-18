@@ -1,0 +1,13 @@
+#hazards{scroll-margin-top:105px}
+.hz-cover{display:block;width:100%;height:auto;border-radius:12px;margin-bottom:14px}
+.hz-guide{margin-top:20px;padding:14px 16px;border-left:4px solid #197365;background:#eef8f6;border-radius:6px;line-height:1.55}
+.hz-guide a{color:#105f64;font-weight:700;text-decoration:underline}
+.sc .hz-data{width:100%;table-layout:fixed;margin-top:18px;border-collapse:collapse}
+.hz-data caption{text-align:left;font-weight:800;margin:8px 0}
+.sc .hz-data :is(th,td){padding:10px;text-align:left;overflow-wrap:anywhere;border:1px solid #bad3dc}
+.hz-data thead{background:#e3f5f7}
+.hz-flow b{min-width:0;overflow-wrap:anywhere}
+@media(max-width:560px){
+  .hz-flow{flex-direction:column}
+  .hz-flow i{transform:rotate(90deg);line-height:1}
+}

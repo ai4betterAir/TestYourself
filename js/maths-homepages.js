@@ -112,10 +112,10 @@ function renderSubjectHomepage({year, topics, hrefFor, subject, route, scienceUn
     copy[year]='16 topics with 10 examples, 20 practice questions and a 20-question test in each.';
   }
   const cards = topics.map(([title, description], index) => {
-    const href = hrefFor(title, index)+(explore?'&mode=explore':subject==='science'?'&v=studio1':'');
+    const href = hrefFor(title, index)+(explore||scienceUnits?.[index]?.topic?'&mode=explore':subject==='science'?'&v=studio1':'');
     const isReading = subject === 'english' && title === 'Reading';
     const artworkIndex = courseUnits ? courseUnits[index].art : route?route[index].i:subject === 'english' || (orchard && !books && index > 1) ? index - 1 : index;
-    const artworkSrc = subject==='science'&&artworkIndex===6 ? 'assets/space/topic.svg' : isReading
+    const artworkSrc = scienceUnits?.[index]?.topic ? 'assets/science-hazards/'+scienceUnits[index].topic+'.svg' : subject==='science'&&artworkIndex===6 ? 'assets/space/topic.svg' : isReading
       ? `assets/exam-homepages/${Number(year) >= 5 ? 'naplan5' : 'naplan3'}-0.webp`
       : `assets/${assetFolder}/${year}-${artworkIndex}.webp`;
     const op=route?route[index].op:orchard&&!books?['','add','subtract'][index]:null;
@@ -213,6 +213,12 @@ function renderSubjectHomepage({year, topics, hrefFor, subject, route, scienceUn
       hub.className='maths-button maths-secondary';
       hub.href=(knowledgeUnits?'general-knowledge':'science')+'.html?year='+year+'#project';
       hub.textContent='Year project';
+      if(scienceUnits?.some(u=>u.topic)){
+        const link=hub.cloneNode(false);
+        link.href='science.html?year='+year+'#hazards';
+        link.textContent='Natural hazards & climate';
+        main.querySelector('.maths-copy .maths-actions').append(link);
+      }
       if(knowledgeUnits){
         for(const [label,activity] of [['World map','atlas'],['Daily & weekly','daily']]){
           const link=hub.cloneNode(false);

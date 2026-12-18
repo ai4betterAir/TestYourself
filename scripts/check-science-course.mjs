@@ -13,20 +13,33 @@ export async function checkScience(context,base){
   for(const year of 'K123456'){
     await page.setViewportSize({width:[360,430,768,1280][('K123456'.indexOf(year))%4],height:850});
     await visit('subject.html?subject=science&year='+year);
-    assert.equal(await page.locator('a.maths-topic[href*="science.html?"]').count(),8);
+    assert.equal(await page.locator('a.maths-topic[href*="science.html?"]').count(),14);
     await visit('science.html?year='+year);
-    assert.equal(await page.locator('.sc-grid a').count(),8);
+    assert.equal(await page.locator('.sc-grid a').count(),14);
     assert.ok(await page.locator('#project textarea').count());
     await fit();
     await page.evaluate(y=>localStorage.setItem('as.science.v1.'+y+'.mute','yes'),year);
-    for(let n=1;n<=8;n++){
+    for(let n=1;n<=14;n++){
       await visit('science.html?year='+year+'&unit='+n);
+      if(n>8)assert.equal(await page.locator('.hz-figure').count(),1);
       await page.evaluate(()=>{
         const click=k=>{
           const btn=document.querySelector('[data-do="'+k+'"]');
           if(!btn||btn.disabled)throw Error('Unavailable control '+k+' in '+location.search);
           btn.click();
         };
+        if(document.querySelector('.hz-figure')){
+          const unit=window.SciencePath[document.body.dataset.year].units[Number(new URLSearchParams(location.search).get('unit'))-1];
+          for(let i=0;i<3;i++){
+            click('case-'+i);click('idea-'+unit.order[i]);click('check');click('steps');
+            const rows=document.querySelectorAll('.hz-data tbody tr');
+            if(rows.length!==i+1||rows[i].cells[1].textContent!==unit.results[unit.order[i]]||
+              !document.querySelector('.sc-result').textContent.includes('You predicted it')||
+              !document.querySelector('.sc-steps').textContent.includes(unit.why))throw Error('Incorrect observation in '+location.search);
+            if(document.documentElement.scrollWidth>innerWidth+2)throw Error('Explore overflow in '+location.search);
+          }
+          click('case-0');
+        }
         click('idea-1');click('check');click('steps');
         if(document.querySelectorAll('.sc-steps li').length!==3)throw Error('Expected three steps');
         click('case-2');click('idea-0');click('check');click('examples');
@@ -68,9 +81,9 @@ export async function checkScience(context,base){
         await fit();
       }
     }
-    console.log('Science '+year+' passed • eight units, 80 examples, printable guides, practice and test review');
+    console.log('Science '+year+' passed • 14 units, 6 hazard and climate labs, 140 examples, printable guides, practice and test review');
   }
-  assert.equal(unique.size,1120,'Duplicate prompt in the K–6 practice bank');
+  assert.equal(unique.size,1960,'Duplicate prompt in the K–6 practice bank');
   assert.deepEqual(errors,[]);
   await page.close();
 }
