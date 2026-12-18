@@ -100,6 +100,23 @@ for (const device of [
     }
     await page.close();
   }
+  for (const route of ['exam=oc&stream=thinking&topic=symmetry', 'stream=thinking&topic=logic']) {
+    const file = 'selective-practice.html?' + route + '&view=explore';
+    const page = await visit(mobile,file);
+    const sections = page.locator('.tk-card details');
+    if (await sections.count() !== 4 || await page.locator('.tk-card details[open]').count()) {
+      failures.push(file + ': expected four closed Thinking Skills solutions on ' + device.name);
+    } else {
+      for (const section of await sections.all()) {
+        await section.locator('summary').click();
+        if (await section.locator('.tk-step:visible').count() !== 3) failures.push(file + ': expected three reasoning steps');
+      }
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      if (overflow > 2) failures.push(file + ': expanded solutions overflow on ' + device.name);
+      if (await page.locator('body > header .as-mobile-trigger:visible').count() !== 1) failures.push(file + ': mobile menu missing');
+    }
+    await page.close();
+  }
   await mobile.close();
 }
 
@@ -124,6 +141,7 @@ for (const file of ['vocabulary-year1-stories.html','vocabulary-year2.html','voc
   await page.close();
 }
 await interaction.close();
+await import('./check-thinking-explore.mjs');
 await browser.close();
 
 if (failures.length) {

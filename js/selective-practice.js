@@ -5,7 +5,10 @@ const exam=pageParams.get('exam')==='oc'?'oc':'selective';
 const lockedStream=document.body.dataset.practiceStream;
 const requestedStream=lockedStream||pageParams.get('stream');
 const requestedView=pageParams.get('view')==='mock'?'mock':'practice';
-const topicWorkspace = exam === 'selective' && Boolean(requestedStream);
+const thinkingRoute=requestedStream==='thinking';
+const thinkingView=pageParams.get('view');
+const topicWorkspace = (exam === 'selective' && Boolean(requestedStream)) ||
+  (thinkingRoute && thinkingView==='learn' && pageParams.has('topic'));
 const visualTopicIds=new Set(['visual','cube','ocfigures','symmetry','figurematch','visualpatterns','figureodd','shapecount']);
 const thinkingTopicIds=new Set((window.SKILLUP_THINKING?.topics||[]).map(t=>t[0]));
 let stream=['math','thinking','reading','writing'].includes(requestedStream)?requestedStream:'math',mode='mix',topic=(requestedStream==='thinking'&&thinkingTopicIds.has(pageParams.get('topic')))?pageParams.get('topic'):'mixed',current=null,selected=null,score=0,attempted=0,qnum=1,view=requestedView;
@@ -69,8 +72,19 @@ function make(id=topic){
  q={...q,_year:yr==='Selective'?'Selective':('Year '+yr),_topic:use,_name:(topicsFor(mode).find(x=>x[0]===use)?.[2]||q.name||use)};
  return q;
 }
-// Use the topic player only for Selective Maths. Keep OC and the
-// dedicated reading, thinking and writing entry points independent.
+// Both exams enter Thinking through Explore. Explicit practice and mock
+// links continue to use the existing question banks, timer and scoring.
+if(thinkingRoute && (!thinkingView || thinkingView==='explore') && !pageParams.has('start')){
+  window.topicLayoutReady=import('./thinking-explore.js?v=1')
+    .then(module=>module.mount(thinking(),exam==='oc',topic))
+    .catch(error=>{
+      console.error(error);
+      const fallback=new URL(location.href);
+      fallback.searchParams.set('view','practice');
+      location.replace(fallback.href);
+    });
+  return;
+}
 if(topicWorkspace&&stream==='math'&&requestedStream==='math'&&window.openReasoning){
   window.topicLayoutReady=window.openReasoning(topicsFor('mix'),()=>make('mixed'));
   return;
@@ -350,6 +364,10 @@ function showQuiz(){
  $('backToTopics').focus({preventScroll:true});
 }
 function setStream(s){
+ if(s==='thinking'&&!lockedStream){
+   location.assign('selective-practice.html?'+(exam==='oc'?'exam=oc&':'')+'stream=thinking');
+   return;
+ }
  if(lockedStream&&s!==lockedStream)return;
  if(exam==='oc'&&s==='math'){location.href='assessment-practice.html?mode=oc4';return}
  stream=s;topic='mixed';score=attempted=0;qnum=1;mode='mix';
@@ -530,12 +548,25 @@ function applySidebar(){
  const entries=topicsFor(mode).filter(row=>row[0]!=='mixed');
  function url(id,section){
    const u=new URL(location.href);u.searchParams.delete('start');
-   if(id==='mixed'){u.searchParams.delete('topic');u.searchParams.delete('view')}
+   if(id==='mixed'){
+     u.searchParams.delete('topic');
+     if(thinkingRoute)u.searchParams.set('view','practice');else u.searchParams.delete('view');
+   }
    else{u.searchParams.set('topic',id);u.searchParams.set('view',section)}
    return u.href;
  }
  const panel=$('practiceView'),intro=document.querySelector('.topic-intro');
- const main=mount(panel.parentNode,names[stream],[['mixed','Mixed questions'],...entries.map(row=>[row[0],row[2]])],topic,id=>url(id,'learn'));
+ const main=mount(panel.parentNode,names[stream],[['mixed','Mixed questions'],...entries.map(row=>[row[0],row[2]])],topic,id=>url(id,thinkingRoute?'explore':'learn'));
+ if(thinkingRoute){
+   const crumb=document.querySelector('.sl-crumb a');
+   crumb.textContent=exam==='oc'?'OC':'Selective';
+   crumb.href=exam==='oc'?'oc.html':'selective.html';
+   if(exam==='oc'){
+     document.querySelector('.sl-title').textContent='OC Thinking Skills';
+     document.title='OC Thinking Skills | Acorn & Shine';
+     document.querySelector('.sel-header nav').children[1].href='oc.html';
+   }
+ }
  main.append(intro,panel,$('mockView'));intro.querySelector('.topic-back')?.remove();intro.querySelector('h1')?.remove();
  intro.querySelector('.topic-nav')?.remove();
  for(const id of ['practiceHeading','practiceSub','topics'])$(id).hidden=true;
@@ -550,6 +581,15 @@ function applySidebar(){
    $('level').textContent=current._name;
    $('tip').hidden=true;hint.textContent='Show hint';hint.setAttribute('aria-expanded','false');
    const nav=activities(current._name,key=>url(id,key),topic==='mixed'?'':phase);
+   if(thinkingRoute){
+     const explore=node('a','Explore');explore.href=url(id,'explore');
+     nav.querySelector('strong').after(explore);
+     if(topic==='mixed'){
+       const mixed=node('a','Mixed test');
+       mixed.href='selective-practice.html?stream=thinking&view=mock';
+       nav.append(mixed);
+     }
+   }
    if(foot)foot.replaceWith(nav);else main.append(nav);foot=nav;
  }
  refresh();$('next').addEventListener('click',refresh);
@@ -557,6 +597,13 @@ function applySidebar(){
 }
 if(topicWorkspace && stream==='reading' && topic!=='mixed'){
  readingItems=shuffle(window.SKILLUP_READING.items?.(topic)||[]).map(q=>({...q,_name:q.name,_year:'Reading',_topic:q.topic}));
+}
+if(thinkingRoute && exam==='oc' && !topicWorkspace){
+ const tabs=document.querySelector('.top-tabs');
+ const link=document.createElement('button');
+ link.type='button';link.textContent='Explore';
+ link.onclick=()=>location.assign('selective-practice.html?exam=oc&stream=thinking&view=explore&topic='+encodeURIComponent(topic));
+ tabs.prepend(link);
 }
 ensureWritingButton();
 updateHeader();buildTopics();nextQ();setView(requestedView);
