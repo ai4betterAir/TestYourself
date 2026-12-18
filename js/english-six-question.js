@@ -10,6 +10,21 @@
     return {prompt: question[0], choices: asShuffleChoices(question[1]), answer: question[1][question[2]], tip: question[3]};
   };
 
+  function disclosure(label, content, scroll = false) {
+    const section = document.createElement('details');
+    section.className = 'y6-revisit';
+    const title = document.createElement('summary');
+    title.textContent = label;
+    const body = document.createElement('p');
+    body.textContent = content;
+    if (scroll) {
+      body.className = 'y6-scroll';
+      body.tabIndex = 0;
+    }
+    section.append(title, body);
+    return section;
+  }
+
   const renderBatch = (items, type, summary) => {
     const host = $(type === 'reading' ? 'readingActivity' : 'quizActivity');
     const lessonData = currentLessons()[lesson];
@@ -91,7 +106,11 @@
             }
           }
         };
-      card.append(meta, heading, answers, check, feedback);
+      card.append(meta, heading);
+      if (type === 'reading' && grade === '6' && lessonData.genre) {
+        card.append(disclosure('Read the passage again', lessonData.p, true));
+      }
+      card.append(answers, check, feedback);
       list.appendChild(card);
     });
     return list;
@@ -114,7 +133,10 @@
     passage.innerHTML = `<span>YEAR ${grade} READING</span><h3></h3><p></p>`;
     passage.querySelector('h3').textContent = current.t;
     passage.querySelector('p').textContent = current.p;
-    if(grade==='6'&&current.group==='Close reading') {
+    if (grade === '6' && current.genre) {
+      passage.querySelector('span').textContent = 'YEAR 6  ·  '+current.genre.toUpperCase()+'  ·  '+current.p.split(/\s+/).length+' WORDS';
+    }
+    if(grade==='6' && (current.group==='Close reading' || current.genre)) {
       window.renderYear6Text(passage.querySelector('p'),current.p);
     }
     const help = document.createElement('p');
@@ -128,7 +150,26 @@
     summary.setAttribute('aria-live', 'polite');
     const list = renderBatch(current.qs, 'reading', summary);
     listWrap.appendChild(list);
+    if (grade === '6' && !current.genre) {
+      const jump = document.createElement('a');
+      jump.href = 'english-practice.html?grade=6&skill=reading&activity=17#lessonGrid';
+      jump.className = 'y6-jump';
+      jump.textContent = 'Try 16 longer reading challenges →';
+      host.append(jump);
+    }
     host.append(passage, help, listWrap, summary);
+    if (grade === '6' && current.genre) {
+      const section = document.createElement('section');
+      section.className = 'y6-response';
+      const title = document.createElement('h3');
+      title.textContent = 'Make your case';
+      const task = document.createElement('p');
+      task.textContent = current.prompt;
+      const tip = document.createElement('p');
+      tip.textContent = 'Write in your notebook. Point to evidence, then compare your reasoning with the example. This task is unmarked.';
+      section.append(title,task,tip,disclosure('Compare with one possible response', current.model));
+      host.append(section);
+    }
     window.__skillupEnglishBatchSummary = summary;
   }
 

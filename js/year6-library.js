@@ -2,7 +2,7 @@
 (() => {
   const {Year6Texts:texts, Year6Writing:writing, Year6Language:units} = window;
   for (const text of DATA.reading[6]) text.group='Short warm-ups';
-  DATA.reading[6].push(...texts);
+  DATA.reading[6].push(...texts, ...window.Year6Challenges);
   DATA.writing[6].push(...writing);
   for (const {grammar, spelling} of units) {
     grammar.group='Language workshops';

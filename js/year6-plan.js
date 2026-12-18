@@ -1,4 +1,5 @@
 import './year6-texts.js?v=1';
+import './year6-challenges.js?v=1';
 import './year6-writing.js?v=1';
 import './year6-language.js?v=1';
 import './year6-maths.js?v=1';
@@ -67,6 +68,7 @@ const shortcut = link(heroActions,'Weekly syllabus','#year6-course');
 heroActions.prepend(shortcut);
 if (!numeric) {
   link(heroActions, 'Reading library',activity('reading',9));
+  link(heroActions, 'Reading challenges',activity('reading',17));
   link(heroActions, 'Writing studio',activity('writing',7));
 }
 if (subject==='english') {
@@ -86,6 +88,13 @@ for (let t=0;t<4;t++) {
     link(li,writing[i].t+' · '+writing[i].title,page('english',i+1));
     make(li,'span',texts[entry(i)].t+' · '+language[entry(i)].grammar.t);
     link(li,maths[i][1],page('maths',i+1));
+  }
+  if (!numeric) {
+    const extra = make(section,'details');
+    make(extra,'summary','Four reading challenges');
+    window.Year6Challenges.slice(t*4,t*4+4).forEach((item,j) => {
+      link(make(extra,'p'), item.genre+' · '+item.t, activity('reading',17+t*4+j));
+    });
   }
   link(section,'Assessment · '+writing[40+t].title,activity('writing',47+t));
 }
@@ -188,6 +197,12 @@ function draw(i,update=true){
     make(left,'small','READ  ·  '+reading.t);
     make(left,'p',reading.learn);
     link(left,'Read and answer six questions →',activity('reading',9+block));
+    const more = make(left,'details');
+    make(more,'summary','Try two longer readings');
+    for (const n of [2*block, 2*block+1]) {
+      const extra = window.Year6Challenges[n];
+      link(make(more,'p'), extra.genre+' · '+extra.t, activity('reading',17+n));
+    }
     make(left,'h4',grammar.t);
     check(left,grammar.qs[i%5]);
     const links=make(left,'div',null,'y6-buttons');
