@@ -147,9 +147,10 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
   const cache=new Map();
   function stop(){
     const btn=playing?.button;
+    const {markup,name}=playing||{};
     playing?.reset?.();
     playing=null;
-    if(btn){btn.innerHTML=icon('listen')+' Listen';btn.setAttribute('aria-label','Listen to Masrur')}
+    if(btn){btn.innerHTML=markup;btn.setAttribute('aria-label',name)}
   }
   function highlight(host,i){
     all('.mr-step',host).forEach((node,j)=>node.setAttribute('aria-pressed',String(i===j)));
@@ -166,15 +167,14 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
   }
   async function speak(q,host,from=0,one=false,tracks=cues(q),files=voice.files,activate=i=>highlight(host,i),reset){
     silence();
-    const button=find('.mr-listen',host);
-    const token={host,button,reset};playing=token;
+    const button=find(host.matches('article')?'.xp-voice .mr-listen':'.mr-listen',host);
+    const token={host,button,reset,markup:button.innerHTML,name:button.getAttribute('aria-label')};playing=token;
     find('.mr-audio-note',host).textContent='';
     button.textContent='■  Stop';button.setAttribute('aria-label','Stop narration');
     try{
       context??=new AudioContext();await context.resume();
       for(let i=from;i<(one?from+1:tracks.length);i++){
         if(playing!==token)return;
-        activate(i);
         const [,index,start,duration]=tracks[i],file=files[index];
         if(!cache.has(file)){
           const response=await fetch('assets/guide-voice/'+file);
@@ -183,6 +183,7 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
           cache.set(file,await context.decodeAudioData(await response.arrayBuffer()));
         }
         if(playing!==token)return;
+        activate(i,context,context.currentTime);
         source=context.createBufferSource();source.buffer=cache.get(file);source.connect(context.destination);
         await new Promise(resolve=>{
           source.onended=resolve;source.start(0,start/1000,duration/1000);
@@ -482,7 +483,7 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
   }
   if(mode==='explore'){
     try{
-      const module=await import('./explore-maths.js?v=3');
+      const [module,exam]=await Promise.all([import('./explore-maths.js?v=3'),import('./exam-explore.js?v=1')]);
       const play=(host,tracks,files,activate,reset)=>playing?.host===host?silence():
         speak(null,host,0,false,tracks,files,activate,reset);
       const explain=(q,host)=>{
@@ -491,6 +492,9 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
         bindSteps(q,host);
       };
       module.mount({topic,title,panel,models,esc,picture,listenButton,play,explain,learn:url(topic,'learn')});
+      const course=oc?'oc':naplan?'n'+year:'sel';
+      const stopHost=host=>{if(playing?.host===host)silence();};
+      exam.enhance({panel,course,topic,models,voice,esc,picture,listenButton,teaching,bindSteps,play,stopHost});
     }catch(error){
       console.error(error);
       panel.innerHTML='Explore could not load. <a href="">Reload this page</a>';
