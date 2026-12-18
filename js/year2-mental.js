@@ -5,6 +5,7 @@
   const year=params.get('year');
   const upper=!!window.MathsGuide;
   const guide=upper?window.MathsGuide?.(year,lesson,params.get('op')):null;
+  const canExplore=year==='6' && !!guide;
   const arithmetic=!upper && lesson===1;
   const subtract=arithmetic && params.get('op')==='subtract';
   const groups=upper?guide?.groups:arithmetic?window.MentalMaths:window.OrchardData?.[lesson];
@@ -32,6 +33,7 @@
     <div class="yp-top">
       <div></div>
       <div class="yp-modes" role="group" aria-label="Activity">
+        ${canExplore?'<button data-mode="explore">Explore</button>':''}
         <button data-mode="learn">Learn</button>
         <button data-mode="practice">Practice</button>
         <button data-mode="test">Test</button>
@@ -116,6 +118,8 @@
     unit.index.practice=question-1;
   }
   let mode=['practice','test'].includes(params.get('mode'))?params.get('mode'):'learn';
+  if(canExplore && (params.get('mode')==='explore' ||
+    (!params.has('mode') && !params.has('example') && !params.has('question'))))mode='explore';
   const starter=params.get('mode')==='check'?
     coursePlayer?.startingCheck():null;
   if(starter)mode='check';
@@ -130,8 +134,8 @@
   function loadClip(id){
     const bank=id.audioKey!==undefined?clipBank(id.audioKey):id.shared!==undefined?window.MentalVoice:voice;
     const index=id.audioKey!==undefined?bank.ids[id.audioKey]:id.shared??id;
-    const [file,start,length]=bank.tracks[index];
-    const src=(upper&&bank!==window.MentalVoice?'assets/guide-voice/':'assets/year2-voice/')+bank.files[file];
+    const [file,start,length]=id.external||bank.tracks[index];
+    const src=id.external?'assets/guide-voice/'+file:(upper&&bank!==window.MentalVoice?'assets/guide-voice/':'assets/year2-voice/')+bank.files[file];
     if(!cache.has(src)){
       if(cache.size>=12)cache.delete(cache.keys().next().value);
       cache.set(src,fetch(src)
@@ -150,8 +154,11 @@
     toggle.setAttribute('aria-pressed',String(on));
     toggle.textContent=on?'Hide words':'Show words';
   }
+  let resetExplore;
   function stop(){
     version++;
+    resetExplore?.();
+    resetExplore=null;
     finishStep?.();
     finishStep=null;
     if(source){source.stop();source=null;}
@@ -159,9 +166,10 @@
     listen.setAttribute('aria-label','Listen to Masrur');
     section.querySelectorAll('.speaking').forEach(el=>el.classList.remove('speaking'));
   }
-  async function play(ids){
+  async function play(ids,reading){
     if(!voice){label.textContent='Reload this page to hear Masrur.';return;}
     stop();
+    resetExplore=reading?.start();
     const token=version;
     label.textContent='';
     listen.querySelector('span').textContent='Stop';
@@ -193,6 +201,7 @@
           rows.reveal(count,step,id.stage?id:null);
           if(id.stage)finishStep=()=>rows.reveal(count,step);
         }
+        reading?.activate(i);
         row?.classList.add('speaking');
         source=context.createBufferSource();
         source.buffer=buffer;
@@ -500,6 +509,11 @@
       location.assign(currentUrl.href+'&mode='+to);
       return;
     }
+    if(canExplore && mode!==to){
+      const url=new URL(currentUrl);
+      url.searchParams.set('mode',to);
+      history.replaceState(history.state,'',url);
+    }
     mode=to;
     if(index!==undefined){
       if(mode==='test')at=index;
@@ -741,6 +755,25 @@
       });
     }
   }
+  // Load the topic sheet only when requested. A detached sheet must never
+  // replace a lesson if the student changes tabs during the download.
+  let checkQuestion;
+  async function explore(){
+    const panel=document.createElement('div');
+    panel.className='mr';
+    panel.textContent='Loading Explore…';
+    main.append(panel);
+    try{
+      const {show}=await import('./year6-explore.js?v=1');
+      if(!panel.isConnected)return;
+      show({panel,title,topic:guide.route,voice,learn:currentUrl.href+'&mode=learn',play,stop,
+        question:key=>checkQuestion??=record(guide.explore(key)),
+        onLearn:()=>move('learn')});
+    }catch(error){
+      console.error(error);
+      panel.textContent='Explore could not load. Select Explore to retry or open Learn.';
+    }
+  }
   function render(speak=true){
     stop();
     main.replaceChildren();
@@ -753,7 +786,9 @@
       b.disabled=running&&b.dataset.mode!=='test';
     }
     if(starter&&mode!=='check')find('.mm-topic').textContent=title;
-    if(mode==='check')checkStart();
+    if(canExplore)section.classList.toggle('exploring',mode==='explore');
+    if(mode==='explore')explore();
+    else if(mode==='check')checkStart();
     else if(mode==='learn')learn(unit);
     else if(mode==='practice')practice(unit);
     else assess();

@@ -531,7 +531,24 @@
       last=items.map(signature);
       return items;
     }
-    return {title:current.topic[0],next:nav[(position+1)%nav.length],groups,test};
+    const guide={title:current.topic[0],next:nav[(position+1)%nav.length],groups,test};
+    if(y===6){
+      guide.route=current.op||String(current.i);
+      // A single independent check, without starting a test or advancing its seed.
+      guide.explore=key=>{
+        const g=current.methods.indexOf(key);
+        if(g<0)throw Error('Unknown Explore method '+key);
+        const rng=generator(97031+position*919+g);
+        let q;
+        for(let n=0;n<64;n++){
+          q=build(y,key,g,rng,null);
+          if(!seen.has(signature(q)))break;
+        }
+        taught.push(signature(q));
+        return q;
+      };
+    }
+    return guide;
   };
 })();
 

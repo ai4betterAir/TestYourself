@@ -101,8 +101,9 @@ function renderSubjectHomepage({year, topics, hrefFor, subject, route}) {
     </nav>`;
   const orchard = (subject==='maths') || books;
   if (orchard) document.body.classList.add('orchard-home');
+  const explore = subject==='maths' && year==='6';
   const cards = topics.map(([title, description], index) => {
-    const href = hrefFor(title, index)+(subject==='science'?'&v=studio1':'');
+    const href = hrefFor(title, index)+(explore?'&mode=explore':subject==='science'?'&v=studio1':'');
     const isReading = subject === 'english' && title === 'Reading';
     const artworkIndex = route?route[index].i:subject === 'english' || (orchard && !books && index > 1) ? index - 1 : index;
     const artworkSrc = subject==='science'&&index===6 ? 'assets/space/topic.svg' : isReading
@@ -166,12 +167,16 @@ function renderSubjectHomepage({year, topics, hrefFor, subject, route}) {
     const extras=subject==='science'?actions.querySelector('a'):null;
     actions.replaceChildren();
     const modes=['Learn','Practice','Test'];
+    if(explore){
+      modes.unshift('Explore');
+      heading.textContent='Choose a topic to explore';
+    }
     const links=[...main.querySelectorAll('a.maths-topic')];
     for(const mode of modes){
       const button=document.createElement('button');
       button.className='maths-button';
       button.textContent=mode;
-      button.setAttribute('aria-pressed',String(mode==='Learn'));
+      button.setAttribute('aria-pressed',String(mode===modes[0]));
       button.onclick=()=>{
         for(const option of actions.querySelectorAll('button'))option.setAttribute('aria-pressed',String(option===button));
         links.forEach((link,i)=>link.href=hrefFor(topics[i][0],i)+(subject==='science'?'&v=studio1':'')+'&mode='+mode.toLowerCase());
@@ -193,7 +198,7 @@ function renderSubjectHomepage({year, topics, hrefFor, subject, route}) {
     note.className='sg-course-note';
     note.textContent=subject==='science'
       ? '10 animated examples per topic  ·  20 practice questions  ·  Repeat the test any time'
-      : '10 worked examples  ·  20 practice questions  ·  Take a new test any time';
+      : (explore?'Interactive figures  ·  ':'')+'10 worked examples  ·  20 practice questions  ·  Take a new test any time';
     main.querySelector('.maths-library h2').after(note);
     if(subject==='maths'&&year==='K'&&/^#unit-[0-5]$/.test(location.hash)){
       location.replace(window.KMaths.url([1,23,29,35,40,43][Number(location.hash.at(-1))]));

@@ -1,0 +1,40 @@
+/* Keep the Year 6 topic sheet inside the existing activity and toolbar. */
+.exploring .mm-tools,.exploring .mm-status{display:none}
+.mental.exploring .yp-book{background:#fff;border-radius:26px;padding:0}
+.mental.exploring .yp-scene{background:white;box-shadow:none;border:1px solid #c4d9e4;border-radius:inherit;padding:clamp(14px,2.5vw,32px)}
+.exploring .mm-main{text-align:left}
+.exploring .mr{min-width:0;font:650 17px/1.45 Nunito,Arial,sans-serif}
+.exploring .mr-icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.exploring .xp button{gap:7px;min-width:0;white-space:normal;overflow-wrap:anywhere}
+.exploring .xp .mr-listen{background:#ddf6ef;color:#005749;border:1px solid #b7e4d8}
+.exploring .xp .mr-listen[data-playing]{background:#ffedb6;color:#783b07;border-color:#ffbe5e}
+.exploring .xp .navy{color:white;background:#124573;text-decoration:none}
+.exploring .xp :is(button,a,summary):focus-visible{outline:3px solid #b65c08;outline-offset:2px}
+.exploring .xp .six-question{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.exploring .xp ol{list-style:none;counter-reset:step;padding:0;display:grid;gap:9px}
+.exploring .xp li{display:grid;align-items:center;grid-template-columns:auto minmax(0,1fr) minmax(0,1.4fr);gap:12px;padding:14px;background:#dbedff;border-radius:12px}
+.exploring .xp li:before{counter-increment:step;content:counter(step);display:grid;place-items:center;background:white;border-radius:50%;width:32px;height:32px;font-weight:900}
+.exploring .xp li:nth-child(2){background:#ffedb9}
+.exploring .xp li:nth-child(3){background:#d3f6e5}
+.exploring .xp li b{font-weight:900;overflow-wrap:anywhere}
+.exploring .xp .mg-tiles{justify-content:start;margin-block:12px}
+.exploring .xp .mg-tiles span{font-size:20px}
+@media(max-width:670px){
+  .exploring .xp li{grid-template-columns:auto minmax(0,1fr);gap:6px 10px}
+  .exploring .xp li:before{grid-row:span 2}
+  .exploring .xp article{padding-inline:0}
+  .exploring .mr .xp .xp-actions button{font-size:14px;padding-inline:8px}
+  .exploring .mr .xp .choices button{min-width:0}
+  .exploring .mr .xp .xp-formula{min-height:0}
+  .exploring .xp .xp-diagram{min-height:0}
+  #lesson .as-view-switch:has([data-mode="explore"]){width:100%;gap:2px;padding:4px}
+  #lesson .as-view-switch:has([data-mode="explore"]) button{flex:1 1 auto;padding-inline:3px;font-size:clamp(13px,3.7vw,15px)}
+}
+@media(prefers-reduced-motion:reduce){
+  .exploring .xp *{animation:none!important}
+}
+@media print{
+  body:has(.exploring){print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  #lesson .exploring :is(.as-lesson-tools,.yp-links,.yp-top),body:has(.exploring) footer{display:none!important}
+  #lesson:has(.exploring) :is(.yp-host,.yp-lesson,.yp-book,.yp-scene,.mm-main){display:block;background:white;box-shadow:none;border:none;padding:0;margin:0;max-width:none;overflow:visible;container-type:normal}
+}
