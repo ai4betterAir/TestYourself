@@ -114,7 +114,10 @@ export async function checkWritingStudio(localContext, base, year) {
     if (year===4) {
       await page.goto(base+'/subject.html?year=4&subject=english');
       await page.getByRole('link',{name:'Writing challenges',exact:true}).click();
+      // The studio selects deep links on DOMContentLoaded, after the writing banks load.
+      await page.waitForLoadState('load');
       assert.equal(await picker.inputValue(),'50');
+      assert.equal(await page.textContent('#writingTitle'),'The drawing that escaped');
       assert.match(await page.textContent('#writingSources summary'),/A seat by the window/);
     }
     await page.goto(url + '&activity=999');
