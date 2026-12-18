@@ -53,6 +53,8 @@
       skill: 'Grammar', question: question[0], choices: question[1], answer: question[1][question[2]]
     })));
     const spelling = (DATA.spelling[year] || []).flatMap(lesson => lesson.words.map(word => {
+      const authored=lesson.exercises?.find(q=>q.answer===word);
+      if(authored)return {skill:'Spelling',question:authored.text+' · '+authored.ask,choices:authored.options,answer:word};
       const choices = spellingVariants(word);
       return {skill: 'Spelling', question: 'Which spelling is correct?', choices, answer: word};
     }));

@@ -46,7 +46,7 @@ const english={
  '6':[['Sentence control','Use varied and sophisticated sentence structures.'],['Grammar','Apply accurate tense, agreement and cohesion.'],['Spelling & morphology','Use roots and word families strategically.'],['Punctuation','Control punctuation for meaning and effect.'],['Writing','Plan and craft extended texts for audience and purpose.'],['Editing','Revise for precision, flow and impact.']]
 };
 if (subject === 'english') {
-  const englishTopics = [['Reading', 'Explore stories, fluency and comprehension.'], ...english[year]];
+  const englishTopics = [['Reading', 'Explore stories, fluency and comprehension.'], ...(year==='4' && window.English4Topics || english[year])];
   renderSubjectHomepage({year, topics: englishTopics, hrefFor, subject});
   return;
 }
