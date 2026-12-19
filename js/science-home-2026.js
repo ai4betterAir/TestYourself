@@ -5,6 +5,8 @@ const bank=window.SKILLUP_SCIENCE||{},V=window.SKILLUP_SCIENCE_VISUALS;
 const params=new URLSearchParams(location.search);
 let year=params.get('year')||params.get('grade')||'1';
 if(!bank[year])year='1';
+const photos=window.ScienceYear4?.enable(year);
+photos?.banner();
 const label=year==='K'?'Kindy':'Year '+year;
 document.body.dataset.year=year;
 $('yearSelect').value=year;
@@ -27,7 +29,7 @@ function card(topic,i){
  const a=document.createElement('a');
  a.className='science-topic-card';
  a.href='science-practice.html?year='+encodeURIComponent(year)+(topic==='mixed'?'':'&topic='+encodeURIComponent(topic));
- const figure=document.createElement('div');figure.className='topic-card-visual';figure.innerHTML=V?.thumbnail(topic)||'';
+ const figure=document.createElement('div');figure.className='topic-card-visual';figure.innerHTML=photos?photos.image(photos.topicKey(topic),true,true):V?.thumbnail(topic)||'';
  const info=document.createElement('div');info.className='topic-card-info';
  const tag=document.createElement('span');tag.className='topic-card-tag';tag.textContent=topic==='mixed'?'ALL SCIENCE':'TOPIC '+String(i).padStart(2,'0');
  const h=document.createElement('h3');h.textContent=topic==='mixed'?'Mix everything together':topic;

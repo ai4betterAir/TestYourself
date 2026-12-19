@@ -7,6 +7,8 @@ const visuals=window.SKILLUP_SCIENCE_VISUALS;
 const $=id=>document.getElementById(id);
 let year=params.get('year')||params.get('grade')||localStorage.getItem('skillupYear')||'1';
 if(!core[year])year='1';
+const photos=window.ScienceYear4?.enable(year);
+photos?.banner();
 const label=year==='K'?'Kindy':'Year '+year;
 const all=[...core[year],...(visuals?.enrich(year)||[])];
 const topics=[...new Set(all.map(q=>q.topic))];
@@ -38,9 +40,9 @@ function saveProgress(){
 function showFigure(figureId,imgId,q){
  const fig=$(figureId),img=$(imgId);
  if(!fig||!img)return;
- const item=q?visuals?.illustrate(q):null;
+ const item=q?(photos?.question(q)||visuals?.illustrate(q)):null;
  if(!item){fig.hidden=true;img.removeAttribute('src');img.alt='';return}
- img.src='data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(item.svg);
+ img.src=item.src||'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(item.svg);
  img.alt=item.alt;
  fig.hidden=false;
 }
@@ -66,7 +68,7 @@ function setTopic(t){
  topic=t;
  $('activeTopicLabel').textContent=t==='mixed'?'All science topics':t;
  $('topicDescription').textContent=t==='mixed'?'Discover life, materials, Earth, energy and scientific thinking.':(visuals?.description(t)||'Explore this science topic.');
- $('notebookArt').innerHTML=visuals?.thumbnail(t)||'';
+ $('notebookArt').innerHTML=photos?photos.image(photos.topicKey(t),false,true):visuals?.thumbnail(t)||'';
  const n=t==='mixed'?all.length:all.filter(q=>q.topic===t).length;
  $('topicCount').textContent=n+' original questions available';
  document.querySelectorAll('.topic-pill').forEach(b=>{
@@ -229,11 +231,11 @@ function finishTest(){
   report.append(you,document.createTextNode((testAnswers[i]||'Not answered')+'  ·  '),correct,document.createTextNode(q.answer));
   const explanation=document.createElement('p');explanation.textContent=q.explanation;
   details.append(summary,report);
-  const artwork=visuals?.illustrate(q);
+  const artwork=photos?.question(q)||visuals?.illustrate(q);
   if(artwork){
    const figure=document.createElement('figure');figure.className='review-figure';
    const image=document.createElement('img');image.alt=artwork.alt;image.loading='lazy';
-   image.src='data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(artwork.svg);
+   image.src=artwork.src||'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(artwork.svg);
    figure.appendChild(image);details.appendChild(figure);
   }
   spaceHelp(explanation,q);details.appendChild(explanation);list.appendChild(details);
@@ -248,7 +250,7 @@ function boot(){
  $('heroTitle').replaceChildren(document.createTextNode(label+' '),(()=>{
   const span=document.createElement('span');span.textContent='Science Studio';return span;
  })());
- $('heroCopy').textContent='Explore the natural world through original diagrams, observations and science questions created for '+label+'.';
+ $('heroCopy').textContent=photos?'Choose a topic and practise with illustrated questions, or try a timed test.':'Explore the natural world through original diagrams, observations and science questions created for '+label+'.';
  $('learningBack').href='learn.html?year='+encodeURIComponent(year);
  $('hubBack').href='learn.html?year='+encodeURIComponent(year);
  document.title=label+' Science Studio | Acorn & Shine';

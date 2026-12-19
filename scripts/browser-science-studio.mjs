@@ -23,9 +23,11 @@ try{
   assert.equal(await page.locator('.topic-pill.active').getAttribute('data-topic'),topic);
   assert.ok((await page.title()).includes('Science Studio'));
   const img=page.locator('#questionImage');
+  await img.evaluate(x=>x.decode());
   const visual=await img.evaluate(x=>({ready:x.complete&&x.naturalWidth>0,src:x.getAttribute('src'),alt:x.alt,width:x.getBoundingClientRect().width,viewport:document.documentElement.clientWidth}));
   assert.ok(visual.ready,'Original diagram not displayed '+year+'/'+topic);
-  assert.ok(visual.src.startsWith('data:image/svg+xml;charset=UTF-8,'));
+  if(year==='4')assert.match(visual.src,/^assets\/science-y4\/[a-z]+\.webp$/);
+  else assert.ok(visual.src.startsWith('data:image/svg+xml;charset=UTF-8,'));
   assert.ok(visual.alt.length>38,'Image must have alternative description');
   assert.ok(visual.width<=visual.viewport+1,'Mobile diagram overflow');
   const expected=await page.evaluate(()=>window.SKILLUP_SCIENCE_STUDIO.getState());

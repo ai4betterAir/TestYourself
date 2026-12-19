@@ -26,7 +26,7 @@ const sources=[
 function resource(u){return sources[Number(u.topic.slice(2))-1]}
 function figure(u,i,open,html){
  const answer=u.results[u.order[i]];
- return '<div class="sd-case"><img class="sd-banner" alt="" src="'+window.SciencePicture(u.topic)+'">'+
+ return '<div class="sd-case">'+(document.body.classList.contains('s4')?'':'<img class="sd-banner" alt="" src="'+window.SciencePicture(u.topic)+'">')+
  '<svg class="sc-model hz-figure" viewBox="0 0 360 44" aria-hidden="true">'+u.conditions.map((s,j)=>'<rect x="'+(j*120+3)+'" y="5" width="114" height="34" rx="12" fill="'+(i===j?'#006a64':'#d6ebec')+'"/><text x="'+(60+j*120)+'" y="28" text-anchor="middle" font-size="18" fill="'+(i===j?'white':'#174067')+'">'+String.fromCharCode(65+j)+'</text>').join('')+'</svg>'+
  '<strong>'+html(u.conditions[i])+'</strong> → '+(open?html(answer):'?')+'</div>';
 }
@@ -65,6 +65,7 @@ const contests={
 function open(ctx){
  const {main,year,course,hub,label,params,link,html,shuffle,words,pairFor,save,get}=ctx;
  const grade=Number(year)||0;
+ const photos=window.ScienceYear4?.enable(year);
  const labs=window.ScienceExperiments.labs;
  const pages={labs:'Experiments',field:'Field notebook',dictionary:'Science words',review:'Revision',exam:'Year exam'};
  if(grade>=4)pages.challenge='Olympiad challenges';
@@ -80,11 +81,15 @@ function open(ctx){
  const source=n=>'<a class="sc-link" target="_blank" rel="noopener" href="'+sources[n][1]+'">'+sources[n][0]+' ↗</a>';
  if(page==='labs'){
   const i=Number(params.get('ex'))-1;
-  if(labs[i]&&labs[i][0]<=grade)return window.ScienceExperiments.render(i,area,year,link,hub,html);
-  area.innerHTML='<h2>What will change?</h2><p>Choose an experiment, change one setting and predict the result. Compare your trials on a graph.</p><div class="sd-shelf">'+labs.map(([min,name,topic],j)=>grade<min?'':'<a href="'+html(url('labs')+'&ex='+(j+1))+'"><img alt="" src="'+window.SciencePicture(topic)+'"><small>EX-'+String(j+1).padStart(2,'0')+'</small><h3>'+name+' →</h3></a>').join('')+'</div>';
+  if(labs[i]&&labs[i][0]<=grade){
+    window.ScienceExperiments.render(i,area,year,link,hub,html);
+    if(photos)area.insertAdjacentHTML('afterbegin',photos.view(photos.labKeys[i]));
+    return;
+  }
+  area.innerHTML='<h2>What will change?</h2><p>Choose an experiment, change one setting and predict the result. Compare your trials on a graph.</p><div class="sd-shelf">'+labs.map(([min,name,topic],j)=>grade<min?'':'<a href="'+html(url('labs')+'&ex='+(j+1))+'">'+(photos?photos.image(photos.labKeys[j],true,true):'<img alt="" src="'+window.SciencePicture(topic)+'">')+'<small>EX-'+String(j+1).padStart(2,'0')+'</small><h3>'+name+' →</h3></a>').join('')+'</div>';
  }else if(page==='dictionary'){
   const sorted=course.units.map((u,i)=>[u,i]).sort(([a],[b])=>a.word.localeCompare(b.word));
-  area.innerHTML='<label>Find a word <input id="sd-search" type="search" placeholder="Type a term"></label><p>Say the parts in capitals a little more strongly.</p>'+sorted.map(([u,i])=>details(u.word+' · '+(u.sound||sounds[year].split('|')[i]),'<p>'+html(u.meaning)+'</p>'+link(hub+'&unit='+(i+1),u.title))).join('')+'<p hidden>No matching terms.</p>';
+  area.innerHTML='<label>Find a word <input id="sd-search" type="search" placeholder="Type a term"></label><p>Say the parts in capitals a little more strongly.</p>'+sorted.map(([u,i])=>details(u.word+' · '+(u.sound||sounds[year].split('|')[i]),(photos?photos.image(photos.unitKey(i+1),true):'')+'<p>'+html(u.meaning)+'</p>'+link(hub+'&unit='+(i+1),u.title))).join('')+'<p hidden>No matching terms.</p>';
   area.querySelector('input').oninput=e=>{
    const term=e.target.value.toLowerCase().trim();
    let found=0;
@@ -93,25 +98,25 @@ function open(ctx){
   };
  }else if(page==='field'){
   const [name,method,prompt,guide]=practicals[grade];
-  area.innerHTML='<small>WORK WITH AN ADULT · DO NOT TASTE EXPERIMENT MATERIALS</small><h2>'+name+'</h2><p>'+method+'</p><h3>'+prompt+'</h3>'+details('Plan a fair test',guide)+
+  area.innerHTML=(photos?photos.view('runoff'):'')+'<small>WORK WITH AN ADULT · DO NOT TASTE EXPERIMENT MATERIALS</small><h2>'+name+'</h2><p>'+method+'</p><h3>'+prompt+'</h3>'+details('Plan a fair test',guide)+
   '<label for="sd-note">My prediction, observations and conclusion</label><textarea id="sd-note" rows="4" maxlength="1500"></textarea><button id="sd-save">Save on this device</button> <span role="status"></span><h2>Australian case studies</h2><p>Use the invented examples below to investigate real Australian science projects.</p>'+
-  studies.filter(s=>s[0]<=grade).map(([,title,n,q,a])=>'<h3>'+title+'</h3><p>'+q+'</p>'+details('Discuss the evidence',a)+source(n)).join('');
+  studies.filter(s=>s[0]<=grade).map(([,title,n,q,a])=>'<h3>'+title+'</h3>'+(photos?photos.view(photos.unitKey(n+15)):'')+'<p>'+q+'</p>'+details('Discuss the evidence',a)+source(n)).join('');
   const note=area.querySelector('textarea');
   note.value=get('field')||'';
   area.querySelector('#sd-save').onclick=()=>area.querySelector('[role="status"]').textContent=save('field',note.value)?'Saved here.':'Storage unavailable.';
  }else if(page==='challenge'){
-  area.innerHTML='<small>EXTENSION · ORIGINAL PROBLEMS</small><h2>Can you justify your answer?</h2>'+contests[year].map(([name,q,a,why],i)=>'<h3>'+(i+1)+' · '+name+'</h3><p>'+q+'</p><label>Your reasoning<textarea rows="2" maxlength="800"></textarea></label>'+details('Check your reasoning','<b>'+a+'</b> · '+why)).join('');
+  area.innerHTML='<small>EXTENSION · ORIGINAL PROBLEMS</small><h2>Can you justify your answer?</h2>'+contests[year].map(([name,q,a,why],i)=>'<h3>'+(i+1)+' · '+name+'</h3>'+(photos?photos.view(['station','torch','corridor'][i]):'')+'<p>'+q+'</p><label>Your reasoning<textarea rows="2" maxlength="800"></textarea></label>'+details('Check your reasoning','<b>'+a+'</b> · '+why)).join('');
  }else{
   const exam=page==='exam';
   function start(){
-   area.innerHTML='<h2>'+course.units.length+' questions · one per unit</h2><p>'+(exam?'Answer all questions, then submit to review your work. Stay on this page until you finish.':'Choose a level and see feedback as you work.')+'</p>'+
+   area.innerHTML=(photos?photos.view('microscope'):'')+'<h2>'+course.units.length+' questions · one per unit</h2><p>'+(exam?'Answer all questions, then submit to review your work. Stay on this page until you finish.':'Choose a level and see feedback as you work.')+'</p>'+
     (exam?'<button class="primary" data-level="3">Start year exam</button>':'<div class="sc-row">'+['Easy · predict','Medium · work backwards','Hard · explain','Challenge · check claims'].map((s,i)=>'<button data-level="'+i+'">'+s+'</button>').join('')+'</div>')+
     (exam&&get('year-best-'+course.units.length)!==null?'<p>Best on this device · '+html(get('year-best-'+course.units.length))+'/'+course.units.length+'</p>':'');
    area.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>run(Number(b.dataset.level)));
   }
   function run(level){
    const qs=shuffle(course.units.map((u,j)=>{
-    const p=pairFor(shuffle(u.keys)[0]),i=Math.random()<.5?2:4,k=6-i;
+    const ref=shuffle(u.keys)[0],p=pairFor(ref),i=Math.random()<.5?2:4,k=6-i;
     const kind=exam?j%4:level,truth=Math.random()<.5;
     const [q,correct,wrong]=[
      [words(p[i])+' Which result fits?',words(p[i+1]),words(p[k+1])],
@@ -119,12 +124,12 @@ function open(ctx){
      [words(p[i])+' '+words(p[i+1])+' Why?',words(p[6]),words(p[7])],
      [words(p[i])+' '+words(p[truth?i+1:k+1])+' Do these match?',truth?'Yes':'No',truth?'No':'Yes']
     ][kind];
-    return {q,correct,options:shuffle([correct,wrong]),explain:words(p[i])+' → '+words(p[i+1])+' '+words(p[6]),j};
+    return {q,ref,correct,options:shuffle([correct,wrong]),explain:words(p[i])+' → '+words(p[i+1])+' '+words(p[6]),j};
    }));
    let at=0;
    function show(){
     const r=qs[at],feedback=!exam&&r.pick!==undefined;
-    area.innerHTML='<small>QUESTION '+(at+1)+' OF '+qs.length+'</small><h2>'+html(r.q)+'</h2><div class="sc-options">'+r.options.map((s,i)=>'<button data-pick="'+i+'" aria-pressed="'+(r.pick===s)+'" '+(feedback?'disabled':'')+'>'+html(s)+'</button>').join('')+'</div>'+
+    area.innerHTML=(photos?photos.lesson(r.j+1,r.ref):'')+'<small>QUESTION '+(at+1)+' OF '+qs.length+'</small><h2>'+html(r.q)+'</h2><div class="sc-options">'+r.options.map((s,i)=>'<button data-pick="'+i+'" aria-pressed="'+(r.pick===s)+'" '+(feedback?'disabled':'')+'>'+html(s)+'</button>').join('')+'</div>'+
      (feedback?'<p class="sc-result">'+(r.pick===r.correct?'Correct. ':'Look again. ')+html(r.explain)+'</p>':'')+
      '<div class="sc-row"><button id="sd-back" '+(!at?'disabled':'')+'>Back</button><button id="sd-next" class="primary" '+(r.pick===undefined?'disabled':'')+'>'+(at===qs.length-1?(exam?'Submit exam':'Finish revision'):'Next')+'</button></div>';
     area.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{r.pick=r.options[Number(b.dataset.pick)];show();area.querySelector('[data-pick="'+b.dataset.pick+'"]').focus()});

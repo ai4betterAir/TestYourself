@@ -4,6 +4,7 @@
 const $=q=>document.querySelector(q);
 const params=new URLSearchParams(location.search);
 const year=document.body.dataset.year;
+const photos=window.ScienceYear4?.enable(year);
 const course=window.SciencePath[year];
 if(!course)return;
 const senior=Number(year)>=3, label=year==='K'?'Kindergarten':'Year '+year;
@@ -51,9 +52,9 @@ if(!unit){
     '<div class="sc-grid">'+course.units.map((u,i)=>{
       const best=get((i+1)+'.best');
       const section=u.discovery&&!course.units[i-1]?.discovery?'</div><h2 id="discovery">More science to discover</h2><div class="sc-grid">':u.topic&&!course.units[i-1]?.topic?'</div><h2 id="hazards">Natural hazards, climate and air</h2><div class="sc-grid">':'';
-      const image=u.discovery?'<img class="hz-cover" src="'+window.SciencePicture(u.topic)+'" alt="">':u.topic?'<img class="hz-cover" src="assets/science-hazards/'+u.topic+'.svg" alt="">':'';
+      const image=photos?photos.image(photos.unitKey(i+1),i>5,true):u.discovery?'<img class="hz-cover" src="'+window.SciencePicture(u.topic)+'" alt="">':u.topic?'<img class="hz-cover" src="assets/science-hazards/'+u.topic+'.svg" alt="">':'';
       return section+'<a href="'+html(dest(i+1))+'">'+image+'<small>'+(u.discovery?'DISCOVERY':u.topic?'EARTH SCIENCE':'TERM '+(1+(i>>1)))+' · UNIT '+(i+1)+'</small><h3>'+html(u.title)+'</h3><span>'+html(u.mission)+'</span><b>'+(best===null?'Start '+(u.topic?'explore':first)+' →':'Best test '+html(best)+'/20 →')+'</b></a>';
-    }).join('')+'</div><section id="project" class="sc-card"><small>YEAR PROJECT</small><h2>'+html(course.project)+'</h2><p>'+html(projectData[year])+'</p>'+
+    }).join('')+'</div><section id="project" class="sc-card">'+(photos?photos.view('runoff'):'')+'<small>YEAR PROJECT</small><h2>'+html(course.project)+'</h2><p>'+html(projectData[year])+'</p>'+
     '<label for="sc-journal">'+(senior?'My decision, evidence and what I would check next':'My idea and what I noticed')+'</label><textarea rows="4" id="sc-journal" maxlength="2500"></textarea>'+
     '<div class="sc-row">'+button('save','Save on this device','primary')+button('print','Print project')+'<span role="status" id="sc-saved"></span></div><p class="sc-paper"></p></section></section>');
   const box=$('#sc-journal');
@@ -184,9 +185,9 @@ function revise(){
   const q=extra[revision],box=$('#sc-revision');
   if(!q||!box)return;
   if(response===null)order=shuffle(q.options);
-  const image=window.SKILLUP_SCIENCE_VISUALS.illustrate(q);
+  const image=photos?.question(q)||window.SKILLUP_SCIENCE_VISUALS.illustrate(q);
   box.innerHTML='<small>QUESTION '+(revision+1)+' OF '+extra.length+'</small><p>'+html(q.text)+'</p>'+
-    (image?'<img alt="'+html(image.alt.replace('GoThriveUp','Acorn & Shine'))+'" src="data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(image.svg)+'">':'')+
+    (image?'<img alt="'+html(image.alt.replace('GoThriveUp','Acorn & Shine'))+'" src="'+(image.src||'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(image.svg))+'">':'')+
     '<div class="sc-options">'+order.map((s,i)=>button('option-'+i,s,response!==null&&q.answer===s?'sc-right':'',choose(response,i)+(response===null?'':' disabled'))).join('')+'</div>'+
     (response===null?'':'<p class="sc-result" role="status">'+(order[response]===q.answer?'Correct. ':'Check again. ')+html(q.explanation)+'</p>'+
       button('another',revision+1===extra.length?'Try again':'Next revision →'));
@@ -299,7 +300,7 @@ function investigate(speak=true){
   const result=observation(condition);
   const slider=key==='3-5'||key==='6-5'?'<label class="sc-slide">Position <input aria-label="Position" id="sc-position" type="range" min="0" max="2" value="'+condition+'"></label>':'';
   show('<div class="sc-row"><small>'+(senior||unit.topic?'EXPLORE · UNIT '+number:'LEARN · MAKE A PREDICTION')+'</small>'+button('examples','10 examples →')+'</div>'+
-   '<h2>'+(senior?'Think first':'What do you think?')+'</h2><p>'+html(unit.mission)+'</p>'+
+   (photos?photos.lesson(number):'')+'<h2>'+(senior?'Think first':'What do you think?')+'</h2><p>'+html(unit.mission)+'</p>'+
    voice([checked?10:9,unit.mission])+'<div class="sc-lab"><small>Choose a setting · '+record.size+' of 3 checked</small><div class="sc-row sc-cases">'+settings+'</div>'+slider+model()+'</div>'+
    '<h3>'+html(unit.conditions[condition])+'</h3><div class="sc-options">'+unit.results.map((s,i)=>button('idea-'+i,s,'',choose(idea,i)+(checked?' disabled':''))).join('')+'</div>'+
    (!checked?button('check',senior?'Check my idea':'Try it','primary',idea===null?'disabled':''):
@@ -316,7 +317,7 @@ function learn(speak=true){
   const ex=examples[example],p=ex.p,ids=ex.steps,choices=workedOptions=shuffle([p[3],p[5]]);
   const reading=shown?[...ids]:[ids[0],0,...choices];
   show('<div class="sc-row"><small>LEARN · EXAMPLE '+(example+1)+' OF 10</small>'+(!senior&&!unit.topic?button('lab','Back to prediction'):'')+'</div>'+
-    '<h2>'+html(p[1])+'</h2>'+voice(unit.discovery&&!shown?[ids[0],...choices]:reading)+
+    (photos?photos.lesson(number,unit.keys[Math.floor(example/2)]):'')+'<h2>'+html(p[1])+'</h2>'+voice(unit.discovery&&!shown?[ids[0],...choices]:reading)+
     (shown?diagram(ex)+steps(ids)+'<p class="sc-result"><strong>'+(guess===ids[1]?'That matches. ':guess===null?'Notice the result. ':'Look again. ')+'</strong>'+(guess===ids[1]?'Compare the other setting.':'Compare the two settings or replay the example.')+'</p>'+
       '<details class="sc-word"><summary>Common mix-up</summary>It would be a mistake to say “'+html(words(p[7]))+'”<br>'+html(words(p[6]))+'</details>':
      '<p>'+line(ids[0])+'</p><h3>'+(unit.discovery?'Which answer fits?':unit.topic?'Which result fits?':'What happens next?')+'</h3><div class="sc-options">'+choices.map((s,i)=>button('guess-'+i,words(s))).join('')+'</div>')+
@@ -371,7 +372,7 @@ function quiz(speak=true){
   const batch=!senior&&!testing?' · SET '+(1+Math.floor(at/5))+' OF 4':'';
   show('<small>'+(submitted?'REVIEW':testing?'TEST':'PRACTICE')+batch+' · '+(at+1)+' OF 20</small>'+
     '<progress aria-label="Answered" value="'+(20-remaining)+'" max="20"></progress>'+
-    '<h2>'+q.cue.map(line).join(' ')+'</h2>'+voice(ids)+
+    (photos?photos.lesson(number,unit.keys[pairs.indexOf(q.ex.p)]):'')+'<h2>'+q.cue.map(line).join(' ')+'</h2>'+voice(ids)+
     '<div class="sc-options">'+q.choices.map((s,i)=>button('answer-'+i,words(s),review&&s===q.correct?'sc-right':'',choose(q.pick,s)+(review?' disabled':''))).join('')+'</div>'+
     (review?'<div class="sc-result" role="status"><b>'+(q.pick===q.correct?'Correct. ':'Check the evidence. ')+'</b>'+html(words(q.correct))+'</div>'+diagram(q.ex)+steps(q.ex.steps):
       testing?'<p>'+remaining+' unanswered · You can change your answers until you submit.</p>':'<p>Choose an answer to see the explanation.</p>')+

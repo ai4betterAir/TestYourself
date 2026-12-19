@@ -25,8 +25,9 @@ try{
      const link=await page.locator('.science-topic-card').nth(i+1).getAttribute('href');
      assert.ok(link.includes('topic='+encodeURIComponent(topic)),'Bad topic link '+year+'/'+topic);
    }
-   const art=await page.locator('.topic-card-visual svg').first().count();
-   assert.equal(art,1,'Missing original topic SVG');
+   if(year==='4'){
+     assert.equal(await page.locator('.topic-card-visual img.s4-image').count(),values.length+1);
+   }else assert.equal(await page.locator('.topic-card-visual svg').first().count(),1,'Missing original topic SVG');
    const size=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
    assert.ok(size.scroll<=size.width+2,'Science hub overflows '+year);
    assert.equal(errors.length,0,'Browser errors '+errors.join(','));

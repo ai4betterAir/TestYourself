@@ -15,6 +15,18 @@ export async function checkScience(context,base){
     await page.setViewportSize({width:[360,430,768,1280][('K123456'.indexOf(year))%4],height:850});
     await visit('subject.html?subject=science&year='+year);
     assert.equal(await page.locator('a.maths-topic[href*="science.html?"]').count(),count);
+    if(year==='4'){
+      const cards=page.locator('.maths-topic img.s4-image');
+      assert.equal(await cards.count(),26);
+      assert.equal(new Set(await cards.evaluateAll(nodes=>nodes.map(n=>n.src))).size,26);
+      for(const width of [360,768,1360]){
+        await page.setViewportSize({width,height:850});
+        await fit();
+      }
+      await page.locator('.maths-practice button').last().click();
+      assert.equal(await page.locator('.maths-topic[href$="mode=test"]').count(),26);
+      await page.setViewportSize({width:360,height:850});
+    }else assert.equal(await page.locator('body.s4').count(),0);
     await visit('science.html?year='+year);
     assert.equal(await page.locator('.sc-grid a').count(),count);
     assert.ok(await page.locator('#project textarea').count());
@@ -22,6 +34,22 @@ export async function checkScience(context,base){
     await page.evaluate(y=>localStorage.setItem('as.science.v1.'+y+'.mute','yes'),year);
     for(let n=1;n<=count;n++){
       await visit('science.html?year='+year+'&unit='+n);
+      if(year==='4'){
+        const photo=page.locator('#sc-lesson .s4-picture');
+        assert.equal(await photo.count(),1);
+        await photo.locator('img').evaluate(img=>img.decode());
+        if(n===1){
+          for(const width of [1360,360]){
+            await page.setViewportSize({width,height:850});
+            await fit();
+            await photo.click();
+            await page.locator('dialog.s4-detail[open] img').evaluate(img=>img.decode());
+            await fit();
+            await page.keyboard.press('Escape');
+            await page.locator('dialog.s4-detail').waitFor({state:'detached'});
+          }
+        }
+      }
       if(n>8)assert.equal(await page.locator('.hz-figure').count(),1);
       await page.evaluate(()=>{
         const click=k=>{
@@ -60,6 +88,7 @@ export async function checkScience(context,base){
       await fit();
       for(const mode of ['practice','test']){
         await visit('science.html?year='+year+'&unit='+n+'&mode='+mode);
+        if(year==='4')await page.locator('#sc-lesson .s4-picture img').evaluate(img=>img.decode());
         const items=await page.evaluate(test=>{
           const click=k=>document.querySelector('[data-do="'+k+'"]').click();
           const prompts=new Set();

@@ -1,0 +1,112 @@
+/* Scoped to Year 4 Science by ScienceYear4.enable. */
+body.s4 {
+  --ocean: #10384a;
+  --fern: #006c61;
+  --mist: #eaf6f2;
+  --gold: #ffda71;
+  background: #f5faf8;
+  color: var(--ocean);
+}
+.s4 .s4-image {display:block; width:100%; height:auto; object-fit:cover}
+.s4 .maths-main {max-width:1440px; margin:auto; padding:0 3.5% 42px}
+.s4 .maths-hero {
+  position:relative; isolation:isolate; overflow:hidden; color:white;
+  display:grid; grid-template-columns:55% 45%; border-radius:26px;
+  background:#073f42; margin-top:16px;
+}
+.s4 .maths-hero-image {position:absolute; z-index:-2; inset:0 0 0 auto; width:50%; height:100%}
+.s4 .maths-hero::after {content:''; position:absolute; inset:0; z-index:-1;
+  background:linear-gradient(90deg,#073f42 48%,#073f42db 52%,#073f4200 73%)}
+.s4 .maths-copy {padding:clamp(24px,3vw,46px) 12px clamp(24px,3vw,46px) 7%}
+.s4 .maths-crumb {font-size:15px; color:#c9f6e6; margin:0 0 12px}
+.s4 .maths-crumb::after,.s4 .maths-library>h2::before {display:none}
+.s4 .maths-copy h1 {font:900 clamp(36px,4.6vw,68px)/1.08 Nunito,Arial,sans-serif; color:white; margin:0 0 10px}
+.s4 .maths-copy p {color:#ebfff9; font-size:clamp(17px,1.5vw,22px); line-height:1.42; max-width:46ch; margin-bottom:20px}
+.s4 .maths-actions {gap:8px}
+.s4 .maths-button {min-height:44px; font-size:16px; line-height:1.2; padding:10px 14px; border-radius:13px}
+.s4 .maths-copy .maths-secondary {color:white; background:#ffffff0c; border:1px solid #a6dbca80}
+.s4 .maths-copy .maths-primary,.s4 .maths-copy .maths-button:hover {background:var(--gold); border:1px solid var(--gold); color:#123643}
+.s4 .maths-copy a:focus-visible {outline-color:#fff}
+.s4 .maths-library {padding:clamp(22px,3vw,42px) 0 0}
+.s4 .maths-library>h2 {font-size:clamp(25px,2.5vw,36px); color:var(--ocean); margin:0 0 6px; scroll-margin:104px}
+.s4 .sg-course-note {text-align:left; color:#456571; margin:0 0 18px; font-size:16px}
+.s4 .maths-practice {background:#e1f1ec; color:var(--ocean); padding:10px 14px; margin:0 0 22px; border-radius:17px; gap:10px}
+.s4 .maths-practice h2 {font-size:18px; padding:0 8px}
+.s4 .maths-practice .maths-button {background:white; border:1px solid #bfded7; color:var(--fern)}
+.s4 .maths-practice button[aria-pressed=true],.s4 .maths-practice .maths-button:hover {background:var(--fern); color:white; border-color:var(--fern)}
+.s4-section {grid-column:1/-1; font-size:clamp(19px,2vw,25px); margin:14px 0 0; scroll-margin-top:96px; line-height:1.3}
+.s4-section:first-child {margin-top:0}
+.s4 .maths-library .maths-topics {gap:20px}
+body.s4.maths-homepage[data-subject="science"] .maths-topic {
+  border:1px solid #dce9e5; border-radius:20px; color:var(--ocean);
+  background:white; box-shadow:0 6px 18px #1342380a; padding-bottom:18px;
+}
+body.s4.maths-homepage[data-subject="science"] .maths-topic:hover {border-color:#359881; box-shadow:0 7px 18px #13423818}
+body.s4.maths-homepage[data-subject="science"] .maths-topic img {aspect-ratio:1.84; object-fit:cover}
+body.s4.maths-homepage[data-subject="science"] .maths-topic h3 {margin:16px 48px 6px 18px; font-size:clamp(20px,1.65vw,25px); line-height:1.19}
+.s4 .maths-topic small {position:absolute; left:12px; top:12px; background:#06343aeb; border:1px solid #ffffff55;
+  font-size:13px; font-weight:900; padding:5px 11px; border-radius:28px; color:white; letter-spacing:.04em}
+.s4 .maths-topic p {margin:0 42px 0 18px; color:#456171; font-size:16px; font-weight:700; line-height:1.35}
+.s4 .maths-topic>span {font-size:25px; color:var(--fern); right:15px; bottom:20px}
+.s4 .hero-art img {width:100%; max-width:502px; height:100%; border-radius:22px}
+.s4 .hero-art {height:clamp(200px,25vw,320px)}
+.s4 .topic-card-visual,.s4 .notebook-art {padding:0; overflow:hidden}
+.s4 :is(.topic-card-visual,.notebook-art) img {height:100%; width:100%}
+.s4 .sc-grid a {overflow:hidden; padding:0 16px 16px; border:1px solid #cfe4dd; min-width:0}
+.s4 .sc-grid a .s4-image {width:calc(100% + 32px); max-width:none; margin:0 -16px 14px; aspect-ratio:1.7}
+.s4 .sc-grid a h3 {margin:7px 0 10px}
+.s4 .sc-grid a span {line-height:1.42}
+.s4 .sc-unit {max-width:1110px; font-size:clamp(17px,1.52vw,20px)}
+.s4 .sc-card {display:flow-root; min-width:0}
+.s4 .sc-card[hidden] {display:none}
+.s4 .sc-modes {background:#dfeee9}
+.s4 .sc-modes .primary {box-shadow:0 2px 5px #123e3c20}
+.s4 .sc-modes .sc-link {min-width:0}
+.s4 .sc-voice {margin:14px 0 18px}
+.s4 .sc-lab,.s4 .sc-flow,.s4 .sc .lab-drawing,.s4 .sc-chart {background:#eff8f6; border:1px solid #cfe6df}
+.s4 .sc .s4-picture {
+  float:right; position:relative; display:block; width:36%; max-width:365px;
+  border:0; background:#e5f3ef; min-height:0; padding:0;
+  margin:0 0 16px 24px; overflow:hidden; border-radius:17px; cursor:zoom-in;
+}
+.s4 .s4-picture span {position:absolute; right:8px; bottom:8px; padding:6px 11px; font-size:14px;
+  background:#062f3be8; color:white; border-radius:22px; font-weight:800}
+.s4 .s4-picture img {aspect-ratio:502/330}
+.s4 .s4-detail {width:min(94vw,756px); background:white; color:var(--ocean); padding:14px; border:0; border-radius:20px; box-shadow:0 24px 80px #03191c60}
+.s4 .s4-detail::backdrop {background:#062836be}
+.s4 .s4-detail img {border-radius:14px; max-height:65vh; object-fit:contain}
+.s4 .s4-detail p {font-weight:800; margin:12px 4px 4px; font-size:18px}
+.s4 .s4-detail small {margin-left:4px; color:#456171}
+.s4 .s4-detail button {display:block; margin:0 0 10px auto; color:white; border:0; border-radius:12px; padding:10px 18px; min-height:44px; font:bold 16px/1.2 Nunito,Arial,sans-serif; background:var(--fern)}
+.s4 .sc :is(.sc-options,.sc-lab,.sc-flow,.lab-drawing,.sc-steps,.sd-inputs,.sd-track,.sc-word,textarea,#sd-work h3) {clear:both}
+.s4 .sd-shelf a {background:white; padding:10px 10px 16px; border-color:#cfe4dd}
+.s4 .sd-shelf img {aspect-ratio:1.7}
+.s4 #sd-work details>img {width:min(100%,360px); border-radius:14px; margin:12px 0}
+.s4 .science-figure img,.s4 .review .review-figure img {width:min(100%,502px); margin:auto; border-radius:14px}
+@media(max-width:960px){
+  .s4 .maths-hero {grid-template-columns:64% 36%}
+  .s4 .maths-hero::after {background:linear-gradient(90deg,#073f42 50%,#073f42aa 64%,transparent 96%)}
+  .s4 .maths-library .maths-topics {gap:14px}
+  .s4 .maths-practice {flex-wrap:wrap}
+}
+@media(max-width:720px){
+  .s4 .maths-hero {display:flex; flex-direction:column; border-radius:19px}
+  .s4 .maths-hero-image {position:static; order:-1; height:clamp(116px,33vw,185px); width:100%; z-index:auto}
+  .s4 .maths-hero::after,.s4 .maths-crumb {display:none}
+  .s4 .maths-copy {padding:19px; width:100%}
+  .s4 .maths-copy h1 {font-size:clamp(30px,7vw,38px)}
+  .s4 .maths-copy p {font-size:16px; margin:0 0 14px}
+  .s4 .maths-button {padding:8px 10px; font-size:15px; flex:1 1 43%}
+  .s4 .maths-actions {gap:7px; width:100%}
+  .s4 .maths-practice {padding:10px}
+  .s4 .maths-practice h2 {display:none}
+  .s4 .maths-practice .maths-button {width:auto}
+  .s4 .sc .s4-picture {float:none; width:100%; max-width:440px; margin:12px auto 15px}
+  .s4 .s4-picture img {aspect-ratio:2.1}
+  .s4 .sc-grid a .s4-image {aspect-ratio:1.94}
+  .s4 .sc-flow {flex-direction:column}
+  .s4 .sc-flow b {width:100%}
+  .s4 .sc-flow i {transform:rotate(90deg); line-height:1}
+  .s4 .hero-art {height:168px}
+}
+@media print { .s4 .s4-picture,.s4 .s4-detail {display:none!important} }

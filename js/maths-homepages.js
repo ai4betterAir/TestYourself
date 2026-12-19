@@ -90,6 +90,8 @@ function renderSubjectHomepage({year, topics, hrefFor, subject, route, scienceUn
   document.body.dataset.mathsYear = year;
   document.title = label + ' ' + subjectLabel + ' | Acorn & Shine';
   document.querySelector('meta[name="description"]').content = copy[year];
+  const photos = scienceUnits && window.ScienceYear4?.enable(year);
+  if (photos) copy[year]='Follow water through a plant, track a cyclone or build a paper bridge.';
   const header = document.querySelector('.site-header');
   header.className = 'maths-header';
   header.innerHTML = `
@@ -115,7 +117,7 @@ function renderSubjectHomepage({year, topics, hrefFor, subject, route, scienceUn
     const href = hrefFor(title, index)+(explore||scienceUnits?.[index]?.topic?'&mode=explore':subject==='science'?'&v=studio1':'');
     const isReading = subject === 'english' && title === 'Reading';
     const artworkIndex = courseUnits ? courseUnits[index].art : route?route[index].i:subject === 'english' || (orchard && !books && index > 1) ? index - 1 : index;
-    const artworkSrc = scienceUnits?.[index]?.discovery ? window.SciencePicture(scienceUnits[index].topic) : scienceUnits?.[index]?.topic ? 'assets/science-hazards/'+scienceUnits[index].topic+'.svg' : subject==='science'&&artworkIndex===6 ? 'assets/space/topic.svg' : isReading
+    const artworkSrc = photos ? photos.src(photos.unitKey(index+1)) : scienceUnits?.[index]?.discovery ? window.SciencePicture(scienceUnits[index].topic) : scienceUnits?.[index]?.topic ? 'assets/science-hazards/'+scienceUnits[index].topic+'.svg' : subject==='science'&&artworkIndex===6 ? 'assets/space/topic.svg' : isReading
       ? `assets/exam-homepages/${Number(year) >= 5 ? 'naplan5' : 'naplan3'}-0.webp`
       : `assets/${assetFolder}/${year}-${artworkIndex}.webp`;
     const op=route?route[index].op:orchard&&!books?['','add','subtract'][index]:null;
@@ -123,7 +125,8 @@ function renderSubjectHomepage({year, topics, hrefFor, subject, route, scienceUn
     const example=year==='5'&&['add','subtract','multiply','divide'].includes(op)?({add:['48,376','+',18745],subtract:['72,485','−',36928],multiply:['3,204','×',27],divide:['3,264','÷',24]})[op]:year==='4'&&['add','subtract','multiply','divide'].includes(op)?({add:['3,267','+',1548],subtract:['5,372','−',2856],multiply:[24,'×',16],divide:[672,'÷',24]})[op]:{add:[[0,5,13,127,607,2420,20500][v],'+',v===1?3:v===2?12:19],subtract:[v===1?8:v===2?43:114*v,'−',v===1?3:v===2?6:38],multiply:[v*2,'×',v===1?5:7],divide:[v*12,'÷',v===1?3:6]}[op];
     const symbol=route?.[index]?.symbol||(year==='2'&&({digits:'497 • 499',mental:'395 + 20',tables:'4 × ? = 28',compare:'⅓ or ¼',combine:'⅛ + ⅜',units:'1 kg • 1 L',minutes:'3:47',prices:'$2.05',solids:'△ ○ △ ○',routes:'↑ → ↓',surveys:'▂ ▅ ▇',puzzles:'? + 8 = 23'})[op])||{patterns:'2, 4, 6, …',stories:'? + 8 = 19',ratio:'3 : 5',algebra:'3 × ? + 1',decimals:'0.35 + 0.6',factors:'3 × 4 = 12',percent:'25% of 80',integers:'−4, 0, 4',share:'8 ÷ 2'}[op];
     const exampleWord=expandedEnglish && index>6 && topics[index][3];
-    const artwork = exampleWord ? '<div class="e4-cover" aria-hidden="true"><b>'+escape(exampleWord)+'</b></div>' : symbol ? '<div class="orchard-operation" aria-hidden="true"><b>'+symbol+'</b></div>' : books
+    const artwork = photos ? photos.image(photos.unitKey(index+1),index>5,true)+
+      '<small>Unit '+String(index+1).padStart(2,'0')+'</small>' : exampleWord ? '<div class="e4-cover" aria-hidden="true"><b>'+escape(exampleWord)+'</b></div>' : symbol ? '<div class="orchard-operation" aria-hidden="true"><b>'+symbol+'</b></div>' : books
       ? `<div class="book-art" aria-hidden="true"><svg viewBox="0 0 64 64"><use href="assets/skillup-icons.svg#${subject==='reading'?'reading':'vocab'}"/></svg><b>0${index+1}</b></div>`
       : example ? `<div class="orchard-operation" aria-hidden="true"><b>${example[0]}</b>${example[1]}<b>${example[2]}</b></div>`
       : `<img src="${artworkSrc}" alt="" width="480" height="132">`;
@@ -135,7 +138,7 @@ function renderSubjectHomepage({year, topics, hrefFor, subject, route, scienceUn
       </details>`;
     }
     return `<a class="maths-topic" ${isReading ? 'id="english-reading"' : ''} href="${escape(href)}" aria-label="${escape(title + '. ' + description)}">
-      ${artwork}${heading}
+      ${artwork}${heading}${photos?'<p>'+escape(photos.topics[index][1])+'</p>':''}
     </a>`;
   }).join('');
   const main = document.querySelector('main');
@@ -158,7 +161,7 @@ function renderSubjectHomepage({year, topics, hrefFor, subject, route, scienceUn
         </div>
       </div>
       ${orchard ? `<div class="orchard-welcome" aria-hidden="true"><i></i>${books?'<b>A</b><b>B</b><b>C</b>':'<b>1</b><b>2</b><b>3</b>'}<i></i></div>` :
-        `<img class="maths-hero-image" src="assets/${assetFolder}/${year}-hero.webp" alt="" width="856" height="367">`}
+        `<img class="maths-hero-image" src="${photos?photos.src('leaf'):'assets/'+assetFolder+'/'+year+'-hero.webp'}"  alt="" width="856" height="367">`}
     </section>
     <section class="maths-library" id="topics">
       <h2>${presentation.topicHeading}</h2>
@@ -295,6 +298,26 @@ function renderSubjectHomepage({year, topics, hrefFor, subject, route, scienceUn
     shortcut.className='maths-button maths-secondary';
     shortcut.textContent='More skills and challenges';
     main.querySelector('.maths-hero .maths-actions').append(shortcut);
+  }
+  if (photos) {
+    const cards = main.querySelector('.maths-topics');
+    const controls = main.querySelector('.maths-practice');
+    cards.before(controls);
+    const chapters = [[0,'Living things, materials and forces'],[8,'Natural hazards and climate'],[14,'More investigations']];
+    const links = [...cards.children];
+    for (const [start,name] of chapters) {
+      const heading=document.createElement('h3');
+      heading.className='s4-section';
+      heading.textContent=name;
+      heading.id='s4-unit-'+(start+1);
+      links[start].before(heading);
+    }
+    const jump = main.querySelector('a[href$="#hazards"]');
+    if(jump) jump.href='#s4-unit-9';
+    main.querySelector('.sg-course-note').textContent='26 units · 10 examples and 20 practice questions in each unit';
+    controls.querySelector('h2').textContent='Activity';
+    const firstMode=new URLSearchParams(location.search).get('mode');
+    if(firstMode) [...controls.querySelectorAll('button')].find(b=>b.textContent.toLowerCase()===firstMode)?.click();
   }
   const footer = document.querySelector('footer');
   footer.className = 'maths-footer';
