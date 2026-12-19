@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Resources | Acorn &amp; Shine</title>
-<meta name="description" content="Browse printable K–6 worksheets and practice books by year and subject. Preview sample activities and download PDFs with answers.">
+<meta name="description" content="Browse printable K–6 worksheets and practice books by year and subject. Preview individual worksheets or download a full set and its answer key.">
 <link rel="canonical" href="https://acornandshine.com/resources.html">
 <meta property="og:url" content="https://acornandshine.com/resources.html">
 <meta property="og:title" content="Resources | Acorn &amp; Shine">
-<meta property="og:description" content="Browse printable K–6 worksheets and practice books by year and subject. Preview sample activities and download PDFs with answers.">
+<meta property="og:description" content="Browse printable K–6 worksheets and practice books by year and subject. Preview individual worksheets or download a full set and its answer key.">
 <meta property="og:image" content="https://acornandshine.com/assets/homepage/hero.webp">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" sizes="any" href="favicon.svg?v=365d82eb">
@@ -19,8 +19,8 @@
 <link rel="stylesheet" href="css/mobile-navigation.css?v=20261212">
 <script defer src="js/mobile-navigation.js?v=20261212"></script>
 <link rel="stylesheet" href="css/resource-menu.css?v=2">
-<link rel="stylesheet" href="css/resource-library.css?v=2">
-<script defer src="js/resource-library.js?v=3"></script>
+<link rel="stylesheet" href="css/resource-library.css?v=4">
+<script defer src="js/resource-library.js?v=4"></script>
 </head>
 <body class="home-refresh library" data-kind="sheets">
 <a class="as-core-skip" href="#main">Skip to content</a>
@@ -58,9 +58,15 @@
 </div>
 <div class="tools"><h2 id="selection">Year 3 Maths</h2>
 <label><i data-icon="search"></i><input type="search" id="search" placeholder="Search resources" aria-label="Search resources"></label></div>
+<div id="collection" hidden>
+  <p id="total" role="status"></p>
+  <a download id="workbook"><i data-icon="download"></i>Full set <small></small></a>
+  <a download id="answers"><i data-icon="download"></i>Answer key <small></small></a>
+</div>
 <div id="cards" aria-live="polite">Loading resources…</div>
-<noscript>Enable JavaScript to browse the samples or <a href="offline-maths-k6.html">open the offline Maths pack</a>.</noscript>
-<p class="sample-note">Sample collection · Each printable PDF includes an answer key.</p>
+<noscript>Enable JavaScript to browse the resources or <a href="offline-maths-k6.html">open the offline Maths pack</a>.</noscript>
+<details class="starter" id="extra" hidden><summary>Extra practice</summary><div id="extra-links"></div></details>
+<p class="sample-note" hidden>These practice samples include answers.</p>
 <details class="starter"><summary>Original Maths worksheets &amp; offline pack</summary>
 <p>Seven starter sheets with 10 questions each and separate answers.</p>
 <div><a href="worksheet-maths-k.html">Kindergarten · Counting and numbers</a>

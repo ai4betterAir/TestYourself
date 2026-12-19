@@ -25,10 +25,13 @@
   const params = new URLSearchParams(location.search);
   const typeButtons = document.querySelectorAll('.switch button');
   let kind = params.get('type') === 'books' ? 'books' : 'sheets';
-  const currentYear = params.get('year');
+  const currentYear = /^(k|kindergarten)$/i.test(params.get('year')) ? 'K' : params.get('year');
   let year = currentYear === 'K' ? 0 : /^[0-6]$/.test(currentYear) ? Number(currentYear) : 3;
   let subject = subjects.includes(params.get('subject')) ? params.get('subject') : 'Maths';
-  let catalogue;
+  if (/^gk$/i.test(params.get('subject'))) subject = 'General Knowledge';
+  let catalogue, collections;
+  const number = n => String(n).padStart(2, '0');
+  const size = bytes => bytes < 1000000 ? Math.ceil(bytes / 1000) + ' KB' : (bytes / 1000000).toFixed(1) + ' MB';
   const search = $('#search');
   const cards = $('#cards');
   const dialog = $('dialog');
@@ -40,6 +43,9 @@
       else subject = subjects[index];
       search.value = '';
       refresh();
+      if ($('.switch').getBoundingClientRect().top < 70) {
+        $('.switch').scrollIntoView({block: 'start', behavior: 'instant'});
+      }
     }
     labels.forEach((text, index) => {
       select.add(new Option(text, index));
@@ -55,6 +61,7 @@
   filters('subject', subjects, false);
   typeButtons.forEach(button => button.addEventListener('click', () => {
     kind = button.dataset.filter;
+    search.value = '';
     refresh();
   }));
   function refresh() {
@@ -73,7 +80,7 @@
     $('.resource-link').search = '?' + new URLSearchParams({year: year || 'K', subject});
     render();
   }
-  function pdf(item) { return 'assets/resources/pdf/' + item.id + '.pdf'; }
+  function pdf(item) { return item.base ? item.base + item.file : 'assets/resources/pdf/' + item.id + '.pdf'; }
   function format(item) { return item.kind === 'books' ? 'Practice Book' : 'Worksheet'; }
   function preview(item) {
     $('#preview-title').textContent = item.title;
@@ -81,6 +88,14 @@
     $('#print-link').href = $('#save-link').href = pdf(item);
     const pages = $('#pages');
     pages.replaceChildren();
+    pages.classList.toggle('sheet-view', Boolean(item.base));
+    if (item.base) {
+      $('#preview-meta').textContent = years[year] + ' · ' + subject + ' · Page 1 of ' + item.pages;
+      pages.append(paper(item));
+      dialog.showModal();
+      pages.scrollTop = 0;
+      return;
+    }
     item.chapters.forEach(([title, questions, intro], i) => {
       const section = document.createElement('section');
       if (item.kind === 'books') {
@@ -115,7 +130,30 @@
     dialog.showModal();
     pages.scrollTop = 0;
   }
+  // Each preview file contains up to nine real first pages, in three columns.
+  function paper(item) {
+    const sheet = document.createElement('span');
+    sheet.className = 'sheet-paper';
+    const index = item.n - 1;
+    const group = Math.floor(index / 9);
+    const rows = Math.ceil(Math.min(9, item.total - group * 9) / 3);
+    sheet.style.backgroundImage = 'url("' + item.base + 'preview-' + (group + 1) + '.webp")';
+    sheet.style.backgroundSize = '300% ' + rows * 100 + '%';
+    sheet.style.backgroundPosition = (index % 3) * 50 + '% ' +
+      Math.floor(index % 9 / 3) * 100 / Math.max(1, rows - 1) + '%';
+    sheet.setAttribute('role', 'img');
+    sheet.setAttribute('aria-label', 'First page of ' + item.title);
+    return sheet;
+  }
   function art(item) {
+    if (item.base) {
+      const button = document.createElement('button');
+      button.className = 'art sheet';
+      button.setAttribute('aria-label', 'View first page of ' + item.title);
+      button.append(paper(item));
+      button.onclick = () => preview(item);
+      return button;
+    }
     const div = document.createElement('div');
     div.className = 'art';
     div.setAttribute('aria-hidden', 'true');
@@ -138,28 +176,68 @@
     }
     return div;
   }
+  function setDownload(selector, group, file, label) {
+    const link = $(selector);
+    link.href = group.base + file.file;
+    link.querySelector('small').textContent = size(file.bytes);
+    link.title = 'Download ' + years[year] + ' ' + subject + ' ' + label + ' (' + file.pages + ' pages, ' + size(file.bytes) + ')';
+    link.setAttribute('aria-label', link.title);
+  }
   function render() {
-    if (!catalogue) return;
+    const printable = kind === 'sheets' && subject !== 'Vocabulary';
+    const data = printable ? collections : catalogue;
     const query = search.value.trim().toLowerCase();
-    const items = catalogue.filter(item => item.kind === kind && year === item.year &&
-      subject === item.subject && [item.title, format(item) + 's', ...item.chapters.map(c => c[0])].join(' ').toLowerCase().includes(query));
+    const matches = (...fields) => fields.join(' ').toLowerCase().includes(query);
+    const group = printable && collections?.find(g => year === g.year && subject === g.subject);
     cards.replaceChildren();
+    $('#collection').hidden = !group;
+    $('#extra').hidden = true;
+    $('.sample-note').hidden = printable;
+    if (!data || (printable && !group)) {
+      if (data === undefined) cards.textContent = 'Loading resources…';
+      else {
+        cards.innerHTML = '<div class="empty">Unable to load resources. <button>Try again</button></div>';
+        $('.empty button').onclick = () => load(printable);
+      }
+      return;
+    }
+    const samples = (catalogue || []).filter(item => item.kind === kind && year === item.year &&
+      subject === item.subject && matches(item.title, format(item) + 's', ...item.chapters.map(c => c[0])));
+    let items = samples;
+    if (group) {
+      const total = group.items.length;
+      items = group.items.filter(item => matches(item.title, item.topic || '', 'Worksheet ' + number(item.n), 'Worksheet ' + item.n))
+        .map(item => ({...item, base: group.base, total, kind}));
+      $('#total').textContent = (query ? items.length + ' of ' : '') + total + ' worksheets · ' + group.book.pages + ' pages';
+      setDownload('#workbook', group, group.book, 'full worksheet set');
+      setDownload('#answers', group, group.key, 'answer key');
+      $('#extra-links').replaceChildren();
+      for (const sample of samples) {
+        const link = document.createElement('a');
+        link.href = pdf(sample);
+        link.textContent = sample.title + ' (PDF)';
+        $('#extra-links').append(link);
+      }
+      $('#extra').hidden = !samples.length;
+      $('#extra').open = Boolean(query && !items.length);
+    }
     if (!items.length) {
       cards.innerHTML = '<div class="empty">No matches in this selection. <button>Clear search</button></div>';
       $('.empty button').onclick = () => { search.value = ''; render(); search.focus(); };
     }
     items.forEach(item => {
       const card = document.createElement('article');
-      const n = item.chapters.length;
-      const count = item.kind === 'books' ? n + ' chapters' : item.chapters[0][1].length + ' questions';
-      card.innerHTML = '<h3></h3><p>' + count + ' &nbsp;·&nbsp; ' + (n + 1) +
-        ' pages</p><div class="actions"><button>' + icon('eye') + ' Preview</button><a download>' + icon('download') + '</a></div>';
+      const n = item.chapters?.length;
+      const count = item.base ? item.pages + (item.pages === 1 ? ' page' : ' pages') :
+        item.kind === 'books' ? n + ' chapters' : item.chapters[0][1].length + ' questions';
+      card.innerHTML = '<h3></h3><p>' + count + ' &nbsp;·&nbsp; ' + (item.base ? 'PDF · ' + size(item.bytes) : (n + 1) + ' pages') +
+        '</p><div class="actions"><button>' + icon('eye') + ' Preview</button><a download>' + icon('download') + '</a></div>';
       const badge = document.createElement('span');
       badge.className = 'format ' + item.kind;
-      badge.innerHTML = icon(item.kind === 'books' ? 'book' : 'file') + format(item);
+      badge.innerHTML = icon(item.kind === 'books' ? 'book' : 'file') + format(item) + (item.base ? ' ' + number(item.n) : '');
       card.prepend(art(item), badge);
       card.querySelector('h3').textContent = item.title;
-      const button = card.querySelector('button');
+      const button = card.querySelector('.actions button');
       button.setAttribute('aria-label', 'Preview ' + item.title + ' ' + format(item));
       button.onclick = () => preview(item);
       const download = card.querySelector('a');
@@ -171,17 +249,20 @@
   }
   search.addEventListener('input', render);
   refresh();
-  async function load() {
-    cards.textContent = 'Loading samples…';
+  async function load(printable) {
+    const path = printable ? 'k6/collections.json?v=1' : 'catalogue.json?v=1';
+    let data;
     try {
-      const response = await fetch('assets/resources/catalogue.json?v=1');
+      const response = await fetch('assets/resources/' + path);
       if (!response.ok) throw new Error('Catalogue unavailable');
-      catalogue = await response.json();
-      render();
+      data = await response.json();
     } catch {
-      cards.innerHTML = '<div class="empty">Unable to load samples. <button>Try again</button></div>';
-      $('.empty button').onclick = load;
+      data = null;
     }
+    if (printable) collections = data;
+    else catalogue = data;
+    render();
   }
-  load();
+  load(true);
+  load(false);
 })();
