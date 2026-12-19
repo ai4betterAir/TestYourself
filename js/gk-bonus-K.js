@@ -30,7 +30,7 @@ window.GKQuizPacks["K"].push(
     ["", "We have breakfast, then lunch, then dinner. Which meal is in the middle?", ["Lunch", "Dinner"], "Lunch comes after breakfast and before dinner."],
     ["", "Today is Sunday. What day was yesterday?", ["Saturday", "Monday"], "Saturday comes just before Sunday."],
     ["", "A bedtime story starts when the Sun goes down. What time of day is it?", ["Evening", "Morning"], "Sunset tells us evening is here."],
-    ["", "What comes next after the last day of December?", ["January", "June"], "January starts a new year."],
+    ["", "Which month comes right after December?", ["January", "June"], "January starts a new year."],
     ["", "A week starts on Monday on our chart. What is the third day?", ["Wednesday", "Tuesday"], "Count Monday, Tuesday, Wednesday."],
     ["", "What takes longer, blinking once or singing a whole song?", ["Singing a song", "Blinking once"], "A blink is over in a moment."],
     ["", "The bus came before the rain. Which happened later?", ["The rain came", "The bus came"], "Later means it happened after the bus arrived."],

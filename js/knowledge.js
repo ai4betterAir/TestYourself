@@ -14,7 +14,7 @@ function load(src){
    script.src=src;script.onload=resolve;script.onerror=reject;document.head.append(script);
  });
 }
-Promise.all([load('js/knowledge-'+year+'.js?v=gk21'),load('js/gk-bonus-'+year+'.js?v=gk21'),window.GKIdentity.open(year,params)])
+Promise.all([load('js/knowledge-'+year+'.js?v=gk22'),load('js/gk-bonus-'+year+'.js?v=gk22'),window.GKIdentity.open(year,params)])
  .then(([, ,identity])=>{if(identity)start(window.KnowledgeYear,identity)})
  .catch(()=>{main.innerHTML='<h1>General Knowledge</h1><p role="alert">Unable to load this profile or its lessons. Check your connection and refresh to retry.</p><button id="gk-retry">Try again</button>';$('#gk-retry').onclick=()=>location.reload()});
 function start(course,identity){
@@ -81,6 +81,11 @@ if(!unit){
  wireNotes('project');
  window.gkDiscover({host:main,year,course,html,get,save,shuffle,button,link,hub,session});
  $('#discover').insertAdjacentHTML('beforebegin',session.help());
+ main.insertAdjacentHTML('beforeend',window.gkReferences(context));
+ if(location.hash==='#sources'){
+   $('#sources').open=true;
+   requestAnimationFrame(()=>$('#sources').scrollIntoView());
+ }
  $('[data-do="print"]').onclick=()=>{document.body.classList.add('gk-project');$('.sc-paper').textContent=$('#gk-writing').value;window.print();document.body.classList.remove('gk-project')};
  if(location.hash==='#project')requestAnimationFrame(()=>$('#project').scrollIntoView());
  return;
@@ -104,7 +109,7 @@ main.innerHTML='<div class="sc-top">'+link(hub,'← '+label+' GK')+'<select id="
  '<div id="sc-foot" class="sc-row">'+(number>1?link(dest(number-1),'← Previous unit'):'')+link(hub+'&pack=all','Extra quizzes')+link(hub+'#project','Year project')+
  (number<16?link(dest(number+1),'Next unit →'):link(hub,'All units'))+'</div>'+
  (!testing?'<div class="sc-row">'+link(classic,'Original lessons')+(key==='2-3'?link('country-capitals.html','Country capitals game'):'')+'</div>':'')+
- '<section id="sc-sheet" hidden></section>';
+ (testing?'':window.gkReferences(context,number))+'<section id="sc-sheet" hidden></section>';
 wireNotes(number+'.response');
 $('#gk-unit').onchange=e=>location.assign(dest(Number(e.target.value),mode));
 $('.sc-modes .primary').setAttribute('aria-current','page');

@@ -163,7 +163,7 @@ window.KnowledgeYear = {
     [
      "Tropics",
      "Broad belt roughly 23.5 degrees either side of the equator",
-     "The midday Sun can be directly overhead here at some time of year"
+     "The Sun can be overhead at local solar noon here"
     ],
     [
      "Arctic Circle",
@@ -173,7 +173,7 @@ window.KnowledgeYear = {
     [
      "Antarctic Circle",
      "Major parallel near 66.5° south",
-     "Its poleward side experiences periods of continuous summer daylight"
+     "Farther south, summer can bring 24 hours of daylight"
     ],
     [
      "Archipelago",
@@ -1425,11 +1425,11 @@ window.KnowledgeYear = {
      "Orkhon Valley"
     ],
     [
-     "A high mountain landscape in the eastern Pamirs of Tajikistan",
-     "Pamir National Park"
+     "A protected high mountain landscape in the Pamirs",
+     "Tajik National Park"
     ],
     [
-     "An archaeological mound and fort from the ancient trading centre of Dilmun",
+     "An ancient trading mound topped by a later Portuguese fort",
      "Qal’at al-Bahrain"
     ]
    ],
@@ -1472,9 +1472,9 @@ window.KnowledgeYear = {
      "An oasis city site near Mary on Silk Road routes"
     ],
     [
-     "Pamir National Park",
+     "Tajik National Park",
      "Landmark in Tajikistan",
-     "A high mountain landscape in the eastern Pamirs of Tajikistan"
+     "A protected high mountain landscape in the Pamirs"
     ],
     [
      "Persepolis",
@@ -1499,7 +1499,7 @@ window.KnowledgeYear = {
     [
      "Qal’at al-Bahrain",
      "Landmark in Bahrain",
-     "An archaeological mound and fort from the ancient trading centre of Dilmun"
+     "An ancient trading mound topped by a later Portuguese fort"
     ],
     [
      "Baalbek",
@@ -1513,7 +1513,7 @@ window.KnowledgeYear = {
     ],
     [
      "Baa Atoll",
-     "Landmark in Maldives",
+     "Landmark in the Maldives",
      "A coral reef biosphere reserve that includes Hanifaru Bay"
     ],
     [
@@ -1529,7 +1529,7 @@ window.KnowledgeYear = {
      "Registan",
      "Issyk-Kul",
      "Ancient Merv",
-     "Pamir National Park"
+     "Tajik National Park"
     ],
     "answer": "Registan",
     "hint": "Three decorated madrasas around a square in Samarkand",

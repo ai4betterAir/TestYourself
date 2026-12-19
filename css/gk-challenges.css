@@ -57,3 +57,8 @@
 #gk-profile select,#gk-profile button{font:inherit;color:#075d59;background:white;border:1px solid #79aaa4;border-radius:.75rem;padding:.55rem;max-width:100%;cursor:pointer}
 #gk-profile a{color:#005e64;font-weight:800;text-decoration:underline}
 @media print{#gk-profile{display:none}}
+#gk .gk-references{margin:1rem 0;overflow-wrap:anywhere}
+#gk .gk-references summary{cursor:pointer;font-weight:800;color:#075d59;padding:.65rem 0}
+#gk .gk-references a{color:#005e64;text-decoration:underline;text-underline-offset:3px}
+#gk .gk-references li{margin-bottom:.8rem}
+@media print{#gk .gk-references{display:none}}

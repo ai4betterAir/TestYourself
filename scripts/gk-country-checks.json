@@ -1,0 +1,422 @@
+{
+ "AU": [
+  "Canberra",
+  "AUD"
+ ],
+ "NZ": [
+  "Wellington",
+  "NZD"
+ ],
+ "JP": [
+  "Tokyo",
+  "JPY"
+ ],
+ "CA": [
+  "Ottawa",
+  "CAD"
+ ],
+ "IN": [
+  "New Delhi",
+  "INR"
+ ],
+ "BR": [
+  "Brasilia",
+  "BRL"
+ ],
+ "FR": [
+  "Paris",
+  "EUR"
+ ],
+ "EG": [
+  "Cairo",
+  "EGP"
+ ],
+ "IT": [
+  "Rome",
+  "EUR"
+ ],
+ "GB": [
+  "London",
+  "GBP"
+ ],
+ "US": [
+  "Washington, DC",
+  "USD"
+ ],
+ "CN": [
+  "Beijing",
+  "CNY"
+ ],
+ "DE": [
+  "Berlin",
+  "EUR"
+ ],
+ "KR": [
+  "Seoul",
+  "KRW"
+ ],
+ "ZA": [
+  "Pretoria",
+  "ZAR"
+ ],
+ "BD": [
+  "Dhaka",
+  "BDT"
+ ],
+ "PK": [
+  "Islamabad",
+  "PKR"
+ ],
+ "LK": [
+  "Sri Jayewardenepura Kotte",
+  "LKR"
+ ],
+ "NP": [
+  "Kathmandu",
+  "NPR"
+ ],
+ "TH": [
+  "Bangkok",
+  "THB"
+ ],
+ "VN": [
+  "Hanoi",
+  "VND"
+ ],
+ "SG": [
+  "Singapore",
+  "SGD"
+ ],
+ "MY": [
+  "Kuala Lumpur",
+  "MYR"
+ ],
+ "PH": [
+  "Manila",
+  "PHP"
+ ],
+ "FJ": [
+  "Suva",
+  "FJD"
+ ],
+ "WS": [
+  "Apia",
+  "WST"
+ ],
+ "TO": [
+  "Nuku'alofa",
+  "TOP"
+ ],
+ "PG": [
+  "Port Moresby",
+  "PGK"
+ ],
+ "KE": [
+  "Nairobi",
+  "KES"
+ ],
+ "MX": [
+  "Mexico City",
+  "MXN"
+ ],
+ "AR": [
+  "Buenos Aires",
+  "ARS"
+ ],
+ "CL": [
+  "Santiago",
+  "CLP"
+ ],
+ "PE": [
+  "Lima",
+  "PEN"
+ ],
+ "CO": [
+  "Bogota",
+  "COP"
+ ],
+ "CU": [
+  "Havana",
+  "CUP"
+ ],
+ "JM": [
+  "Kingston",
+  "JMD"
+ ],
+ "ES": [
+  "Madrid",
+  "EUR"
+ ],
+ "PT": [
+  "Lisbon",
+  "EUR"
+ ],
+ "NL": [
+  "Amsterdam",
+  "EUR"
+ ],
+ "BE": [
+  "Brussels",
+  "EUR"
+ ],
+ "CH": [
+  "Bern",
+  "CHF"
+ ],
+ "SE": [
+  "Stockholm",
+  "SEK"
+ ],
+ "NO": [
+  "Oslo",
+  "NOK"
+ ],
+ "FI": [
+  "Helsinki",
+  "EUR"
+ ],
+ "DK": [
+  "Copenhagen",
+  "DKK"
+ ],
+ "IE": [
+  "Dublin",
+  "EUR"
+ ],
+ "IS": [
+  "Reykjavik",
+  "ISK"
+ ],
+ "PL": [
+  "Warsaw",
+  "PLN"
+ ],
+ "GR": [
+  "Athens",
+  "EUR"
+ ],
+ "AT": [
+  "Vienna",
+  "EUR"
+ ],
+ "CZ": [
+  "Prague",
+  "CZK"
+ ],
+ "HU": [
+  "Budapest",
+  "HUF"
+ ],
+ "RO": [
+  "Bucharest",
+  "RON"
+ ],
+ "UA": [
+  "Kyiv",
+  "UAH"
+ ],
+ "TR": [
+  "Ankara",
+  "TRY"
+ ],
+ "SA": [
+  "Riyadh",
+  "SAR"
+ ],
+ "AE": [
+  "Abu Dhabi",
+  "AED"
+ ],
+ "JO": [
+  "Amman",
+  "JOD"
+ ],
+ "OM": [
+  "Muscat",
+  "OMR"
+ ],
+ "MA": [
+  "Rabat",
+  "MAD"
+ ],
+ "TN": [
+  "Tunis",
+  "TND"
+ ],
+ "NG": [
+  "Abuja",
+  "NGN"
+ ],
+ "GH": [
+  "Accra",
+  "GHS"
+ ],
+ "SN": [
+  "Dakar",
+  "XOF"
+ ],
+ "ET": [
+  "Addis Ababa",
+  "ETB"
+ ],
+ "TZ": [
+  "Dodoma",
+  "TZS"
+ ],
+ "UG": [
+  "Kampala",
+  "UGX"
+ ],
+ "RW": [
+  "Kigali",
+  "RWF"
+ ],
+ "BW": [
+  "Gaborone",
+  "BWP"
+ ],
+ "NA": [
+  "Windhoek",
+  "NAD"
+ ],
+ "ZM": [
+  "Lusaka",
+  "ZMW"
+ ],
+ "GA": [
+  "Libreville",
+  "XAF"
+ ],
+ "MG": [
+  "Antananarivo",
+  "MGA"
+ ],
+ "CM": [
+  "Yaounde",
+  "XAF"
+ ],
+ "LS": [
+  "Maseru",
+  "LSL"
+ ],
+ "MN": [
+  "Ulaanbaatar",
+  "MNT"
+ ],
+ "KZ": [
+  "Astana",
+  "KZT"
+ ],
+ "UZ": [
+  "Tashkent",
+  "UZS"
+ ],
+ "KG": [
+  "Bishkek",
+  "KGS"
+ ],
+ "TM": [
+  "Ashgabat",
+  "TMT"
+ ],
+ "TJ": [
+  "Dushanbe",
+  "TJS"
+ ],
+ "IR": [
+  "Tehran",
+  "IRR"
+ ],
+ "IQ": [
+  "Baghdad",
+  "IQD"
+ ],
+ "KW": [
+  "Kuwait City",
+  "KWD"
+ ],
+ "QA": [
+  "Doha",
+  "QAR"
+ ],
+ "BH": [
+  "Manama",
+  "BHD"
+ ],
+ "LB": [
+  "Beirut",
+  "LBP"
+ ],
+ "BT": [
+  "Thimphu",
+  "BTN"
+ ],
+ "MV": [
+  "Male",
+  "MVR"
+ ],
+ "BN": [
+  "Bandar Seri Begawan",
+  "BND"
+ ],
+ "EE": [
+  "Tallinn",
+  "EUR"
+ ],
+ "LV": [
+  "Riga",
+  "EUR"
+ ],
+ "LT": [
+  "Vilnius",
+  "EUR"
+ ],
+ "SI": [
+  "Ljubljana",
+  "EUR"
+ ],
+ "HR": [
+  "Zagreb",
+  "EUR"
+ ],
+ "SK": [
+  "Bratislava",
+  "EUR"
+ ],
+ "BG": [
+  "Sofia",
+  "EUR"
+ ],
+ "RS": [
+  "Belgrade",
+  "RSD"
+ ],
+ "AL": [
+  "Tirana",
+  "ALL"
+ ],
+ "MT": [
+  "Valletta",
+  "EUR"
+ ],
+ "CY": [
+  "Nicosia",
+  "EUR"
+ ],
+ "GE": [
+  "Tbilisi",
+  "GEL"
+ ],
+ "AM": [
+  "Yerevan",
+  "AMD"
+ ],
+ "AZ": [
+  "Baku",
+  "AZN"
+ ],
+ "MD": [
+  "Chisinau",
+  "MDL"
+ ]
+}

@@ -676,7 +676,7 @@ window.KnowledgeYear = {
     ],
     [
      "Portrait",
-     "Image of one particular person",
+     "Picture focused on a person’s likeness",
      "A painted likeness of a historical figure"
     ],
     [
@@ -748,7 +748,7 @@ window.KnowledgeYear = {
     [
      "Decade",
      "A period of ten years",
-     "The length of time from 2010 to 2020"
+     "From the start of 2010 to the start of 2020"
     ],
     [
      "Century",
@@ -1364,7 +1364,7 @@ window.KnowledgeYear = {
     ],
     [
      "Wright Flyer",
-     "Powered flight at Kitty Hawk",
+     "Powered flight at Kill Devil Hills near Kitty Hawk",
      "Plane flown by two brothers in North Carolina"
     ],
     [
@@ -1440,7 +1440,7 @@ window.KnowledgeYear = {
    "mix": "All landmarks stand in capital cities.",
    "fix": "A landmark may be a park, mountain or building far from a capital.",
    "task": "Draw or describe Cartagena’s walls. Give a clue to a friend.",
-   "guide": "Cartagena’s walls — Landmark in Colombia. Fortifications around a Caribbean port near the Magdalena delta.",
+   "guide": "Cartagena’s walls — Landmark in Colombia. Defensive walls around a Caribbean port in Colombia.",
    "facts": [
     [
      "Aconcagua",
@@ -1460,7 +1460,7 @@ window.KnowledgeYear = {
     [
      "Cartagena’s walls",
      "Landmark in Colombia",
-     "Fortifications around a Caribbean port near the Magdalena delta"
+     "Defensive walls around a Caribbean port in Colombia"
     ],
     [
      "El Morro in Havana",
@@ -1484,7 +1484,7 @@ window.KnowledgeYear = {
     ],
     [
      "Kinderdijk",
-     "Landmark in Netherlands",
+     "Landmark in the Netherlands",
      "A network of windmills that helped drain low land"
     ],
     [

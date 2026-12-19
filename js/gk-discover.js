@@ -24,12 +24,12 @@ window.gkDiscover=function({host,year,course,html,get,save,shuffle,button,link,h
     return '<path d="'+d+'" '+(c?'data-country="'+c.i+'" class="'+(c===r?'current':featured.includes(c)?'featured':'other')+'"':'')+'>'+(c?'<title>'+html(c.name)+'</title>':'')+'</path>';
    }).join('')+atlas.filter(c=>['MV','MT','SG','BH','TO','WS'].includes(c.code)).map(c=>'<circle data-country="'+c.i+'" cx="'+c.x+'" cy="'+c.y+'" r="3" fill="#007871"/>').join('')+
    '<circle cx="'+r.x+'" cy="'+r.y+'" r="8" stroke="#ad3e19" fill="none" stroke-width="2" pointer-events="none"/></svg>'+
-   '<div aria-live="polite">'+flag(r)+'<h3>'+html(r.name)+'</h3><p>'+html(r.region)+'</p><b>'+r.kind+' · '+html(r.cap)+'</b><p>'+html(r.extra)+'</p><p>Money · '+html(r.money)+'</p><strong>'+html(r.site)+'</strong><p>'+html(r.detail)+'</p></div></div>'+
+   '<div aria-live="polite">'+flag(r)+'<h3>'+html(r.name)+'</h3><p>'+html(r.region)+'</p><b>'+r.kind+' · '+html(r.cap)+'</b><p>'+html(r.extra)+'</p><p>Currency example · '+html(r.money)+' ('+r.iso+')</p><strong>'+html(r.site)+'</strong><p>'+html(r.detail)+'</p></div></div>'+
    '<p>Dark green marks this year’s countries. Choose any green area or use the list for small islands. The ring is a location guide. Boundaries are simplified and flag icons use a common frame.</p>'+
 '<section class="gkx-compare"><h3>Compare two countries</h3><label>Compare '+html(r.name)+' with <select id="gkx-peer">'+
      opts(atlas.filter(c=>c!==r).sort((a,b)=>a.name.localeCompare(b.name)),peer.i)+'</select></label>'+
-     '<div class="gkx-pair" aria-live="polite">'+[r,peer].map(c=>'<div>'+flag(c)+'<b>'+html(c.name)+'</b><span>'+html(c.kind)+' · '+html(c.cap)+'</span><span>'+html(c.money)+'</span><span>'+html(c.site)+'</span></div>').join('')+'</div>'+
-     '<p>'+(r.money===peer.money?'They share the same currency.':'They use different currencies.')+' '+(grade>=3?'Which flag feature would help you tell them apart?':'Can you spot a colour on both flags?')+'</p>'+
+     '<div class="gkx-pair" aria-live="polite">'+[r,peer].map(c=>'<div>'+flag(c)+'<b>'+html(c.name)+'</b><span>'+html(c.kind)+' · '+html(c.cap)+'</span><span>'+html(c.money)+' ('+c.iso+')</span><span>'+html(c.site)+'</span></div>').join('')+'</div>'+
+     '<p>'+(r.money===peer.money?'The two currency examples match.':'The two currency examples differ.')+' '+(grade>=3?'Which flag feature would help you tell them apart?':'Can you spot a colour on both flags?')+'</p>'+
      '<div class="sc-row">'+button('swap','Show '+peer.name+' on the map')+link(hub+'&activity=money#discover','Currency quiz →','primary')+'</div></section>'+
    '<details class="sc-word"><summary>National animals, birds and flowers</summary>'+Object.entries(symbols).map(([key,text])=>'<p><b>'+html(atlas.find(a=>a.code===key).name)+'</b> · '+html(text)+'</p>').join('')+'</details>'+
    '<details class="sc-word"><summary>Seven continents and five oceans</summary><p>In the seven-continent model we use Africa, Antarctica, Asia, Australia, Europe, North America and South America. Oceania is a wider region that includes Australia and many Pacific islands.</p><p>The Pacific, Atlantic, Indian, Southern and Arctic oceans are connected. The Pacific appears on both edges of this flat map. Imagine wrapping the edges together to make a globe.</p></details>'+
@@ -88,7 +88,7 @@ const states=[
  ];
  function australia(i=0){
   const [short,name,capital,flower,place,river]=states[i];
-  box.innerHTML='<small>AUSTRALIA EXPLORER · SIX STATES AND TWO MAINLAND TERRITORIES</small><h2>Find a capital</h2><div class="sc-row">'+states.map(([k,n],j)=>button('state'+j,k,i===j?'primary':'','aria-label="'+n+'" aria-pressed="'+(i===j)+'"')).join('')+
+  box.innerHTML='<small>AUSTRALIA EXPLORER · SIX STATES AND TWO SELF-GOVERNING MAINLAND TERRITORIES</small><h2>Find a capital</h2><div class="sc-row">'+states.map(([k,n],j)=>button('state'+j,k,i===j?'primary':'','aria-label="'+n+'" aria-pressed="'+(i===j)+'"')).join('')+
   '</div><div class="atlas-view"><svg class="atlas-land" viewBox="578 192 102 84" role="img" aria-label="Capital city locations with '+capital+' highlighted"><path class="featured" d="'+window.GKMap.AU+'"/>'+
   states.map((a,j)=>'<circle cx="'+(360+2*a[6])+'" cy="'+(180-2*a[7])+'" r="0.95" fill="#173754"/>').join('')+
   '<circle cx="'+(360+2*states[i][6])+'" cy="'+(180-2*states[i][7])+'" r="2.4" fill="#f9bd4c" stroke="#7a3900" stroke-width=".6"/></svg><div aria-live="polite"><small>'+(i<6?'STATE':'TERRITORY')+' · '+short+'</small><h3>'+name+'</h3><b>Capital · '+capital+'</b><p>Flower · '+flower+'</p><p>River · '+river+'</p><p>Look for · '+place+'</p></div></div><p>Gold marks the capital. Other dots mark the remaining capitals. The rivers and landmarks may be far from the city.</p><a href="https://www.anbg.gov.au/emblems/">Australian National Botanic Gardens · Floral emblems ↗</a>';

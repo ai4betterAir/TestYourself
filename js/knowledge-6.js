@@ -57,7 +57,7 @@ window.KnowledgeYear = {
     [
      "Referendum",
      "National vote required to approve a constitutional alteration",
-     "An Australian constitutional proposal needs a double majority at this vote"
+     "A constitutional change normally needs a double majority here"
     ],
     [
      "Electorate",
@@ -430,7 +430,7 @@ window.KnowledgeYear = {
     [
      "Runoff",
      "Water moving across land into streams",
-     "Increases when rainfall exceeds infiltration capacity"
+     "Can increase when rain falls faster than soil can absorb it"
     ],
     [
      "Turbidity",
@@ -742,7 +742,7 @@ window.KnowledgeYear = {
     ],
     [
      "Embodied emissions",
-     "Emissions linked to making and delivering materials before use",
+     "Emissions from materials, construction and other non-operating stages",
      "Cement production contributes to this part of a bridge footprint"
     ],
     [
@@ -1555,7 +1555,7 @@ window.KnowledgeYear = {
     ]
    ],
    "explain": [
-    "Check against another detail. Reduces what a fixed amount of money can buy.",
+    "Check against another detail. Reduces what a fixed amount can buy on average.",
     "Check against another detail. Positive difference after subtracting all costs from sales.",
     "Check against another detail. Can be measured as units per worker per hour."
    ],
@@ -1570,7 +1570,7 @@ window.KnowledgeYear = {
     [
      "Inflation",
      "Sustained rise in the general price level",
-     "Reduces what a fixed amount of money can buy"
+     "Reduces what a fixed amount can buy on average"
     ],
     [
      "Purchasing power",
@@ -1615,7 +1615,7 @@ window.KnowledgeYear = {
     [
      "Opportunity cost",
      "Value of the best alternative given up",
-     "Benefit lost by choosing the second of two projects"
+     "Benefit of the best project left unfunded by a choice"
     ],
     [
      "Productivity",
@@ -1686,7 +1686,7 @@ window.KnowledgeYear = {
    "mix": "A light-year measures time.",
    "fix": "It measures how far light travels during a year.",
    "task": "Compare Inertia and Spectrum. Write one identifying detail for each. Explain which clue rules out the other choice.",
-   "guide": "Inertia — Resistance to changes in motion. Reason a moving probe continues without a constant push. Spectrum — Light separated by wavelength. Pattern of colours and lines used to study stars.",
+   "guide": "Inertia — Resistance to changes in motion. Reason a moving probe continues without a constant push. Spectrum — Light arranged by wavelength. Pattern of colours and lines used to study stars.",
    "facts": [
     [
      "Astronomical unit",
@@ -1710,7 +1710,7 @@ window.KnowledgeYear = {
     ],
     [
      "Ellipse",
-     "Closed curve shaped like a stretched circle",
+     "Closed oval curve with two focal points",
      "Shape of an ideal bound planetary orbit"
     ],
     [
@@ -1730,7 +1730,7 @@ window.KnowledgeYear = {
     ],
     [
      "Spectrum",
-     "Light separated by wavelength",
+     "Light arranged by wavelength",
      "Pattern of colours and lines used to study stars"
     ],
     [

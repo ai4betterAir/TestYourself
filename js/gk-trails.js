@@ -44,7 +44,7 @@ window.GKTrails={
       ["", "Marie Curie wrote down results in a laboratory. Why keep notes?", ["To compare discoveries later", "To change what happened", "To make every test work"], "Written results help scientists check their ideas."],
     ]},
     {title:"Postcards from famous places",items:[
-      ["FR", "A postcard shows the Eiffel Tower. Which city sent it?", ["Paris", "Rome", "Madrid"], "The tower stands in Paris, France."],
+      ["FR", "A postcard shows the Eiffel Tower in France. Which city is pictured?", ["Paris", "Rome", "Madrid"], "The tower stands in Paris, France."],
       ["EG", "Which country would you visit to see the pyramids of Giza?", ["Egypt", "India", "Japan"], "Giza is near Cairo in Egypt."],
       ["", "A long stone wall rises over hills in Asia. Which country is famous for it?", ["China", "Canada", "Peru"], "Sections of the Great Wall cross northern China."],
       ["", "What makes the Great Barrier Reef different from a castle?", ["Living corals help build it", "It has a stone gate", "It has towers for guards"], "Tiny coral animals build hard skeletons that form reefs."],
@@ -52,7 +52,7 @@ window.GKTrails={
       ["", "Which clue suggests a building is an amphitheatre?", ["Seats rise around an arena", "A light guides ships", "A long wall divides fields"], "People sit around a central space to watch events."],
     ]},
     {title:"Places and people around Australia",items:[
-      ["", "Which way from the Australian mainland would you travel to reach Tasmania by ferry?", ["South", "North", "West"], "The ferry crosses Bass Strait south from Victoria."],
+      ["", "In which main direction does a ferry travel from Geelong to Tasmania?", ["South", "North", "West"], "The ferry crosses Bass Strait south from Victoria."],
       ["", "Which Australian city has a large white performing arts building at Bennelong Point?", ["Sydney", "Perth", "Adelaide"], "The Sydney Opera House stands beside Sydney Harbour."],
       ["", "A council worker plants shade trees. Who can enjoy them in a public park?", ["Everyone who visits", "Only councillors", "Only the gardener"], "Public parks are shared places."],
       ["", "A class chooses a representative by voting. What should each child do?", ["Choose someone to speak for them", "Guess a secret number", "Count the desks"], "A representative listens to a group and shares its ideas."],
@@ -60,7 +60,7 @@ window.GKTrails={
       ["", "Who should we ask before recording a story shared by a visitor?", ["The storyteller", "A classmate alone", "Nobody"], "The storyteller may also need to check community permissions."],
     ]},
     {title:"Look for the clue",items:[
-      ["launch", "Which shape best describes most of the rocket’s long white body?", ["Cylinder", "Cube", "Ball"], "Its long body has a curved side like a tall tube."],
+      ["launch", "Which solid shape best describes the long white body of this rocket?", ["Cylinder", "Cube", "Ball"], "Its long body has a curved side like a tall tube."],
       ["deep", "What can you see without counting every light in the photograph?", ["Some spots look brighter than others", "Every spot is the same colour", "There are only two lights"], "The image shows bright patches and many fainter ones."],
       ["mapJP", "The marked country lies in the sea east of mainland Asia. Which is it?", ["Japan", "Egypt", "Canada"], "Japan is a group of islands in the Pacific."],
       ["clock945", "Which number on this clock is opposite the long hand’s tip?", ["3", "12", "6"], "The long hand points at 9. Across the centre is 3."],
@@ -78,7 +78,7 @@ window.GKTrails={
       ["", "A biography says an inventor made 12 models before choosing one. What does that suggest?", ["The design changed with testing", "Every model was identical", "The first model had to be perfect"], "Inventors often improve a design over several attempts."],
     ]},
     {title:"Landmarks and their purpose",items:[
-      ["", "A visitor walks into a stone circle on Salisbury Plain in England. Which site is it?", ["Stonehenge", "Petra", "Machu Picchu"], "Stonehenge is known for its huge standing stones."],
+      ["", "Which of these sites is a prehistoric stone circle on Salisbury Plain in England?", ["Stonehenge", "Petra", "Machu Picchu"], "Stonehenge is known for its huge standing stones."],
       ["", "Which city by a famous harbour has a bridge nicknamed the Coathanger?", ["Sydney", "Hobart", "Darwin"], "The steel arch of Sydney Harbour Bridge resembles a coat hanger."],
       ["", "Roman engineers built aqueducts. What did they carry into towns?", ["Water", "Letters", "Coal trains"], "A gentle downward slope helped water travel."],
       ["PE", "High in the Andes, which country contains Machu Picchu?", ["Peru", "Italy", "Egypt"], "The Inca site is in the Peruvian Andes."],
@@ -104,7 +104,7 @@ window.GKTrails={
   ],
   "3": [
     {title:"Presidents and pioneers",items:[
-      ["", "Who was US president when the first federal government under the Constitution began work in 1789?", ["George Washington", "John Adams", "Thomas Jefferson", "Abraham Lincoln"], "Washington took office in 1789. Adams was his vice president."],
+      ["", "Who took office as the first US president under the Constitution in 1789?", ["George Washington", "John Adams", "Thomas Jefferson", "Abraham Lincoln"], "Washington took office in 1789. Adams was his vice president."],
       ["", "Which future South African president shared the 1993 Nobel Peace Prize with F. W. de Klerk?", ["Nelson Mandela", "Edmund Barton", "Rajendra Prasad", "Jimmy Carter"], "Mandela shared the 1993 prize and became president in 1994."],
       ["", "Which title distinguishes Julia Gillard’s national leadership role from that of a US president?", ["Australian prime minister", "Australian governor-general", "Australian senator", "State premier"], "Gillard headed the Australian Government as prime minister."],
       ["", "Katherine Johnson checked calculations for John Glenn. What did the calculations describe?", ["A spacecraft’s path", "A bridge’s strength", "A radio programme", "An ocean food chain"], "Her mathematics helped check the planned orbit."],

@@ -7,9 +7,9 @@ window.GKQuizPacks["3"].push(
     ["books", "How many more fiction loans than history loans were there in July?", ["30", "20", "10", "70"], "Subtract 20 from 50."],
     ["books", "Why can the table not tell us how many children visited?", ["One child can borrow several books", "June is shorter than July", "Books have different lengths", "The headings are in English"], "It counts loans. Visitors and loans are different things."],
     ["", "A librarian sorts novels by author surname. Where should a book by Mina Ali go?", ["Before Ben Brown", "After Sue Davis", "Between Chen and Davis", "Under M for Mina"], "Ali begins with A and comes before Brown."],
-    ["", "Which part of a book helps you find every page about koalas?", ["Index", "Title page", "Dedication", "Spine"], "An index lists topics with page numbers."],
+    ["", "Which part of a book lists page numbers under the topic “koalas”?", ["Index", "Title page", "Dedication", "Spine"], "An index lists topics with page numbers."],
     ["", "You want a word meaning nearly the same as enormous. Which reference helps most?", ["Thesaurus", "Atlas", "Almanac", "Timetable"], "A thesaurus groups words with similar meanings."],
-    ["", "A book says “translated from Japanese”. What did the translator do?", ["Retold the text in another language", "Drew the cover", "Printed more copies", "Wrote the original Japanese text"], "Translation carries meaning between languages."],
+    ["", "A book says “translated from Japanese”. What did the translator do?", ["Expressed the text in another language", "Drew the cover", "Printed more copies", "Wrote the original Japanese text"], "Translation carries meaning between languages."],
     ["", "A novel has 96 pages. You finish page 38. How many pages remain?", ["58", "48", "59", "68"], "Subtract the 38 pages already read from 96."],
   ]},
   {title:"Who eats what?",items:[

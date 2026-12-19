@@ -23,6 +23,7 @@ export async function checkKnowledge(context,base){
    assert.ok(await page.locator('.maths-copy a[href*="pack=all"]').count());
    await visit(hub,'#project');
    assert.equal(await page.locator('.sc-grid a').count(),16);
+   assert.equal(await page.locator('#sources li').count(),30);
    await page.evaluate(year=>{
      localStorage.setItem('as.gk.v1.'+year+'.mute','yes');
      document.querySelector('#gk-writing').value='Notebook '+year;

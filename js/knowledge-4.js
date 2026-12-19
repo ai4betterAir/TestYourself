@@ -544,7 +544,7 @@ window.KnowledgeYear = {
      "May predict showers tomorrow from today’s observations"
     ],
     [
-     "Wind sock",
+     "Windsock",
      "Fabric tube showing wind at an airfield",
      "Inflates in a breeze and trails downwind"
     ],
@@ -1145,8 +1145,8 @@ window.KnowledgeYear = {
     ],
     [
      "Wollemi National Park",
-     "Protected area named for a rare pine",
-     "Blue Mountains region park containing ancient pine relatives"
+     "NSW national park where a rare pine was found in 1994",
+     "Greater Blue Mountains park where David Noble spotted unusual trees"
     ],
     [
      "Flinders Ranges",
@@ -1304,7 +1304,7 @@ window.KnowledgeYear = {
      "Hijrah"
     ],
     [
-     "Movable ceramic letters in China",
+     "Movable ceramic characters in China",
      "Bi Sheng’s type"
     ],
     [
@@ -1352,7 +1352,7 @@ window.KnowledgeYear = {
     ],
     [
      "Bi Sheng’s type",
-     "Movable ceramic letters in China",
+     "Movable ceramic characters in China",
      "Separate baked clay characters for printing"
     ],
     [
@@ -1686,7 +1686,7 @@ window.KnowledgeYear = {
    "mix": "Earth’s seasons are caused mainly by changing distance from the Sun.",
    "fix": "Earth’s tilted axis changes daylight length and sunlight angle in each hemisphere.",
    "task": "Compare Equinox and Waning. Write one identifying detail for each. Explain which clue rules out the other choice.",
-   "guide": "Equinox — Seasonal event with the Sun over the equator. Day and night are roughly equal worldwide. Waning — Visible lit fraction shrinks. Change from full Moon towards new Moon.",
+   "guide": "Equinox — Seasonal event with the Sun over the equator. Day and night are close in length in many places. Waning — Visible lit fraction shrinks. Change from full Moon towards new Moon.",
    "facts": [
     [
      "Rotation",
@@ -1706,7 +1706,7 @@ window.KnowledgeYear = {
     [
      "Equinox",
      "Seasonal event with the Sun over the equator",
-     "Day and night are roughly equal worldwide"
+     "Day and night are close in length in many places"
     ],
     [
      "Solstice",

@@ -637,12 +637,12 @@ window.KnowledgeYear = {
     [
      "Fact",
      "A statement that is true and checkable",
-     "The library has two entrances can be verified by counting"
+     "Counting both entrances confirms that the library has two"
     ],
     [
      "Opinion",
      "A personal judgement or preference",
-     "The library is beautiful depends on taste"
+     "Calling the library beautiful depends on taste"
     ],
     [
      "Rumour",
@@ -844,7 +844,7 @@ window.KnowledgeYear = {
     [
      "Reuse",
      "Use an object again for a new or familiar purpose",
-     "Refilling a jar avoids a new container"
+     "Turning a jar into a pen holder is an example"
     ],
     [
      "Repair",
@@ -969,7 +969,7 @@ window.KnowledgeYear = {
     ],
     [
      "Iceland",
-     "Capital · Reykjavik",
+     "Capital · Reykjavík",
      "Flag · A red cross outlined in white on blue"
     ],
     [
@@ -1066,7 +1066,7 @@ window.KnowledgeYear = {
      "Swan"
     ],
     [
-     "River held back by Lake Argyle",
+     "River dammed to form Lake Argyle",
      "Ord"
     ]
    ],
@@ -1135,7 +1135,7 @@ window.KnowledgeYear = {
     ],
     [
      "Ord",
-     "River held back by Lake Argyle",
+     "River dammed to form Lake Argyle",
      "Waterway near Kununurra"
     ],
     [
@@ -1358,7 +1358,7 @@ window.KnowledgeYear = {
     [
      "Recorded ancient Olympics",
      "Early sporting festival at Olympia",
-     "Traditional date of the first recorded Greek Games"
+     "The sporting event traditionally dated to 776 BCE"
     ],
     [
      "Athenian reforms",
@@ -1503,7 +1503,7 @@ window.KnowledgeYear = {
     ],
     [
      "Burj Khalifa",
-     "Landmark in United Arab Emirates",
+     "Landmark in the United Arab Emirates",
      "A skyscraper in Dubai that rises over 800 metres"
     ],
     [
@@ -1784,7 +1784,7 @@ window.KnowledgeYear = {
    "art": 4,
    "settings": [
     [
-     "Statement you can check",
+     "A statement known to be true from evidence",
      "Fact"
     ],
     [
@@ -1797,7 +1797,7 @@ window.KnowledgeYear = {
     ]
    ],
    "explain": [
-    "Check against another detail. “The bus has 30 seats” is this kind of claim.",
+    "Check against another detail. We counted all the seats and confirmed the bus has 30.",
     "Check against another detail. Usually ends with a special curved mark.",
     "Check against another detail. May give a film a star rating and reasons."
    ],
@@ -1811,8 +1811,8 @@ window.KnowledgeYear = {
    "facts": [
     [
      "Fact",
-     "Statement you can check",
-     "“The bus has 30 seats” is this kind of claim"
+     "A statement known to be true from evidence",
+     "We counted all the seats and confirmed the bus has 30"
     ],
     [
      "Opinion",

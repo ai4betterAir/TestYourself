@@ -1,3 +1,4 @@
+import "./check-gk-evidence.mjs";
 // Run with node scripts/audit-gk.mjs from a checkout. Factual review is separate.
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';

@@ -188,7 +188,7 @@ window.KnowledgeYear = {
     [
      "Reef",
      "An underwater ridge where coral can grow",
-     "The Great Barrier is a famous one"
+     "Corals build this home for fish off Queensland"
     ],
     [
      "Gum tree",
@@ -278,7 +278,7 @@ window.KnowledgeYear = {
     ],
     [
      "Elephant",
-     "Has a long trunk",
+     "Has a long trunk for a nose",
      "Can lift water using its long nose"
     ],
     [
@@ -319,7 +319,7 @@ window.KnowledgeYear = {
     [
      "Turtle",
      "A reptile that swims with a hard shell",
-     "Its sea cousins paddle with flippers"
+     "Sea kinds have flippers and a shell"
     ],
     [
      "Cat",
@@ -893,12 +893,12 @@ window.KnowledgeYear = {
     ],
     [
      "Orange",
-     "Round fruit with a thick orange peel",
-     "Has juicy pieces inside an orange skin"
+     "Round citrus fruit you can squeeze for juice",
+     "Juicy segments inside a thick peel"
     ],
     [
      "Strawberry",
-     "Red fruit with tiny seeds outside",
+     "Red fruit with tiny seed-like dots on its skin",
      "Sweet red fruit with a green leafy top"
     ],
     [
@@ -985,7 +985,7 @@ window.KnowledgeYear = {
     [
      "India",
      "Capital · New Delhi",
-     "Flag · A blue wheel between orange and green bands"
+     "Flag · A blue wheel between saffron and green bands"
     ],
     [
      "Brazil",
@@ -1071,7 +1071,7 @@ window.KnowledgeYear = {
    "explain": [
     "Look for this second clue. One side of the Australian coat of arms.",
     "Look for this second clue. A furry night visitor with cube-shaped poo.",
-    "Look for this second clue. A little hopper like the rock wallaby."
+    "Look for this second clue. A small hopper that can live on rocky slopes."
    ],
    "why": "A joey grows in a pouch. An emu chick hatches from an egg.",
    "word": "Pouch",
@@ -1134,7 +1134,7 @@ window.KnowledgeYear = {
     [
      "Wallaby",
      "A smaller cousin of a kangaroo",
-     "A little hopper like the rock wallaby"
+     "A small hopper that can live on rocky slopes"
     ],
     [
      "Wattle",
@@ -1154,7 +1154,7 @@ window.KnowledgeYear = {
     [
      "Bilby",
      "A desert digger with rabbit-like ears",
-     "Has a long pointed nose and a pouch"
+     "Females have a pouch and a long pointed nose"
     ]
    ],
    "story": {
@@ -1733,7 +1733,7 @@ window.KnowledgeYear = {
     ],
     [
      "Shadow",
-     "Dark shape behind you on the ground",
+     "Dark shape you cast when you block the light",
      "Made when something blocks light"
     ],
     [

@@ -97,7 +97,7 @@ window.KnowledgeYear = {
     [
      "Adelaide",
      "Capital of South Australia",
-     "City near the Adelaide Hills"
+     "Festival city beside the River Torrens"
     ],
     [
      "Brisbane",
@@ -198,7 +198,7 @@ window.KnowledgeYear = {
     ],
     [
      "West",
-     "Sunset side of a compass",
+     "The general direction of sunset in Australia",
      "Opposite east"
     ],
     [
@@ -310,7 +310,7 @@ window.KnowledgeYear = {
     ],
     [
      "Chick",
-     "Young bird of a hen and rooster",
+     "Baby chicken with fluffy down",
      "Hatches from a hen’s egg"
     ],
     [
@@ -661,7 +661,7 @@ window.KnowledgeYear = {
     ],
     [
      "Shark",
-     "Fish with a skeleton made of cartilage",
+     "Fish with side gill slits and a cartilage skeleton",
      "Often replaces lost teeth with new rows"
     ],
     [
@@ -783,7 +783,7 @@ window.KnowledgeYear = {
     ],
     [
      "Cloud",
-     "Visible group of tiny water drops in the sky",
+     "Group of tiny water drops or ice crystals in the sky",
      "White or grey shapes above us"
     ],
     [
@@ -881,7 +881,7 @@ window.KnowledgeYear = {
     [
      "Year",
      "Twelve months together",
-     "The time between one birthday and the next"
+     "One trip by Earth around the Sun"
     ],
     [
      "Weekend",
@@ -982,7 +982,7 @@ window.KnowledgeYear = {
     ],
     [
      "Sri Lanka",
-     "Legislative capital · Sri Jayawardenepura Kotte",
+     "Legislative capital · Sri Jayewardenepura Kotte",
      "Flag · A golden lion holding a sword with orange and green bands"
     ],
     [
@@ -1033,7 +1033,7 @@ window.KnowledgeYear = {
     [
      "Papua New Guinea",
      "Capital · Port Moresby",
-     "Flag · A golden bird above diagonal black and red halves"
+     "Flag · A golden bird on red above a black triangle with stars"
     ],
     [
      "Kenya",
@@ -1048,7 +1048,7 @@ window.KnowledgeYear = {
    ],
    "story": {
     "model": "Capital — A city with a special role in governing a country.",
-    "question": "Legislative capital · Sri Jayawardenepura Kotte. Which answer fits?",
+    "question": "Legislative capital · Sri Jayewardenepura Kotte. Which answer fits?",
     "options": [
      "Sri Lanka",
      "Nepal",
@@ -1492,7 +1492,7 @@ window.KnowledgeYear = {
     ],
     [
      "Chocolate Hills",
-     "Landmark in Philippines",
+     "Landmark in the Philippines",
      "Rounded hills on Bohol that turn brown in dry weather"
     ],
     [

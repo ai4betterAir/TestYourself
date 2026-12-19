@@ -14,7 +14,7 @@ window.GKQuizPacks["5"].push(
   ]},
   {title:"Navigating oceans",items:[
     ["", "A ship crosses from 10°S to 5°N along one meridian. How many degrees of latitude has it covered?", ["15°", "5°", "10°", "50°"], "It travels ten degrees to the Equator and five beyond."],
-    ["", "A map places two ports at 25°S, 115°E and 25°S, 153°E. Which statement is correct?", ["Same latitude, farther east", "The second is farther north", "They share a meridian", "They lie in different hemispheres"], "The latitude matches and the east longitude increases."],
+    ["", "A map places port A at 25°S, 115°E and port B at 25°S, 153°E. Where is B relative to A?", ["Same latitude, farther east", "The second is farther north", "They share a meridian", "They lie in different hemispheres"], "The latitude matches and the east longitude increases."],
     ["", "Which waterway links the Mediterranean Sea to the Red Sea?", ["Suez Canal", "Panama Canal", "Strait of Gibraltar", "English Channel"], "The Suez Canal crosses Egypt between the two seas."],
     ["", "A vessel sails directly west from the Mediterranean into the Atlantic. Which passage does it use?", ["Strait of Gibraltar", "Bering Strait", "Torres Strait", "Suez Canal"], "The strait separates southern Spain from northern Morocco."],
     ["", "A ship crosses the International Date Line westwards. What change is normally made to the calendar?", ["Add a day", "Subtract a day", "Add a month", "Leave the date unchanged"], "A westward crossing advances the local calendar by one day."],
