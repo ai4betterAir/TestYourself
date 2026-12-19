@@ -318,8 +318,8 @@ window.KnowledgeYear = {
     ],
     [
      "Turtle",
-     "A swimmer with a hard back",
-     "Flippers and a shell"
+     "A reptile that swims with a hard shell",
+     "Its sea cousins paddle with flippers"
     ],
     [
      "Cat",

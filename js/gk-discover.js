@@ -1,20 +1,20 @@
 // Local, keyboard-accessible activities for the General Knowledge hub.
 window.gkFlag=(r,quiz=false)=>'<span class="atlas-flag" role="img" aria-label="'+(quiz?r.flag:'Flag of '+r.name)+'" style="background-position:'+(r.i%15*100/14)+'% '+Math.floor(r.i/15)*100/6+'%"></span>';
-window.gkDiscover=function({host,year,course,html,get,save,shuffle,button,link,hub}){
+window.gkDiscover=function({host,year,course,html,get,save,shuffle,button,link,hub,session}){
  const atlas=window.GKAtlas,flag=window.gkFlag,grade=Number(year)||0;
  const featured=atlas.slice(15*grade,15*grade+15);
  const panel=document.createElement('section');
  panel.id='discover';
  host.querySelector('h1').nextElementSibling.after(panel);
  const route=new URLSearchParams(location.search),activity=route.get('activity')||'daily';
- const modes={daily:'Today',atlas:'World map',flags:'Flags',capitals:'Capitals',australia:'Australia',time:'Timeline',weekly:'Weekly challenge'};
+ const modes={daily:'Today',atlas:'World map',flags:'Flags',capitals:'Capitals',money:'Currencies',australia:'Australia',time:'Timeline',weekly:'Weekly challenge'};
  if(grade>=4)modes.news='In the news';
  const nav=Object.entries(modes).map(([k,v])=>link(hub+'&activity='+k+'#discover',v,k===activity?'primary':'')).join('');
  panel.innerHTML='<nav class="sc-row" aria-label="Discover">'+nav+'</nav><div class="sc-card" id="gk-discovery"></div>';
  const box=panel.lastElementChild;
  const opts=(a,val)=>a.map(r=>'<option value="'+r.i+'" '+(r.i===val?'selected':'')+'>'+html(r.name)+'</option>').join('');
  const symbols={AU:'The golden wattle is Australia’s floral emblem. Look for the kangaroo and emu on the coat of arms.',CA:'Both the beaver and the maple leaf are Canadian symbols.',IN:'India’s national animal is the tiger. Its national bird is the Indian peacock.',ZA:'South Africa’s national flower is the king protea. Its national animal is the springbok.',BD:'The shapla, or water lily, is Bangladesh’s national flower. The doyel is its national bird.',SG:'An orchid named Vanda Miss Joaquim is Singapore’s national flower.'};
- function mapView(r){
+ function mapView(r,peer=featured.find(c=>c!==r)){
   const all=atlas.filter(row=>!featured.includes(row)).sort((a,b)=>a.name.localeCompare(b.name));
   box.innerHTML='<small>WORLD ATLAS · 105 COUNTRIES</small><div class="sc-row"><h2>Find a country</h2><select aria-label="Country"><optgroup label="This year">'+opts(featured,r.i)+'</optgroup><optgroup label="More countries">'+opts(all,r.i)+'</optgroup></select></div>'+
    '<div class="atlas-view"><svg viewBox="0 0 720 360" class="atlas-land" role="group" aria-label="World map. Choose a coloured country or use the country list.">'+
@@ -26,11 +26,20 @@ window.gkDiscover=function({host,year,course,html,get,save,shuffle,button,link,h
    '<circle cx="'+r.x+'" cy="'+r.y+'" r="8" stroke="#ad3e19" fill="none" stroke-width="2" pointer-events="none"/></svg>'+
    '<div aria-live="polite">'+flag(r)+'<h3>'+html(r.name)+'</h3><p>'+html(r.region)+'</p><b>'+r.kind+' · '+html(r.cap)+'</b><p>'+html(r.extra)+'</p><p>Money · '+html(r.money)+'</p><strong>'+html(r.site)+'</strong><p>'+html(r.detail)+'</p></div></div>'+
    '<p>Dark green marks this year’s countries. Choose any green area or use the list for small islands. The ring is a location guide. Boundaries are simplified and flag icons use a common frame.</p>'+
+'<section class="gkx-compare"><h3>Compare two countries</h3><label>Compare '+html(r.name)+' with <select id="gkx-peer">'+
+     opts(atlas.filter(c=>c!==r).sort((a,b)=>a.name.localeCompare(b.name)),peer.i)+'</select></label>'+
+     '<div class="gkx-pair" aria-live="polite">'+[r,peer].map(c=>'<div>'+flag(c)+'<b>'+html(c.name)+'</b><span>'+html(c.kind)+' · '+html(c.cap)+'</span><span>'+html(c.money)+'</span><span>'+html(c.site)+'</span></div>').join('')+'</div>'+
+     '<p>'+(r.money===peer.money?'They share the same currency.':'They use different currencies.')+' '+(grade>=3?'Which flag feature would help you tell them apart?':'Can you spot a colour on both flags?')+'</p>'+
+     '<div class="sc-row">'+button('swap','Show '+peer.name+' on the map')+link(hub+'&activity=money#discover','Currency quiz →','primary')+'</div></section>'+
    '<details class="sc-word"><summary>National animals, birds and flowers</summary>'+Object.entries(symbols).map(([key,text])=>'<p><b>'+html(atlas.find(a=>a.code===key).name)+'</b> · '+html(text)+'</p>').join('')+'</details>'+
    '<details class="sc-word"><summary>Seven continents and five oceans</summary><p>In the seven-continent model we use Africa, Antarctica, Asia, Australia, Europe, North America and South America. Oceania is a wider region that includes Australia and many Pacific islands.</p><p>The Pacific, Atlantic, Indian, Southern and Arctic oceans are connected. The Pacific appears on both edges of this flat map. Imagine wrapping the edges together to make a globe.</p></details>'+
    '<small><a href="assets/gk/LICENSE.txt">Map, flag and country credits</a> · <a href="https://whc.unesco.org/en/list/">UNESCO World Heritage List ↗</a></small>';
   box.querySelector('select').onchange=e=>{mapView(atlas[e.target.value]);box.querySelector('select').focus({preventScroll:true})};
-  box.onclick=e=>{const p=e.target.closest('[data-country]');if(p)mapView(atlas[p.dataset.country])};
+  box.querySelector('#gkx-peer').onchange=e=>{mapView(r,atlas[e.target.value]);box.querySelector('#gkx-peer').focus({preventScroll:true})};
+  box.onclick=e=>{
+    if(e.target.closest('[data-do="swap"]')){mapView(peer,r);box.querySelector('select').focus();return}
+    const p=e.target.closest('[data-country]');if(p)mapView(atlas[p.dataset.country]);
+  };
  }
  function round(items,name,key){
   let j=0,score=0;
@@ -39,7 +48,7 @@ window.gkDiscover=function({host,year,course,html,get,save,shuffle,button,link,h
    if(!q){
     const best=Math.max(Number(get(key))||0,score);
     const kept=save(key,best);
-    box.innerHTML='<small>'+html(name)+'</small><h2>'+score+' out of '+items.length+'</h2><p>'+reward(score,items.length)+'</p><p>'+(kept?'Best on this device · '+best+'/'+items.length:'Scores unavailable in this browser')+'</p>'+button('again','Play again','primary');
+    box.innerHTML='<small>'+html(name)+'</small><h2>'+score+' out of '+items.length+'</h2><p>'+reward(score,items.length)+'</p><p>'+(kept?'Best on this device · '+best+'/'+items.length:'Scores unavailable in this browser')+'</p>'+button('again','Play again','primary')+session.warning()+session.help();
     box.onclick=e=>{if(e.target.closest('button'))start()};
     return;
    }
@@ -50,6 +59,7 @@ window.gkDiscover=function({host,year,course,html,get,save,shuffle,button,link,h
     const b=e.target.closest('button');if(!b||b.disabled)return;
     if(b.dataset.do==='next'){j++;ask();box.querySelector('button').focus({preventScroll:true});return}
     const ok=choices[Number(b.dataset.do.slice(6))]===q.answer;
+    if(q.ref)session.record([[q.ref,ok]]);
     score+=Number(ok);
     box.querySelectorAll('button').forEach((el,i)=>{el.disabled=true;if(choices[i]===q.answer)el.classList.add('sc-right')});
     box.querySelector('[role=status]').innerHTML='<p><b>'+(ok?'Correct! ':'Look again. ')+html(q.answer)+'</b> · '+html(q.why)+'</p>'+button('next',j===items.length-1?'Results':'Next →','primary');
@@ -59,11 +69,11 @@ window.gkDiscover=function({host,year,course,html,get,save,shuffle,button,link,h
   ask();
  }
  function countries(){
-  const flags=activity==='flags',size=grade<2?5:10;
+  const money=activity==='money',flags=activity==='flags',size=grade<2?5:10;
   round(shuffle(featured).slice(0,size).map(r=>{
-   const field=flags?'name':'cap';
-   const choices=shuffle([r,...shuffle(featured.filter(c=>c!==r)).slice(0,grade<2?1:grade<4?2:3)]).map(c=>c[field]);
-   return {choices,prompt:flags?'Whose flag is this?':r.name+' · Which '+r.kind.toLowerCase()+'?',pic:flags?flag(r,true):'',answer:r[field],why:flags?r.flag:r.name+' · '+r.kind+' · '+r.cap+'. '+r.extra};
+   const field=money?'money':flags?'name':'cap';
+   const choices=shuffle([r,...shuffle([...new Map(featured.filter(c=>c[field]!==r[field]).map(c=>[c[field],c])).values()]).slice(0,grade<2?1:grade<4?2:3)]).map(c=>c[field]);
+   return {ref:activity+r.code,choices,prompt:money?'Which currency is used in '+r.name+'?':flags?'Whose flag is this?':r.name+' · Which '+r.kind.toLowerCase()+'?',pic:flags||money?flag(r,true):'',answer:r[field],why:money?r.name+' · '+r.money+'. '+r.kind+' · '+r.cap:flags?r.flag:r.name+' · '+r.kind+' · '+r.cap+'. '+r.extra};
   }),modes[activity],activity);
  }
 const states=[
@@ -97,10 +107,10 @@ const now=new Date();
   const length=grade<3?5:10;
   const list=Array.from({length},()=>{
    const u=pool.splice(rand(pool.length),1)[0],rows=u.facts.slice();
-   const [answer,prompt,why]=rows.splice(rand(rows.length),1)[0];
+   const fact=rows.splice(rand(rows.length),1)[0],[answer,prompt,why]=fact;
    const choices=Array.from({length:grade<2?1:grade<4?2:3},()=>rows.splice(rand(rows.length),1)[0][0]);
    choices.splice(rand(choices.length+1),0,answer);
-   return {prompt,why,answer,choices};
+   return {ref:session.factId(course.units.indexOf(u),u.facts.indexOf(fact),1),prompt,why,answer,choices};
   });
   round(list,'Weekly challenge · New each Monday','week.'+week);
  }
@@ -163,7 +173,7 @@ function news(){
 
  function start(){
   if(activity==='atlas')mapView(featured[0]);
-  else if(['flags','capitals'].includes(activity))countries();
+  else if(['flags','capitals','money'].includes(activity))countries();
   else more();
  }
  start();

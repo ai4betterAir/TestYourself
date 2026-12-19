@@ -225,6 +225,10 @@ function renderSubjectHomepage({year, topics, hrefFor, subject, route, scienceUn
         main.querySelector('.maths-copy .maths-actions').append(link);
       }
       if(knowledgeUnits){
+        const challenges=hub.cloneNode(false);
+        challenges.href='general-knowledge.html?year='+year+'&studio=challenges';
+        challenges.textContent='GK challenges';
+        main.querySelector('.maths-copy .maths-actions').append(challenges);
         const packs=hub.cloneNode(false);
         packs.href='general-knowledge.html?year='+year+'&pack=all';
         packs.textContent='100 extra questions';

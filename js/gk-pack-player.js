@@ -1,13 +1,26 @@
 'use strict';
 // Extra quizzes use a separate score key and leave unit attempts and notebooks intact.
-window.gkPacks=function({main,year,hub,label,yearPicker,params,link,shuffle,html,get,save}){
- const packs=window.GKQuizPacks[year],id=params.get('pack'),mixed=id==='mix';
+window.gkPacks=function({main,year,hub,label,yearPicker,params,link,shuffle,html,get,save,session,custom}){
+ const packs=window.GKQuizPacks[year],id=custom?session.active:params.get('pack'),mixed=id==='mix';
  const pack=packs.find((_,i)=>String(i+1)===id);
- const route=(n,m)=>hub+'&pack='+n+'&mode='+m;
- const home=hub+'&pack=all',test=params.get('mode')==='test';
+ const route=(n,m)=>custom?session.href(n)+'&mode='+m:hub+'&pack='+n+'&mode='+m;
+ const home=custom?session.home:hub+'&pack=all';
+ const test=!!custom?.exam||(id!=='revision'&&params.get('mode')==='test');
+ const olympiad=id==='olympiad';
  const scoreKey=n=>'extra.'+n+'.best';
  function media(key){
    if(!key)return '';
+   if(key==='launch'||key==='deep'){
+     const rocket=key==='launch';
+     const alt=rocket?'A tall white cylinder with a pointed nose stands upright beside launch towers.':'A dark field filled with bright spots and faint patches of different shapes and colours.';
+     return '<figure class="gkx-photo"><img src="assets/gk/'+(rocket?'rocket.jpg':'hubble_deep_field.jpg')+'" alt="'+alt+'"><figcaption>Photo · '+(rocket?'SpaceX':'NASA')+'</figcaption></figure>';
+   }
+   if(key.startsWith('map')){
+     const c=window.GKAtlas.find(r=>r.code===key.slice(3));
+     const land=Object.values(window.GKMap).join(' ');
+     return '<svg viewBox="0 0 720 360" role="img" aria-label="Country highlighted in '+html(c.region)+' near '+Math.abs((c.y-180)/2)+' degrees '+(c.y>180?'south':'north')+'"><rect width="720" height="360" fill="#d8effc"/><path fill="#8ebda8" d="'+land+'"/><path fill="#006558" stroke="#064542" stroke-width="1.5" d="'+window.GKMap[c.code]+'"/><circle cx="'+c.x+'" cy="'+c.y+'" r="19" fill="none" stroke="#ef920d" stroke-width="6"/></svg>';
+   }
+
    if(/^[A-Z]{2}$/.test(key)){
      const country=window.GKAtlas.find(r=>r.code===key);
      return window.gkFlag(country,true);
@@ -118,35 +131,42 @@ window.gkPacks=function({main,year,hub,label,yearPicker,params,link,shuffle,html
      (best===null?'':'<p>Best test on this device · '+html(best)+'/'+total+'</p>')+
      '<div class="sc-row">'+link(route(n,'practice'),'Practice','primary')+link(route(n,'test'),'Test')+'</div></article>';
  }
- if(!pack&&!mixed){
+ if(!custom&&!pack&&!mixed){
    document.title='Extra quizzes · '+document.title;
    main.innerHTML='<div class="sc-row">'+link(hub,'← All units')+yearPicker+'</div>'+
      '<small>'+label.toUpperCase()+' · GENERAL KNOWLEDGE</small><h1>100 extra questions</h1>'+
      '<p>'+(year==='K'?'Read each clue together and let your child choose. ':'')+'Practise with explanations or take a test and check your answers at the end.</p>'+
-     '<nav class="sc-row" aria-label="Quiz shortcuts">'+link('#quiz-5','Jump to quizzes 5–10')+link('#mixed','Mixed round')+'</nav>'+
+     session.help()+'<nav class="sc-row" aria-label="Quiz shortcuts">'+link('#quiz-5','Jump to quizzes 5–10')+link('#mixed','Mixed round')+'</nav>'+
      '<div class="gkp-list">'+packs.map((p,i)=>card(p.title,i+1,p.items.length,[2,0,1,3,4,5,2,1,3,0][i])).join('')+'</div>'+
      '<section class="gkp-mix" id="mixed">'+card('One from each quiz, plus two more','mix',12,4)+'</section>';
    if(['#quiz-5','#mixed'].includes(location.hash))requestAnimationFrame(()=>main.querySelector(location.hash)?.scrollIntoView());
    main.querySelector('#gk-year').onchange=e=>location.assign('general-knowledge.html?year='+e.target.value+'&pack=all');
    return;
  }
- const title=mixed?'Mixed round':pack.title;
+ const title=custom?custom.title:mixed?'Mixed round':pack.title;
  document.title=title+' · '+document.title;
- main.innerHTML='<div class="sc-row">'+link(home,'← Extra quizzes')+link(hub,'All units')+'</div>'+
+ main.innerHTML='<div class="sc-row">'+link(home,custom?'← GK challenges':'← Extra quizzes')+link(hub,'All units')+'</div>'+
    '<small>'+label.toUpperCase()+' · GENERAL KNOWLEDGE · '+(test?'TEST':'PRACTICE')+'</small><h1>'+html(title)+'</h1>'+
    '<section class="sc-card" id="gkp-play"></section>';
  const box=main.querySelector('#gkp-play');
  // Preserve the 12-point mixed score while covering every topic exactly once before extras.
  function mixedRound(){
-   const groups=packs.map(p=>shuffle(p.items));
+   const groups=packs.map(p=>test?shuffle(p.items):session.priority(p.items).reverse());
    const oneEach=groups.map(g=>g.pop());
    const extra=shuffle(groups).slice(0,2).map(g=>g.pop());
    return shuffle([...oneEach,...extra]);
  }
- const rows=mixed?mixedRound():test?shuffle(pack.items):pack.items;
- const items=rows.map(([art,q,choices,why])=>({art,q,choices:shuffle(choices),why,answer:choices[0]}));
- const total=items.length,last=total-1;
- let index=0;
+ const rows=custom?(test&&!olympiad?shuffle(custom.rows):custom.rows):mixed?mixedRound():test?shuffle(pack.items):pack.items;
+ const items=rows.map(([art,q,choices,why],i)=>({ref:session.byRow.get(rows[i]),art,q,choices:shuffle(choices),why,answer:choices[0]}));
+ const total=items.length,last=total-1,senior=Number(year)>=3;
+ let index=0,done=false,timer;
+ const deadline=custom?.seconds?Date.now()+custom.seconds*1000:null;
+ function tick(){
+   if(done||!deadline)return;
+   const left=Math.max(0,Math.ceil((deadline-Date.now())/1000));
+   if(!left){finish(true);return}
+   box.querySelector('time').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+' remaining';
+ }
  const action=(id,s,primary=false,disabled=false)=>'<button type="button" data-action="'+id+'" class="'+(primary?'primary':'')+'" '+(disabled?'disabled':'')+'>'+s+'</button>';
  const picture=a=>a?'<div class="gkp-media">'+media(a)+'</div>':'';
  function focusHeading(){
@@ -155,34 +175,44 @@ window.gkPacks=function({main,year,hub,label,yearPicker,params,link,shuffle,html
  }
  function render(move=false){
    const item=items[index],picked=item.pick!==undefined,feedback=picked&&!test,correct=item.pick===item.answer;
-   box.innerHTML='<small>QUESTION '+(index+1)+' OF '+total+'</small><progress max="'+total+'" value="'+(index+1)+'"></progress>'+
+   box.innerHTML=(deadline?'<time class="gkx-time" role="timer"></time>':'')+'<small>QUESTION '+(index+1)+' OF '+total+'</small><progress max="'+total+'" value="'+(index+1)+'"></progress>'+
      picture(item.art)+'<h2 tabindex="-1">'+html(item.q)+'</h2>'+
+     (senior&&!test&&!picked?window.GKCoach.think(html,item.q,item.art):'')+
      '<div class="gkp-options">'+item.choices.map((s,i)=>'<button type="button" data-choice="'+i+'" aria-pressed="'+(item.pick===s)+'"'+
        (feedback?' disabled class="'+(s===item.answer?'sc-right':item.pick===s?'gkp-miss':'')+'"':'')+'>'+html(s)+'</button>').join('')+'</div>'+
-     '<div tabindex="-1" class="gkp-feedback">'+(feedback?'<div class="sc-result"><strong>'+(correct?'Correct!':'Answer · '+html(item.answer))+'</strong> '+html(item.why)+'</div>':'')+'</div>'+
+     '<div tabindex="-1" class="gkp-feedback">'+(feedback?'<div class="sc-result"><strong>'+(correct?'Correct!':'Answer · '+html(item.answer))+'</strong> '+html(item.why)+'</div>'+(senior?window.GKCoach.steps(html,item.q,item.answer,item.why):''):'')+'</div>'+
      (test?'<p>You can change your answers until you submit.</p>':'')+
      '<div class="sc-row">'+(index&&test?action('back','Previous'):'')+
      (feedback&&!correct?action('retry','Try again'):'')+action('next',index<last?'Next →':test?'Submit test':'See results',true,!picked)+'</div>';
-   if(move)focusHeading();
+   tick();if(move)focusHeading();
  }
- function finish(){
+ function finish(expired=false){
+   if(done)return;
+   done=true;
+   clearInterval(timer);
+   if(test)session.record(items.filter(t=>t.first!==undefined).map(t=>[t.ref,t.first===t.answer]));
    const score=items.filter(t=>t.first===t.answer).length;
    const best=Math.max(Number(get(scoreKey(id)))||0,score);
-   const saved=test&&save(scoreKey(id),best);
+   const saved=test&&!olympiad&&save(scoreKey(id),best);
    box.innerHTML='<h2 tabindex="-1" id="gkp-score">'+(test?'Test score':'First tries')+' · '+score+'/'+total+'</h2>'+
-     (test?'<p>'+(saved?'Best test on this device · '+best+'/'+total:'Your score could not be saved in this browser.')+'</p>':'')+
-     '<div class="sc-row">'+link(route(id,test?'test':'practice'),'Play again','primary')+link(route(id,test?'practice':'test'),test?'Practise':'Take the test')+link(home,'Choose a quiz')+'</div>'+
+     (expired?'<p role="status">Time is up. Unanswered questions scored zero.</p>':'')+
+     (olympiad?session.medal(score,total,!!deadline):test?'<p>'+(saved?'Best test on this device · '+best+'/'+total:'Your score could not be saved in this browser.')+'</p>':'')+
+     session.warning()+session.help()+
+     (id==='revision'?'<p>Review on three separate days to clear each clue. A mistake returns it to today’s queue.</p>':olympiad?'':'<div class="sc-row">'+link(route(id,test?'test':'practice'),'Play again','primary')+link(route(id,test?'practice':'test'),test?'Practise':'Take the test')+link(home,'Choose a quiz')+'</div>')+
      '<h3>Check your answers</h3>'+items.map((t,i)=>'<details class="sc-word"><summary>'+(i+1)+'. '+(t.first===t.answer?'Correct':'Review')+' · '+html(t.q)+'</summary>'+
-       picture(t.art)+(t.first!==t.answer?'<p>'+(test?'Your answer':'Your first try')+' · '+html(t.first)+'</p>':'')+
-       '<strong>Answer · '+html(t.answer)+'</strong><p>'+html(t.why)+'</p></details>').join('');
+       picture(t.art)+(t.first!==t.answer?'<p>'+(test?'Your answer':'Your first try')+' · '+html(t.first??'Unanswered')+'</p>':'')+
+       '<strong>Answer · '+html(t.answer)+'</strong><p>'+html(t.why)+'</p>'+(senior?window.GKCoach.steps(html,t.q,t.answer,t.why):'')+'</details>').join('');
    focusHeading();
  }
  box.onclick=e=>{
+   if(done)return;
+   if(deadline&&Date.now()>=deadline){finish(true);return}
    const btn=e.target.closest('button');
    if(!btn||btn.disabled)return;
    const item=items[index];
    if(btn.hasAttribute('data-choice')){
      item.pick=item.choices[Number(btn.dataset.choice)];
+     if(!test&&item.first===undefined)session.record([[item.ref,item.pick===item.answer]]);
      if(test||item.first===undefined)item.first=item.pick;
      render();
      box.querySelector(test?'[aria-pressed="true"]':'.gkp-feedback').focus({preventScroll:true});
@@ -198,4 +228,9 @@ window.gkPacks=function({main,year,hub,label,yearPicker,params,link,shuffle,html
    }
  };
  render();
+ if(deadline){
+   timer=setInterval(tick,500);
+   document.addEventListener('visibilitychange',tick);
+   window.addEventListener('pageshow',tick);
+ }
 };

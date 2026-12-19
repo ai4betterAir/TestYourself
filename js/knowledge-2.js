@@ -47,7 +47,7 @@ window.KnowledgeYear = {
     [
      "Tasmania",
      "State containing Hobart",
-     "The only state entirely south of Bass Strait"
+     "Its main island lies across Bass Strait from Victoria"
     ],
     [
      "Western Australia",

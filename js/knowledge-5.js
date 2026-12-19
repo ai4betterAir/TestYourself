@@ -101,7 +101,7 @@ window.KnowledgeYear = {
     ],
     [
      "Tasmania",
-     "Only Australian state entirely south of Bass Strait",
+     "State that includes King and Flinders islands in Bass Strait",
      "Island state including Bruny Island"
     ]
    ],

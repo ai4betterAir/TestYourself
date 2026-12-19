@@ -7,13 +7,15 @@ const years=['K','1','2','3','4','5','6'];
 let year=params.get('year')||params.get('grade');
 if(!year)try{year=localStorage.getItem('skillupYear')}catch{}
 if(!years.includes(year))year='K';
-const script=document.createElement('script');
-// Only download the selected year's quiz expansion on extra quiz pages.
-const extra=params.has('pack');
-script.src=extra?'js/gk-bonus-'+year+'.js?v=1':'js/knowledge-'+year+'.js?v=gk9';
-script.onload=()=>start(window.KnowledgeYear);
-script.onerror=()=>main.insertAdjacentHTML('beforeend','<p>Lessons could not load. Please refresh the page.</p>');
-document.head.append(script);
+const extra=params.has('pack')||params.has('studio');
+function load(src){
+ return new Promise((resolve,reject)=>{
+   const script=document.createElement('script');
+   script.src=src;script.onload=resolve;script.onerror=reject;document.head.append(script);
+ });
+}
+Promise.all([load('js/knowledge-'+year+'.js?v=gk20'),load('js/gk-bonus-'+year+'.js?v=gk20')])
+ .then(()=>start(window.KnowledgeYear),()=>main.insertAdjacentHTML('beforeend','<p>Lessons could not load. Please refresh the page.</p>'));
 function start(course){
 const senior=Number(year)>=3,label=year==='K'?'Kindergarten':'Year '+year;
 const hub='general-knowledge.html?year='+year,number=Number(params.get('unit')),unit=course?.units[number-1];
@@ -60,8 +62,11 @@ function wireNotes(id){
  field.oninput=()=>$('#saved').textContent='Unsaved changes';
  $('[data-do="save"]').onclick=()=>$('#saved').textContent=save(id,field.value)?'Saved in this browser.':'Storage unavailable. Copy your notes to keep them.';
 }
+const context={main,year,hub,label,yearPicker,params,link,shuffle,html,get,save,course};
+const session=window.GKSession(context);
 if(extra){
- window.gkPacks({main,year,hub,label,yearPicker,params,link,shuffle,html,get,save});
+ const custom=params.has('studio')?session.open():null;
+ if(!params.has('studio')||custom)window.gkPacks({...context,session,custom});
  return;
 }
 if(!unit){
@@ -75,7 +80,8 @@ if(!unit){
   notebook('project',senior?'My explanation, evidence and what I would check next':'My ideas and drawings')+button('print','Print project','primary')+'</section>';
  $('#gk-year').onchange=e=>location.assign('general-knowledge.html?year='+e.target.value);
  wireNotes('project');
- window.gkDiscover({host:main,year,course,html,get,save,shuffle,button,link,hub});
+ window.gkDiscover({host:main,year,course,html,get,save,shuffle,button,link,hub,session});
+ $('#discover').insertAdjacentHTML('beforebegin',session.help());
  $('[data-do="print"]').onclick=()=>{document.body.classList.add('gk-project');$('.sc-paper').textContent=$('#gk-writing').value;window.print();document.body.classList.remove('gk-project')};
  if(location.hash==='#project')requestAnimationFrame(()=>$('#project').scrollIntoView());
  return;
@@ -291,9 +297,10 @@ function quiz(read=true){
  show('<small>'+(submitted?'REVIEW':testing?'TEST':'PRACTICE')+part+' · '+(position+1)+' OF 30</small>'+
   '<progress max="30" value="'+(30-missing)+'" aria-label="Answered"></progress>'+
   '<p>'+title+'</p><h2>'+html(item.stem)+'</h2>'+
+  (senior&&!review&&!testing?window.GKCoach.think(html,item.stem):'')+
   recorded([cue(review?right?7:6:10)],review?[0,1,2].map(k=>'fact'+item.i+'-'+k):[item.reverse?'reverse':'match','fact'+item.i+'-'+(item.reverse?0:item.round)])+options(item.choices,'pick',item.pick,review?item.correct:null)+
   (review?'<div class="sc-result" role="status"><strong>'+(right?'Correct. ':'Look again. ')+'</strong>'+html(item.choices[item.correct])+'</div>'+
-   steps([row[item.round],row[0],row[3-item.round]],['Clue','Answer','Another connection']):
+   (senior?window.GKCoach.steps(html,row[item.round],row[0],row[3-item.round]):steps([row[item.round],row[0],row[3-item.round]],['Clue','Answer','Another connection'])):
    testing?'<p>'+missing+' unanswered · You may change your answers before submitting.</p>':'<p>Choose an answer to see both clues.</p>')+
   '<div class="sc-row">'+button('prev','← Previous','',position===0?'disabled':'')+
   (review&&!right&&!submitted?button('retry','Try again'):'')+
@@ -304,13 +311,14 @@ function quiz(read=true){
 }
 function finish(){
  if(items.some(q=>q.pick===null))return;
+ if(testing&&!submitted)session.record(items.map(t=>[session.factId(number-1,t.i,t.round),t.pick===t.correct]));
  submitted=true;
  const score=items.filter(q=>q.pick===q.correct).length;
  const saved=testing&&save(number+'.best30',Math.max(Number(get(number+'.best30'))||0,score));
  $('[data-do="sheet"]').hidden=false;
  show('<small>'+(testing?'TEST':'PRACTICE')+' COMPLETE</small><h2>'+score+' out of 30</h2>'+
   (saved?'<p>Best test on this device · '+html(get(number+'.best30'))+'/30</p>':'')+
-  '<h3>Review any question</h3><div class="sc-row sc-dots">'+items.map((q,i)=>button('jump-'+i,
+  session.warning()+session.help()+'<h3>Review any question</h3><div class="sc-row sc-dots">'+items.map((q,i)=>button('jump-'+i,
    (q.pick===q.correct?'✓ ':'× ')+(i+1),q.pick===q.correct?'sc-right':'','aria-label="Question '+(i+1)+(q.pick===q.correct?' correct':' to revisit')+'"')).join('')+'</div>'+
   '<div class="sc-row">'+button('restart',testing?'New test':'Practise again','primary')+
   (testing?link(dest(number,'learn'),'Return to Learn'):link(dest(number,'test'),'Try a test →'))+'</div>',false);
@@ -370,7 +378,14 @@ main.addEventListener('click',e=>{
   case 'nextcard':newCard(cardIndex+1);break;
   case 'guess':guess=i;reveal=true;card();break;
   case 'reveal':reveal=true;card();break;
-  case 'pick':items[position].pick=i;quiz(!testing);break;
+  case 'pick':{
+   const t=items[position];
+   if(!testing&&!t.counted){
+     t.counted=true;
+     session.record([[session.factId(number-1,t.i,t.round),i===t.correct]]);
+   }
+   t.pick=i;quiz(!testing);break;
+  }
   case 'retry':items[position].pick=null;quiz();break;
   case 'jump':position=i;quiz();break;
   case 'prev':position--;quiz();break;
