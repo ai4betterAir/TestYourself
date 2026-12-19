@@ -78,7 +78,7 @@ function make(id=topic){
 }
 // Reading opens on the selected skill. Preserve explicit quiz, timer and start links.
 if(readingRoute && (!thinkingView || thinkingView==='explore') && !pageParams.has('start')){
-  window.topicLayoutReady=import('./reading-explore.js?v=1')
+  window.topicLayoutReady=import('./reading-explore.js?v=nav2')
     .then(module=>module.mount(reading(),exam==='oc',pageParams.get('topic')))
     .catch(error=>{
       console.error(error);
@@ -91,7 +91,7 @@ if(readingRoute && (!thinkingView || thinkingView==='explore') && !pageParams.ha
 // Both exams enter Thinking through Explore. Explicit practice and mock
 // links continue to use the existing question banks, timer and scoring.
 if(thinkingRoute && (!thinkingView || thinkingView==='explore') && !pageParams.has('start')){
-  window.topicLayoutReady=import('./thinking-explore.js?v=2')
+  window.topicLayoutReady=import('./thinking-explore.js?v=nav2')
     .then(module=>module.mount(thinking(),exam==='oc',topic))
     .catch(error=>{
       console.error(error);
@@ -389,7 +389,7 @@ function setStream(s){
    return;
  }
  if(lockedStream&&s!==lockedStream)return;
- if(exam==='oc'&&s==='math'){location.href='assessment-practice.html?mode=oc4';return}
+ if(exam==='oc'&&s==='math'){location.href='oc-practice.html';return}
  stream=s;topic='mixed';score=attempted=0;qnum=1;mode='mix';
  saveSelectionToUrl();
  document.querySelectorAll('.modebar button').forEach(b=>b.classList.toggle('active',b.dataset.mode==='mix'));
@@ -403,7 +403,7 @@ function ensureWritingButton(){
  if(!$('vocabLearn')){const box=document.createElement('aside');box.id='vocabLearn';box.className='vocab-learn';box.hidden=true;const quiz=document.querySelector('#practiceView .quiz')||document.querySelector('.quiz');if(quiz)quiz.parentNode.insertBefore(box,quiz)}
 }
 document.querySelectorAll('.streambar button').forEach(b=>{
- if(exam==='oc'&&b.dataset.stream==='math'){b.textContent='🔢 OC Mathematical Reasoning';b.onclick=()=>location.href='assessment-practice.html?mode=oc4';}
+ if(exam==='oc'&&b.dataset.stream==='math'){b.textContent='🔢 OC Mathematical Reasoning';b.onclick=()=>location.href='oc-practice.html';}
  else b.onclick=()=>setStream(b.dataset.stream);
 });
 {const _bt=$('backToTopics');if(_bt)_bt.onclick=showTopics;}

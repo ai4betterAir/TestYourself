@@ -20,6 +20,15 @@ const files = walk(root);
 const htmlFiles = files.filter(file => file.endsWith('.html'));
 const jsFiles = files.filter(file => file.endsWith('.js') && !file.includes(`${path.sep}scripts${path.sep}`));
 
+// Retain these addresses for old bookmarks. New links should go to the destination.
+const bookmarkPages = new Set([
+  'maths.html', 'year1-english.html', 'year1-reading.html', 'year1-vocabulary.html',
+  'YR5/index.html', 'YR5/fractions.html', 'algebra.html', 'word-problems.html',
+  'worksheets.html', 'practice-books.html', 'international-learning.html',
+  'assessment-practice.html', 'selective-math.html', 'selective-reading.html',
+  'selective-thinking.html', 'parent-dashboard.html', 'teacher-dashboard.html'
+]);
+
 for (const file of htmlFiles) {
   const html = fs.readFileSync(file, 'utf8');
   const relative = path.relative(root, file);
@@ -35,6 +44,8 @@ for (const file of htmlFiles) {
     url = url.split('#')[0].split('?')[0];
     if (!url) continue;
     const target = path.resolve(path.dirname(file), url);
+    const targetPage = path.relative(root, target).split(path.sep).join('/');
+    if (bookmarkPages.has(targetPage)) errors.push(relative + ': use the direct destination for ' + match[1]);
     if (!fs.existsSync(target)) errors.push(`${relative}: missing local target ${match[1]}`);
   }
 
@@ -45,7 +56,7 @@ for (const file of htmlFiles) {
     errors.push(`${relative}: legacy TestYourself branding remains`);
   }
 
-  if (!internalAsset && !nestedExample) {
+  if (!internalAsset && !nestedExample && !bookmarkPages.has(relative)) {
     if (!/<meta\s+name=["']description["']/i.test(html)) warnings.push(`${relative}: missing meta description`);
     if (!/<link\s+rel=["']icon["']/i.test(html)) warnings.push(`${relative}: missing favicon`);
     if (!/<link\s+rel=["']apple-touch-icon["']/i.test(html)) warnings.push(`${relative}: missing Apple touch icon`);
@@ -53,9 +64,7 @@ for (const file of htmlFiles) {
     if (!/<meta\s+property=["']og:image["']/i.test(html)) warnings.push(`${relative}: missing social sharing image`);
     if (!/<meta\s+name=["']twitter:card["']/i.test(html)) warnings.push(`${relative}: missing Twitter/X sharing metadata`);
     // Navigation and accessibility can be loaded separately from the account shell.
-    // Only exclude the three known compatibility redirect pages, which have no real page UI.
-    const redirectOnly = ['selective-math.html','selective-reading.html','selective-thinking.html'].includes(relative);
-    if (!redirectOnly && !/js\/(?:site-shell|mobile-navigation|accessibility-core)\.js/.test(html)) {
+    if (!/js\/(?:site-shell|mobile-navigation|accessibility-core)\.js/.test(html)) {
       warnings.push(`${relative}: shared accessibility baseline is missing`);
     }
   }
@@ -100,7 +109,7 @@ for (const loc of locations) {
     if (!pattern.test(head)) errors.push(filename + ': incomplete public page metadata');
   }
 }
-for (const filename of ['dashboard.html','parent-dashboard.html','teacher-dashboard.html','student-practice.html','family-homework.html','leaderboard.html','Master.html','masteradmin.html','sign-in.html','forgot-password.html','reset-password.html','register.html','achievement-certificate.html','topic-design.html','topic-designs.html','practice.html']) {
+for (const filename of [...bookmarkPages,'dashboard.html','student-practice.html','family-homework.html','leaderboard.html','Master.html','masteradmin.html','sign-in.html','forgot-password.html','reset-password.html','register.html','achievement-certificate.html','practice.html']) {
   const html = fs.readFileSync(path.join(root, filename), 'utf8');
   if (!/<meta\s+name=["']robots["']\s+content=["'][^"']*noindex/i.test(html) || locations.includes(canonicalOrigin + '/' + filename)) errors.push(filename + ': private or utility route must remain excluded from indexing and sitemap');
 }

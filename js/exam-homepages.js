@@ -21,7 +21,7 @@
   });
   // Keep a selected year when following Selective practice links.
   if (params.has('year')) {
-    document.querySelectorAll('a[href^="selective-practice.html"]').forEach(function (link) {
+    document.querySelectorAll('a[href^="selective-practice.html"], a[href^="selective-reading-practice.html"]').forEach(function (link) {
       const target = new URL(link.href);
       target.searchParams.set('year', params.get('year'));
       link.href = target.pathname.split('/').pop() + target.search;

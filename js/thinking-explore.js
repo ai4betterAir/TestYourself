@@ -40,7 +40,7 @@ export async function mount(topics,oc,requested,reader=null){
   head.classList.replace('sel-header','mr-head');
   head.querySelector('.sel-brand').className='mr-logo';
   head.querySelector('nav').innerHTML=`<a href="index.html">Home</a><a href="${home}">${course}</a>
-    <a href="${oc?'oc-practice.html':'selective-math.html'}">Maths</a><a href="${base}" aria-current="page">${subject}</a>`;
+    <a href="${oc?'oc-practice.html':'selective-practice.html?stream=math'}">Maths</a><a href="${base}" aria-current="page">${subject}</a>`;
   head.insertAdjacentHTML('beforeend','<div class="nav-actions"><a href="sign-in.html">Sign in</a></div>');
   main.id='main-content';
   main.innerHTML=`<div class="mr-hero"><a href="${home}">← ${oc?'Opportunity Class':'Selective test'} preparation</a>

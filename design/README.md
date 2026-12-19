@@ -1,6 +1,8 @@
 # Reusable topic page designs
 
-Review `topic-designs.html`, then open `topic-design.html?design=number` or another ID.
+The public previews are [archived in Git history](https://github.com/ai4betterAir/TestYourself/tree/74e47ee07bac7365ea01919a3bf13e296f7afdf1). To view them locally, use a separate checkout of that revision. Keep design/year1.js in the live site because early-topic.html loads it.
+
+In the archive, review `topic-designs.html`, then open `topic-design.html?design=number` or another ID.
 These are additive design previews. They do not replace practice, assessment, or question-bank routes.
 
 | ID | Template | Suitable topics |

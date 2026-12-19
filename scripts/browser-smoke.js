@@ -81,6 +81,28 @@ const desktop = await localContext({viewport: {width: 1280, height: 900}});
   await page.waitForURL('**/index.html#grades');
   await page.close();
 }
+// Exercise legacy bookmarks and the student homework review without an account.
+{
+  const page = await desktop.newPage();
+  for (const [from, to] of [
+    ['maths.html', 'subject.html?year=1&subject=maths'],
+    ['year1-english.html', 'subject.html?year=1&subject=english'],
+    ['year1-reading.html', 'subject.html?year=1&subject=reading'],
+    ['year1-vocabulary.html', 'subject.html?year=1&subject=vocabulary'],
+    ['YR5/index.html', 'maths-practice.html?grade=5'],
+    ['YR5/fractions.html', 'maths-practice.html?grade=5&topic=fractions'],
+    ['algebra.html', 'maths-practice.html?grade=5&topic=equations'],
+    ['word-problems.html', 'maths-practice.html?grade=5&topic=wordproblems']
+  ]) {
+    await page.goto(base + '/' + from, {waitUntil:'commit'});
+    await page.waitForURL(url => url.href === base + '/' + to, {timeout:15000});
+    await page.locator('main').first().waitFor({state:'visible'});
+  }
+  await page.goto(base + '/family-homework.html?preview=review');
+  await page.getByRole('link', {name:'Continue learning', exact:true}).click();
+  await page.waitForURL(base + '/index.html#grades');
+  await page.close();
+}
 const accessibilityReport = [];
 for (const file of pages) {
   const page = await visit(desktop, file);

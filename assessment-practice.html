@@ -3,19 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
 <title>Assessment Practice | Acorn &amp; Shine</title>
 <link rel="icon" href="assets/acorn-and-shine-icon.png">
 <script>
-(function(){
-  var p=new URLSearchParams(location.search);
-  var target=p.get('mode')==='oc4'?'oc-practice.html':'naplan-practice.html';
-  location.replace(target);
+(() => {
+  const params = new URLSearchParams(location.search);
+  const mode = params.get('mode');
+  const target = new URL(mode === 'oc4' ? 'oc-practice.html' : 'naplan-practice.html', location.href);
+  if (mode === 'naplan3' || mode === 'naplan5') params.set('year', mode.slice(-1));
+  params.delete('mode');
+  target.search = params.toString();
+  target.hash = location.hash;
+  location.replace(target.href);
 })();
 </script>
 <link rel="stylesheet" href="css/site-viewport.css?v=1">
 <link rel="stylesheet" href="css/answer-results.css"><link rel="stylesheet" href="css/mobile-navigation.css?v=20261212"><script defer src="js/mobile-navigation.js?v=20261212"></script></head>
 <body>
-<p>Opening Acorn &amp; Shine practice…</p>
+<main><a href="oc-practice.html">OC practice</a> · <a href="naplan-practice.html">NAPLAN practice</a></main>
 <script defer src="js/fraction-display.js?v=20261118"></script>
 </body>
 </html>

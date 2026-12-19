@@ -1,5 +1,5 @@
 import {draftKey,restoreAnswers,completeAnswers,savedResult,validReview} from './homework-session-model.js';
-import {renderHomeworkReview, sampleHomeworkReview} from './homework-review.js';
+import {renderHomeworkReview, sampleHomeworkReview} from './homework-review.js?v=nav2';
 import {supabase, requireUser, getProfile, friendlyError, formatDate} from './supabase-client.js?v=profile-setup-fix';
 const host=document.getElementById('homeworkApp');
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
