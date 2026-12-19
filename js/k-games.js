@@ -1,4 +1,5 @@
 (() => {
+  if (document.body.classList.contains("arcade")) return;
   const query = new URLSearchParams(location.search);
   if (/^[1-6]$/.test(query.get("year"))) return;
   const $ = (id) => document.getElementById(id);

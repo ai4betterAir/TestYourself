@@ -68,8 +68,12 @@
     b.onclick = () => action(b);
     return b;
   }
-  const studio=year!=='K' && window.AcornStudio;
-  const senior=(year==='5'||year==='6') && !(studio && studio.special(game?.[0]));
+  const arcade=window.AcornArcade;
+  const level=year==='K'?0:Number(year);
+  const activity=game && arcade?.get(game[0]);
+  const studio=(year!=='K' || activity) && window.AcornStudio;
+  if(activity) document.body.classList.add('arcade');
+  const senior=(year==='5'||year==='6') && !activity && !(studio && studio.special(game?.[0]));
   const enhanced=studio && !senior;
   if(enhanced) {
     document.body.classList.add('play-lab');
@@ -128,7 +132,7 @@
         cover.src='assets/upper-games/'+key+'.webp';
         make(card,'span',subject,'game-subject');
       }else make(card,'span',icon,'icon').setAttribute('aria-hidden','true');
-      make(make(card,'span',title),'small',upper?window.AcornUpper.describe(key,Number(year)):older?y:k);
+      make(make(card,'span',title),'small',arcade?.get(key)?.skills[level] || (upper?window.AcornUpper.describe(key,level):older?y:k));
     });
     filter('All');
     const garden=$('acornGarden');
@@ -155,7 +159,10 @@
     make(info,'p',window.AcornUpper.describe(game[0],Number(year)));
     stage.append($('panel'));
   }
-  if(enhanced) studio.mount(game[0],game[2],year,upper?window.AcornUpper.describe(game[0],Number(year)):game[4]);
+  if(enhanced){
+    studio.mount(game[0],game[2],year,activity?.skills[level] || (upper?window.AcornUpper.describe(game[0],level):game[4]));
+    if(activity && !level) document.querySelector('.lab-heading small').textContent='Kindergarten   /   '+activity.skills[0];
+  }
   document.title = game[2]+' | Acorn & Shine';
   const board = $('board'), actions = $('actions');
   let round = 0, won = false, audio, speech, deck;
@@ -231,6 +238,8 @@
       else make(board,'div','🏆','big');
       button(actions,'Play again',()=>{round=0;start();},'primary');
       make(actions,'a','Choose another game').href = url(year);
+    } else if(activity){
+      arcade.play(activity,level,round,{board,ask,win,hint,mix,make,button,tone,random});
     } else game[5]();
     $('question').focus({preventScroll:true});
   }
