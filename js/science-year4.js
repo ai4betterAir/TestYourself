@@ -31,6 +31,15 @@
     ['robot', 'How does a robot decide when to water a plant?']
   ];
   const captions = {
+    fungi:'Small mushrooms growing from a log among damp leaves.',
+    bowl:'A bowl of warm water with wisps of mist above it.',
+    spoons:'A wooden spoon and a metal spoon in the same glass of water.',
+    thermometer:'A thermometer standing in a beaker of water on a bench.',
+    ruler:'Three pencils of different lengths beside a ruler.',
+    shade:'A broad tree shading benches in a sunny schoolyard.',
+    graph:'Blocks sorted by colour beside a pencil and graph paper.',
+    grasshopper:'A grasshopper clinging to a green blade of grass.',
+    fold:'A flat sheet of paper beside a sheet folded into ridges.',
     celery:'Celery stems standing in blue water on a science bench.',
     lunch:'An open lunchbox with fruit, sandwiches and cucumber slices.',
     snail:'A freshwater snail resting on a rock covered with green algae.',
@@ -78,6 +87,7 @@
     magnets:'Two bar magnets beside a scattering of metal clips.'
   };
   const lessons = {
+    '4a3':'grasshopper','4b0':'bowl','4f0':'fold','4f2':'fold',conduction:'spoons',
     '1a1':'roots','1a0':'roots',leaves:'leaf',chew:'crackers',stomach:'digestion',
     gut:'digestion',watergut:'digestion','4a0':'feet','4a1':'bee','4a2':'seeds',
     '4a4':'bee','4b1':'leaf','4b2':'ice','3c0':'torch','3c1':'torch','2c3':'torch',
@@ -87,11 +97,15 @@
   const revision = {'Living systems':'leaf','Materials & change':'ice','Forces & energy':'circuit',
     'Earth systems':'rain',Sustainability:'solar',Investigations:'microscope'};
   const cases = [
-    [/insects|pollination/i,'bee'],[/decomposers|food web|adaptation/i,'snail'],
-    [/solution|salt water/i,'salt'],[/separates sand/i,'filter'],[/rubber band/i,'bands'],
-    [/gravity|jump/i,'ball'],[/conductor/i,'elements'],[/weathering|erosion/i,'runoff'],
+    [/decomposers/i,'fungi'],[/liquid water into water vapour/i,'bowl'],
+    [/metal spoon/i,'spoons'],[/temperature/i,'thermometer'],[/measurements are/i,'ruler'],
+    [/shade trees/i,'shade'],[/graph|results from three/i,'graph'],[/reversible/i,'fold'],
+    [/water cycle includes/i,'earth'],[/drives most of the water cycle/i,'rain'],
+    [/insects|pollination/i,'bee'],[/food web|adaptation/i,'snail'],
+    [/solution|salt water/i,'salt'],[/separates sand/i,'runoff'],[/rubber band/i,'bands'],
+    [/gravity|jump/i,'ball'],[/conductor/i,'circuit'],[/weathering|erosion/i,'runoff'],
     [/layer of Earth/i,'earth'],[/packaging|food waste/i,'footprint'],[/leaking tap/i,'tap'],
-    [/trees|plants receive/i,'roots'],[/metal spoon|temperature/i,'insulation']
+    [/plants receive/i,'roots']
   ];
   const src = key => 'assets/science-y4/'+key+'.webp';
   const unitKey = n => topics[n-1]?.[0] || 'microscope';
