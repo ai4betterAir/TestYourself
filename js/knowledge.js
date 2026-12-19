@@ -58,9 +58,13 @@ function wireNotes(id){
  field.oninput=()=>$('#saved').textContent='Unsaved changes';
  $('[data-do="save"]').onclick=()=>$('#saved').textContent=save(id,field.value)?'Saved in this browser.':'Storage unavailable. Copy your notes to keep them.';
 }
+if(params.has('pack')){
+ window.gkPacks({main,year,hub,label,yearPicker,params,link,shuffle,html,get,save});
+ return;
+}
 if(!unit){
  main.classList.remove('sc-unit');main.classList.add('sc-index');
- main.innerHTML='<div class="sc-row">'+link('learning.html?year='+year,'← All subjects')+yearPicker+link('#project','Year project')+link(classic,'Original lessons')+'</div>'+
+ main.innerHTML='<div class="sc-row">'+link('learning.html?year='+year,'← All subjects')+yearPicker+link(hub+'&pack=all','40 extra questions','primary')+link('#project','Year project')+link(classic,'Original lessons')+'</div>'+
   '<h1>'+label+' General Knowledge</h1><p>Four units per term · '+modes.join(' · ')+'</p>'+
   '<div class="sc-grid">'+course.units.map((u,i)=>{
    const best=get((i+1)+'.best30');
@@ -90,7 +94,7 @@ main.innerHTML='<div class="sc-top">'+link(hub,'← '+label+' GK')+'<select id="
  '<section class="sc-card" id="gk-lesson" tabindex="-1"></section>'+
  (testing?'':'<details class="sc-card sc-extra"><summary>'+(senior?'Written challenge':'Draw or tell')+'</summary>'+notebook('note',unit.task,unit.guide)+
   (related?link(related[1],related[0]+' ↗'):'')+'</details>')+
- '<div id="sc-foot" class="sc-row">'+(number>1?link(dest(number-1),'← Previous unit'):'')+link(hub+'#project','Year project')+
+ '<div id="sc-foot" class="sc-row">'+(number>1?link(dest(number-1),'← Previous unit'):'')+link(hub+'&pack=all','Extra quizzes')+link(hub+'#project','Year project')+
  (number<16?link(dest(number+1),'Next unit →'):link(hub,'All units'))+'</div>'+
  (!testing?'<div class="sc-row">'+link(classic,'Original lessons')+(key==='2-3'?link('country-capitals.html','Country capitals game'):'')+'</div>':'')+
  '<section id="sc-sheet" hidden></section>';

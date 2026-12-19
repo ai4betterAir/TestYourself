@@ -18,6 +18,7 @@ export async function checkKnowledge(context,base){
    await page.setViewportSize({width:[360,430,768,1280]['K123456'.indexOf(y)%4],height:850});
    await visit('subject.html?year='+y+'&subject=general-knowledge','a.maths-topic');
    assert.equal(await page.locator('a.maths-topic[href*="general-knowledge.html?"]').count(),16);
+   assert.ok(await page.locator('.maths-copy a[href*="pack=all"]').count());
    await visit(hub,'#project');
    assert.equal(await page.locator('.sc-grid a').count(),16);
    await page.evaluate(year=>{
@@ -138,9 +139,56 @@ for(const kind of ['atlas','australia','flags','capitals','time','weekly',...(Nu
        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),page.url());
      }
    }
-   console.log('General Knowledge '+y+' passed • 16 units, 240 examples, 480 practice clues, atlas, flags, capitals, timeline, badges, worksheets, narration links, projects and test review');
+await visit(hub+'&pack=all','.gkp-list');
+   assert.equal(await page.locator('.gkp-list article').count(),4);
+   assert.equal(await page.locator('.gkp-list a').count(),8);
+   for(const id of ['1','2','3','4','mix']){
+     for(const mode of ['practice','test']){
+       await visit(hub+'&pack='+id+'&mode='+mode,'#gkp-play h2');
+       const prompts=await page.evaluate(({y,id,mode})=>{
+         const test=mode==='test',size=id==='mix'?12:10;
+         const pool=window.GKQuizPacks[y];
+         const rows=(id==='mix'?pool:[pool[Number(id)-1]]).flatMap(p=>p.items);
+         const box=document.querySelector('#gkp-play'),qs=[];
+         const find=s=>box.querySelector(s);
+         const act=k=>find('[data-action="'+k+'"]').click();
+         if(rows.length!==(id==='mix'?40:10))throw Error('Quiz length');
+         for(let i=0;i<size;i++){
+           const q=find('h2').textContent;
+           qs.push(q);
+           const [art,,options,why]=rows.find(r=>r[1]===q);
+           if(!why||new Set(options).size!==(y==='K'?2:Number(y)<3?3:4))throw Error(q);
+           if(!find('[data-action=next]').disabled||find('.sc-result'))throw Error('Answer leaked');
+           if(!!art!==!!find('.gkp-media'))throw Error('Illustration '+q);
+           if(document.documentElement.scrollWidth>innerWidth+2)throw Error('Overflow at '+q);
+           const pick=n=>[...box.querySelectorAll('[data-choice]')].find(el=>el.textContent===options[n]).click();
+           if(i===0){
+             pick(1);
+             if(test){
+               if(find('.sc-result'))throw Error('Early test feedback');
+               act('next');act('back');
+               if(find('[aria-pressed=true]').textContent!==options[1])throw Error('Previous choice lost');
+             }else{
+               if(!find('.sc-result').textContent.includes(why))throw Error('Missing explanation');
+               act('retry');
+             }
+           }
+           pick(0);
+           if(test?!!find('.sc-result'):!find('.sc-result').textContent.includes(why))throw Error('Feedback '+q);
+           act('next');
+         }
+         if(!find('#gkp-score').textContent.endsWith((test?size:size-1)+'/'+size))throw Error('Score '+id);
+         if(box.querySelectorAll('details').length!==size)throw Error('Missing review');
+         if(test&&Number(localStorage.getItem('as.gk.v1.'+y+'.extra.'+id+'.best'))!==size)throw Error('Best score');
+         return qs;
+       },{y,id,mode});
+       assert.equal(new Set(prompts).size,id==='mix'?12:10);
+       if(id!=='mix'&&mode==='practice')prompts.forEach(p=>seen.add(p));
+     }
+   }
+   console.log('General Knowledge '+y+' passed • 16 units, 240 examples, 480 practice clues, 40 extra questions, mixed round, atlas, flags, capitals, timeline, badges, worksheets, narration links, projects and test review');
  }
- assert.equal(seen.size,3360);
+ assert.equal(seen.size,3640);
  for(const [name,end] of tracks){
    const size=fs.statSync(path.join(root,'assets','guide-voice',name)).size;
    assert.ok(size>=end*5,name+' too short for indexed clips');
