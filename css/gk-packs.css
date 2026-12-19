@@ -25,3 +25,15 @@
  #gk .gkp-media{padding:5px}
  #gk .gkp-options button{min-height:48px}
 }
+#gk .gkp-media table.gkp-data th:first-child{width:auto}
+#gk .gkp-media table.gkp-data{table-layout:auto;font-variant-numeric:tabular-nums}
+#gk .gkp-plot{width:min(100%,490px);margin:0;padding:8px;font-size:clamp(14px,2vw,17px)}
+#gk .gkp-plot figcaption{margin:0 0 10px}
+#gk .gkp-plot div{display:grid;grid-template-columns:6.1em 1fr 1.5em;gap:8px;align-items:center;margin:7px 0}
+#gk .gkp-plot span{height:18px;background:linear-gradient(to right,#137a98 var(--rain),#dbe9ed var(--rain));border-left:2px solid #284b6a;border-radius:0 6px 6px 0}
+#gk #quiz-5,#gk #mixed{scroll-margin-top:90px}
+#gk .gkp-list article:nth-child(n+5){border-top-color:#7297cc}
+#gk .gkp-list article:nth-child(2n+6){border-top-color:#5da578}
+#gk .gkp-list .sc-row a{flex:1}
+#gk .gkp-list .sc-row{width:100%}
+#gk .gkp-list h2{margin-bottom:18px}

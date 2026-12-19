@@ -2,7 +2,7 @@
 // Extra quizzes use a separate score key and leave unit attempts and notebooks intact.
 window.gkPacks=function({main,year,hub,label,yearPicker,params,link,shuffle,html,get,save}){
  const packs=window.GKQuizPacks[year],id=params.get('pack'),mixed=id==='mix';
- const pack=/^[1-4]$/.test(id)?packs[Number(id)-1]:null;
+ const pack=packs.find((_,i)=>String(i+1)===id);
  const route=(n,m)=>hub+'&pack='+n+'&mode='+m;
  const home=hub+'&pack=all',test=params.get('mode')==='test';
  const scoreKey=n=>'extra.'+n+'.best';
@@ -11,6 +11,24 @@ window.gkPacks=function({main,year,hub,label,yearPicker,params,link,shuffle,html
    if(/^[A-Z]{2}$/.test(key)){
      const country=window.GKAtlas.find(r=>r.code===key);
      return window.gkFlag(country,true);
+   }
+   const tables={
+     market:['Market prices',['Item','Price'],['Bag of apples','$2'],['Loaf of bread','$4'],['Milk','$3']],
+     bus:['Morning timetable · all times am',['Bus','Park','Library','Museum'],['A','9:00','9:10','9:20'],['B','9:15','9:25','9:35'],['C','9:30','9:40','9:50']],
+     books:['School library · loans by month',['Section','June','July'],['Fiction',40,50],['Science',20,30],['History',30,20]],
+     games:['Three teams from the league',['Team','Wins','Draws','Losses'],['Gold',2,1,1],['Blue',3,0,1],['Green',1,2,1]],
+     energy:['Electricity use · one day',['Device','Power (W)','Hours on'],['Heater','1,000',2],['Fan',50,8],['Lamp',10,5]]
+   };
+   if(tables[key]){
+     const [caption,heads,...rows]=tables[key];
+     return '<table class="gkp-data"><caption>'+caption+'</caption><thead><tr>'+
+       heads.map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'+
+       rows.map(([name,...cells])=>'<tr><th scope="row">'+name+'</th>'+cells.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+   }
+   if(key==='rain'){
+     const values=[6,0,12,3,9];
+     return '<figure class="gkp-plot"><figcaption>Daily rainfall in millimetres</figcaption>'+
+       values.map((v,i)=>'<div><b>'+['Monday','Tuesday','Wednesday','Thursday','Friday'][i]+'</b><span style="--rain:'+v/12*100+'%"></span><b>'+v+'</b></div>').join('')+'</figure>';
    }
    if(key==='survey'){
      return '<table><caption>Water access · Fictional household survey</caption><thead><tr><th>Island</th><th>Households surveyed</th><th>Share with access</th></tr></thead><tbody>'+
@@ -27,6 +45,37 @@ window.gkPacks=function({main,year,hub,label,yearPicker,params,link,shuffle,html
    const at=(x,y,obj)=>'<g transform="translate('+x+','+y+')">'+obj+'</g>';
    let alt,scene;
    switch(key){
+     case 'clock3':
+     case 'clock730':
+     case 'clock945':{
+       const [hour,minute]={clock3:[3,0],clock730:[7,30],clock945:[9,45]}[key];
+       alt='Clock face. Short hand '+(minute?'between '+hour+' and '+(hour+1):'at '+hour)+'. Long hand at '+(minute/5||12)+'.';
+       const dial=Array.from({length:12},(_,i)=>{
+         const a=i*Math.PI/6;
+         return text(180+67*Math.sin(a),95-67*Math.cos(a),i||12);
+       }).join('');
+       const hand=(deg,len,colour,width)=>'<path transform="rotate('+deg+' 180 90)" d="M180 90v-'+len+'" stroke="'+colour+'" stroke-width="'+width+'" stroke-linecap="round"/>';
+       scene='<circle cx="180" cy="90" r="85" fill="white" stroke="#037970" stroke-width="5"/>'+dial+
+         hand(hour*30+minute/2,40,'#173656',7)+hand(minute*6,55,'#ba4727',4)+'<circle cx="180" cy="90" r="5" fill="#173656"/>';
+       break;
+     }
+     case 'garden':{
+       alt='Four red flowers, three yellow flowers and two purple flowers in separate rows.';
+       const flower=colour=>Array.from({length:6},(_,i)=>'<circle transform="rotate('+i*60+')" cy="-12" r="8" fill="'+colour+'"/>').join('')+
+         '<circle r="7" fill="#70401d" stroke="white" stroke-width="2"/>';
+       scene=['Red','Yellow','Purple'].map((name,r)=>text(45,35+60*r,name)+
+         Array.from({length:4-r},(_,i)=>at(117+i*61,30+r*60,flower(['#da3848','#ffc321','#8c50c7'][r]))).join('')).join('');
+       break;
+     }
+     case 'web':{
+       alt='Food to eater. Grass to rabbit to eagle. Grass to mouse to snake to eagle.';
+       const arrow=(x,y,dx,dy)=>at(x,y,'<path d="M0 0L'+dx+' '+dy+'" stroke="#086f66" stroke-width="3"/>'+
+         '<path transform="translate('+dx+' '+dy+') rotate('+Math.atan2(dy,dx)*180/Math.PI+')" d="M0 0l-11 -6v12Z" fill="#086f66"/>');
+       const node=(x,y,s)=>at(x,y,'<rect x="-35" y="-17" width="70" height="34" rx="10" fill="#dbf2e2" stroke="#599889"/>'+text(0,5,s));
+       scene=arrow(67,73,73,-30)+arrow(214,43,77,30)+arrow(57,107,29,25)+arrow(152,143,55,0)+arrow(272,132,29,-25)+
+         node(39,90,'Grass')+node(177,36,'Rabbit')+node(115,143,'Mouse')+node(244,143,'Snake')+node(320,90,'Eagle');
+       break;
+     }
      case 'home':
        alt='A cabin with a roof, door and windows sits on a floating hull.';
        scene=sky+sea+'<circle cx="68" cy="40" r="22" fill="#ffc343"/><g transform="translate(180,80) scale(2.2)">'+house+'</g><path fill="#1b476f" d="M84 113h192l-25 24H109z"/><path stroke="#fff" stroke-width="4" d="M97 121h166"/>';
@@ -62,9 +111,9 @@ window.gkPacks=function({main,year,hub,label,yearPicker,params,link,shuffle,html
    }
    return '<svg role="img" aria-label="'+html(alt)+'" viewBox="0 0 360 180" xmlns="http://www.w3.org/2000/svg">'+scene+'</svg>';
  }
-function card(title,n,total,art){
+ function card(title,n,total,art){
    const best=get(scoreKey(n));
-   return '<article class="sc-card"><img class="gk-art" alt="" src="assets/general-knowledge-homepages/'+year+'-'+art+'.webp" width="480" height="132">'+
+   return '<article class="sc-card" id="quiz-'+n+'"><img class="gk-art" alt="" src="assets/general-knowledge-homepages/'+year+'-'+art+'.webp" width="480" height="132">'+
      '<small>'+(n==='mix'?'MIXED ROUND':'QUIZ '+n)+' · '+total+' QUESTIONS</small><h2>'+html(title)+'</h2>'+
      (best===null?'':'<p>Best test on this device · '+html(best)+'/'+total+'</p>')+
      '<div class="sc-row">'+link(route(n,'practice'),'Practice','primary')+link(route(n,'test'),'Test')+'</div></article>';
@@ -72,10 +121,12 @@ function card(title,n,total,art){
  if(!pack&&!mixed){
    document.title='Extra quizzes · '+document.title;
    main.innerHTML='<div class="sc-row">'+link(hub,'← All units')+yearPicker+'</div>'+
-     '<small>'+label.toUpperCase()+' · GENERAL KNOWLEDGE</small><h1>40 extra questions</h1>'+
+     '<small>'+label.toUpperCase()+' · GENERAL KNOWLEDGE</small><h1>100 extra questions</h1>'+
      '<p>'+(year==='K'?'Read each clue together and let your child choose. ':'')+'Practise with explanations or take a test and check your answers at the end.</p>'+
-     '<div class="gkp-list">'+packs.map((p,i)=>card(p.title,i+1,p.items.length,[2,0,1,3][i])).join('')+'</div>'+
-     '<section class="gkp-mix">'+card('Three questions from each quiz','mix',12,4)+'</section>';
+     '<nav class="sc-row" aria-label="Quiz shortcuts">'+link('#quiz-5','Jump to quizzes 5–10')+link('#mixed','Mixed round')+'</nav>'+
+     '<div class="gkp-list">'+packs.map((p,i)=>card(p.title,i+1,p.items.length,[2,0,1,3,4,5,2,1,3,0][i])).join('')+'</div>'+
+     '<section class="gkp-mix" id="mixed">'+card('One from each quiz, plus two more','mix',12,4)+'</section>';
+   if(['#quiz-5','#mixed'].includes(location.hash))requestAnimationFrame(()=>main.querySelector(location.hash)?.scrollIntoView());
    main.querySelector('#gk-year').onchange=e=>location.assign('general-knowledge.html?year='+e.target.value+'&pack=all');
    return;
  }
@@ -85,7 +136,14 @@ function card(title,n,total,art){
    '<small>'+label.toUpperCase()+' · GENERAL KNOWLEDGE · '+(test?'TEST':'PRACTICE')+'</small><h1>'+html(title)+'</h1>'+
    '<section class="sc-card" id="gkp-play"></section>';
  const box=main.querySelector('#gkp-play');
- const rows=mixed?shuffle(packs.flatMap(p=>shuffle(p.items).slice(0,3))):test?shuffle(pack.items):pack.items;
+ // Preserve the 12-point mixed score while covering every topic exactly once before extras.
+ function mixedRound(){
+   const groups=packs.map(p=>shuffle(p.items));
+   const oneEach=groups.map(g=>g.pop());
+   const extra=shuffle(groups).slice(0,2).map(g=>g.pop());
+   return shuffle([...oneEach,...extra]);
+ }
+ const rows=mixed?mixedRound():test?shuffle(pack.items):pack.items;
  const items=rows.map(([art,q,choices,why])=>({art,q,choices:shuffle(choices),why,answer:choices[0]}));
  const total=items.length,last=total-1;
  let index=0;

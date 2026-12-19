@@ -227,7 +227,7 @@ function renderSubjectHomepage({year, topics, hrefFor, subject, route, scienceUn
       if(knowledgeUnits){
         const packs=hub.cloneNode(false);
         packs.href='general-knowledge.html?year='+year+'&pack=all';
-        packs.textContent='40 extra questions';
+        packs.textContent='100 extra questions';
         main.querySelector('.maths-copy .maths-actions').append(packs);
         for(const [label,activity] of [['World map','atlas'],['Daily & weekly','daily']]){
           const link=hub.cloneNode(false);

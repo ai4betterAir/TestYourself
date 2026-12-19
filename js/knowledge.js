@@ -8,13 +8,15 @@ let year=params.get('year')||params.get('grade');
 if(!year)try{year=localStorage.getItem('skillupYear')}catch{}
 if(!years.includes(year))year='K';
 const script=document.createElement('script');
-script.src='js/knowledge-'+year+'.js?v=gk9';
+// Only download the selected year's quiz expansion on extra quiz pages.
+const extra=params.has('pack');
+script.src=extra?'js/gk-bonus-'+year+'.js?v=1':'js/knowledge-'+year+'.js?v=gk9';
 script.onload=()=>start(window.KnowledgeYear);
 script.onerror=()=>main.insertAdjacentHTML('beforeend','<p>Lessons could not load. Please refresh the page.</p>');
 document.head.append(script);
 function start(course){
 const senior=Number(year)>=3,label=year==='K'?'Kindergarten':'Year '+year;
-const hub='general-knowledge.html?year='+year,number=Number(params.get('unit')),unit=course.units[number-1];
+const hub='general-knowledge.html?year='+year,number=Number(params.get('unit')),unit=course?.units[number-1];
 const modes=senior?['Explore','Learn','Practice','Test']:['Learn','Practice','Test'];
 const first=modes[0].toLowerCase(),dest=(index,mode=first)=>hub+'&unit='+index+'&mode='+mode;
 const mode=modes.some(m=>m.toLowerCase()===params.get('mode'))?params.get('mode'):first;
@@ -58,13 +60,13 @@ function wireNotes(id){
  field.oninput=()=>$('#saved').textContent='Unsaved changes';
  $('[data-do="save"]').onclick=()=>$('#saved').textContent=save(id,field.value)?'Saved in this browser.':'Storage unavailable. Copy your notes to keep them.';
 }
-if(params.has('pack')){
+if(extra){
  window.gkPacks({main,year,hub,label,yearPicker,params,link,shuffle,html,get,save});
  return;
 }
 if(!unit){
  main.classList.remove('sc-unit');main.classList.add('sc-index');
- main.innerHTML='<div class="sc-row">'+link('learn.html?year='+year,'← All subjects')+yearPicker+link(hub+'&pack=all','40 extra questions','primary')+link('#project','Year project')+link(classic,'Original lessons')+'</div>'+
+ main.innerHTML='<div class="sc-row">'+link('learn.html?year='+year,'← All subjects')+yearPicker+link(hub+'&pack=all','100 extra questions','primary')+link('#project','Year project')+link(classic,'Original lessons')+'</div>'+
   '<h1>'+label+' General Knowledge</h1><p>Four units per term · '+modes.join(' · ')+'</p>'+
   '<div class="sc-grid">'+course.units.map((u,i)=>{
    const best=get((i+1)+'.best30');

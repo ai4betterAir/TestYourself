@@ -139,10 +139,11 @@ for(const kind of ['atlas','australia','flags','capitals','time','weekly',...(Nu
        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),page.url());
      }
    }
-await visit(hub+'&pack=all','.gkp-list');
-   assert.equal(await page.locator('.gkp-list article').count(),4);
-   assert.equal(await page.locator('.gkp-list a').count(),8);
-   for(const id of ['1','2','3','4','mix']){
+   await visit(hub+'&pack=all','.gkp-list');
+   assert.equal(await page.textContent('main h1'),'100 extra questions');
+   assert.equal(await page.locator('.gkp-list article').count(),10);
+   assert.equal(await page.locator('.gkp-list a').count(),20);
+   for(const id of [...Array.from({length:10},(_,i)=>String(i+1)),'mix']){
      for(const mode of ['practice','test']){
        await visit(hub+'&pack='+id+'&mode='+mode,'#gkp-play h2');
        const prompts=await page.evaluate(({y,id,mode})=>{
@@ -152,7 +153,7 @@ await visit(hub+'&pack=all','.gkp-list');
          const box=document.querySelector('#gkp-play'),qs=[];
          const find=s=>box.querySelector(s);
          const act=k=>find('[data-action="'+k+'"]').click();
-         if(rows.length!==(id==='mix'?40:10))throw Error('Quiz length');
+         if(rows.length!==(id==='mix'?100:10))throw Error('Quiz length');
          for(let i=0;i<size;i++){
            const q=find('h2').textContent;
            qs.push(q);
@@ -180,15 +181,16 @@ await visit(hub+'&pack=all','.gkp-list');
          if(!find('#gkp-score').textContent.endsWith((test?size:size-1)+'/'+size))throw Error('Score '+id);
          if(box.querySelectorAll('details').length!==size)throw Error('Missing review');
          if(test&&Number(localStorage.getItem('as.gk.v1.'+y+'.extra.'+id+'.best'))!==size)throw Error('Best score');
+         if(id==='mix'&&pool.some(p=>!p.items.some(r=>qs.includes(r[1]))))throw Error('Mixed round missed a topic');
          return qs;
        },{y,id,mode});
        assert.equal(new Set(prompts).size,id==='mix'?12:10);
        if(id!=='mix'&&mode==='practice')prompts.forEach(p=>seen.add(p));
      }
    }
-   console.log('General Knowledge '+y+' passed • 16 units, 240 examples, 480 practice clues, 40 extra questions, mixed round, atlas, flags, capitals, timeline, badges, worksheets, narration links, projects and test review');
+   console.log('General Knowledge '+y+' passed • 16 units, 240 examples, 480 practice clues, 100 extra questions, mixed round, atlas, flags, capitals, timeline, badges, worksheets, narration links, projects and test review');
  }
- assert.equal(seen.size,3640);
+ assert.equal(seen.size,4060);
  for(const [name,end] of tracks){
    const size=fs.statSync(path.join(root,'assets','guide-voice',name)).size;
    assert.ok(size>=end*5,name+' too short for indexed clips');
