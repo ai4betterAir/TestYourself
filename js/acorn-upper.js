@@ -21,6 +21,7 @@ window.AcornUpper=(()=>{
   }
   function play(key,y,r,ui){
     const {board,actions,ask,win,hint,choose,range,mix,make,line,button,big,tone,random,orderTiles,check}=ui;
+    const studio=window.AcornStudio;
     const d=y-2, pick=list=>list[d], box=text=>make(board,'div',text,'story');
     const options=(a,pool,why,style='labels')=>choose(a,pool,why,'Correct! '+why,style,y<4?3:4);
     function number(a,why,style='labels',scale=1,format=String){
@@ -41,6 +42,7 @@ window.AcornUpper=(()=>{
       ];
       const [q,a,why]=pick(questions);
       ask(q);
+      if(studio) return studio.baskets(ui,y,meals,n,extra,a,why);
       if(y>=5){
         const parts=y===6?meals+1:meals;
         const model=make(board,'div','','shares');
@@ -137,6 +139,7 @@ window.AcornUpper=(()=>{
       ask(q);
       if(y===6) compare(qty+' for '+money(qty*cost),'vs',qty+1+' for '+money((cost+10*n)*(qty+1)));
       else if(y===5) compare(money(200*n),'→',discount+'% off');
+      else if(studio)studio.receipt(ui,y,money(cost),qty);
       else big('🛒');
       number(a,why,'labels',10,money);return;
     }
@@ -146,6 +149,7 @@ window.AcornUpper=(()=>{
       const time=v=>String(Math.floor(v/60)%24).padStart(2,'0')+':'+String(v%60).padStart(2,'0');
       const elapsed=y===3||y===6;
       ask(elapsed?'From '+time(t)+' to '+time(t+duration)+(y===6?' the next day':'')+', how many minutes pass?':'What time is '+duration+' minutes after '+time(t)+'?');
+      if(studio) return studio.clock(ui,t,duration,elapsed,time);
       if(y>=5)compare(time(t),elapsed?'→':'+',elapsed?time(t+duration)+' next day':duration+' min');
       else big('⏱️');
       number(elapsed?duration:t+duration,'There are 60 minutes in an hour. Count to the next hour first.','labels',5,elapsed?String:time);return;
@@ -172,7 +176,8 @@ window.AcornUpper=(()=>{
           ${y===6?'<path d="M65 40l42 -28h148l-42 28Z" fill="#e1faf4"/><path d="M213 40l42 -28v76l-42 28Z" fill="#66cabf"/>':''}</g>
           <text x="139" y="138">${n} cm</text><text x="32" y="82">${y===6?m:'?'} cm</text>
           ${y===6?'<text x="275" y="113">'+(r+2)+' cm</text>':'<text x="139" y="83">'+n*m+' cm²</text>'}</svg>`;
-      }else big('▭');
+      }else if(studio)studio.rectangle(ui,n,m,y);
+      else big('▭');
       number(a,pick(['','Add all four sides.','Multiply length by width.','Divide area by length.','Multiply all three dimensions.']));return;
     }
     if(['words','bee','treasure','alphabet'].includes(key)){
@@ -194,7 +199,7 @@ window.AcornUpper=(()=>{
         options(word,[wrong,word.slice(0,-1)+word.at(-1).repeat(2),word[0]+word.slice(2)],'Say the word slowly. It starts with '+word.slice(0,2)+'.');return;
       }
       if(key==='treasure'){
-        ask('Which word is closest in meaning to “'+word+'”?');if(y<5)big('💎');
+        ask('Which word is closest in meaning to “'+word+'”?');if(y<5 && !studio)big('💎');
         options(synonym,bank.filter(b=>b[0]!==word).map(b=>b[3]),'Think of a word meaning “'+meaning+'”.');return;
       }
       const roots=pick(['bag cat dog egg frog green hat ice jam kite','barn bank band base ball back bath bare bark bay','plant plane plank place plate plain plan play plaza planet','station statue stable stack stamp staff stage stain stair stall','conserve consider constant construct consult consumer contact content contest context']);
@@ -231,6 +236,7 @@ window.AcornUpper=(()=>{
       const first=['As the sky grew dark','When the room fell silent','Although it was cold','After the wind eased','Despite the rain'][r];
       const subject=starts[r],action=verbs[r];
       const sentence=pick([subject+' '+action+'.',subject+' '+action+' '+time+'.',subject+' '+action+' '+time+' without any trouble.',first+', '+subject.toLowerCase()+' '+action+'.',first+', '+subject.toLowerCase()+' '+action+' '+time+'.']);
+      if(studio) return studio.train(ui,sentence);
       ask('Rebuild the sentence. Use Listen to hear it.',sentence);
       orderTiles(sentence.split(' '),null,sentence);return;
     }
@@ -468,11 +474,13 @@ window.AcornUpper=(()=>{
         ]
       };
       const [prompt,correct,...other]=investigations[key][d+(r===3?1:0)];
-      ask(prompt);if(y<5)big({garden:'🌱',animals:'🐾',weather:'🌦️',recycle:'♻️',space:'🪐',butterfly:'🦋'}[key]);
+      if(studio && key==='space') return studio.orbit(ui,prompt,correct,other,d+(r===3?1:0));
+      ask(prompt);if(y<5 && !studio)big({garden:'🌱',animals:'🐾',weather:'🌦️',recycle:'♻️',space:'🪐',butterfly:'🦋'}[key]);
       choose(correct,other,'Think about what you could observe or measure.',correct+' is right.','labels');return;
     }
     const factor=1+random(4)+r;
     const values=mix(y===6?[4,4+r,5+r]:[2,3+r,7+2*r]).map(v=>v*factor);
+    if(studio && (key==='space'||y<5)) studio.rovers(ui,names,values,key,unit,title);
     const table=make(board,'table','','data');
     make(table,'caption',title+' · practice data');
     const head=make(table,'tr');make(head,'th','Group');make(head,'th',unit);
