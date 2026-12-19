@@ -102,7 +102,7 @@ export async function checkEnglish2(localContext,base) {
     });
     await open('english-practice.html?grade=2&skill=reading');
     await page.evaluate(()=>{
-      for(const [key,start,count] of [['reading',9,19],['grammar',8,16],['spelling',9,14],['writing',6,50]]){
+      for(const [key,start,count] of [['reading',9,19],['grammar',8,16],['spelling',9,14],['writing',0,100]]){
         document.querySelector('[data-skill="'+key+'"]').click();
         const items=DATA[key][2];
         if(items.length!==count)throw Error(key+' count');
