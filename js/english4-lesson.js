@@ -33,7 +33,7 @@ window.openEnglishTopic = function(index,year) {
   }
   const link=(parent,label,href)=>{const a=make('a',parent,label);a.href=href;return a;};
   root.className='e4';
-  root.innerHTML='<main><nav class="e4-head" aria-label="Lesson links"><a href="index.html"><img src="assets/acorn-and-shine-logo-display.webp" alt="Acorn &amp; Shine"></a><a href="learning.html?year='+year+'">Year '+year+'</a><a href="'+hub+'">All English topics</a></nav><section id="activity" aria-labelledby="e4-title"></section><nav class="e4-foot" aria-label="More English"></nav></main>';
+  root.innerHTML='<main><nav class="e4-head" aria-label="Lesson links"><a href="index.html"><img src="assets/acorn-and-shine-logo-display.webp" alt="Acorn &amp; Shine"></a><a href="learn.html?year='+year+'">Year '+year+'</a><a href="'+hub+'">All English topics</a></nav><section id="activity" aria-labelledby="e4-title"></section><nav class="e4-foot" aria-label="More English"></nav></main>';
   const panel=root.querySelector('#activity'),foot=root.querySelector('.e4-foot');
   if(index<6)link(foot,'Listen to the original lesson',path(index)+'&intro=1');
   link(foot,'Reading library',year==='2'?'english-year2-reading.html':'english-practice.html?grade=4&skill=reading');

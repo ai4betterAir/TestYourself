@@ -42,7 +42,7 @@ export const supabase={auth:{getUser:async()=>({data:{user:null}}),onAuthStateCh
    return route.continue();
   });
   try{
-   for(const path of ['index.html','learning.html','privacy.html','support.html']){
+   for(const path of ['index.html','index.html#grades','privacy.html','support.html']){
     const page=await ctx.newPage();
     try{
      const label=engine+' '+viewport.width+'x'+viewport.height+' '+path;

@@ -64,7 +64,7 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
   const header=document.createElement('header'),main=document.createElement('main');
   header.className='mr-head';
   header.innerHTML=`<a class="mr-logo" href="index.html"><img src="assets/acorn-and-shine-logo-display.webp" alt="Acorn &amp; Shine"></a>
-    <nav><a href="index.html">Home</a><a href="learning.html">Learn</a><a href="practice.html" aria-current="page">Practice</a><a href="index.html#pathways">Tests</a></nav>
+    <nav><a href="index.html">Home</a><a href="index.html#grades">Learn</a><a href="practice.html" aria-current="page">Practice</a><a href="index.html#pathways">Tests</a></nav>
     <div class="nav-actions"><a href="sign-in.html">Sign in</a></div>`;
   if(oc){
     find('nav',header).innerHTML=`

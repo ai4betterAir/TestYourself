@@ -53,8 +53,8 @@ for (const file of htmlFiles) {
     if (!/<meta\s+property=["']og:image["']/i.test(html)) warnings.push(`${relative}: missing social sharing image`);
     if (!/<meta\s+name=["']twitter:card["']/i.test(html)) warnings.push(`${relative}: missing Twitter/X sharing metadata`);
     // Navigation and accessibility can be loaded separately from the account shell.
-    // Only exclude the four known compatibility redirect pages, which have no real page UI.
-    const redirectOnly = ['learn.html','selective-math.html','selective-reading.html','selective-thinking.html'].includes(relative);
+    // Only exclude the three known compatibility redirect pages, which have no real page UI.
+    const redirectOnly = ['selective-math.html','selective-reading.html','selective-thinking.html'].includes(relative);
     if (!redirectOnly && !/js\/(?:site-shell|mobile-navigation|accessibility-core)\.js/.test(html)) {
       warnings.push(`${relative}: shared accessibility baseline is missing`);
     }

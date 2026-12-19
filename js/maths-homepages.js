@@ -96,7 +96,7 @@ function renderSubjectHomepage({year, topics, hrefFor, subject, route, scienceUn
     <a href="index.html" class="maths-brand"><img src="assets/acorn-and-shine-logo-transparent.png?v=20261116-logo" alt="Acorn &amp; Shine"></a>
     <nav aria-label="Main navigation">
       <a href="index.html">Home</a>
-      <a href="learning.html?year=${year}">Learn</a>
+      <a href="learn.html?year=${year}">Learn</a>
       <a class="maths-signin" href="sign-in.html">Sign In</a>
     </nav>`;
   const orchard = (subject==='maths') || books;
@@ -143,7 +143,7 @@ function renderSubjectHomepage({year, topics, hrefFor, subject, route, scienceUn
   main.innerHTML = `
     <section class="maths-hero">
       <div class="maths-copy">
-        <div class="maths-crumb"><a href="index.html">Home</a> / <a href="learning.html?year=${year}">${label}</a> / ${subjectLabel}</div>
+        <div class="maths-crumb"><a href="index.html">Home</a> / <a href="learn.html?year=${year}">${label}</a> / ${subjectLabel}</div>
         <h1>${label}${subject === 'general-knowledge' ? '<br>' : ' '}${subjectLabel}</h1>
         <p>${copy[year]}</p>
         <div class="maths-actions">
@@ -154,7 +154,7 @@ function renderSubjectHomepage({year, topics, hrefFor, subject, route, scienceUn
           ${year === '4' && subject === 'maths' ? '<a class="maths-button maths-primary" href="early-topic.html?year=4&amp;subject=maths&amp;lesson=1&amp;op=multiply&amp;mode=check">Try 2 questions</a>' : ''}
           ${year === '5' && subject === 'maths' ? '<a class="maths-button maths-primary" href="early-topic.html?year=5&amp;subject=maths&amp;lesson=2&amp;mode=check">Try 2 questions</a>' : ''}
           <a class="maths-button ${['K','1','2','3','4','5'].includes(year) && subject === 'maths' ? 'maths-secondary' : 'maths-primary'}" href="#topics">Choose a topic</a>
-          <a class="maths-button maths-secondary" href="learning.html?year=${year}">Back to year home</a>
+          <a class="maths-button maths-secondary" href="learn.html?year=${year}">Back to year home</a>
         </div>
       </div>
       ${orchard ? `<div class="orchard-welcome" aria-hidden="true"><i></i>${books?'<b>A</b><b>B</b><b>C</b>':'<b>1</b><b>2</b><b>3</b>'}<i></i></div>` :
@@ -294,5 +294,5 @@ function renderSubjectHomepage({year, topics, hrefFor, subject, route, scienceUn
   }
   const footer = document.querySelector('footer');
   footer.className = 'maths-footer';
-  footer.innerHTML = `<a href="learning.html?year=${year}">All ${label} subjects</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="support.html">Support</a>`;
+  footer.innerHTML = `<a href="learn.html?year=${year}">All ${label} subjects</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="support.html">Support</a>`;
 }

@@ -42,15 +42,12 @@ derivative(logo, new_logo, (1086, 362), True)
 for year in ["kindergarten"] + [f"year-{n}" for n in range(1, 7)]:
     derivative(f"assets/year-levels/{year}.webp", f"assets/year-levels/optimized/{year}.webp", (600, 600), False)
 
-# Restrict first rollout to homepage and Learning Hub. Keep intrinsic dimensions
+# Limit logo updates to the homepage and year dashboards. Keep intrinsic dimensions
 # and existing classes, alt text, loading priority, metadata and original assets.
-for name in ("index.html", "learning.html"):
+for name in ("index.html", "learn.html"):
     page = root / name
     old = page.read_text(encoding="utf-8")
     new, count = re.subn(r'(<img\b[^>]*?\bsrc=")' + re.escape(logo) + r'(?:\?[^"]*)?(")', lambda m: m[1] + new_logo + "?v=g01-20261213" + m[2], old)
-    assert count >= 1, f"Logo reference missing in {name}"
-    if name == "learning.html":
-        new, count = re.subn(r'(<img\b[^>]*?\bsrc="assets/year-levels/)(kindergarten|year-[1-6])\.webp(")', r'\g<1>optimized/\g<2>.webp\g<3>', new)
-        assert count == 7, f"Expected seven learning illustrations, found {count}"
+    assert count >= 1 or new_logo in new, f"Logo reference missing in {name}"
     page.write_text(new, encoding="utf-8")
 print(json.dumps({"assets": report, "original_bytes": sum(x["original_bytes"] for x in report), "optimized_bytes": sum(x["optimized_bytes"] for x in report)}, indent=2))

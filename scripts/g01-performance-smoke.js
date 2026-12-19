@@ -20,16 +20,18 @@ try{
     return route.continue();
    });
    const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
-   await page.goto(base+'/learning.html'+(year?'?year='+year:''),{waitUntil:'load'});
-   await page.waitForFunction(()=>!document.documentElement.classList.contains('preparing-section'));
    const valid=['K','1','2','3','4','5','6'].includes(year);
+   await page.goto(base+'/learn.html'+(year?'?year='+year:''),{waitUntil:'commit'});
+   if (!valid) await page.waitForURL('**/index.html#grades');
+   await page.waitForLoadState('load');
+   await page.waitForFunction(()=>!document.documentElement.classList.contains('preparing-section'));
    assert.equal(await page.locator('#year-hub').isVisible(),valid);
-   assert.equal(await page.locator('#year-selector').isVisible(),!valid);
+   assert.equal(await page.locator('#grades').isVisible(),!valid);
    // The K–6 hub now shares one theme and loads artwork for the selected year.
    // Retired reference styles must stay out of the request budget, even on K and 1.
    const theme='/css/year-home-refresh.css';
-   assert.equal(urls.has(theme),true,'Shared year theme requested');
-   assert.equal(await page.evaluate(path=>Array.from(document.styleSheets).some(s=>s.href&&new URL(s.href).pathname===path),theme),true,'Shared year theme loaded');
+   if(valid) assert.equal(urls.has(theme),true,'Shared year theme requested');
+   assert.equal(await page.evaluate(path=>Array.from(document.styleSheets).some(s=>s.href&&new URL(s.href).pathname===path),theme),valid,'Shared year theme loaded');
    assert.deepEqual([...urls].filter(p=>p.startsWith('/css/')&&p.endsWith('-reference.css')),[],'Retired stylesheets requested');
    const art=[...urls].filter(p=>p.startsWith('/assets/year-homes/'));
    assert.deepEqual(art,valid?['/assets/year-homes/'+year+'.webp']:[],'Only request the selected year artwork');

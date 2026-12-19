@@ -503,7 +503,7 @@ function renderTeacher() {
 }
 
 function adaptiveSubjectSuggestions(records,year){
- if(!['K','1','2','3','4','5','6'].includes(String(year)))return '<strong>Choose your school year</strong><p>Set your year level to explore suitable activities.</p><a class="primary-link" href="learning.html">Learning Hub</a>';
+ if(!['K','1','2','3','4','5','6'].includes(String(year)))return '<strong>Choose your school year</strong><p>Set your year level to explore suitable activities.</p><a class="primary-link" href="index.html#grades">Choose a year</a>';
  const suggestions=recommendations(records.map(r=>({...r,subject:r.subject||assignments.find(a=>a.id===r.assignment_id)?.subject})));
  return '<strong>Suggested subject activities</strong><div class="task-list">'+suggestions.map(x=>'<article class="task-card"><div><h3>'+esc(x.subject)+'</h3><p>'+esc(x.message)+'</p><small>'+x.count+' recent scored assignments</small></div><a class="primary-link" href="subject.html?year='+encodeURIComponent(year)+'&amp;subject='+x.subject.toLowerCase()+'">Explore</a></article>').join('')+'</div><p>Optional suggestions use up to five recent distinct scored assignments per subject; at least three and 20 available marks are needed for a personalised suggestion. Not a mastery assessment.</p>';
 }
@@ -521,7 +521,7 @@ function renderStudent() {
   const rank = ownRow?.rank_position || '—';
   metrics([{label:'Acorn & Shine mark',value:questionsAnswered ? `${weightedMark}/100` : '—',note:'Reported accuracy — not independently verified'},{label:'Questions answered',value:questionsAnswered,note:'Reported maximum marks'},{label:'Marks achieved',value:marksAchieved,note:'Total correct marks'},{label:'Leaderboard rank',value:rank,note:demoRole?'Sample year-level ranking':'Peer rankings paused'}]);
   const year = ['K','1','2','3','4','5','6'].includes(String(profile.year_level)) ? String(profile.year_level) : '';
-  const learningUrl = year ? 'learning.html?year='+encodeURIComponent(year) : 'learning.html';
+  const learningUrl = year ? 'learn.html?year='+encodeURIComponent(year) : 'index.html#grades';
   $('primaryPanelTitle').textContent = 'Your next learning step';
   $('primaryPanel').innerHTML = '<div class="task-list"><article class="task-card"><div><h3>Continue your practice</h3><p>Resume a saved session or choose a new topic.</p></div><a class="primary-link" href="'+(demoRole?'practice.html?preview=1':'practice.html')+'">Open practice</a></article><article class="task-card"><div><h3>'+esc(year==='K'?'Kindergarten learning':year?'Year '+year+' learning':'Choose your school year')+'</h3><p>Explore Maths, English and Science.</p></div><a class="primary-link" href="'+learningUrl+'">Learn</a></article></div><div id="studentOutstanding"><h3>Outstanding assignments ('+open.length+')</h3>'+taskCards(open.slice(0,4),byAssignment)+'</div>';
   $('progressPanel').innerHTML = scoreSummary(scored);

@@ -24,7 +24,7 @@ jobs:
           failures=0
           for host in acornandshine.com www.acornandshine.com; do
             for scheme in http https; do
-              for route in / /sign-in.html /learning.html; do
+              for route in / /sign-in.html '/learn.html?year=2'; do
                 url="$scheme://$host$route"
                 echo "Checking $url"
                 if result=$(curl --silent --show-error --location --max-redirs 5 --connect-timeout 8 --max-time 15 --proto '=http,https' --proto-redir '=https' --output /dev/null --write-out '%{http_code} %{url_effective} %{num_redirects}' "$url"); then

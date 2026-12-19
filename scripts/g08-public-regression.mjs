@@ -14,7 +14,7 @@ try {
    if(u.pathname.endsWith('/js/supabase-client.js'))return route.fulfill({contentType:'text/javascript',body:'export const supabase=null,isSupabaseConfigured=false;export const getProfile=async()=>null,requireUser=async()=>null,showSetupNotice=()=>false,friendlyError=e=>e.message,formatDate=v=>String(v||"—");'});
    return route.continue();
   });
-  for(const path of ['index.html','learning.html','learning.html?year=K','learning.html?year=6']){
+  for(const path of ['index.html','index.html#grades','learn.html?year=K','learn.html?year=6']){
    const page=await ctx.newPage();
    const response=await page.goto(base+'/'+path,{waitUntil:'load'});
    assert.ok(response.ok(),path);
@@ -25,13 +25,12 @@ try {
    const canonical=await page.locator('link[rel=canonical]').getAttribute('href');
    assert.ok(canonical.startsWith('https://acornandshine.com/'),path);
    assert.ok(await page.locator('main#main-content').count(),path);
-   const logo=page.locator('header .brand img').first();
+   const logo=page.locator('header .brand img, header .adventure-logo img').first();
    assert.ok(await logo.evaluate(i=>i.complete&&i.naturalWidth>0),path+' logo');
    assert.match(await logo.getAttribute('src'),/logo-display\.webp/);
    if(path.includes('?year=')){
-    const change=page.getByRole('navigation',{name:'Learning breadcrumb'}).getByRole('link',{name:'Change year'});
-    await change.click();
-    await page.locator('#year-selector').waitFor({state:'visible'});
+    await page.getByLabel('Change year').selectOption('');
+    await page.locator('#grades').waitFor({state:'visible'});
    }
    console.log(engine,width,path,'passed');
    await page.close();

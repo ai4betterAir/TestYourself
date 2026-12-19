@@ -47,7 +47,7 @@
   const game = games.find(g => g[0]===params.get('game') && g[5]);
   const url = (level, key) => key === 'squirrel' && ['K','1'].includes(level) ? 'feed-the-squirrel.html?year='+level :
     'play-and-learn.html?year='+level+(key ? '&game='+key : '');
-  $('home').href = 'learning.html?year='+year;
+  $('home').href = 'learn.html?year='+year;
   $('K').href = url('K',game?.[0]);
   $('Y1').href = url('1',game?.[0]);
   for(let y=2;y<=6;y++){

@@ -59,6 +59,28 @@ await checkKnowledge(knowledgeChecks,base);
 await knowledgeChecks.close();
 
 const desktop = await localContext({viewport: {width: 1280, height: 900}});
+// The homepage is the single year chooser. Check every year and subject link.
+{
+  const page = await desktop.newPage();
+  await page.goto(base + '/index.html#grades');
+  const cards = await page.locator('#grades .home-years-grid a').evaluateAll(nodes => nodes.map(a => a.href));
+  if (cards.length !== 7) failures.push('Expected seven school years on the homepage');
+  for (const year of 'K123456') {
+    const url = base + '/learn.html?year=' + year;
+    if (!cards.includes(url)) {
+      failures.push('Missing homepage link for ' + year);
+      continue;
+    }
+    await page.goto(url);
+    const links = await page.locator('#year-hub .adventure-cards a:visible').evaluateAll(nodes => nodes.map(a => a.href));
+    if (links.length !== 6 || links.some(link => new URL(link).searchParams.get('year') !== year)) {
+      failures.push('Incorrect subjects for ' + year);
+    }
+  }
+  await page.getByLabel('Change year').selectOption('');
+  await page.waitForURL('**/index.html#grades');
+  await page.close();
+}
 const accessibilityReport = [];
 for (const file of pages) {
   const page = await visit(desktop, file);
@@ -80,7 +102,7 @@ for (const file of pages) {
   await page.close();
 }
 console.log('E08 accessibility audit (visible elements, unauthenticated desktop; review findings): ' + JSON.stringify(accessibilityReport));
-for (const file of ['index.html','learning.html','about.html','resources.html','mobile-app.html','sign-in.html','sign-up.html','english-practice.html','maths-practice.html','vocabulary-year3.html','vocabulary-year4.html','vocabulary-year5.html','vocabulary-year6.html','early-topic.html','early-topic.html?year=2&subject=maths&lesson=1']) {
+for (const file of ['index.html','learn.html?year=2','about.html','resources.html','mobile-app.html','sign-in.html','sign-up.html','english-practice.html','maths-practice.html','vocabulary-year3.html','vocabulary-year4.html','vocabulary-year5.html','vocabulary-year6.html','early-topic.html','early-topic.html?year=2&subject=maths&lesson=1']) {
   const page = await visit(desktop, file);
   const result = await page.evaluate(() => {
     const main = document.querySelector('main, [role="main"]');

@@ -822,7 +822,7 @@
   const practice = document.querySelector('header a[href="practice.html"]');
   if (practice) practice.href = url(unit, 'practice');
   main.innerHTML =
-    '<section class="early-hero"><div><nav class="crumb ke-crumb" aria-label="Breadcrumb"><a href="learning.html?year=K">Kindergarten</a> / <a href="' +
+    '<section class="early-hero"><div><nav class="crumb ke-crumb" aria-label="Breadcrumb"><a href="learn.html?year=K">Kindergarten</a> / <a href="' +
     home +
     '#topics">English</a>' +
     (reading ? ' / <a href="' + book + '">Reading</a>' : '') +

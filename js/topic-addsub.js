@@ -7,7 +7,7 @@
   const host = document.querySelector('.early-work');
   if (!host) return;
   const nav = document.querySelector('header nav');
-  nav.innerHTML = '<a href="index.html">Home</a><a href="learning.html?year='+config.year+'">'+schoolLabel+'</a><a href="subject.html?year='+config.year+'&subject=maths">Maths</a><a href="about.html">About</a><a href="sign-in.html">Sign In</a>';
+  nav.innerHTML = '<a href="index.html">Home</a><a href="learn.html?year='+config.year+'">'+schoolLabel+'</a><a href="subject.html?year='+config.year+'&subject=maths">Maths</a><a href="about.html">About</a><a href="sign-in.html">Sign In</a>';
   document.querySelector('.early-next').hidden = true;
   const tabs = document.createElement('div');
   tabs.className = 'topic-tabs';

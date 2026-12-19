@@ -125,7 +125,7 @@ try {
     const result=await page.evaluate(async()=>{
       const {applyEducationPathways}=await import('./js/education-pathways.js');
       const a=document.createElement('a');a.href='selective.html';document.body.append(a);
-      const b=document.createElement('a');b.href='learning.html';document.body.append(b);
+      const b=document.createElement('a');b.href='index.html#grades';document.body.append(b);
       applyEducationPathways({education_country:'BD'});
       const bd=a.hasAttribute('data-education-hidden')&&!b.hasAttribute('data-education-hidden');
       const dynamic=document.createElement('a');dynamic.href='naplan.html';document.body.append(dynamic);

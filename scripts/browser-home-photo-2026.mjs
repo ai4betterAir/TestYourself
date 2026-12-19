@@ -36,7 +36,7 @@ try{
   const years=await cards.locator('b').allTextContents();
   assert.deepEqual(years,['Kindy','Year 1','Year 2','Year 3','Year 4','Year 5','Year 6']);
   const expected=['K','1','2','3','4','5','6'];
-  for(let i=0;i<7;i++)assert.equal(await cards.nth(i).getAttribute('href'),'learning.html?year='+expected[i]);
+  for(let i=0;i<7;i++)assert.equal(await cards.nth(i).getAttribute('href'),'learn.html?year='+expected[i]);
   assert.equal(await page.locator('.hero-actions .button-primary').getAttribute('href'),'#grades');
   assert.equal(await page.locator('.nav-actions .link-signin').getAttribute('href'),'sign-in.html');
   assert.equal(await page.locator('.nav-actions .link-signup').getAttribute('href'),'sign-up.html');

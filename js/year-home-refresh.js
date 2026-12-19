@@ -2,19 +2,17 @@
   const year = new URLSearchParams(location.search).get('year');
   const years = [...'K123456'];
   if (!years.includes(year)) {
-    const script = document.createElement('script');
-    script.src = 'js/mobile-navigation.js?v=20261212';
-    document.head.append(script);
-    document.querySelector('#library-overview').hidden = false;
+    location.replace('index.html#grades');
     return;
   }
   import('./accessibility-core.js').catch(()=>{});
   const name = y => y === 'K' ? 'Kindergarten' : 'Year ' + y;
   const label = name(year);
   const hub = document.getElementById('year-hub');
-  document.querySelector('#year-selector').hidden = true;
-  document.title = label + ' Learning Hub | Acorn & Shine';
-  document.querySelector('link[rel=canonical]').href = 'https://acornandshine.com/learning.html?year=' + year;
+  document.title = label + ' subjects | Acorn & Shine';
+  const canonical = 'https://acornandshine.com/learn.html?year=' + year;
+  document.querySelector('link[rel=canonical]').href = canonical;
+  document.querySelector('meta[property="og:url"]').content = canonical;
   document.body.classList.add('year-adventure');
   document.body.dataset.year = year;
   hub.hidden = false;
@@ -45,7 +43,7 @@
   header.className = 'adventure-header';
   header.innerHTML = `<div class="adventure-nav">
     <a href="index.html" class="adventure-logo"><img src="assets/acorn-and-shine-logo-display.webp" alt="Acorn &amp; Shine"></a>
-    <nav aria-label="Main navigation"><a href="learning.html?year=${year}" aria-current="page">Home</a>
+    <nav aria-label="Main navigation"><a href="learn.html?year=${year}" aria-current="page">Home</a>
     <a href="play-and-learn.html?year=${year}">Games</a><a href="dashboard.html?section=progress">My progress</a></nav>
     <select aria-label="Change year">${years.map(y=>`<option value="${y}" ${y===year?'selected':''}>${name(y)}</option>`).join('')}<option value="">All years</option></select>
     <div class="nav-actions"><a class="adventure-login" href="sign-in.html">Sign in</a></div>
@@ -55,7 +53,7 @@
     header.querySelector('nav').lastElementChild.before(resources);
   }
   header.querySelector('select').onchange = e => {
-    location.href = 'learning.html' + (e.target.value ? '?year='+e.target.value : '');
+    location.href = e.target.value ? 'learn.html?year=' + e.target.value : 'index.html#grades';
   };
 
   function resume() {

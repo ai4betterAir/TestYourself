@@ -249,8 +249,8 @@ function boot(){
   const span=document.createElement('span');span.textContent='Science Studio';return span;
  })());
  $('heroCopy').textContent='Explore the natural world through original diagrams, observations and science questions created for '+label+'.';
- $('learningBack').href='learning.html?year='+encodeURIComponent(year);
- $('hubBack').href='learning.html?year='+encodeURIComponent(year);
+ $('learningBack').href='learn.html?year='+encodeURIComponent(year);
+ $('hubBack').href='learn.html?year='+encodeURIComponent(year);
  document.title=label+' Science Studio | Acorn & Shine';
  buildTopics();setTopic(topic);
  $('yearSelect').onchange=e=>{

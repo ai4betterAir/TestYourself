@@ -36,9 +36,9 @@
   "orientation": "any",
   "shortcuts": [
     {
-      "name": "Learning Hub",
+      "name": "Choose a year",
       "short_name": "Learn",
-      "url": "./learning.html"
+      "url": "./index.html#grades"
     },
     {
       "name": "My Practice",

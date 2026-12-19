@@ -51,7 +51,7 @@
     nav.innerHTML = '<a href="index.html">Home</a><a class="active" href="practice.html?year=1">Practice</a><a href="about.html">About</a><a href="sign-in.html">Sign In</a><a class="live-signup" href="sign-up.html">Sign Up</a>';
     const crumb = document.createElement('div');
     crumb.className = 'live-crumb';
-    crumb.innerHTML = '<a href="index.html">Home</a><span>/</span><a href="learning.html?year=1">Year 1</a><span>/</span><a href="subject.html?year=1&subject=maths">Maths</a>';
+    crumb.innerHTML = '<a href="index.html">Home</a><span>/</span><a href="learn.html?year=1">Year 1</a><span>/</span><a href="subject.html?year=1&subject=maths">Maths</a>';
     hero.firstElementChild.prepend(crumb);
     const tagline = document.createElement('h2');
     tagline.id = 'liveTopicTagline'; heading.after(tagline);

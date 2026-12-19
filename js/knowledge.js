@@ -36,7 +36,7 @@ const yearPicker='<select id="gk-year" aria-label="Choose year">'+years.map(y=>'
 const classic='subject.html?year='+year+'&subject=general-knowledge&classic=1';
 document.body.dataset.year=year;
 $('#gk-home').href=hub;
-$('.studio-nav a[href="learning.html"]').href='learning.html?year='+year;
+$('#knowledge-year').href='learn.html?year='+year;
 document.title=(unit?unit.title+' · ':'')+label+' General Knowledge | Acorn & Shine';
 const sources={
   '4-6':['Local, state and federal services','https://peo.gov.au/understand-our-parliament/how-parliament-works/three-levels-of-government/three-levels-of-government-governing-australia'],
@@ -64,7 +64,7 @@ if(params.has('pack')){
 }
 if(!unit){
  main.classList.remove('sc-unit');main.classList.add('sc-index');
- main.innerHTML='<div class="sc-row">'+link('learning.html?year='+year,'← All subjects')+yearPicker+link(hub+'&pack=all','40 extra questions','primary')+link('#project','Year project')+link(classic,'Original lessons')+'</div>'+
+ main.innerHTML='<div class="sc-row">'+link('learn.html?year='+year,'← All subjects')+yearPicker+link(hub+'&pack=all','40 extra questions','primary')+link('#project','Year project')+link(classic,'Original lessons')+'</div>'+
   '<h1>'+label+' General Knowledge</h1><p>Four units per term · '+modes.join(' · ')+'</p>'+
   '<div class="sc-grid">'+course.units.map((u,i)=>{
    const best=get((i+1)+'.best30');

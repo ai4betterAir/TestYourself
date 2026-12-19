@@ -139,7 +139,7 @@ main{margin-top:5px}.meadow{height:114px}
 </head>
 <body>
 <header>
-<a id="back" href="learning.html">← Acorn &amp; Shine</a>
+<a id="back" href="index.html#grades">← Acorn &amp; Shine</a>
 <a id="allGames" href="play-and-learn.html">All games</a>
 <a href="play-and-learn.html?year=2">Years 2–6</a><div class="year-choice" role="group" aria-label="Choose your year"><button id="kindy">Kindergarten</button><button id="one">Year 1</button></div>
 </header>
@@ -231,7 +231,7 @@ function begin(level) {
   el('pip').setAttribute('aria-label', year === 'K' ? 'Pip the squirrel beside an acorn' : 'Pip the squirrel holding an acorn');
   el('allGames').href = 'play-and-learn.html?year=' + level;
   round = 0;
-  el('back').href = 'learning.html?year=' + year;
+  el('back').href = 'learn.html?year=' + year;
   el('kindy').setAttribute('aria-pressed', year === 'K');
   el('one').setAttribute('aria-pressed', year === '1');
   el('play').hidden = false;

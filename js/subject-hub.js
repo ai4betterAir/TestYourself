@@ -24,10 +24,10 @@ document.getElementById('eyebrow').textContent=label.toUpperCase()+' · '+meta.l
 document.getElementById('crumb-label').textContent=label+' '+meta.label;
 document.getElementById('topics-title').textContent='Choose a '+meta.label+' topic';
 document.getElementById('return-title').textContent='Continue your '+label+' learning journey';
-document.getElementById('year-link').href='learning.html?year='+encodeURIComponent(year);
-document.getElementById('back-year').href='learning.html?year='+encodeURIComponent(year);
+document.getElementById('year-link').href='learn.html?year='+encodeURIComponent(year);
+document.getElementById('back-year').href='learn.html?year='+encodeURIComponent(year);
 document.getElementById('back-year').textContent='Back to '+label;
-document.getElementById('return-link').href='learning.html?year='+encodeURIComponent(year);
+document.getElementById('return-link').href='learn.html?year='+encodeURIComponent(year);
 document.querySelector('#hero-icon use').setAttribute('href','assets/skillup-icons.svg#'+meta.icon);
 
 if (subject === 'maths') {

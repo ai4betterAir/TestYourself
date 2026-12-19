@@ -21,7 +21,7 @@ jobs:
         run: |
           set -euo pipefail
           failures=0
-          for route in / /learning.html /sign-in.html /forgot-password.html /privacy.html /support.html; do
+          for route in / '/learn.html?year=2' /sign-in.html /forgot-password.html /privacy.html /support.html; do
             if result=$(curl --silent --show-error --fail --location --max-redirs 4 --connect-timeout 10 --max-time 25 --retry 1 --proto '=https' --proto-redir '=https' --output /dev/null --write-out '%{http_code} %{url_effective} %{time_total}' "https://acornandshine.com$route"); then
               read -r status final seconds <<< "$result"
               echo "$route HTTP $status in ${seconds}s"

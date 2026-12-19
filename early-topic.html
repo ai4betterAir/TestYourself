@@ -15,7 +15,7 @@ window.addEventListener('load',()=>document.documentElement.classList.remove('pr
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap">
 <script src="js/practice-working.js"></script><link rel="stylesheet" href="css/answer-results.css"><script type="module" src="js/accessibility-core.js"></script><script defer src="js/k-art.js"></script>
 </head>
-<body><div id="lesson"><main id="lesson-fallback"><h1>We couldn’t find that lesson</h1><p>Choose a topic from your year page or open the practice hub.</p><a id="lesson-return" href="learning.html">Choose your year</a> · <a href="practice.html">Practice hub</a></main></div>
+<body><div id="lesson"><main id="lesson-fallback"><h1>We couldn’t find that lesson</h1><p>Choose a topic from your year page or open the practice hub.</p><a id="lesson-return" href="index.html#grades">Choose your year</a> · <a href="practice.html">Practice hub</a></main></div>
 <script src="js/early-voice.js?v=1"></script>
 <script src="design/year1.js?v=guided1"></script>
 <script src="js/early-lessons.js"></script>
@@ -25,7 +25,7 @@ window.addEventListener('load',()=>document.documentElement.classList.remove('pr
 <link rel="stylesheet" href="css/lesson-toolbar.css?v=activities3">
 <script src="js/lesson-toolbar.js?v=activities5"></script>
 <script src="js/space-topics.js?v=1"></script>
-<script src="js/early-topic.js?v=studio1"></script>
+<script src="js/early-topic.js?v=yearnav1"></script>
 <script src="js/english4-topics.js?v=1"></script>
 <script src="js/english2-topics.js?v=1"></script>
 <script>
@@ -41,7 +41,7 @@ const lesson = engExpanded ? {title:engUnit[0]} : ['K','1','2','3','4','5','6'].
 if (!lesson && ['K','1','2','3','4','5','6'].includes(year)) {
   const back=document.getElementById('lesson-return');
   const known=Object.hasOwn(kindergartenActivities,subject);
-  back.href=known?'subject.html?'+new URLSearchParams({year,subject}):'learning.html?'+new URLSearchParams({year});
+  back.href=known?'subject.html?'+new URLSearchParams({year,subject}):'learn.html?'+new URLSearchParams({year});
   back.textContent=known?'Return to subject topics':'Return to year page';
 }
 if (lesson) {
@@ -64,7 +64,7 @@ if(engExpanded){
     });
   }
   const bankFile=year==='2'?'js/english2-bank.js?v=1':'js/english4-bank.js?v=1';
-  window.topicLayoutReady=loadEnglish(bankFile).then(()=>loadEnglish('js/english4-lesson.js?v=2')).then(()=>window.openEnglishTopic(engIndex,year)).catch(()=>{
+  window.topicLayoutReady=loadEnglish(bankFile).then(()=>loadEnglish('js/english4-lesson.js?v=yearnav1')).then(()=>window.openEnglishTopic(engIndex,year)).catch(()=>{
     el.querySelector('p').textContent='Please reload to open this lesson.';
   });
 }else if(lesson){
@@ -175,7 +175,7 @@ if (lesson && subject==='maths' && !(year==='1' && pictureExtra)) {
   style.href = 'css/k-english.css?v=6';
   document.head.append(style);
   const course = document.createElement('script');
-  course.src = 'js/k-english.js?v=activities3';
+  course.src = 'js/k-english.js?v=yearnav1';
   window.topicLayoutReady = new Promise(resolve => {
     course.onload = course.onerror = resolve;
     document.body.append(course);
