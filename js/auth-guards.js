@@ -1,5 +1,5 @@
 // Pure helpers for auth navigation and recovery UI; no credentials or storage.
-const destinations = new Set(['dashboard.html','parent-dashboard.html','teacher-dashboard.html','student-practice.html','family-homework.html','practice.html','leaderboard.html','masteradmin.html']);
+const destinations = new Set(['play-and-learn.html','feed-the-squirrel.html','dashboard.html','parent-dashboard.html','teacher-dashboard.html','student-practice.html','family-homework.html','practice.html','leaderboard.html','masteradmin.html']);
 export function safeNext(requested) {
   if (typeof requested !== 'string' || !requested || /[\\#\s]/.test(requested)) return 'dashboard.html';
   const [path, ...query] = requested.split('?');

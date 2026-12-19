@@ -1,7 +1,7 @@
 import {mountRegion,regionValues} from './education-region.js';
 import { supabase, isSupabaseConfigured, showSetupNotice, friendlyError } from './supabase-client.js?v=profile-setup-fix';
 
-import { safeNext, recoveryState, genericSignupMessage } from './auth-guards.js';
+import { safeNext, recoveryState, genericSignupMessage } from './auth-guards.js?v=games2';
 
 const setup = document.getElementById('setupNotice');
 // Use the canonical HTTPS site for authentication callbacks.

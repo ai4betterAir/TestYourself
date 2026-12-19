@@ -1073,5 +1073,14 @@
       ['🦋','What comes out of the chrysalis?','Butterfly','Seed','Tadpole','An adult butterfly emerges and spreads its wings.']
     ],true);
   }
+  // Offer a saved checkpoint without interrupting a round already in progress.
+  window.addEventListener('acorn-checkpoint',({detail})=>{
+    if(detail.key!==game[0] || detail.year!==year || round || won)return;
+    detail.offer($('question'),completed=>{
+      if(round || won)return;
+      round=completed;
+      start();
+    });
+  });
   start();
 })();

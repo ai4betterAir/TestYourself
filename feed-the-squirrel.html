@@ -201,7 +201,7 @@ main{margin-top:5px}.meadow{height:114px}
   <div id="acStatus" role="status">Checking game progress…</div>
 </aside>
 <script src="js/supabase-config.js"></script>
-<script src="js/acorn-save.js?v=growth1"></script>
+<script src="js/acorn-save.js?v=save2"></script>
 <script>
 'use strict';
 const el = id => document.getElementById(id);
@@ -331,11 +331,17 @@ el('check').onclick = () => {
 };
 const praiseVoice=new Audio('assets/shared-voice/739a6e75bfe175.mp3');
 const stopListening=window.acornListen(el('listen'),()=>el('prompt').innerText);
+window.addEventListener('acorn-checkpoint',({detail})=>{
+  if(detail.key!=='squirrel' || detail.year!==year || round || solved)return;
+  detail.offer(el('guide'),completed=>{
+    if(round || solved || year!==detail.year)return;
+    round=completed;
+    nextRound();
+  });
+});
 function switchTo(level) {
   if (level === year) return;
-  if (level === 'K') return location.assign('?year=K');
-  history.replaceState(null,'','?year='+level);
-  begin(level);
+  location.assign('?year='+level);
 }
 el('kindy').onclick = () => switchTo('K');
 el('one').onclick = () => switchTo('1');

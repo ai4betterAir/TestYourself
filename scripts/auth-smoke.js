@@ -10,6 +10,9 @@ if (!browserType) throw new Error('Unsupported test browser: '+engine);
 const guards = await import('data:text/javascript;base64,' + Buffer.from(readFileSync(new URL('../js/auth-guards.js', import.meta.url))).toString('base64'));
 for (const value of [null,'https://example.invalid','//example.invalid','../dashboard.html','javascript:alert(1)','dashboard.html#x','unknown.html']) assert.equal(guards.safeNext(value),'dashboard.html');
 assert.equal(guards.safeNext('student-practice.html?id=123&demo=student'),'student-practice.html?id=123');
+for (const game of ['play-and-learn.html?year=3&game=pizza','feed-the-squirrel.html?year=K']) {
+  assert.equal(guards.safeNext(game+'&next=ignored&preview=1'),game);
+}
 assert.equal(guards.safeNext('masteradmin.html?preview=1'),'masteradmin.html');
 assert.equal(guards.recoveryState(null,'SIGNED_IN',{user:{id:'a'}}),null);
 assert.equal(guards.recoveryState(null,'INITIAL_SESSION',{user:{id:'a'}}),null);
