@@ -175,7 +175,7 @@
 .lab-shop{display:grid;justify-items:end;padding:16px 8%;background:linear-gradient(90deg,transparent,#08344566),var(--cover) center/cover}
 .lab-slip{background:#fff9e7;color:#173348;border-radius:8px;padding:14px 20px;text-align:left;box-shadow:0 6px 12px #102b3844}
 .lab-slip strong{display:block;border-bottom:2px dashed #b3af93;padding:6px 0;margin-bottom:6px}
-.lab-read input{font:inherit;border:2px solid #91b7cc;border-radius:12px;color:var(--ink);padding:8px}
+.lab-controls .lab-read input{font:inherit;width:156px;min-height:46px;border:2px solid #91b7cc;border-radius:12px;color:var(--ink);padding:8px}
 
 @media(max-width:650px){
  .lab-forest{padding-top:100px;background:#123c31}
