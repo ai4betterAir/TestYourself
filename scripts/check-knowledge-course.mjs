@@ -1,3 +1,4 @@
+import {checkGKProfiles} from "./check-gk-profiles.mjs";
 import './audit-gk.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -184,7 +185,7 @@ for(const kind of ['atlas','australia','flags','capitals','money','time','weekly
          }
          if(!find('#gkp-score').textContent.endsWith((test?size:size-1)+'/'+size))throw Error('Score '+id);
          if(box.querySelectorAll('details.sc-word').length!==size)throw Error('Missing review');
-         if(test&&Number(localStorage.getItem('as.gk.v1.'+y+'.extra.'+id+'.best'))!==size)throw Error('Best score');
+         if(test&&Number(sessionStorage.getItem('as.gk.v2.0.'+y+'.first.extra.'+id+'.best'))!==size)throw Error('Best score');
          if(id==='mix'&&pool.some(p=>!p.items.some(r=>qs.includes(r[1]))))throw Error('Mixed round missed a topic');
          return qs;
        },{y,id,mode});
@@ -229,7 +230,7 @@ await visit(hub+'&studio=challenges','.gkx-trails');
    const wrong=await page.evaluate(y=>{
      const q=document.querySelector('#gkp-play h2').textContent;
      const row=window.GKTrails[y][3].items.find(r=>r[1]===q);
-     localStorage.removeItem('as.gk.v1.'+y+'.progress.2');
+     sessionStorage.removeItem('as.gk.v2.0.'+y+'.first.progress.2');
      [...document.querySelectorAll('[data-choice]')].find(b=>b.textContent===row[2][1]).click();
      return q;
    },y);
@@ -257,4 +258,5 @@ await visit(hub+'&studio=challenges','.gkx-trails');
  }
  assert.deepEqual(errors,[]);
  await page.close();
+ await checkGKProfiles(context,base);
 }

@@ -14,18 +14,17 @@ function load(src){
    script.src=src;script.onload=resolve;script.onerror=reject;document.head.append(script);
  });
 }
-Promise.all([load('js/knowledge-'+year+'.js?v=gk20'),load('js/gk-bonus-'+year+'.js?v=gk20')])
- .then(()=>start(window.KnowledgeYear),()=>main.insertAdjacentHTML('beforeend','<p>Lessons could not load. Please refresh the page.</p>'));
-function start(course){
+Promise.all([load('js/knowledge-'+year+'.js?v=gk21'),load('js/gk-bonus-'+year+'.js?v=gk21'),window.GKIdentity.open(year,params)])
+ .then(([, ,identity])=>{if(identity)start(window.KnowledgeYear,identity)})
+ .catch(()=>{main.innerHTML='<h1>General Knowledge</h1><p role="alert">Unable to load this profile or its lessons. Check your connection and refresh to retry.</p><button id="gk-retry">Try again</button>';$('#gk-retry').onclick=()=>location.reload()});
+function start(course,identity){
 const senior=Number(year)>=3,label=year==='K'?'Kindergarten':'Year '+year;
 const hub='general-knowledge.html?year='+year,number=Number(params.get('unit')),unit=course?.units[number-1];
 const modes=senior?['Explore','Learn','Practice','Test']:['Learn','Practice','Test'];
 const first=modes[0].toLowerCase(),dest=(index,mode=first)=>hub+'&unit='+index+'&mode='+mode;
 const mode=modes.some(m=>m.toLowerCase()===params.get('mode'))?params.get('mode'):first;
 const html=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-const prefix='as.gk.v1.'+year+'.';
-const get=k=>{try{return localStorage.getItem(prefix+k)}catch{return null}};
-const save=(k,v)=>{try{localStorage.setItem(prefix+k,v);return true}catch{return false}};
+const {get,save}=identity;
 const link=(href,name,cls='')=>'<a class="sc-link '+cls+'" href="'+html(href)+'">'+html(name)+'</a>';
 const button=(a,name,cls='',attrs='')=>'<button type="button" class="'+cls+'" data-do="'+a+'" '+attrs+'>'+html(name)+'</button>';
 const chosen=(a,b)=>'aria-pressed="'+(a===b)+'"';
@@ -62,7 +61,7 @@ function wireNotes(id){
  field.oninput=()=>$('#saved').textContent='Unsaved changes';
  $('[data-do="save"]').onclick=()=>$('#saved').textContent=save(id,field.value)?'Saved in this browser.':'Storage unavailable. Copy your notes to keep them.';
 }
-const context={main,year,hub,label,yearPicker,params,link,shuffle,html,get,save,course};
+const context={main,year,hub,label,yearPicker,params,link,shuffle,html,get,save,course,identity};
 const session=window.GKSession(context);
 if(extra){
  const custom=params.has('studio')?session.open():null;

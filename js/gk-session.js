@@ -1,5 +1,5 @@
-// Anonymous, year-scoped progress. Store item identifiers and counters only.
-window.GKSession=function({main,year,hub,label,yearPicker,params,link,shuffle,html:h,get,save,course}){
+// Aggregate student events in memory, guest results in the selected storage area.
+window.GKSession=function({main,year,hub,label,yearPicker,params,link,shuffle,html:h,get,save,course,identity={}}){
  const grade=Number(year)||0, size=grade===0?2:grade<3?3:4;
  const packs=window.GKQuizPacks[year],trails=window.GKTrails[year];
  const names=['people','wonders','country','visual'];
@@ -20,7 +20,7 @@ window.GKSession=function({main,year,hub,label,yearPicker,params,link,shuffle,ht
    }catch{}
    return {items:{},awards:{}};
  }
- let data=read(),stored=true;
+ let data=identity.cloud?{items:{},awards:{}}:read(),stored=true;
  const bank=new Map(),byRow=new Map();
  function add(id,topic,url,row){
    bank.set(id,{id,topic,url,row});
@@ -46,10 +46,8 @@ window.GKSession=function({main,year,hub,label,yearPicker,params,link,shuffle,ht
      add(id+c.code,title,hub+'&activity='+id+'#discover',[id==='capitals'?'':c.code,q,options,c.name+' · '+c.kind+' · '+c.cap+' · '+c.money]);
    }
  }
- function persist(){stored=save(bag,JSON.stringify(data));return stored}
- function record(batch){
-   if(stored)data=read();
-   const today=clock();
+ function persist(){if(identity.cloud)return true;stored=save(bag,JSON.stringify(data));return stored}
+ function apply(batch,today){
    for(const [id,ok] of batch){
      if(!bank.has(id))continue;
      const rec=data.items[id]||{n:0,c:0};
@@ -62,6 +60,26 @@ window.GKSession=function({main,year,hub,label,yearPicker,params,link,shuffle,ht
      }
      data.items[id]=rec;
    }
+ }
+ for(const event of identity.history||[]){
+   const result=event.result;
+   if(result.startsWith('badge.')){
+     const [id,n]=result.slice(6).split('=');
+     data.awards[id]=Math.max(data.awards[id]||0,+n);
+   }else{
+     apply(result.split(',').map(str=>{
+       const [id,ok]=str.split('=');
+       return [id,ok==='1'];
+     }),event.day_no);
+   }
+ }
+ function record(batch){
+   if(identity.readonly)return false;
+   if(stored&&!identity.cloud)data=read();
+   const today=clock();
+   const known=batch.filter(([id])=>bank.has(id));
+   apply(known,today);
+   if(known.length)identity.submit?.(today,known.map(([id,ok])=>id+'='+Number(!!ok)).join(','));
    return persist();
  }
  const pending=()=>[...bank.values()].filter(r=>data.items[r.id]?.due!=null).sort((a,b)=>data.items[a.id].due-data.items[b.id].due||data.items[a.id].last-data.items[b.id].last);
@@ -128,6 +146,7 @@ window.GKSession=function({main,year,hub,label,yearPicker,params,link,shuffle,ht
  function medal(n,total,timed){
    const id=monday+(timed?'.timed':'.open');
    const result=data.awards[id]=Math.max(Number(data.awards[id])||0,n);
+   identity.submit?.(clock(),'badge.'+id+'='+n);
    persist();
    return '<p class="gkx-award"><strong>'+award(n,total)+' badge</strong> · '+(timed?'Timed':'Untimed')+' · Best this week '+result+'/'+total+'</p>';
  }
@@ -141,7 +160,7 @@ window.GKSession=function({main,year,hub,label,yearPicker,params,link,shuffle,ht
        const best=data.awards[monday+'.'+m];
        return '<div class="sc-row">'+link(href('olympiad')+'&round='+m,i?'Start timed · '+limit/60+' min':'Start untimed',i?'':'primary')+
          (best!=null?'<b>'+award(best,length)+' · '+Number(best)+'/'+length+'</b>':'')+'</div>';
-     }).join('')+'<p>Scores stay in this browser. Leaving an unfinished round starts it over.</p></section>');
+     }).join('')+'<p>See your badges in the parent report. Leaving an unfinished round starts it over.</p></section>');
  }
  Object.assign(api,{weekly,medal,award,monday});
 function report(){
@@ -159,9 +178,10 @@ function report(){
    const next=pending().find(r=>data.items[r.id].due>day);
    const missed=due();
    display('Parent report','<section class="sc-card gkx-report"><small>'+label.toUpperCase()+' · GENERAL KNOWLEDGE</small>'+
-     '<p>This year’s activity in this browser is combined for everyone using it. No account sync. Starts with answers given after this update.</p>'+
+     '<p><strong>'+h(identity.label||label)+'</strong> · '+(identity.cloud?'Progress across signed-in devices. Refresh to see new results.':'Guest activity stays separate from signed-in accounts.')+'</p>'+
+     (identity.legacy?link(href('progress')+'&archive=1','Earlier shared report'):'')+
      (n?'<h2>'+c+' of '+n+' answers correct · '+pct({c,n})+'</h2><p>'+rows.reduce((s,t)=>s+t.seen,0)+' distinct clues tried · Latest activity '+date(latest)+'</p>':
-       '<h2>No attempts recorded yet</h2><p>Complete a practice question or submit a test on this device to start your report.</p>')+
+       '<h2>No attempts recorded yet</h2><p>Complete a practice question or submit a test to start your report.</p>')+
      '<p>Counts first choices in practice, submitted test answers and later review attempts. Immediate retries and unanswered questions are excluded. A topic needs three distinct clues before it is rated.</p>'+
      '<h3>Strengths · 80% or more</h3><ul>'+list(rows.filter(t=>t.seen>=3&&t.c/t.n>=.8).reverse(),'More evidence needed for a strength.')+'</ul>'+
      '<h3>Practise next · below 80%</h3><ul>'+list(rows.filter(t=>t.seen>=3&&t.c/t.n<.8),'No topics in this group yet.')+'</ul>'+
@@ -169,11 +189,16 @@ function report(){
      '<h3>Smart revision</h3><p>'+missed.length+' due now · '+pending().length+' in the review cycle.'+(next?' Next scheduled review '+date(data.items[next.id].due)+'.':'')+'</p>'+
      (missed.length?'<ul>'+missed.slice(0,5).map(r=>'<li>'+h(r.topic)+' · '+h(r.row[1])+'</li>').join('')+'</ul>':'')+
      (medals.length?'<h3>Recent Olympiad badges</h3><ul>'+medals.map(([k,v])=>'<li>Week of '+date(+k.split('.')[0])+' · '+(k.endsWith('.timed')?'Timed':'Untimed')+' · '+award(+v,length)+' · '+Number(v)+'/'+length+'</li>').join('')+'</ul>':'')+
-     '<div class="sc-row">'+link(href('revision'),'Open smart revision','primary')+'<button id="gkx-print">Print report</button></div>'+
-     '<details><summary>Manage this year’s report</summary><p>Clear this report, revision queue and Olympiad badges in this browser. Original quiz scores and project notes stay in place.</p><button id="gkx-clear">Clear this year’s report</button><p role="status"></p></details></section>');
+     '<div class="sc-row">'+(identity.readonly?'':link(href('revision'),'Open smart revision','primary'))+'<button id="gkx-print">Print report</button></div>'+
+     (identity.readonly?'':'<details><summary>Manage this year’s report</summary><p>Clear this report, revision queue and Olympiad badges '+(identity.cloud?'across this student’s signed-in devices':'for this guest')+'. Original quiz scores and project notes stay in place.</p><button id="gkx-clear">Clear this year’s report</button><p role="status"></p></details>')+'</section>');
    main.querySelector('#gkx-print').onclick=()=>window.print();
-   main.querySelector('#gkx-clear').onclick=e=>{
-     if(!window.confirm('Clear the '+label+' GK report, revision queue and Olympiad badges in this browser?'))return;
+   if(identity.readonly)return;
+   main.querySelector('#gkx-clear').onclick=async e=>{
+     if(!window.confirm('Clear the '+label+' GK report, revision queue and badges '+(identity.cloud?'on all signed-in devices':'for this guest')+'? This cannot be undone.'))return;
+     if(identity.cloud){
+       if(!await identity.clear())e.target.nextElementSibling.textContent='Could not clear the report. Check sync and retry.';
+       return;
+     }
      if(save(bag,JSON.stringify({items:{},awards:{}}))){data=read();report()}
      else e.target.nextElementSibling.textContent='Could not clear this browser’s data.';
    };
@@ -184,7 +209,7 @@ function report(){
      '<div class="gkx-grid">'+levels.map((l,i)=>'<a href="'+h(href(levelName[i]))+'"><strong>'+l+'</strong><span>'+['Recognise a clue','Connect ideas','Interpret evidence','Solve a puzzle'][i]+'</span></a>').join('')+'</div></section>'+
      '<h2>Explore a topic</h2><div class="gkx-grid gkx-trails">'+names.map((k,i)=>'<article class="sc-card"><small>'+h(titles[i])+'</small><h3>'+h(trails[i].title)+'</h3><p>6 questions'+(get('extra.'+k+'.best')!==null?' · Best '+h(get('extra.'+k+'.best'))+'/6':'')+'</p><div class="sc-row">'+link(href(k),'Practice','primary')+link(href(k)+'&mode=test','Test')+'</div></article>').join('')+'</div>'+
      '<div class="sc-row">'+link(hub+'&activity=atlas#discover','Compare countries')+link(hub+'&activity=money#discover','Currency quiz')+link(hub+'&pack=all','100 extra questions')+'</div>'+
-     '<details class="sc-word"><summary>About these challenges and sources</summary><p>Difficulty levels are suggested for this year. Missed questions return until answered correctly on three scheduled days. Scores belong to this browser.</p>'+
+     '<details class="sc-word"><summary>About these challenges and sources</summary><p>Difficulty levels are suggested for this year. Missed questions return until answered correctly on three scheduled days. Guest scores stay on this device. Active student accounts sync their reports.</p>'+
      [['NASA history','https://www.nasa.gov/image-article/liftoff-of-john-glenns-friendship-7-feb-20-1962/'],['World Heritage Centre','https://whc.unesco.org/en/list/'],['AIATSIS','https://aiatsis.gov.au/explore/welcome-country'],['Parks Australia','https://parksaustralia.gov.au/news/statement-uluru-kata-tjuta-national-park-board-management/'],['Parliamentary Education Office','https://peo.gov.au/'],['National Museum of Australia','https://www.nma.gov.au/defining-moments/resources/mabo-decision'],['Photos by SpaceX and NASA via scikit-image','https://scikit-image.org/docs/stable/api/skimage.data.html']].map(([t,url])=>'<a href="'+url+'">'+t+'</a>').join(' · ')+'</details>');
  }
  api.open=()=>{
