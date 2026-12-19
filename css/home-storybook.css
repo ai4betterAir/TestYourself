@@ -1,0 +1,207 @@
+/* Acorn & Shine homepage. The original illustration spans a 887px-wide artboard. */
+:root {
+  --ink:#004d52;
+  --paper:#fffaf4;
+  --orange:#ff950c;
+  --page:1280px;
+  --gap:clamp(8px,1vw,15px);
+  --round:clamp(16px,1.9vw,26px);
+}
+* {box-sizing:border-box}
+body {margin:0;background:var(--paper);color:var(--ink);font:700 clamp(16px,1.65vw,21px)/1.32 Nunito,'Trebuchet MS',Arial,sans-serif}
+a {text-decoration:none;color:inherit}
+img {display:block;height:auto}
+h1,h2,h3,p {margin:0}
+h1,h2,h3,strong {font-weight:900;letter-spacing:-.035em;line-height:1.1}
+h2 {text-align:center;font-size:clamp(32px,5vw,60px)}
+.shell {width:min(95%,1216px);margin-inline:auto}
+section[id] {scroll-margin-top:1.5rem}
+.skip-link {position:fixed;left:1rem;top:0;z-index:999;padding:1rem;background:white;transform:translateY(-150%)}
+.skip-link:focus {transform:none}
+:focus-visible {outline:3px solid var(--ink);outline-offset:3px}
+.site-header {position:relative;z-index:10;background:white}
+.nav-shell,.nav-menu,.main-nav,.nav-actions {display:flex;align-items:center;justify-content:space-between}
+.nav-shell {min-height:clamp(68px,7.5vw,96px);gap:clamp(12px,3vw,50px);font-size:clamp(14px,1.55vw,19px);font-weight:900;letter-spacing:-.03em}
+.brand img {width:clamp(180px,23vw,285px)}
+.nav-menu {flex:1;gap:1.4vw}
+.main-nav {gap:clamp(14px,2.15vw,34px)}
+.nav-actions {gap:clamp(14px,2vw,30px)}
+.main-nav a,.nav-actions>a,.join>a {display:inline-flex;align-items:center;min-height:44px}
+.main-nav a:hover,.main-nav .active,.link-signin {text-decoration:underline;text-underline-offset:.35em;text-decoration-thickness:2px}
+.link-signup,.orange {border-radius:99px;background:var(--orange);color:#122e2d;padding:.55em 1.35em}
+.nav-toggle {display:none;gap:4px}
+.nav-toggle span {width:21px;height:2.5px;border-radius:4px;background:var(--ink)}
+/* Signed-in account menu rendered by site-shell. */
+.account-dropdown {position:relative;color:#10274c}
+.account-dropdown summary {display:flex;align-items:center;gap:.65rem;cursor:pointer;list-style:none;padding:.4rem;border-radius:.65rem}
+.account-dropdown summary::-webkit-details-marker {display:none}
+.account-dropdown summary::after {content:'';width:.45rem;height:.45rem;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 .35rem}
+.account-dropdown[open] summary::after {transform:rotate(225deg)}
+.avatar-circle {display:inline-grid;place-items:center;width:2.65rem;height:2.65rem;flex:none;border-radius:50%;background:#bfe9e7;color:#12304b;font:700 1rem/1 system-ui;overflow:hidden}
+.avatar-circle img {width:100%;height:100%;object-fit:cover}
+.account-identity {display:grid;gap:.15rem;text-align:left;max-width:15rem}
+.account-identity strong {font-size:1rem;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.account-identity small {font-size:.78rem;font-weight:600;color:#52657b}
+.account-options {position:absolute;right:0;top:calc(100% + .35rem);width:max-content;max-width:90vw;z-index:100;background:white;padding:.5rem;border:1px solid #d9e2e7;border-radius:.8rem;box-shadow:0 .45rem 1.5rem #142b4720}
+.nav-actions .account-options a,.account-options button {display:block;width:100%;min-height:0;background:white;color:#142b47;border:0;border-radius:.4rem;text-align:left;font:600 .95rem/1.4 system-ui;padding:.65rem .85rem;text-decoration:none;cursor:pointer}
+.account-options button {border-top:1px solid #e5eaed}
+.account-options :is(a,button):hover,.account-dropdown summary:hover {background:#eff8f8}
+.account-identity {min-width:0;max-width:clamp(70px,9vw,140px)}
+.account-identity strong {min-width:0;line-height:1.25}
+@media(min-width:861px) and (max-width:1100px) {
+  .nav-shell {gap:1.5vw}
+  .main-nav {gap:1.5vw}
+  .account-dropdown summary {gap:5px}
+  .avatar-circle {width:32px;height:32px}
+}
+@media(max-width:860px) {
+  .nav-shell {width:92%;font-size:16px;min-height:64px}
+  .brand img {width:min(55vw,212px)}
+  .nav-shell .nav-menu {display:none}
+  .nav-actions {justify-content:space-around;gap:12px}
+  .nav-actions>a {text-align:center}
+  .account-identity {max-width:44vw}
+  .account-options {position:static;box-shadow:none;width:100%}
+}
+/* Welcome */
+.welcome {max-width:var(--page);margin:auto;display:grid;align-items:center;grid-template-columns:40% 60%;position:relative;background:radial-gradient(ellipse at 70% 0%,#e8f7fc,transparent 55%)}
+.welcome-art {grid-row:1;grid-column:2;width:100%}
+.welcome-copy {position:relative;grid-row:1;grid-column:1/3;margin-left:3.8%;width:48%}
+.range {display:flex;align-items:center;gap:.3em;font-weight:900;letter-spacing:-.025em;font-size:clamp(15px,2.2vw,26px)}
+.range img {width:2.1em;margin-left:-.35em}
+h1 {font-size:clamp(36px,5.6vw,72px);line-height:1.08;margin:.26em 0;letter-spacing:-.035em}
+h1 span {color:#f28500}
+.welcome-copy p,.space-title p {font-size:clamp(16px,2.08vw,25px);letter-spacing:-.018em}
+.welcome-links {display:flex;align-items:center;gap:clamp(9px,1.3vw,18px);margin-top:clamp(20px,3.4vw,44px)}
+.pill {display:inline-flex;align-items:center;justify-content:center;gap:.32em;min-height:44px;padding:.52em 1.15em;border:2px solid var(--ink);border-radius:99px;font-size:clamp(15px,2vw,23px);font-weight:900;letter-spacing:-.025em;line-height:1.15}
+.filled {color:white;background:var(--ink)}
+.pill.orange {border-color:transparent}
+.arrow {font:normal 1.23em/.75 Arial,sans-serif}
+.pill,.link-signup,.home-years-grid a,.home-exams-grid a {transition:box-shadow .18s,transform .18s}
+@media(hover:hover) {
+  .pill:hover,.link-signup:hover,.role-card:hover .pill,.home-years-grid a:hover,.home-exams-grid a:hover {transform:translateY(-3px);box-shadow:0 5px 12px #00515b1e}
+}
+/* Years and exams */
+.home-years {padding-top:clamp(14px,1.4vw,22px)}
+.home-exams,#roles {margin-top:clamp(34px,5vw,66px)}
+.home-years-grid,.home-exams-grid {display:grid;gap:var(--gap);margin-top:clamp(20px,3vw,40px)}
+.home-years-grid {grid-template-columns:repeat(7,minmax(0,1fr))}
+.home-years-grid a,.home-exams-grid a {border-radius:var(--round);display:flex;align-items:center}
+.home-years-grid a {flex-direction:column;padding:5% 0 13%;background:#e6f3db;gap:clamp(4px,.7vw,11px)}
+.home-years-grid a:nth-child(2) {background:#ffefce}
+.home-years-grid a:nth-child(3),.home-years-grid a:nth-child(6) {background:#d9f1fd}
+.home-years-grid a:nth-child(4) {background:#eaf3d3}
+.home-years-grid a:nth-child(5) {background:#ffead4}
+.home-years-grid a:nth-child(7) {background:#ede7f5}
+.home-years-grid img {width:90%;aspect-ratio:1;object-fit:contain}
+.home-years-grid strong {font-size:clamp(14px,1.93vw,24px);letter-spacing:-.035em}
+.home-exams-grid {grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.5vw,22px)}
+.home-exams-grid a {position:relative;aspect-ratio:2;min-height:118px;padding:5% 0 5% 7%}
+.exam-naplan {background:#e9f5e2}
+.exam-oc {background:#ffeddb}
+.exam-selective {background:#ddf3fd}
+.home-exams-grid img {position:absolute;right:3%;width:46%;height:92%;object-fit:contain}
+.exam-selective img {width:40%;right:5%}
+.home-exams-grid a>span {z-index:1;font-size:clamp(15px,1.95vw,24px);letter-spacing:-.025em}
+.home-exams-grid strong {display:block;font-size:clamp(19px,2.95vw,37px);margin-bottom:.2em;max-width:6em}
+.home-exams-grid .arrow {display:block;font-size:1.7em;margin-top:.22em}
+/* The three contiguous windows share one download of the meadow. */
+#roles {max-width:var(--page);margin-inline:auto;text-align:center}
+.space-title {position:relative;isolation:isolate;margin-bottom:clamp(12px,1.7vw,26px)}
+.space-title p {margin-top:.45em}
+.space-title:before,.space-title:after {content:'';position:absolute;width:12%;aspect-ratio:107/52;background:url('../assets/homepage/v3/cloud.webp') center/contain no-repeat;z-index:-1}
+.space-title:before {left:5%;bottom:-12%}
+.space-title:after {right:5%;bottom:-22%}
+.roles-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.role-card {display:flex;align-items:center;flex-direction:column}
+.role-art {width:100%;overflow:hidden}
+.role-art img {width:300%;max-width:none}
+.role-teacher img {transform:translateX(-33.333333%)}
+.role-parent img {transform:translateX(-66.666667%)}
+.role-card h3 {font-size:clamp(24px,3.75vw,46px);margin-top:.14em}
+.role-card p {width:80%;max-width:13em;margin:.44em auto 1em;font-size:clamp(16px,1.95vw,24px);line-height:1.19;text-wrap:pretty}
+.role-card .pill {margin-top:auto;min-width:10.8em}
+.join {display:flex;align-items:center;justify-content:center;gap:clamp(20px,3.6vw,48px);padding:clamp(10px,1vw,16px) 3%;background:#e3f5df;margin-top:clamp(32px,4vw,50px);font-size:clamp(16px,2.1vw,25px);font-weight:900}
+.join h2 {display:flex;align-items:center;font-size:clamp(21px,3vw,36px);gap:.45em}
+.join img {width:2.25em}
+/* Footer */
+.as-public-footer {color:#fff;background:#004e50;font-size:clamp(14px,1.55vw,19px)}
+.footer-grid {display:grid;grid-template-columns:2fr repeat(3,1fr);gap:5%;padding:2.4% 2%}
+.footer-brand {border-right:1px solid #ffffff99}
+.footer-brand img {filter:brightness(0) invert(1);width:88%}
+.footer-col {display:grid;align-content:start;gap:.16em}
+.footer-col h3 {margin-bottom:.27em;font-size:1.24em}
+.as-public-footer a:hover {text-decoration:underline}
+.footer-bottom {display:flex;align-items:center;gap:1.6em;flex-wrap:wrap;border-top:1px solid #ffffff99;padding:1.6% 0}
+.footer-bottom span:first-child {margin-right:auto}
+@media(min-width:1281px) {
+  .welcome {background:none}
+  .welcome-art {mask-image:linear-gradient(90deg,black 92%,transparent)}
+  .roles-grid {mask-image:linear-gradient(90deg,transparent,black 4% 96%,transparent)}
+}
+@media(max-width:760px) {
+  .welcome-copy {width:52%}
+  .welcome-links {margin-top:16px}
+  .pill {padding:.54em .9em}
+  .home-years-grid {grid-template-columns:repeat(12,minmax(0,1fr));gap:10px}
+  .home-years-grid a {grid-column:span 3;padding:6px 0 12px}
+  .home-years-grid a:nth-child(-n+3) {grid-column:span 4}
+  .home-years-grid img {height:min(19vw,109px);width:96%;aspect-ratio:auto}
+  .home-years-grid strong {font-size:clamp(14px,3vw,19px)}
+  .home-exams-grid a {min-height:128px;aspect-ratio:auto;align-items:flex-start;padding-top:10%}
+  .home-exams-grid strong {font-size:17px}
+  .home-exams-grid img {bottom:4%;width:39%;height:48%}
+  .space-title:before,.space-title:after {display:none}
+  .role-card p {width:90%}
+  .role-card .pill {min-width:0}
+  .join {gap:15px}
+  .join h2 {font-size:20px}
+  .join .pill {font-size:15px}
+  .footer-grid {gap:4%;grid-template-columns:1.65fr 1fr 1.2fr 1fr}
+}
+@media(min-width:641px) and (max-width:705px) {
+  .welcome-links .pill {font-size:14px;padding-inline:.7em}
+  .welcome-copy p {max-width:90%;text-wrap:balance}
+  .welcome-copy {margin-left:3%}
+}
+@media(max-width:640px) {
+  .welcome {display:flex;flex-direction:column-reverse;background:none;text-align:center}
+  .welcome-copy {width:100%;margin:0;padding:24px 10px 0}
+  .range,.welcome-links {justify-content:center}
+  .welcome-art {width:min(100%,475px);margin-top:4px;mask-image:linear-gradient(transparent,#000 10%)}
+  .welcome-copy p {text-wrap:balance;padding:0 5px}
+  h1 {font-size:clamp(34px,10.3vw,48px)}
+  h2 {font-size:clamp(28px,7.6vw,38px)}
+  .shell {width:92%}
+  .welcome-links {margin-top:18px}
+  .home-years {padding-top:12px}
+  .home-exams-grid {grid-template-columns:1fr}
+  .home-exams-grid a {min-height:100px;padding:12px 5%;align-items:center}
+  .home-exams-grid strong {font-size:clamp(19px,5.25vw,24px);max-width:none}
+  .home-exams-grid .arrow {margin-top:.15em}
+  .home-exams-grid img {height:92%;width:29%;right:4%}
+  .space-title p {width:88%;margin-inline:auto;text-wrap:pretty}
+  .roles-grid {grid-template-columns:1fr;gap:30px;margin:auto;max-width:460px}
+  .role-art {width:min(100%,345px);mask-image:linear-gradient(90deg,transparent,#000 12% 90%,transparent)}
+  .role-student img {transform:translateX(-6%)}
+  .role-teacher .role-art {mask-image:linear-gradient(90deg,transparent 4%,#000 16% 82%,transparent 92%)}
+  .role-parent img {transform:translateX(-60.8%)}
+  .role-card h3 {font-size:29px}
+  .role-card p {max-width:none;margin:.28em 0 .75em}
+  .role-card .pill {min-width:11em;font-size:16px}
+  .join {flex-wrap:wrap;gap:8px 24px;padding:15px 0 22px}
+  .join h2 {flex-basis:100%;justify-content:center;font-size:clamp(20px,5.7vw,25px)}
+  .footer-grid {grid-template-columns:1fr 1.25fr 1fr;gap:16px 10px;padding:20px 0}
+  .footer-brand {grid-column:1/-1;border:0;justify-self:center}
+  .footer-brand img {width:202px}
+  .footer-col a {padding:.3em 0}
+  .footer-bottom {font-size:13px;gap:10px 20px;padding:14px 0 22px;justify-content:center}
+  .footer-bottom>span {flex-basis:100%;text-align:center}
+}
+@media(max-width:375px) {
+  .home-years-grid {gap:6px}
+  .home-years-grid strong {font-size:13px}
+  .welcome-links .pill {font-size:14px;padding-inline:.75em}
+  .footer-grid {gap:14px 6px}
+  .footer-col {font-size:13px}
+}
